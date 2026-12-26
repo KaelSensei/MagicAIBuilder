@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SentryNext from "@sentry/nextjs";
 
 const init = vi.fn<typeof SentryNext.init>();
 const replayIntegration = vi.fn<typeof SentryNext.replayIntegration>();
+const addIntegration = vi.fn<typeof SentryNext.addIntegration>();
 const addEventProcessor = vi.fn<typeof SentryNext.addEventProcessor>();
 
 // Sentry's browser SDK is an external boundary: the test reads what the client
@@ -10,6 +11,7 @@ const addEventProcessor = vi.fn<typeof SentryNext.addEventProcessor>();
 vi.mock(import("@sentry/nextjs"), () => ({
   init: (...args) => init(...args),
   replayIntegration: (...args) => replayIntegration(...args),
+  addIntegration: (...args) => addIntegration(...args),
   addEventProcessor: (...args) => addEventProcessor(...args),
   captureRouterTransitionStart: () => undefined,
 }));
@@ -19,9 +21,29 @@ async function loadClientInstrumentation(): Promise<void> {
   vi.resetModules();
   init.mockClear();
   replayIntegration.mockClear();
+  addIntegration.mockClear();
   addEventProcessor.mockClear();
   await import("./instrumentation-client");
 }
+
+/** Past the longest wait for an idle moment, in ms (`lib/async/when-idle`). */
+const IDLE_BY_THEN = 2000;
+
+/** Loads the client entry point and leaves the page idle until replays are on. */
+async function loadUntilReplayIsOn(): Promise<void> {
+  await loadClientInstrumentation();
+  await vi.advanceTimersByTimeAsync(IDLE_BY_THEN);
+  await vi.waitFor(() => expect(addIntegration).toHaveBeenCalledTimes(1));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 const SHARE_URL = "https://magicaibuilder.app/share/abc123?x=1";
 const SCRUBBED_SHARE_URL = "https://magicaibuilder.app/share/[token]";
@@ -40,7 +62,7 @@ describe("client URL scrubbing", () => {
   });
 
   it("a navigation recorded in an error replay loses the token", async () => {
-    await loadClientInstrumentation();
+    await loadUntilReplayIsOn();
     const options = replayIntegration.mock.calls[0]?.[0];
 
     const recorded = options?.beforeAddRecordingEvent?.({
@@ -75,8 +97,31 @@ describe("client URL scrubbing", () => {
 });
 
 describe("client Session Replay", () => {
-  it("never records a visitor's session at random", async () => {
+  it("starts reporting errors at once, and records only once the page is idle", async () => {
     await loadClientInstrumentation();
+
+    expect(init).toHaveBeenCalledTimes(1);
+    expect(replayIntegration).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(IDLE_BY_THEN);
+    await vi.waitFor(() => expect(addIntegration).toHaveBeenCalledTimes(1));
+    expect(replayIntegration).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the network to a page that is still loading", async () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+    await loadClientInstrumentation();
+    await vi.advanceTimersByTimeAsync(IDLE_BY_THEN);
+
+    expect(replayIntegration).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new Event("load"));
+    await vi.advanceTimersByTimeAsync(IDLE_BY_THEN);
+    await vi.waitFor(() => expect(addIntegration).toHaveBeenCalledTimes(1));
+  });
+
+  it("never records a visitor's session at random", async () => {
+    await loadUntilReplayIsOn();
 
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ replaysSessionSampleRate: 0 })
@@ -84,7 +129,7 @@ describe("client Session Replay", () => {
   });
 
   it("still replays every session in which an error occurs", async () => {
-    await loadClientInstrumentation();
+    await loadUntilReplayIsOn();
 
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ replaysOnErrorSampleRate: 1 })
@@ -92,7 +137,7 @@ describe("client Session Replay", () => {
   });
 
   it("masks all page text in an error replay, explicitly", async () => {
-    await loadClientInstrumentation();
+    await loadUntilReplayIsOn();
 
     expect(replayIntegration).toHaveBeenCalledWith(
       expect.objectContaining({ maskAllText: true })
@@ -100,7 +145,7 @@ describe("client Session Replay", () => {
   });
 
   it("masks what the player types in an error replay, explicitly", async () => {
-    await loadClientInstrumentation();
+    await loadUntilReplayIsOn();
 
     expect(replayIntegration).toHaveBeenCalledWith(
       expect.objectContaining({ maskAllInputs: true })
@@ -108,7 +153,7 @@ describe("client Session Replay", () => {
   });
 
   it("blocks images and other media in an error replay, explicitly", async () => {
-    await loadClientInstrumentation();
+    await loadUntilReplayIsOn();
 
     expect(replayIntegration).toHaveBeenCalledWith(
       expect.objectContaining({ blockAllMedia: true })
