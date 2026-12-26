@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { commanderToSlug } from "@/lib/community/commander-slug";
+import { latestPrecon } from "@/lib/precon/precon-deck";
+import { PUBLISHED_PRECONS } from "@/lib/precon/published-precons";
 import {
   buildSitemap,
   collapseToCommanders,
@@ -28,6 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     decks,
     profiles,
     commanders: collapseToCommanders(commanderDecks),
+    // A corrected list is still one page.
+    precons: PUBLISHED_PRECONS.filter(
+      (precon) => latestPrecon(PUBLISHED_PRECONS, precon.id) === precon
+    ),
     now,
   });
 }

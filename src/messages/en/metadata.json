@@ -106,6 +106,11 @@
     "title": "{line}: compare the precons",
     "description": "The Commander decks of {line} side by side: color identity, list size and bracket floor, each with its source."
   },
+  "preconDeck": {
+    "title": "{name}: the full card list",
+    "description": "The {count} cards of {name}, an official Commander deck released on {released}. Open it as your own deck, then see what you changed.",
+    "descriptionLedBy": "The {count} cards of {name}, an official Commander deck led by {commander} and released on {released}. Open it as your own deck, then see what you changed."
+  },
   "installHelp": {
     "title": "Install the app",
     "description": "Add MagicAIBuilder to your home screen or computer, step by step, with Safari, Chrome or Edge."
