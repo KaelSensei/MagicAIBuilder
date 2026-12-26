@@ -97,6 +97,10 @@ it("shows the report queue to a moderator after reading their own flag", async (
   expect(
     screen.getByRole("heading", { level: 1, name: "Report queue" })
   ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Problem reports" })).toHaveAttribute(
+    "href",
+    "/moderation/bug-reports"
+  );
   // The queue loads itself from the API; with no server here it settles on its
   // error state. Waiting for it keeps React's act() warning out of the run.
   await screen.findByText("The report queue could not be updated.");
