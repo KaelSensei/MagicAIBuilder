@@ -17,7 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Check, Copy, Dices, Download, Pencil } from "lucide-react";
 import { DataAsOfLine } from "@/components/deck/DataAsOfLine";
 import { currentDataAsOfFacts } from "@/lib/deck/data-as-of";
-import { useDeckStore } from "@/lib/deck/store";
+import { useDeckStore, type DeckStore } from "@/lib/deck/store";
 import { failureToRetry } from "@/lib/deck/deck-open-error";
 import { isDeckStub } from "@/lib/deck/store-factories";
 import { computeDeckStats } from "@/lib/deck/stats";
@@ -78,7 +78,11 @@ import { NO_SEARCH_FILTERS } from "@/lib/scryfall/search-filters";
 import { emptySearchNextStep } from "@/components/builder/empty-search-next-step";
 import { focusSearchField } from "@/components/builder/focus-search-field";
 import { useShowSearchField } from "@/components/builder/useShowSearchField";
-import { togglePick, type SearchPick } from "@/components/builder/search-pick";
+import {
+  pickIsSeated,
+  togglePick,
+  type SearchPick,
+} from "@/components/builder/search-pick";
 import type { DeckCard, CardCategory, DeckZone } from "@/lib/deck/types";
 import { getFormatConfig, type DeckFormat } from "@/lib/deck/formats";
 import type { PairingCard } from "@/lib/deck/partner-abilities";
@@ -252,42 +256,25 @@ function buildSearchQueryFromMode(p: BuildSearchQueryFromModeParams): string {
   }
 }
 
-type CardClickHandlers = {
-  setCommander: (card: ScryfallCard) => void;
-  setPartner: (card: ScryfallCard) => void;
-  setCompanion: (card: ScryfallCard) => Promise<void>;
-  setPrintingCard: (card: ScryfallCard | null) => void;
-};
+interface PickedCard {
+  readonly pick: SearchPick;
+  readonly card: ScryfallCard;
+  /** What the deck's commander pairs with: a Background joins it as the second commander. */
+  readonly pairingType?: string;
+}
 
-/** Handle search result card click based on current mode */
-function handleSearchResultCardClick(
-  card: ScryfallCard,
-  handlers: CardClickHandlers,
-  commanderMode: boolean,
-  partnerMode: boolean,
-  companionMode: boolean,
-  deckPairingType?: string
-): void {
-  if (commanderMode) {
-    const isBackgroundCard = (card.type_line ?? "")
-      .toLowerCase()
-      .includes("background");
-    if (deckPairingType === "background" && isBackgroundCard) {
-      handlers.setPartner(card);
-      return;
-    }
-    handlers.setCommander(card);
-    return;
-  }
-  if (partnerMode) {
-    handlers.setPartner(card);
-    return;
-  }
-  if (companionMode) {
-    void handlers.setCompanion(card);
-    return;
-  }
-  handlers.setPrintingCard(card);
+/** Puts the search result pressed during a pick in the command zone, and settles once saved. */
+function seatPickedCard(
+  { pick, card, pairingType }: PickedCard,
+  actions: Pick<DeckStore, "setCommander" | "setPartner" | "setCompanion">
+): Promise<void> {
+  if (pick === "companion") return actions.setCompanion(card);
+  const isBackground = (card.type_line ?? "")
+    .toLowerCase()
+    .includes("background");
+  return pick === "partner" || (pairingType === "background" && isBackground)
+    ? actions.setPartner(card)
+    : actions.setCommander(card);
 }
 
 /** Get category name from drop target ID if it's a category drop */
@@ -670,26 +657,29 @@ export default function BuilderPage() {
     setPinnedQuery(nextQuery);
   }, []);
 
+  const pairingType = deck?.pairingType;
   const handleCardClick = useCallback(
     (card: ScryfallCard) => {
-      handleSearchResultCardClick(
-        card,
-        { setCommander, setPartner, setCompanion, setPrintingCard },
-        commanderMode,
-        partnerMode,
-        companionMode,
-        deck?.pairingType
+      if (searchPick === null) {
+        setPrintingCard(card);
+        return;
+      }
+      // The pick ends with the card in its slot: left on, the next press would replace the
+      // commander. A later pick the player started is not this one's to end.
+      const endOnceSeated = () => {
+        const openDeck = useDeckStore.getState().getActiveDeck();
+        if (!pickIsSeated(searchPick, openDeck, card)) return;
+        setSearchPick((now) => (now === searchPick ? null : now));
+      };
+      const seating = seatPickedCard(
+        { pick: searchPick, card, pairingType },
+        { setCommander, setPartner, setCompanion }
       );
+      // A commander or a partner shows at once; a companion shows once saved.
+      endOnceSeated();
+      void seating.then(endOnceSeated);
     },
-    [
-      setCommander,
-      setPartner,
-      setCompanion,
-      commanderMode,
-      partnerMode,
-      companionMode,
-      deck?.pairingType,
-    ]
+    [setCommander, setPartner, setCompanion, searchPick, pairingType]
   );
 
   const handlePrintingSelect = useCallback(

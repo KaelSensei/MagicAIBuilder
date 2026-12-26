@@ -273,6 +273,10 @@ Commander, Duel Commander, Brawl and Oathbreaker decks have a commander. In Stan
 2. Search for your commander
 3. Click to set them as commander
 
+The mode ends once the card is in its place, so the next card you press is an ordinary one. To choose
+another commander, enable **Commander** again. **Undo** takes back the last change of commander or
+partner: the ones it replaced or removed return.
+
 #### Partner / Background (second commander slot)
 
 Some commanders support a **second slot** (shown next to the Commander button):

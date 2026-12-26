@@ -3,7 +3,9 @@
  *
  * - the import, bulk edit and proxy dialogs keep their buttons on screen in a low window, and
  *   the wheel scrolls what does not fit;
- * - a second press on a basic land says where its number is set.
+ * - a second press on a basic land says where its number is set;
+ * - the "Commander" search ends once a commander is chosen, so the next card joins the deck, and
+ *   Undo brings back the commander a deliberate change replaced.
  *
  * All in the guest deck, which needs no account. The Scryfall stand-in answers every lookup.
  *
@@ -45,6 +47,11 @@ async function searchFor(page: Page, name: string): Promise<void> {
 
 function addToMain(page: Page, name: string) {
   return page.getByRole("button", { name: `Add ${name} to the main deck` });
+}
+
+/** The commander's banner above the deck, which no other card has. */
+function commander(page: Page, name: string) {
+  return page.getByRole("group", { name, exact: true });
 }
 
 for (const height of [600, 800]) {
@@ -138,4 +145,35 @@ test("a second press on a basic land says where its number is set", async ({
   await expect(
     page.getByText(/^Island is already in this deck\./)
   ).toBeVisible();
+});
+
+test("the Commander search ends with the pick, and Undo brings back a replaced commander", async ({
+  page,
+}) => {
+  await openGuestBuilder(page);
+  const pick = page.getByRole("button", { name: "Commander", exact: true });
+  await pick.click();
+  await page.getByTestId("search-input").fill("Talrand");
+  await page
+    .getByRole("button", { name: "Add Talrand, Sky Summoner to deck" })
+    .click();
+  await expect(commander(page, "Talrand, Sky Summoner")).toBeVisible();
+
+  // The next legend opens its printings, as any card does, and replaces nobody.
+  await searchFor(page, "Gandalf the Grey");
+  await addToMain(page, "Gandalf the Grey").click();
+  await expect(page.getByText(/^2 \/ 100/)).toBeVisible();
+  await expect(commander(page, "Talrand, Sky Summoner")).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(page.getByText(/^1 \/ 100/)).toBeVisible();
+
+  // Another commander is a press away, and one Undo takes it back.
+  await pick.click();
+  await page
+    .getByRole("button", { name: "Add Gandalf the Grey to deck" })
+    .click();
+  await expect(commander(page, "Gandalf the Grey")).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(commander(page, "Talrand, Sky Summoner")).toBeVisible();
+  await expect(commander(page, "Gandalf the Grey")).toHaveCount(0);
 });
