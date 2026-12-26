@@ -162,7 +162,7 @@ export function DeckFolderActions({
         aria-label={t("delete")}
         disabled={busy || !chosen}
         onClick={() => ask("delete")}
-        className="rounded border border-red-500/40 p-2 text-red-400 disabled:opacity-40"
+        className="rounded border border-[var(--tone-danger-border)] p-2 text-[var(--tone-danger)] disabled:opacity-40"
       >
         <Trash2 className="h-4 w-4" />
       </button>
