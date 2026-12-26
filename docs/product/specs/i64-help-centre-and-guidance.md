@@ -218,7 +218,7 @@ Routes: `/help`, `/help/[slug]`, `/help/glossary`; `GET /api/help/search?q=&loca
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | 0   | Decisions: who writes and reviews each locale; lawyer questions added to I-30 7.2 through I-38 slice 0                                                                       | — (owner; no code)                          |
 | 1   | Content model: MDX pipeline, `meta.ts` schema, `<Ui>`, `<Route>`, `<Anchor>`, drift and schema tests                                                                         | —                                           |
-| 2   | Glossary registry, `<Term>`, `/help/glossary` in English with the first terms (2.2)                                                                                          | 1; I-28 slices 1–2 for bracket names        |
+| 2   | Glossary registry, `<Term>`, `/help/glossary` in English with the first terms (2.2) — _registry and page built in both languages, `<Term>` open_                             | 1; I-28 slices 1–2 for bracket names        |
 | 3   | `/help` index and article pages, public paths, metadata, helpful counter, header and footer entries; the "Still stuck?" line arrives with slice 9                            | 1                                           |
 | 4   | `HelpTip`, stat registry and coverage test; `CardRoleExplanation` migrated; tips on the four statistics components                                                           | 2                                           |
 | 5   | First English articles: getting started, brackets, Game Changers, free mulligan, ownership, printings, import, export, sharing, account, troubleshooting; user guide retired | 3                                           |
@@ -631,22 +631,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a player who wonders what "Game Changer", "2 owned · 1 proxy · 3 missing" or "free: new seven" means presses an "i" button beside it, or opens a help centre in English or French, and reads one reviewed definition. An article that outlives the interface it describes fails a test, and a player whom help does not answer reaches I-52's report, never a model.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -676,7 +676,7 @@ None of the 16 page routes is a help, FAQ, glossary or about page, and the produ
 
 - [ ] Slice 0, no code: who writes and reviews each locale; the lawyer questions join I-30 requirement 7.2 through I-38 slice 0.
 - [ ] A content model: MDX articles under `src/content/help/<slug>/` with a validated `meta.ts`, and `<Ui>`, `<Route>` and `<Anchor>` components. A test fails, naming the article, when a quoted key, route or anchor disappears or a quoted label changes after its review (slice 1). One MDX pipeline serves I-28's guide and I-68's style guides too. Single owner decided 2026-11-10 (coordinator call, the owner may override): I-64 slice 1; I-28 slice 3 and I-68 slice 1 consume it.
-- [ ] One glossary registry rendered through `<Term>`, with `/help/glossary` and the first terms players argue about (slice 2). Bracket terms take their names from I-28's `BracketRule`, game terms cite I-47's rule addresses, and metrics link I-34's `/methods`.
+- [ ] One glossary registry rendered through `<Term>`, with `/help/glossary` and the first terms players argue about (slice 2). **Partly built 2026-12-26:** the registry (`src/content/glossary/terms.ts`) and `/help/glossary`, in English and French, with 21 terms, a filter and a link in both footers. Still open: `<Term>` and its one-definition test (2.6). Lift and Salt Score are left out because the site shows neither, printing preference because I-57's setting does not exist yet, and build because I-55 has not shipped; `article` and `methodsAnchor` wait for the first article and for `/methods`. There is no `/help` page yet, so the footers link the glossary itself; slice 3's Help entry takes over. Bracket terms take their names from I-28's `BracketRule`, game terms cite I-47's rule addresses, and metrics link I-34's `/methods`.
 - [ ] Public `/help` and article pages with a helpful counter, and a "Help" entry in the header and both footers, in the same order relative to "Report a problem" (slice 3).
 - [ ] `HelpTip`, an "i" button that opens on click, Enter or Space, closes on Escape and never opens on hover alone, and a registry that maps every statistic to its definition, with a test that fails when one renders without it (slice 4). Today `@radix-ui/react-tooltip` is installed and imported nowhere, 43 files carry 89 `title=` props, and `DeckStats`, `BracketIndicator`, `ManaCurve` and `CollectionStatsPanel` link to no definition.
 - [ ] The first English articles, from getting started to troubleshooting, and the retirement of `docs/product/user-guide.md` (slice 5). Checked on `origin/dev` at `72fbfc1`: the guide says "Last updated: 2026-04-06", describes "ARCHITECT" and "RECRUIT" glyphs that appear nowhere in `src/`, and gives a "Bracket score (1–4)". Its verified sections become articles and the file becomes a link to `/help`; this roadmap does not edit it in the meantime.
@@ -701,6 +701,7 @@ None of the 16 page routes is a help, FAQ, glossary or about page, and the produ
 **User story.** As a player stuck in the editor, I want a short article that matches the screen I am on, so that I do not have to write to the owner.
 
 **Acceptance.**
+
 - An article's controls exist in the interface. A renamed control fails the article's check.
 - The first articles exist in English and French.
 - A dead end offers the bug report, not a claim that the problem was already sent.
@@ -722,4 +723,3 @@ None of the 16 page routes is a help, FAQ, glossary or about page, and the produ
 A signed-out visitor opens `/fr/help`, finds "GC" through search and reads the Game Changer definition that the bracket indicator's info button shows; a pull request that renames a label an article quotes fails until the article follows; and an article's "Still stuck?" opens I-52's report with the article attached, with no model writing a word.
 
 ---
-

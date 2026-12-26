@@ -24,6 +24,7 @@ export interface LocaleMetadataProps {
 /** Pages whose title and description are fixed text, keyed by namespace. */
 export const FIXED_PAGE_NAMESPACES = [
   "collection",
+  "glossary",
   "rules.changes",
   "rules.comprehensive",
   "rules.gameChangers",
