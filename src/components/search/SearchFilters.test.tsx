@@ -77,6 +77,12 @@ function renderPanel(initial: SearchFiltersValue = PAGE_DEFAULTS) {
 
 const button = (name: string) => screen.getByRole("button", { name });
 
+/** The colour, Colorless and Land toggles that carry a check mark, in the order they are drawn. */
+const checkedToggles = (): readonly string[] =>
+  ["White", "Blue", "Black", "Red", "Green", "Colorless", "Land"].filter(
+    (name) => button(name).querySelector(".lucide-check") !== null
+  );
+
 /** Whether a `<label>` element names the field, as the Type and Role words do. */
 const hasVisibleLabel = (field: HTMLElement): boolean =>
   (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) &&
@@ -213,6 +219,38 @@ describe("SearchFilters: colours", () => {
 
     await panel.user.click(button("Land"));
     expect(button("Land").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  // I-49 requirement 2.6: opacity, size and a border's colour are not enough.
+  it("marks each chosen colour with a check, and takes it off when the colour is let go", async () => {
+    const panel = renderPanel();
+    expect(checkedToggles()).toEqual([]);
+
+    await panel.user.click(button("White"));
+    await panel.user.click(button("Green"));
+    expect(checkedToggles()).toEqual(["White", "Green"]);
+
+    await panel.user.click(button("White"));
+    expect(checkedToggles()).toEqual(["Green"]);
+  });
+
+  it("moves the check to Colorless when it is chosen, since it clears the colours", async () => {
+    const panel = renderPanel();
+    await panel.user.click(button("Blue"));
+
+    await panel.user.click(button("Colorless"));
+
+    expect(checkedToggles()).toEqual(["Colorless"]);
+  });
+
+  it("puts the check before the word on Land, beside the colours it composes with", async () => {
+    const panel = renderPanel();
+    await panel.user.click(button("Red"));
+
+    await panel.user.click(button("Land"));
+
+    expect(checkedToggles()).toEqual(["Red", "Land"]);
+    expect(button("Land").firstElementChild).toHaveClass("lucide-check");
   });
 
   it("adds colours in the order they are clicked and removes one on a second click", async () => {
