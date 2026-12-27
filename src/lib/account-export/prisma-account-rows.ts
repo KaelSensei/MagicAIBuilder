@@ -180,7 +180,10 @@ async function readSettingsRows(userId: string) {
       select: NOTIFICATION_PREFERENCES,
     }),
     prisma.apiKey.findMany({ ...byUser, select: API_KEY }),
-    prisma.deckReport.findMany({ ...byUser, select: REPORT }),
+    prisma.report.findMany({
+      where: { reporterId: userId },
+      select: REPORT,
+    }),
     prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),

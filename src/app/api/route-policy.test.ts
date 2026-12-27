@@ -94,7 +94,6 @@ const ROUTE_POLICIES: Readonly<
     POST: "session",
     DELETE: "session",
   },
-  "community/decks/[id]/reports": { POST: "session" },
   "community/decks/[id]/save": { POST: "session", DELETE: "session" },
   "community/decks/[id]/vote": {
     GET: "optional-viewer",
@@ -145,10 +144,10 @@ const ROUTE_POLICIES: Readonly<
   "import/url": { POST: "public" },
   "meta/[commanderSlug]": { GET: "public" },
   "meta/[commanderSlug]/history": { GET: "public" },
-  "moderation/deck-reports": { GET: "moderator" },
-  "moderation/deck-reports/[reportId]": { PATCH: "moderator" },
+  "moderation/reports": { GET: "moderator", PATCH: "moderator" },
   "precons/lines/[line]/comparison": { GET: "public" },
   "proxy-card-image": { GET: "public" },
+  reports: { POST: "session" },
   "rules/commander": { GET: "public" },
   // GET answers anyone so the builder can hide the control; POST is signed-in.
   "search/translate": { GET: "optional-viewer", POST: "session" },
@@ -221,7 +220,6 @@ const SAMPLE_PARAMS: Readonly<Record<string, string | readonly string[]>> = {
   line: "fdc",
   nextauth: ["session"],
   packageId: "package-1",
-  reportId: "report-1",
   scryfallId: "scryfall-1",
   slug: "atraxa-praetors-voice",
   snapshotId: "snapshot-1",

@@ -63,7 +63,7 @@
     "eyebrow": "Pour l’équipe",
     "title": "Rapports de problème",
     "description": "Ce que les joueurs ont signalé à propos du site, du plus récent au plus ancien. Cette page sert seulement à lire : rien n’y modifie un rapport.",
-    "deckReports": "Signalements de decks",
+    "contentReports": "Signalements de contenu",
     "loading": "Chargement des rapports de problème…",
     "empty": "Aucun rapport de problème ici.",
     "unreadable": "Les rapports de problème ne peuvent pas être lus pour le moment. Réessayez dans un instant.",

@@ -11,6 +11,7 @@
  *
  * @module account-export/build-account-archive
  */
+import { reportReferenceOf } from "@/lib/community/reports/report-contract";
 import {
   ACCOUNT_ARCHIVE_SCHEMA_VERSION,
   type AccountArchive,
@@ -230,8 +231,12 @@ function reportOf(
   report: RowOf<"reportsFiled">
 ): AccountArchive["reportsFiled"][number] {
   return {
-    deckId: report.deckId,
+    reference: reportReferenceOf(report.id),
+    targetType: report.targetType,
+    targetId: report.targetId,
     reason: report.reason,
+    explanation: report.explanation,
+    goodFaith: report.goodFaith,
     status: report.status,
     reviewedAt: isoOrNull(report.reviewedAt),
     createdAt: report.createdAt.toISOString(),
