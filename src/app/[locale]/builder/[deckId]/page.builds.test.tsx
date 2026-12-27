@@ -491,7 +491,9 @@ describe("changing a card of a build by hand", () => {
     await pick(user, "Sol Ring", "Change printing");
     const selector = await screen.findByRole("dialog", { name: "Sol Ring" });
     await user.click(
-      await within(selector).findByRole("button", { name: /Neon Dynasty/ })
+      await within(selector).findByRole("button", {
+        name: "Sol Ring — Neon Dynasty",
+      })
     );
 
     expect(
