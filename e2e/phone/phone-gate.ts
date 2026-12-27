@@ -262,6 +262,12 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
   },
   {
+    name: "printing settings",
+    path: "/settings/printings",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
     name: "collection",
     path: "/collection",
     signedIn: true,

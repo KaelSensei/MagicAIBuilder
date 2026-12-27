@@ -90,6 +90,12 @@ export const RATE_LIMITS = {
   "deck-completion": shared(6, MINUTE),
   /** I-38 requirement 7.3: "for example once an hour". */
   "account-export": shared(1, HOUR),
+  /**
+   * A preview costs at most five Scryfall searches, 500 ms apart
+   * (`ENDPOINT_SPACING_MS`), and none when somebody saw the same rule that day:
+   * twelve hold the queue 30 s a minute at worst.
+   */
+  "printing-preview": shared(12, MINUTE),
   "bug-report-account": shared(5, QUARTER_HOUR),
   /** Stops a script that tries names to learn which are taken, or holds many in turn. */
   "username-change": shared(20, QUARTER_HOUR),

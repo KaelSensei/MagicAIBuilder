@@ -54,6 +54,7 @@ export const PAGE_TEMPLATES = [
   "/settings/account",
   "/settings/api-keys",
   "/settings/notifications",
+  "/settings/printings",
   "/share/[token]",
   "/share/[token]/table",
   "/stats",

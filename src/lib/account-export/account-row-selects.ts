@@ -12,6 +12,7 @@
  * @module account-export/account-row-selects
  */
 import type { Prisma } from "@prisma/client";
+import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -331,6 +332,7 @@ export interface AccountRows {
   readonly notificationPreferences: Prisma.NotificationPreferenceGetPayload<{
     select: typeof NOTIFICATION_PREFERENCES;
   }> | null;
+  readonly printingPreference: PrintingPreferenceRow | null;
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];
