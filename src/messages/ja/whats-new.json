@@ -7,6 +7,11 @@
     "improved": "Better",
     "fixed": "Fixed"
   },
+  "mark": {
+    "newForYou": "New for you",
+    "recent": "Recent",
+    "somethingNew": "something new for you"
+  },
   "filter": {
     "label": "Show the changes",
     "all": "All"

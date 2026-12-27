@@ -84,5 +84,17 @@ A slice is done when every item below holds, or the pull request says why an ite
 |  20 | The pull request targets `dev`. Its body states why (with evidence), what changed, the test list, the Red evidence, the verification commands and their results, whether the change is structural or behavioural, the documents touched, and any follow-ups. |
 |  21 | Review findings are fixed or answered.                                                                                                                                                                                                                       |
 
+### The `chore/docs` pull request
+
+The one pull request that records a merge batch, and the only one that changes these files.
+
+|   # | Item                                                                                                                                                                                                                                                                                                                                               |
+| --: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1 | `docs/project/changelog.md`, `docs/project/progress.md` and `docs/product/roadmap.md` record what the batch merged.                                                                                                                                                                                                                                |
+|   2 | **Release notes.** When the pull request names a new version, that version has its file in `src/content/whats-new/`, written as the header of [`releases.ts`](../../src/content/whats-new/releases.ts) says. A note exists only for a change a player can see or a problem a player could hit; tests, refactorings, CI and documentation get none. |
+|   3 | Each note is written by hand in English and in French, in the words of a player. The owner or a French speaker approved the French before the merge.                                                                                                                                                                                               |
+|   4 | A security fix is told by its effect, without the detail of the flaw, and only once it is in production.                                                                                                                                                                                                                                           |
+|   5 | The new version is higher than every one before it, and `npx vitest run src/content/whats-new` passes: it checks the order, and players are told what is new by comparing versions.                                                                                                                                                                |
+
 Promotion to `staging` and `main`, and the QA validation on desktop and mobile viewports, happen
 after merge, on the promotion pull requests described in `CLAUDE.md`.

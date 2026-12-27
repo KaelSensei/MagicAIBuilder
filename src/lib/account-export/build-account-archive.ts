@@ -65,6 +65,7 @@ export function buildAccountArchive(
     problemReports: rows.bugReports.map(problemReportOf),
     sessions: rows.userSessions.map(sessionOf),
     securityEvents: rows.securityEvents.map(securityEventOf),
+    releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
     aiUsage: aiUsageOf(rows),
   };
 }
@@ -221,6 +222,12 @@ function notificationPreferencesOf(
     watchedDecks: preferences.watchedDecks,
     updatedAt: preferences.updatedAt.toISOString(),
   };
+}
+
+function releaseNotesSeenOf([
+  seen,
+]: AccountRows["releaseNotesSeen"]): AccountArchive["releaseNotesSeen"] {
+  return seen === undefined ? null : { version: seen.version };
 }
 
 function printingPreferenceOf(

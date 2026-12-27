@@ -89,6 +89,10 @@ function listingPage(request: Request): Response {
 }
 
 const server = setupMsw(
+  // The footer asks whether release notes are new for the player (I-52).
+  http.get("/api/user/whats-new-seen", () =>
+    HttpResponse.json({ newVersions: [] })
+  ),
   http.get("*/api/decks/rules-changes", () =>
     HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
   ),

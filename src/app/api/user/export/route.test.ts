@@ -206,6 +206,24 @@ describe("GET /api/user/export", () => {
       exclusions: ["universesBeyond", "promo"],
       ownedFirst: true,
     });
+    expect(archive.releaseNotesSeen).toEqual({ version: "0.2.0" });
+  });
+
+  // I-52 slice 7: the code reaches production before the migration.
+  it("is whole while the table of the release notes seen does not exist", async () => {
+    signInAs(PLAYER);
+    const missing: Readonly<Record<string, unknown>>[] = [];
+    missing.filter = () => {
+      throw Object.assign(new Error("no such table"), { code: "P2021" });
+    };
+    fake.tables.set("releaseNotesSeen", missing);
+
+    const response = await GET();
+
+    expect(response.status).toBe(200);
+    const archive = accountArchiveSchema.parse(await response.json());
+    expect(archive.releaseNotesSeen).toBeNull();
+    expect(archive.decks).toHaveLength(1);
   });
 
   // I-52 slice 5: what the team made of a report is data about it.

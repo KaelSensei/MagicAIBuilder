@@ -271,6 +271,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },
   "user/stats": { GET: limited("player-stats") },
   "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
+  "user/whats-new-seen": { GET: OPEN_READ, POST: openWrite(ONE_OWN_ROW) },
   "users/[username]": { GET: OPEN_READ },
   "v1/collection": { GET: limited("api-key") },
   "v1/decks": { GET: limited("api-key") },

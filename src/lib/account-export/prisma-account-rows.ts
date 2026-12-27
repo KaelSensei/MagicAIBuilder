@@ -33,6 +33,7 @@ import {
   PLAYTEST,
   PROFILE,
   RATING,
+  RELEASE_NOTES_SEEN,
   DECISION,
   REPORT,
   RULE_ZERO_SHEET,
@@ -207,7 +208,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, release notes seen and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -221,6 +222,7 @@ async function readSettingsRows(userId: string) {
     bugReports,
     userSessions,
     securityEvents,
+    releaseNotesSeen,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -250,6 +252,12 @@ async function readSettingsRows(userId: string) {
     noneBeforeTheTable(
       prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
     ),
+    noneBeforeTheTable(
+      prisma.releaseNotesSeen.findMany({
+        ...byUser,
+        select: RELEASE_NOTES_SEEN,
+      })
+    ),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -264,6 +272,7 @@ async function readSettingsRows(userId: string) {
     bugReports,
     userSessions,
     securityEvents,
+    releaseNotesSeen,
     usageCounters,
     aiCalls,
   };

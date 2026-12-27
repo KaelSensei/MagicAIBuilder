@@ -475,6 +475,10 @@ function seedCommunity(tables: InMemoryTables): void {
     { ...event, id: "event-1", userId: PLAYER },
     { ...event, id: "event-2", userId: RIVAL, country: "ZZ" },
   ]);
+  tables.set("releaseNotesSeen", [
+    { userId: PLAYER, version: "0.2.0" },
+    { userId: RIVAL, version: "0.1.0" },
+  ]);
   tables.set("bugReport", [
     aBugReportRow({
       id: "K7QF2-9XMPT",

@@ -219,6 +219,11 @@ export const BUG_REPORT = {
   closedAt: true,
 } as const satisfies Prisma.BugReportSelect;
 
+/** The newest release notes the account was shown (I-52 slice 7). */
+export const RELEASE_NOTES_SEEN = {
+  version: true,
+} as const satisfies Prisma.ReleaseNotesSeenSelect;
+
 export const USAGE_COUNTER = {
   key: true,
   periodStart: true,
@@ -313,6 +318,10 @@ export interface AccountRows {
   }>[];
   readonly userSessions: readonly UserSessionRow[];
   readonly securityEvents: readonly SecurityEventRow[];
+  /** One row at most: none before the first visit to the page. */
+  readonly releaseNotesSeen: readonly Prisma.ReleaseNotesSeenGetPayload<{
+    select: typeof RELEASE_NOTES_SEEN;
+  }>[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;
   }>[];
