@@ -8,16 +8,12 @@
  * @module api/decks/[id]/builds/builds-handler
  */
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { readJsonBodyWithin } from "@/lib/api/json-body";
 import {
   jsonError,
   logRouteFailure,
-  rateLimitResponse,
   type RouteParams,
 } from "@/lib/api/route-kit";
 import { STALE_DECK_ERROR } from "@/lib/api/versioned-deck-write";
-import type { requireAuth } from "@/lib/auth/helpers";
 import { CardLookupError } from "@/lib/deck/card-lookup-error";
 import {
   MAX_BUILDS_PER_DECK,
@@ -30,18 +26,21 @@ import {
   type CreateBuildResult,
   type DeckBuildPorts,
 } from "@/lib/deck/builds/deck-build-use-cases";
-import type { checkRateLimit } from "@/lib/rate-limit";
 import {
   createBuildSchema,
   editBuildSchema,
 } from "@/lib/validation/deck-build";
-
-type Budget = (userId: string) => ReturnType<typeof checkRateLimit>;
+import {
+  buildNotFound,
+  forPlayer,
+  overBudget,
+  readBody,
+  type Budget,
+  type PlayerPorts,
+} from "./build-http";
 
 /** What the handlers need of the app. */
-export interface BuildRoutePorts extends DeckBuildPorts {
-  /** The signed-in account, or the answer that refuses a guest. */
-  readonly requireAuth: typeof requireAuth;
+export interface BuildRoutePorts extends DeckBuildPorts, PlayerPorts {
   /** Spent by every write. */
   readonly writeBudget: Budget;
 }
@@ -55,50 +54,7 @@ export interface CreateBuildPorts extends BuildRoutePorts {
 /** Largest body read: a full pasted list in Japanese, three bytes a character, fits. */
 const MAX_BODY_BYTES = 128 * 1024;
 
-/** Runs a handler for the signed-in player; the answer is never cached, whatever it is. */
-async function forPlayer(
-  ports: Pick<BuildRoutePorts, "requireAuth">,
-  route: string,
-  handle: (userId: string) => Promise<NextResponse>
-): Promise<NextResponse> {
-  const answer = async () => {
-    try {
-      const auth = await ports.requireAuth();
-      return auth.error ?? (await handle(auth.session.user.id));
-    } catch (error) {
-      logRouteFailure(error, route);
-      return jsonError(500, "The build could not be read or saved");
-    }
-  };
-  const response = await answer();
-  response.headers.set("Cache-Control", "private, no-store");
-  return response;
-}
-
-/** The 429 when a budget is spent, else null. */
-async function overBudget(
-  budget: Budget,
-  userId: string
-): Promise<NextResponse | null> {
-  const spent = await budget(userId);
-  return spent.allowed ? null : rateLimitResponse(spent, "Too many requests");
-}
-
-/** A body that passes its schema, or the answer that refuses it. */
-async function readBody<Body>(
-  request: Request,
-  schema: z.ZodType<Body>
-): Promise<{ readonly body: Body } | { readonly refusal: NextResponse }> {
-  const read = await readJsonBodyWithin(request, MAX_BODY_BYTES);
-  if (!read.ok) return { refusal: read.response };
-  const parsed = schema.safeParse(read.value);
-  if (parsed.success) return { body: parsed.data };
-  const details = z.flattenError(parsed.error);
-  return { refusal: jsonError(400, "Invalid request body", { details }) };
-}
-
 const deckNotFound = () => jsonError(404, "Deck not found");
-const buildNotFound = () => jsonError(404, "Build not found");
 const nameTaken = () =>
   jsonError(409, "Another build of this deck has this name", {
     reason: "name-taken",
@@ -126,7 +82,7 @@ export const createBuild =
       const { id: deckId } = await params;
       const tooMany = await overBudget(ports.writeBudget, userId);
       if (tooMany) return tooMany;
-      const read = await readBody(request, createBuildSchema);
+      const read = await readBody(request, createBuildSchema, MAX_BODY_BYTES);
       if ("refusal" in read) return read.refusal;
 
       const { source, mainFingerprint, ...details } = read.body;
@@ -216,7 +172,7 @@ export const editBuild =
       const { id: deckId, buildId } = await params;
       const tooMany = await overBudget(ports.writeBudget, userId);
       if (tooMany) return tooMany;
-      const read = await readBody(request, editBuildSchema);
+      const read = await readBody(request, editBuildSchema, MAX_BODY_BYTES);
       if ("refusal" in read) return read.refusal;
 
       const build = { userId, deckId, buildId };

@@ -5,7 +5,8 @@
  * stays as the main build has it: the commanders and the companion when it heads none, and each
  * zone it has no line for. A list from another site often has only a deck, and reading its silence
  * as "remove the sideboard" would fill the build with changes nobody asked for. A card keeps the
- * main build's printing unless its line names one.
+ * main build's printing unless its line names one, and a card new to the deck takes the one the
+ * player's saved printing rule gives, else the one found (I-57, D-46).
  *
  * Not responsible for names no card answers: the caller refuses such a list.
  *
@@ -25,7 +26,7 @@ import {
 } from "@/lib/deck/import-printings";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import { addCardPayload, commandCardPayload } from "@/lib/deck/store-factories";
-import type { DeckCard, DeckZone } from "@/lib/deck/types";
+import type { DeckCard, DeckZone, PrintingColumns } from "@/lib/deck/types";
 import {
   buildScryfallNameIndex,
   normalizeImportedName,
@@ -149,3 +150,35 @@ const inZone = (card: DeckCard): BuildCard => buildCardOf(addCardPayload(card));
 
 const inSlot = (card: DeckCard, slot: CommandSlot): BuildCard =>
   buildCardOf(commandCardPayload(card, slot));
+
+/**
+ * The cards the player's printing rule decides (I-57 3.1): new to the deck, with no printing named.
+ *
+ * @param main - the deck's rows now
+ * @param wanted - the cards of the build
+ * @returns their names, each once
+ */
+export function namesForTheRule(
+  main: readonly BuildCard[],
+  wanted: readonly BuildCard[]
+): readonly string[] {
+  const held = new Set(main.map(({ name }) => normalizeImportedName(name)));
+  const names = wanted
+    .filter(
+      ({ name, printingSource }) =>
+        printingSource !== "explicit" && !held.has(normalizeImportedName(name))
+    )
+    .map(({ name }) => name);
+  return [...new Set(names)];
+}
+
+/** @param ruled - the printing of each card the rule decided, by name */
+export const inRuledPrintings = (
+  wanted: readonly BuildCard[],
+  ruled: ReadonlyMap<string, PrintingColumns>
+): readonly BuildCard[] =>
+  wanted.map((card) =>
+    card.printingSource === "explicit"
+      ? card
+      : { ...card, ...ruled.get(card.name) }
+  );

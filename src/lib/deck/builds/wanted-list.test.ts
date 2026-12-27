@@ -5,7 +5,7 @@ import { decklistLines, indexPrintings } from "@/lib/deck/import-printings";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { buildCardOf, buildListOf } from "./build-rows";
-import { wantedCards } from "./wanted-list";
+import { inRuledPrintings, namesForTheRule, wantedCards } from "./wanted-list";
 
 const row = (...args: Parameters<typeof newDeckCard>) =>
   buildCardOf(newDeckCard(...args));
@@ -189,5 +189,42 @@ describe("wantedCards", () => {
         `1 ${TYMNA} sideboard scryfall-tymna-the-weaver`,
       ]);
     });
+  });
+});
+
+describe("the player's printing rule", () => {
+  const legacy = row("Mystic Remora");
+  const named = row("Mystic Remora", {
+    zone: "sideboard",
+    scryfallId: "named",
+    printingSource: "explicit",
+  });
+  const columns = {
+    scryfallId: "ruled",
+    imageUri: "ruled.webp",
+    artCropUri: "ruled-art.webp",
+    price: 2,
+    printingSource: "rule",
+  } as const;
+
+  it("is asked for the cards new to the deck that nobody named a printing for, once each", () => {
+    expect(
+      namesForTheRule(MAIN, [
+        ...MAIN,
+        row("Forest", { zone: "sideboard" }),
+        legacy,
+        { ...legacy, zone: "maybeboard" },
+        { ...named, name: "Opt in Another Life" },
+      ])
+    ).toEqual(["Mystic Remora"]);
+  });
+
+  it("changes the printing of those cards alone", () => {
+    const cards = inRuledPrintings(
+      [MAIN[1], legacy, named],
+      new Map([["Mystic Remora", columns]])
+    );
+
+    expect(cards).toEqual([MAIN[1], { ...legacy, ...columns }, named]);
   });
 });

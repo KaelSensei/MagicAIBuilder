@@ -222,7 +222,7 @@ function stateOf(entry: BuildLine | undefined): LineState | null {
  * @param right - another line state
  * @returns whether both hold the same copies and printing, or both no line
  */
-function sameLineState(
+export function sameLineState(
   left: LineState | null,
   right: LineState | null
 ): boolean {

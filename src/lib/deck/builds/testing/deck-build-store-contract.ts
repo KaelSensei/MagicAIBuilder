@@ -14,6 +14,7 @@ import {
   type BuildCard,
 } from "@/lib/deck/builds/build-rows";
 import type {
+  BuildCardsEdit,
   DeckBuildStore,
   NewBuild,
   PlayerBuild,
@@ -63,6 +64,21 @@ const CHANGES = changesBetween(
   cardsOf(MAIN),
   cardsOf([MAIN[0], { ...MAIN[1], quantity: 4 }, REMORA])
 );
+
+/** One card in, in a printing of its own. */
+const [ADDED] = changesBetween([], cardsOf([REMORA]));
+
+/** An edit that keeps every change but the first. */
+const dropFirstChange = (): BuildCardsEdit => ({
+  mainFingerprint: mainFingerprint(MAIN),
+  edit: ({ changes }) => ({
+    kind: "edited",
+    changes: changes.slice(1).map(({ change, card }, position) => ({
+      change: change.target === "line" ? { ...change, position } : change,
+      card,
+    })),
+  }),
+});
 
 /**
  * Registers the contract cases.
@@ -207,6 +223,7 @@ export function describeDeckBuildStoreContract(
               mainFingerprint: mainFingerprint(MAIN),
             }),
             edited: await store.edit(build, { name: "Mine now" }),
+            cards: await store.editCards(build, dropFirstChange()),
             removed: await store.remove(build),
           },
           whose
@@ -217,6 +234,7 @@ export function describeDeckBuildStoreContract(
           found: null,
           created: { kind: "not-found" },
           edited: "not-found",
+          cards: { kind: "not-found" },
           removed: "not-found",
         });
       }
@@ -265,6 +283,87 @@ export function describeDeckBuildStoreContract(
         "edited"
       );
       expect(await names()).toEqual(["Table B2", "Budget"]);
+    });
+  });
+
+  describe("editCards", () => {
+    it("gives the rule the build as stored, and stores what it answers", async () => {
+      const build = await created("Table B2");
+      const other = await created("Budget");
+      let given: unknown;
+
+      const result = await harness.store.editCards(build, {
+        mainFingerprint: mainFingerprint(MAIN),
+        edit: (stored) => {
+          given = {
+            format: stored.format,
+            changes: stored.changes,
+            main: stored.main.map(({ name }) => name).toSorted(),
+          };
+          return { kind: "edited", changes: [ADDED] };
+        },
+      });
+
+      expect(given).toEqual({
+        format: "commander",
+        changes: CHANGES,
+        main: MAIN.map(({ name }) => name).toSorted(),
+      });
+      expect(result).toEqual({ kind: "edited", changes: [ADDED] });
+      const found = await harness.store.find(build);
+      expect(found?.changes).toEqual([ADDED]);
+      expect(found?.summary.changeCount).toBe(1);
+      expect((await harness.store.find(other))?.changes).toEqual(CHANGES);
+      const main = await harness.store.readMain(harness.deck);
+      expect(main && mainFingerprint(main.cards)).toBe(mainFingerprint(MAIN));
+    });
+
+    it("stores nothing when the rule refuses", async () => {
+      const build = await created("Table B2");
+      const refused = {
+        kind: "refused",
+        reason: "copy-limit",
+        subject: "Rhystic Study",
+      } as const;
+
+      expect(
+        await harness.store.editCards(build, {
+          mainFingerprint: mainFingerprint(MAIN),
+          edit: () => refused,
+        })
+      ).toEqual(refused);
+      expect((await harness.store.find(build))?.changes).toEqual(CHANGES);
+    });
+
+    it("refuses an edit made against another main build, without asking the rule", async () => {
+      const build = await created("Table B2");
+      await harness.setCards([...MAIN, REMORA]);
+      let asked = 0;
+
+      const result = await harness.store.editCards(build, {
+        mainFingerprint: mainFingerprint(MAIN),
+        edit: () => {
+          asked++;
+          return { kind: "edited", changes: [] };
+        },
+      });
+
+      expect(result).toEqual({ kind: "stale" });
+      expect(asked).toBe(0);
+      expect((await harness.store.find(build))?.changes).toEqual(CHANGES);
+    });
+
+    it("loses no edit when two arrive at once", async () => {
+      const build = await created("Table B2");
+
+      await Promise.all([
+        harness.store.editCards(build, dropFirstChange()),
+        harness.store.editCards(build, dropFirstChange()),
+      ]);
+
+      expect((await harness.store.find(build))?.changes).toHaveLength(
+        CHANGES.length - 2
+      );
     });
   });
 
