@@ -108,6 +108,7 @@ export function CollectionPageClient() {
       )}
       <PrintingSelectorModalSlot
         card={printingSwap.card}
+        isForDeck={false}
         onSelect={printingSwap.select}
         onClose={printingSwap.close}
       />

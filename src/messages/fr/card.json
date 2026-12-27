@@ -21,6 +21,17 @@
   "printingsAvailable": "{count, plural, one {# édition disponible} other {# éditions disponibles}}",
   "ownedPrintingsOnly": "Éditions possédées uniquement",
   "noOwnedPrintings": "Aucune édition possédée pour cette carte.",
+  "printing": {
+    "named": "{set}, n° {number}",
+    "code": "{code} n° {number}",
+    "noPrice": "Prix inconnu",
+    "foilPrice": "Foil : {price}",
+    "etchedPrice": "Foil gravée : {price}",
+    "rulePick": "Choix de votre règle",
+    "rulePicks": "Votre règle d’édition choisit {printing}.",
+    "rulePicksFallback": "Votre règle d’édition écarte toutes les éditions de cette carte. La meilleure qui reste est {printing}.",
+    "showRulePick": "La voir"
+  },
   "scryfallPrices": {
     "label": "Prix Scryfall",
     "missing": "Aucun prix en {currency} chez Scryfall"

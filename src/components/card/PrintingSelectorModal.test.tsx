@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
-import { renderWithIntl, type TestLocale } from "@/test/render-with-intl";
+import { renderWithProviders, type TestLocale } from "@/test/render";
 import { PrintingSelectorModal } from "./PrintingSelectorModal";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -29,6 +29,8 @@ function makeCard(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
     oracle_text: "Lightning Bolt deals 3 damage to any target.",
     color_identity: ["R"],
     lang: "en",
+    set: "m10",
+    set_name: "Magic 2010",
     ...overrides,
   });
 }
@@ -46,7 +48,7 @@ function renderModal(
   onSelect = () => {},
   locale: TestLocale = "en"
 ) {
-  return renderWithIntl(
+  return renderWithProviders(
     <PrintingSelectorModal
       card={card}
       onSelect={onSelect}
@@ -104,7 +106,8 @@ describe("PrintingSelectorModal", () => {
   it("labels a French printing price as USD without converting it", () => {
     renderModal(makeCard({ prices: { usd: "12.50" } }), () => {}, "fr");
 
-    expect(screen.getByText(/12,50\s+USD/u)).toBeDefined();
+    const prices = within(screen.getByRole("region", { name: "Prix Scryfall" }));
+    expect(prices.getByText(/12,50\s+USD/u)).toBeDefined();
   });
 
   describe("Scryfall's two prices (I-96)", () => {
@@ -278,7 +281,7 @@ describe("PrintingSelectorModal on a phone", () => {
 
 describe("PrintingSelectorModal as a dialog", () => {
   it("is a dialog named by the card it shows", () => {
-    renderWithIntl(
+    renderWithProviders(
       <PrintingSelectorModal
         card={makeCard()}
         onSelect={() => {}}
@@ -296,7 +299,7 @@ describe("PrintingSelectorModal as a dialog", () => {
     ["fr", "Fermer"],
   ] as const)("names its close button in %s", (locale, name) => {
     const onClose = vi.fn();
-    renderWithIntl(
+    renderWithProviders(
       <PrintingSelectorModal
         card={makeCard()}
         onSelect={() => {}}

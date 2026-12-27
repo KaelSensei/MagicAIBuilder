@@ -56,6 +56,7 @@ import { useUIStore } from "@/lib/ui/store";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -1639,6 +1640,7 @@ describe("characterization: builder page shell", () => {
           },
         ]);
         server.use(
+          noPrintingRule,
           http.get("/api/cache/search", async ({ request }) => {
             await record(request);
             const query = new URL(request.url).searchParams.get("query") ?? "";
