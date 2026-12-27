@@ -88,7 +88,7 @@ test("a card added by its name takes the printing of the player's rule", async (
       .poll(() => savedPrintings(page, deckId))
       .toEqual([{ scryfallId: TENTH_EDITION, printingSource: "rule" }]);
     // The Tenth Edition's price; the printing the search found has none.
-    await expect(page.getByText("$0.22").first()).toBeVisible();
+    await expect(page.getByText(/USD\s0\.22/).first()).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("printing-rule-add.png"),
       animations: "disabled",
