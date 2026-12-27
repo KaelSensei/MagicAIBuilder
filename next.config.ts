@@ -71,7 +71,10 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(withNextIntl(withAnalyzer(nextConfig)), {
-  org: "kaelsensei",
+  // Where the source maps go: the project that receives the site's errors,
+  // https://france-oh.sentry.io (read 2026-12-27). A `SENTRY_AUTH_TOKEN` made
+  // for an organization carries its own, which sentry-cli uses instead.
+  org: "france-oh",
   project: "magic-ai-builder",
   silent: !process.env.CI,
   widenClientFileUpload: true,
