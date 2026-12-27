@@ -25,7 +25,7 @@ import {
 import type { CardAdditionResult } from "@/lib/deck/card-addition";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { DeckStore } from "@/lib/deck/store";
-import type { Deck, DeckZone } from "@/lib/deck/types";
+import type { Deck, DeckZone, PrintingColumns } from "@/lib/deck/types";
 import type { UrlImportCard } from "@/lib/import/url-import";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -56,11 +56,16 @@ interface PlannedCommandZoneCard {
 /** A decklist line whose card Scryfall found. */
 interface PlannedLine {
   readonly card: ScryfallCard;
-  /** `source` when the card is in the printing the line names; `owned-first` when omitted. */
+  /** `source` when the card is in the printing the line names; the player's rule decides when omitted. */
   readonly printing?: "source";
   readonly quantity: number;
   readonly zone: DeckZone;
 }
+
+/** Asks for the printings of a list of names; never throws. */
+export type PrintingsByRule = (
+  names: readonly string[]
+) => Promise<ReadonlyMap<string, PrintingColumns>>;
 
 /** What an import adds, in order: the command zone first, then each decklist line. */
 export interface DeckImportPlan {
@@ -123,6 +128,8 @@ export type DeckImportActions = Pick<
   "addCard" | "setCommander" | "setPartner" | "setCompanion"
 > & {
   readonly openDeck: () => Pick<Deck, CommandZoneSlot> | undefined;
+  /** The printings the player's saved rule gives, asked for the whole list at once (I-57 3.6). */
+  readonly printingsByRule: PrintingsByRule;
 };
 
 /** What adding one card did. */
@@ -269,6 +276,12 @@ export async function importIntoDeck(
   plan: DeckImportPlan,
   actions: DeckImportActions
 ): Promise<DeckImportOutcome> {
+  // Before the first write: a wait between two would look like the end of the import.
+  const unnamed = plan.lines.filter(({ printing }) => !printing);
+  const ruled =
+    unnamed.length > 0
+      ? await actions.printingsByRule(unnamed.map(({ card }) => card.name))
+      : null;
   const imported: ImportedCard[] = [];
   await forEachSequential(plan.commandZone, async (planned) => {
     imported.push({
@@ -278,10 +291,12 @@ export async function importIntoDeck(
     });
   });
   await forEachSequential(plan.lines, async ({ card, ...addition }) => {
+    const printing =
+      addition.printing ?? ruled?.get(card.name) ?? "owned-first";
     imported.push({
       name: card.name,
       quantity: addition.quantity,
-      outcome: await actions.addCard(card, addition),
+      outcome: await actions.addCard(card, { ...addition, printing }),
     });
   });
   return tally(imported);

@@ -24,6 +24,7 @@ import { SCRYFALL_API } from "@/lib/scryfall/constants";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { sampleCards } from "@/test/sample-cards";
 
@@ -53,6 +54,7 @@ const NEW_DECK_ID = "deck-imported";
 let creations: unknown[] = [];
 
 const server = setupMsw(
+  noPrintingRule,
   http.get("*/api/decks/rules-changes", () =>
     HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
   ),

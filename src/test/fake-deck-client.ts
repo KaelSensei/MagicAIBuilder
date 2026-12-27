@@ -45,6 +45,7 @@ import {
   type InMemoryDeckApi,
 } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 
 export { DeckApiRefusal, emptyApiDeck } from "@/test/in-memory-deck-api";
 export type {
@@ -284,6 +285,8 @@ type CardParams = { deckId: string; cardId: string };
  */
 export function deckApiHandlers(client: DeckApiOperations): HttpHandler[] {
   return [
+    // A test of the rule puts its own handler first.
+    noPrintingRule,
     http.get(DECKS, ({ request }) => {
       const query = new URL(request.url).searchParams;
       const page = Number(query.get("page") ?? 0);

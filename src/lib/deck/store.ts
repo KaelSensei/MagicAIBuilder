@@ -9,8 +9,10 @@ import type {
   DeckZone,
   CardCategory,
   PrintingChoice,
+  PrintingColumns,
   PrintingNamedBy,
 } from "./types";
+import { isPrintingNamed } from "./types";
 import type { DeckFormat } from "./formats";
 import { loadSortPreference, saveSortPreference } from "./sort";
 import type { SortField, SortDirection, GroupBy, SortPreference } from "./sort";
@@ -89,7 +91,7 @@ import {
   isDeckStub,
   makeDeckCard,
 } from "./store-factories";
-import { printingColumns } from "./store-card-faces";
+import { inPrinting, printingColumns } from "./store-card-faces";
 import { cardsFromZoneSource, deckFromZoneCards } from "./zone-source";
 import { isGameChangerInFormat } from "./game-changer-mark";
 import { withListedStatus, type OpenDeckLists } from "./listed-status";
@@ -332,18 +334,35 @@ async function getOwnedPrinting(
 
 /**
  * The row `addCard` adds, flagged from the open deck's lists: in the printing
- * the player or their decklist names, or in an owned one first.
+ * the player, their decklist or their rule gives, or in an owned one first.
  */
 async function rowToAdd(
   lists: OpenDeckLists,
   card: ScryfallCard,
   choice: PrintingChoice
 ): Promise<DeckCard> {
-  const { other, printingSource } =
-    choice === "owned-first"
-      ? await getOwnedPrinting(card)
-      : { other: null, printingSource: choice };
+  if (typeof choice === "object")
+    return inPrinting(withListedStatus(makeDeckCard(card), lists), choice);
+  const { other, printingSource } = isPrintingNamed(choice)
+    ? { other: null, printingSource: choice }
+    : await getOwnedPrinting(card);
   return { ...withListedStatus(makeDeckCard(other ?? card), lists), printingSource };
+}
+
+/** The row `addDeckCard` adds: in the printing the player's rule gives, else in an owned one first. */
+async function builtRow(
+  lists: OpenDeckLists,
+  card: DeckCard,
+  ruled: PrintingColumns | undefined
+): Promise<DeckCard> {
+  if (ruled) return inPrinting(withListedStatus(card, lists), ruled);
+  const { other, printingSource } = card.scryfallId
+    ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
+    : NOT_OWNED;
+  return {
+    ...withListedStatus(other ? makeDeckCard(other) : card, lists),
+    printingSource,
+  };
 }
 
 /**
@@ -360,7 +379,7 @@ function rowTakingCopy(
     (row) =>
       row.name === card.name &&
       row.zone === zone &&
-      (printing === "owned-first" || (row.scryfallId ?? row.id) === card.id)
+      (!isPrintingNamed(printing) || (row.scryfallId ?? row.id) === card.id)
   );
 }
 
@@ -536,12 +555,14 @@ function sendRemovedRow(
 interface RowChange {
   readonly cardId: string;
   readonly columns: Readonly<Record<string, unknown>>;
+  /** `held` for a change the player did not press for; see {@link DeckEdit.whilePaused}. */
+  readonly whilePaused?: "held";
 }
 
 /** Saves some columns of a row the deck holds. */
 function sendChangedRow(
   deckId: string,
-  { cardId, columns }: RowChange,
+  { cardId, columns, whilePaused }: RowChange,
   write: WriteDeck<deckApi.VersionedAnswer> = (target) =>
     patchCardRow(target, cardId, columns)
 ): Promise<deckApi.VersionedAnswer> {
@@ -553,7 +574,7 @@ function sendChangedRow(
       deckId,
       subject: { card: row?.name ?? "" },
       // A note is typed: it waits with the others instead of being typed again.
-      whilePaused: "notes" in columns ? "held" : "refused",
+      whilePaused: whilePaused ?? ("notes" in columns ? "held" : "refused"),
       savedIn: changedRowIn(cardId, columns),
     },
     write
@@ -885,7 +906,7 @@ export interface CardAddition {
   /** The zone the card goes to; the main deck when omitted. */
   readonly zone?: DeckZone;
   /**
-   * Who names this printing; `owned-first` when nobody does. The printing selector passes
+   * Who names this printing; `player-rule` when nobody does. The printing selector passes
    * `explicit`, an import `source` for a printing its decklist names: that printing is never
    * replaced (I-57 defect 1), and has a row of its own beside the card's other printings.
    */
@@ -912,6 +933,11 @@ export interface DeckCardAddOptions {
    * card. A write refused as stale still reloads the deck and says so.
    */
   readonly quiet?: boolean;
+  /**
+   * The printing the player's rule gives the card, when the caller asked for its whole list. An
+   * owned printing first when omitted, as before the rule.
+   */
+  readonly printing?: PrintingColumns;
 }
 
 /** How {@link DeckStore.moveCardToZone} moves a card when it is part of a larger change. */
@@ -1656,6 +1682,96 @@ async function saveDeckTags(
   } finally {
     if (latestTagSaves.get(deckId) === request) latestTagSaves.delete(deckId);
     settleWrite();
+  }
+}
+
+/** A row the deck holds, and the printing it changes to. */
+interface PrintingSwap {
+  readonly deckId: string;
+  readonly previousCard: DeckCard;
+  readonly columns: PrintingColumns;
+  /** Told when the save fails; absent for a change the player did not press for. */
+  readonly failureToast?: ToastMessage;
+}
+
+/**
+ * Shows a row in another printing and saves it: the printing, its images and its price change
+ * together (I-57 defect 2). A refused save gives the row its previous printing back, unless it has
+ * changed to yet another one since.
+ */
+async function changePrinting(
+  { set }: StoreAccess,
+  { deckId, previousCard, columns, failureToast }: PrintingSwap
+): Promise<void> {
+  const { id: cardId } = previousCard;
+  const updateRow = (update: (card: DeckCard) => DeckCard) =>
+    set((state) => {
+      const deck = state.decks[deckId];
+      if (!deck) return state;
+      const rows = (cards: DeckCard[]) =>
+        cards.map((card) => (card.id === cardId ? update(card) : card));
+      return { decks: { ...state.decks, [deckId]: updateDeckCards(deck, rows) } };
+    });
+  updateRow((card) => inPrinting(card, columns));
+  const settleWrite = beginWrite(set);
+  try {
+    await sendChangedRow(deckId, {
+      cardId,
+      columns: { ...columns },
+      whilePaused: failureToast ? undefined : "held",
+    });
+  } catch (err) {
+    logger.error("Unexpected error", "swapCardPrinting", err);
+    const { scryfallId, imageUri, artCropUri, price, printingSource, cardFaces } =
+      previousCard;
+    updateRow((card) =>
+      card.scryfallId === columns.scryfallId && card.imageUri === columns.imageUri
+        ? { ...card, scryfallId, imageUri, artCropUri, price, printingSource, cardFaces }
+        : card
+    );
+    await settleFailedWrite(deckId, err, failureToast);
+  } finally {
+    settleWrite();
+  }
+}
+
+/**
+ * Gives a card just added the printing of the player's saved rule (I-57 slice 5), once its row is
+ * saved in the printing it has: the add never waits, and nothing is lost when the page closes or the
+ * server does not answer. The add's own undo entry names the row, so one undo takes it all back.
+ *
+ * Left alone: a row removed since, or changed to another printing, as the player's own pick is; and
+ * a printing the zone already holds in a row of its own.
+ */
+async function followPrintingRule(
+  store: StoreAccess,
+  deckId: string,
+  added: DeckCard
+): Promise<void> {
+  if (isGuestDeckId(deckId)) return;
+  try {
+    const { printingByRule } = await import("@/lib/printing/ask-printing-rule");
+    const columns = await printingByRule(deckId, added.name);
+    const deck = store.get().decks[deckId];
+    if (!columns || !deck) return;
+    const rows = uniqueDeckCards(deck);
+    const previousCard = rows.find(
+      ({ id, scryfallId, printingSource = "legacy" }) =>
+        id === added.id &&
+        scryfallId === added.scryfallId &&
+        printingSource === (added.printingSource ?? "legacy")
+    );
+    const isHeldBeside = rows.some(
+      ({ id, zone, scryfallId }) =>
+        id !== added.id &&
+        zone === previousCard?.zone &&
+        scryfallId === columns.scryfallId
+    );
+    if (previousCard && !isHeldBeside)
+      await changePrinting(store, { deckId, previousCard, columns });
+  } catch (err) {
+    // Its code did not load: the card keeps the printing it has.
+    logger.warn("The printing rule was not followed", "followPrintingRule", err);
   }
 }
 
@@ -2506,6 +2622,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     try {
       const { bulkEditRequest } = await import("./bulk-edit-request");
       const request = await bulkEditRequest(edit, {
+        deckId: activeDeckId,
         rowToAdd: (card, choice) => rowToAdd(lists, card, choice),
         toRow: flagged,
       });
@@ -2940,7 +3057,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
 
   addCard: async (
     card: ScryfallCard,
-    { quantity, zone = "main", printing = "owned-first" }: CardAddition = {}
+    { quantity, zone = "main", printing = "player-rule" }: CardAddition = {}
   ): Promise<CardAdditionResult> => {
     const lists = get();
     const { activeDeckId, decks } = lists;
@@ -3023,6 +3140,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             },
           ],
         }));
+        if (printing === "player-rule")
+          void followPrintingRule({ set, get }, activeDeckId, { ...deckCard, id: saved.id });
       } catch (err) {
         logger.error("Unexpected error", "addCard", err);
         if (get().decks[activeDeckId]) {
@@ -3077,12 +3196,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     // wizard starts its next card as the last one settles.
     const settleWrite = beginWrite(set);
     try {
-      const { other, printingSource } = card.scryfallId
-        ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
-        : NOT_OWNED;
       const enriched = {
-        ...withListedStatus(other ? makeDeckCard(other) : card, lists),
-        printingSource,
+        ...(await builtRow(lists, card, options?.printing)),
         category: card.category,
         quantity: copiesWithinLimit(card.quantity, room),
         zone: card.zone,
@@ -3237,53 +3352,15 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       (card) => card.id === cardId
     );
     if (!previousCard) return;
-    // The printing, its images and its price change together (I-57 defect 2).
-    const swapped = printingColumns(printing, "explicit");
-    set((state) => ({
-      decks: {
-        ...state.decks,
-        [activeDeckId]: updateDeckCards(state.decks[activeDeckId], (cards) =>
-          cards.map((c) => (c.id === cardId ? { ...c, ...swapped } : c))
-        ),
-      },
-    }));
-    const settleWrite = beginWrite(set);
-    try {
-      await sendChangedRow(activeDeckId, {
-        cardId,
-        columns: { ...swapped },
-      });
-    } catch (err) {
-      logger.error("Unexpected error", "swapCardPrinting", err);
-      set((state) => {
-        const deck = state.decks[activeDeckId];
-        if (!deck) return state;
-        return {
-          decks: {
-            ...state.decks,
-            [activeDeckId]: updateDeckCards(deck, (cards) =>
-              cards.map((card) =>
-                card.id === cardId &&
-                card.scryfallId === swapped.scryfallId &&
-                card.imageUri === swapped.imageUri
-                  ? {
-                      ...card,
-                      scryfallId: previousCard.scryfallId,
-                      imageUri: previousCard.imageUri,
-                      artCropUri: previousCard.artCropUri,
-                      price: previousCard.price,
-                      printingSource: previousCard.printingSource,
-                    }
-                  : card
-              )
-            ),
-          },
-        };
-      });
-      await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.cardPrinting);
-    } finally {
-      settleWrite();
-    }
+    await changePrinting(
+      { set, get },
+      {
+        deckId: activeDeckId,
+        previousCard,
+        columns: printingColumns(printing, "explicit"),
+        failureToast: DECK_FAILURE_TOASTS.cardPrinting,
+      }
+    );
   },
 
   updateCardNotes: async (cardId: string, notes: string | null) => {
@@ -3618,6 +3695,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           },
         },
       }));
+      void followPrintingRule({ set, get }, activeDeckId, { ...deckCard, id: saved.id });
     } catch (err) {
       logger.error("Unexpected error", "addToMaybeboard", err);
       set((state) => {

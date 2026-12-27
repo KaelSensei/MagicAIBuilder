@@ -54,16 +54,41 @@ export type { BracketLevel };
 export type PrintingNamedBy = Extract<PrintingSource, "explicit" | "source">;
 
 /**
- * How a card added to a deck gets its printing (I-57 requirement 2.1): its first two precedence
- * rules, or neither. The two that name a printing are recorded on the row as they are.
+ * How a card added to a deck gets its printing (I-57 requirement 2.1). A printing somebody names is
+ * recorded on the row as it is.
  *
  * - `explicit`: the player chose this printing in this action, in the printing selector or in the
  *   deck's own text. It is added as chosen, whatever the collection holds.
  * - `source`: the decklist they import names it (I-62 slice 1). It is added as named, too.
  * - `owned-first`: the card was named, searched, dragged or imported by its name alone, so its
  *   printing is incidental. An owned printing of the same name replaces it when the collection holds one.
+ * - `player-rule`: the same, then the printing the player's saved rule gives, as soon as the server
+ *   answers. Without a saved rule it is `owned-first`.
+ * - {@link PrintingColumns}: the printing the rule already gave, for a list asked at once before it
+ *   is added.
  */
-export type PrintingChoice = PrintingNamedBy | "owned-first";
+export type PrintingChoice =
+  PrintingNamedBy | "owned-first" | "player-rule" | PrintingColumns;
+
+/** Whether somebody named the printing: it then has a row of its own beside the card's others. */
+export function isPrintingNamed(
+  choice: PrintingChoice
+): choice is PrintingNamedBy {
+  return choice === "explicit" || choice === "source";
+}
+
+/**
+ * The columns of a deck row that its printing decides: which printing, its
+ * grid and art images, its USD price, and why the row holds it. A printing
+ * swap writes them all in one write, so no total read from the row keeps the
+ * previous printing's price (I-57 requirement 6.1), nor the row its reason.
+ */
+export type PrintingColumns = Readonly<
+  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & {
+    scryfallId: string;
+    printingSource: PrintingSource;
+  }
+>;
 
 /**
  * One face of a two-faced card (CR 712.1). The card catalog owns the shape, next to its one
