@@ -22,6 +22,12 @@ import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 import { ApiKeysPageClient } from "./ApiKeysPageClient";
 
+const { signIn } = vi.hoisted(() => ({ signIn: vi.fn() }));
+vi.mock(import("next-auth/react"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  signIn,
+}));
+
 const ENDPOINT = "/api/user/api-keys";
 
 /** Obviously fake; never a plausible credential. */
@@ -427,5 +433,126 @@ describe("ApiKeysPageClient — revoking a key", () => {
     );
     expect(screen.getByRole("listitem")).toHaveTextContent("CLI on my laptop");
     expect(screen.queryByText("Revoked")).not.toBeInTheDocument();
+  });
+});
+
+describe("a proof that the owner is there", () => {
+  /** The server's answer while the last proof is too old. */
+  const refuseWith = (reason: string) =>
+    http.post(ENDPOINT, () =>
+      HttpResponse.json({ error: "Confirm", reason }, { status: 403 })
+    );
+  const dialog = () =>
+    screen.findByRole("dialog", { name: "Confirm that it is you" });
+
+  async function submitKey() {
+    await userEvent.type(
+      screen.getByLabelText("What is this key for?"),
+      "CLI"
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Create key" }));
+  }
+
+  it("asks for the password, then makes the key without another press", async () => {
+    let proven = false;
+    server.use(
+      http.post(ENDPOINT, () =>
+        proven
+          ? undefined
+          : HttpResponse.json({ reason: "password-required" }, { status: 403 })
+      ),
+      http.post("/api/user/reauth", async ({ request }) => {
+        const { password } = z
+          .object({ password: z.string() })
+          .parse(await request.json());
+        proven = password === "secret";
+        return proven
+          ? HttpResponse.json({ success: true })
+          : HttpResponse.json({ reason: "wrong-password" }, { status: 403 });
+      })
+    );
+    await openPage();
+    await submitKey();
+
+    const question = await dialog();
+    expect(posted).toEqual([]);
+    const field = within(question).getByLabelText("Current password");
+    await userEvent.type(field, "wrong{Enter}");
+    expect(await within(question).findByRole("alert")).toHaveTextContent(
+      "This is not your current password."
+    );
+    expect(field).toHaveAccessibleDescription(
+      /This is not your current password/
+    );
+
+    await userEvent.clear(field);
+    await userEvent.type(field, "secret{Enter}");
+    await screen.findByRole("heading", { name: REVEAL_HEADING });
+    expect(posted).toHaveLength(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("sends a player without a password to Google and back to this page", async () => {
+    server.use(refuseWith("sign-in-again"));
+    renderWithProviders(<ApiKeysPageClient />, {
+      session: { user: { id: "ada", email: "ada@test.com" }, expires: "" },
+    });
+    await submitKey();
+
+    const question = await dialog();
+    expect(question).toHaveTextContent("Sign in again with ada@test.com.");
+    signIn.mockRejectedValueOnce(new Error("offline"));
+    const go = within(question).getByRole("button", {
+      name: "Continue with Google",
+    });
+    await userEvent.click(go);
+    expect(await within(question).findByRole("alert")).toHaveTextContent(
+      "Google sign-in could not start."
+    );
+
+    await userEvent.click(go);
+    await waitFor(() => expect(signIn).toHaveBeenCalledTimes(2));
+    expect(signIn).toHaveBeenLastCalledWith("google", {
+      callbackUrl: window.location.pathname,
+    });
+  });
+
+  it("keeps the form as it was when the player gives up", async () => {
+    server.use(refuseWith("password-required"));
+    await openPage();
+    await submitKey();
+
+    await userEvent.click(
+      within(await dialog()).getByRole("button", { name: "Cancel" })
+    );
+
+    expect(screen.getByLabelText("What is this key for?")).toHaveValue("CLI");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(posted).toEqual([]);
+  });
+
+  it.each([
+    [429, {}, { "Retry-After": "61" }, "Try again in 2 minutes."],
+    [429, {}, {}, "Try again later."],
+    [409, { reason: "not-recorded" }, {}, "Sign out, sign in again"],
+    [401, {}, {}, "You are no longer signed in."],
+    [500, {}, {}, "could not be checked"],
+  ])("says what to do after a %i", async (status, body, headers, text) => {
+    server.use(
+      refuseWith("password-required"),
+      http.post("/api/user/reauth", () =>
+        HttpResponse.json(body, { status, headers })
+      )
+    );
+    await openPage();
+    await submitKey();
+
+    const question = await dialog();
+    await userEvent.type(
+      within(question).getByLabelText("Current password"),
+      "secret{Enter}"
+    );
+
+    expect(await within(question).findByRole("alert")).toHaveTextContent(text);
   });
 });

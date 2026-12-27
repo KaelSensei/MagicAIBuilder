@@ -66,6 +66,7 @@ export const SESSION_STORE_CONTRACT_CASES: readonly SessionStoreCase[] = [
           lastSeenAt: OPENED,
           absoluteExpiresAt: ENDS,
           revokedAt: null,
+          reauthenticatedAt: OPENED,
         },
       });
     },
@@ -91,12 +92,32 @@ export const SESSION_STORE_CONTRACT_CASES: readonly SessionStoreCase[] = [
 
       await store.revoke(stranger, "signed-out", LATER);
       await store.touch(stranger, LATER);
+      expect(await store.prove(stranger, LATER)).toBe(false);
 
       expect((await store.find(stranger))?.record).toBeNull();
       expect((await store.find(session))?.record).toMatchObject({
         revokedAt: null,
         lastSeenAt: OPENED,
+        reauthenticatedAt: OPENED,
       });
+    },
+  },
+  {
+    name: "notes that the owner proved to be there, on a session that stands",
+    run: async ({ store, seedAccount }) => {
+      const session = aSession(await seedAccount());
+      await store.open(session);
+
+      expect(await store.prove(session, LATER)).toBe(true);
+      expect((await store.find(session))?.record).toMatchObject({
+        reauthenticatedAt: LATER,
+      });
+
+      await store.revoke(session, "signed-out", LATER);
+      expect(await store.prove(session, LATEST)).toBe(false);
+      expect(await store.prove({ ...session, sid: "unknown" }, LATEST)).toBe(
+        false
+      );
     },
   },
   {
@@ -112,6 +133,7 @@ export const SESSION_STORE_CONTRACT_CASES: readonly SessionStoreCase[] = [
         lastSeenAt: OPENED,
         absoluteExpiresAt: ENDS,
         revokedAt: LATER,
+        reauthenticatedAt: OPENED,
       });
     },
   },

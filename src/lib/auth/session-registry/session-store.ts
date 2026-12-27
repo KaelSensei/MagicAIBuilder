@@ -51,6 +51,11 @@ export interface NewSession extends SessionKey, SignInPlace {
   readonly reauthenticatedAt: Date | null;
 }
 
+/** The row of a session, as a check reads it. */
+export interface CheckedSession extends SessionRecord {
+  readonly reauthenticatedAt: Date | null;
+}
+
 /** What one read says about a session. */
 export interface FoundSession {
   readonly account: SessionAccount;
@@ -58,7 +63,7 @@ export interface FoundSession {
    * The row; null when the account has no such session. `"no-registry"` when
    * the table does not exist yet: the site runs before its migration.
    */
-  readonly record: SessionRecord | null | "no-registry";
+  readonly record: CheckedSession | null | "no-registry";
 }
 
 /** Where sessions are kept. Every call rejects when the store fails. */
@@ -73,6 +78,13 @@ export interface SessionStore {
   readonly open: (session: NewSession) => Promise<void>;
   /** Notes that the session was used at `now`, unless it says so already. */
   readonly touch: (key: SessionKey, now: Date) => Promise<void>;
+  /**
+   * Notes that the account's owner proved to be there at `now`.
+   *
+   * @returns false when nothing could be noted: the session has no row, or was
+   *   ended, or the table does not exist yet
+   */
+  readonly prove: (key: SessionKey, now: Date) => Promise<boolean>;
   /** Ends the session for good. One already ended keeps its date and reason. */
   readonly revoke: (
     key: SessionKey,

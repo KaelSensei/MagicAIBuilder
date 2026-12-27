@@ -32,12 +32,12 @@ export default async function AccountSettingsPage() {
   if (!session) {
     return redirect({ href: "/auth/signin", locale: await getLocale() });
   }
-  const { user, signedInAt } = session;
+  const { user, provenAt } = session;
   const [t, proof, account] = await Promise.all([
     getTranslations("settings.account"),
     ownershipProofOf(
       { store: accountStore, now: Date.now },
-      { userId: user.id, signedInAt }
+      { userId: user.id, provenAt }
     ),
     readOwnUsername(user.id),
   ]);

@@ -222,5 +222,30 @@
       "tooMany": "That was a lot of previews. Wait a minute, then try again. You can still save your rule.",
       "retry": "Try again"
     }
+  },
+  "reauth": {
+    "title": "Confirm that it is you",
+    "password": {
+      "body": "Enter your password to go on. You will not be asked again for 10 minutes.",
+      "label": "Current password",
+      "confirm": "Confirm",
+      "confirming": "Checking…"
+    },
+    "google": {
+      "body": "You sign in with Google, so there is no password to ask for. Sign in again with {email}. You then come back to this page and have 10 minutes to start again.",
+      "sameAddress": "the address of this account",
+      "confirm": "Continue with Google",
+      "leaving": "Opening Google…",
+      "failed": "Google sign-in could not start. Try again."
+    },
+    "failure": {
+      "wrongPassword": "This is not your current password.",
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "tooManyAttemptsLater": "Too many attempts. Try again later.",
+      "signInAgain": "This account has no password. Sign out, then sign in with Google again and come back here within 10 minutes.",
+      "notRecorded": "Your password is right, but we could not remember it for this session. Sign out, sign in again and come back here within 10 minutes.",
+      "signedOut": "You are no longer signed in. Sign in again, then start again.",
+      "failed": "Your password could not be checked. Try again in a moment."
+    }
   }
 }

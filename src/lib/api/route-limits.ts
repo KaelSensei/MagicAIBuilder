@@ -88,7 +88,8 @@ function openWrite(why: string): OpenWrite {
 /**
  * Every API route, and what each of its verbs declares.
  *
- * Sign-in and the deletion of an account also slow down per e-mail
+ * Sign-in, the deletion of an account and a password given again also slow
+ * down per e-mail
  * (`PASSWORD_SLOWDOWN`, enforced by `lib/auth/password-attempt.ts`).
  */
 export const ROUTE_LIMITS: RouteLimits = {
@@ -244,6 +245,7 @@ export const ROUTE_LIMITS: RouteLimits = {
     PATCH: limited("profile-change"),
     DELETE: limited("sign-in-client"),
   },
+  "user/reauth": { POST: limited("sign-in-client") },
   "user/stats": { GET: limited("player-stats") },
   "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
   "users/[username]": { GET: OPEN_READ },

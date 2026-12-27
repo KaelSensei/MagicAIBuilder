@@ -44,6 +44,20 @@ The numbers are in `session-lifetime.ts` (I-61 requirement 1.3; OWASP ASVS 5.0, 
 - **When the database does not answer**, the session is neither accepted nor ended: the API answers 500 and the browser keeps its cookie. A sign-in goes on without its row, which the next page writes. A sign-out clears the cookie; if the row could not be ended, one log line says so ("The session registry failed", action `revoke`), and a copy of the cookie lasts until it runs out.
 - **The device cookie** `mab.device` is 128 random bits, `HttpOnly`, for 30 days after a sign-in, sent to `/api` only. It is not a proof of anything: it lets the password limits tell the owner's browser from a stranger's.
 
+## A proof before a sensitive action
+
+A session alone proves too little: a browser left open or a stolen cookie has one. Some actions ask for a proof that the account's owner is there (I-61 requirements 2.1 and 2.2). The check is one module, `src/lib/auth/reauthentication/`.
+
+| Action               | What it asks                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| Creating an API key  | A proof of the last 10 minutes in this session                                       |
+| Deleting the account | The password, each time; without a password, a Google sign-in of the last 10 minutes |
+
+- **What counts.** A sign-in, or the password given again to `POST /api/user/reauth`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
+- **An account without a password** signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.
+- **An account with a password** that signed in with Google a moment ago is proven too, but its deletion still asks for the password.
+- **When the session has no row to note the proof on**, the answer is 409 and the player is told to sign in again, which counts by itself.
+
 ## Rate limits
 
 Every limit is one line of `src/lib/rate-limit/limits.ts`: its number, its window and its tier. `src/lib/api/route-limits.ts` says which verb of which route spends which limit, and `route-limits.test.ts` compares that with the route files. A new route, or a write with neither a limit nor a stated reason, fails the test.

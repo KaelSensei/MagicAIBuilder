@@ -168,6 +168,7 @@ const ROUTE_POLICIES: Readonly<
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
   "user/printing-preference": { GET: "session", PUT: "session" },
   "user/profile": { GET: "session", PATCH: "session", DELETE: "session" },
+  "user/reauth": { POST: "session" },
   "user/stats": { GET: "session" },
   "user/username": { GET: "session", PATCH: "session" },
   "users/[username]": { GET: "optional-viewer" },

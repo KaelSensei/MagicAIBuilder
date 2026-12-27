@@ -41,6 +41,7 @@ export function sessionRegistryClient(
           lastSeenAt: null,
           absoluteExpiresAt: null,
           revokedAt: null,
+          reauthenticatedAt: null,
         };
         return [{ ...found.account, ...(found.record ?? none) }];
       }),
@@ -54,16 +55,21 @@ export function sessionRegistryClient(
         readonly where: SessionKey;
         readonly data:
           | { readonly lastSeenAt: Date }
+          | { readonly reauthenticatedAt: Date }
           | {
               readonly revokedAt: Date;
               readonly revokedReason: RevocationReason;
             };
       }) =>
-        answer(() =>
-          "revokedAt" in data
+        answer(async () => {
+          if ("reauthenticatedAt" in data) {
+            const noted = await store.prove(where, data.reauthenticatedAt);
+            return { count: noted ? 1 : 0 };
+          }
+          return "revokedAt" in data
             ? store.revoke(where, data.revokedReason, data.revokedAt)
-            : store.touch(where, data.lastSeenAt)
-        ),
+            : store.touch(where, data.lastSeenAt);
+        }),
       deleteMany: ({
         where,
       }: {

@@ -8,12 +8,7 @@
  * @module account-deletion/account-store
  */
 
-/** What the server knows to check that the caller is the account's owner. */
-export interface AccountCredentials {
-  readonly email: string;
-  /** Null for an account that signs in with Google only. */
-  readonly passwordHash: string | null;
-}
+import type { CredentialsStore } from "@/lib/auth/reauthentication/credentials-store";
 
 /** What outlives the rows of a deleted account for a while. */
 export interface ErasedAccount {
@@ -22,11 +17,7 @@ export interface ErasedAccount {
 }
 
 /** Where accounts are kept. */
-export interface AccountStore {
-  /** @returns the account's credentials, or null when no account has that id */
-  readonly credentialsOf: (
-    userId: string
-  ) => Promise<AccountCredentials | null>;
+export interface AccountStore extends CredentialsStore {
   /**
    * Deletes the account and everything it owns, in one transaction: all of the
    * following happens, or none of it.

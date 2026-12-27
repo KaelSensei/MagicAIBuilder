@@ -222,5 +222,30 @@
       "tooMany": "Cela fait beaucoup d’aperçus. Attendez une minute, puis réessayez. Vous pouvez quand même enregistrer votre règle.",
       "retry": "Réessayer"
     }
+  },
+  "reauth": {
+    "title": "Confirmez que c’est bien vous",
+    "password": {
+      "body": "Entrez votre mot de passe pour continuer. Il ne vous sera pas redemandé pendant 10 minutes.",
+      "label": "Mot de passe actuel",
+      "confirm": "Confirmer",
+      "confirming": "Vérification…"
+    },
+    "google": {
+      "body": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à vous demander. Reconnectez-vous avec {email}. Vous reviendrez ensuite sur cette page, avec 10 minutes pour recommencer.",
+      "sameAddress": "l’adresse de ce compte",
+      "confirm": "Continuer avec Google",
+      "leaving": "Ouverture de Google…",
+      "failed": "La connexion Google n’a pas pu démarrer. Réessayez."
+    },
+    "failure": {
+      "wrongPassword": "Ce n’est pas votre mot de passe actuel.",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard.",
+      "signInAgain": "Ce compte n’a pas de mot de passe. Déconnectez-vous, reconnectez-vous avec Google, puis revenez ici dans les 10 minutes.",
+      "notRecorded": "Votre mot de passe est le bon, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
+      "signedOut": "Vous n’êtes plus connecté. Reconnectez-vous, puis recommencez.",
+      "failed": "Votre mot de passe n’a pas pu être vérifié. Réessayez dans un instant."
+    }
   }
 }

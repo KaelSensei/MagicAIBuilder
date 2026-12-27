@@ -58,10 +58,16 @@ export function inMemorySessionStore(): InMemorySessionStore {
         if (account === undefined) return null;
         const row = rows.get(sid);
         if (row?.userId !== userId) return { account, record: null };
-        const { lastSeenAt, absoluteExpiresAt, revokedAt } = row;
+        const { lastSeenAt, absoluteExpiresAt, revokedAt, reauthenticatedAt } =
+          row;
         return {
           account,
-          record: { lastSeenAt, absoluteExpiresAt, revokedAt },
+          record: {
+            lastSeenAt,
+            absoluteExpiresAt,
+            revokedAt,
+            reauthenticatedAt,
+          },
         };
       },
       open: async (session) => {
@@ -78,6 +84,12 @@ export function inMemorySessionStore(): InMemorySessionStore {
         const row = rows.get(sid);
         if (row?.userId !== userId || row.revokedAt !== null) return;
         if (row.lastSeenAt < now) rows.set(sid, { ...row, lastSeenAt: now });
+      },
+      prove: async ({ userId, sid }, now) => {
+        const row = rows.get(sid);
+        if (row?.userId !== userId || row.revokedAt !== null) return false;
+        rows.set(sid, { ...row, reauthenticatedAt: now });
+        return true;
       },
       revoke: async ({ userId, sid }, reason, now) => {
         const row = rows.get(sid);

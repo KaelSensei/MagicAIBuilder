@@ -80,6 +80,7 @@ vi.mock(import("next/headers"), async (importOriginal) => ({
 }));
 
 let route: typeof import("./route");
+let reauth: typeof import("@/app/api/user/reauth/route");
 let requireAuth: typeof import("@/lib/auth/helpers").requireAuth;
 let readViewerId: typeof import("@/lib/auth/session-registry/current-session").readViewerId;
 let edgeAuthConfig: typeof import("@/lib/auth/edge-config").edgeAuthConfig;
@@ -194,6 +195,23 @@ class Browser {
     return error?.status ?? 200;
   }
 
+  /** @returns when the server last had a proof that the owner is there */
+  async provenAt(): Promise<number | undefined> {
+    requestHeaders.current = this.headers();
+    return (await requireAuth()).session?.provenAt;
+  }
+
+  /** Gives the password again, in this browser only. */
+  async reauthenticate(password: string): Promise<number> {
+    requestHeaders.current = this.headers();
+    const request = new NextRequest(`${ORIGIN}/api/user/reauth`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({ password }),
+    });
+    return (await reauth.POST(asNextHandsIt(request))).status;
+  }
+
   async viewerId(): Promise<string | null> {
     requestHeaders.current = this.headers();
     return readViewerId();
@@ -223,6 +241,7 @@ beforeAll(async () => {
   vi.stubEnv("PLAYWRIGHT_TEST", "0");
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   route = await import("./route");
+  reauth = await import("@/app/api/user/reauth/route");
   ({ requireAuth } = await import("@/lib/auth/helpers"));
   ({ readViewerId } =
     await import("@/lib/auth/session-registry/current-session"));
@@ -383,6 +402,36 @@ describe("a session that is ended", () => {
     } finally {
       vi.stubEnv("PLAYWRIGHT_TEST", "0");
     }
+  });
+});
+
+describe("a password given again", () => {
+  it("proves this session only, and moves no other date", async () => {
+    const laptop = await new Browser().signIn("ada");
+    const phone = await new Browser().signIn("ada");
+    expect(await laptop.provenAt()).toBe(START);
+
+    const later = START + DAY;
+    vi.setSystemTime(later);
+    expect(await laptop.reauthenticate("not the password")).toBe(403);
+    expect(await laptop.provenAt()).toBe(START);
+    expect(await laptop.reauthenticate(PASSWORD)).toBe(200);
+
+    expect(await laptop.provenAt()).toBe(later);
+    expect(await phone.provenAt()).toBe(START);
+    expect(registry().sessions()[0]).toMatchObject({
+      reauthenticatedAt: new Date(later),
+      absoluteExpiresAt: new Date(START + 30 * DAY),
+    });
+  });
+
+  it("cannot bring back a session that was ended", async () => {
+    const browser = await new Browser().signIn("ada");
+    const copy = browser.copy();
+    await browser.signOut();
+
+    expect(await copy.reauthenticate(PASSWORD)).toBe(401);
+    expect(await copy.callApi()).toBe(401);
   });
 });
 

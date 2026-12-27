@@ -6,12 +6,12 @@
  *
  * @module auth/session-registry/check-session
  */
-import {
-  isLastSeenStale,
-  isLive,
-  type SessionRecord,
-} from "./session-lifetime";
-import type { SessionAccount, SessionStore } from "./session-store";
+import { isLastSeenStale, isLive } from "./session-lifetime";
+import type {
+  CheckedSession,
+  SessionAccount,
+  SessionStore,
+} from "./session-store";
 import type { TokenSession } from "./session-token";
 
 /** What the registry needs of its surroundings. */
@@ -32,7 +32,7 @@ export type SessionStanding =
   | {
       readonly kind: "registered";
       readonly account: SessionAccount;
-      readonly record: SessionRecord;
+      readonly record: CheckedSession;
     }
   /** It stands, and its row is still to be written. */
   | { readonly kind: "unregistered"; readonly account: SessionAccount }

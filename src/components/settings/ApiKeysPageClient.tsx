@@ -20,6 +20,7 @@ import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
+import { useProofRequest } from "./reauth/useProofRequest";
 
 /** Expiry choices offered; `0` means "until revoked". */
 const EXPIRY_CHOICES = [0, 30, 90, 365] as const;
@@ -181,6 +182,8 @@ export function ApiKeysPageClient() {
   const [scopes, setScopes] = useState<readonly string[]>(["decks:read"]);
   const [expiresInDays, setExpiresInDays] = useState<number>(0);
 
+  const { ask, dialog } = useProofRequest();
+
   const canSubmit = name.trim().length > 0 && scopes.length > 0 && !isSubmitting;
 
   // `SyntheticEvent`, not `FormEvent`: React's own types deprecate the latter
@@ -188,12 +191,18 @@ export function ApiKeysPageClient() {
   // still assignable to `onSubmit`.
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSubmit) return;
-    const created = await createKey({
-      name: name.trim(),
-      scopes,
-      expiresInDays: expiresInDays === 0 ? undefined : expiresInDays,
-    });
+    if (canSubmit) await create();
+  }
+
+  async function create() {
+    const created = await createKey(
+      {
+        name: name.trim(),
+        scopes,
+        expiresInDays: expiresInDays === 0 ? undefined : expiresInDays,
+      },
+      (proof) => ask(proof, () => void create())
+    );
     if (created) setName("");
   }
 
@@ -221,6 +230,7 @@ export function ApiKeysPageClient() {
       {freshToken && (
         <FreshTokenPanel token={freshToken} onDismiss={dismissFreshToken} />
       )}
+      {dialog}
 
       {error && <ErrorLine className="text-sm">{error}</ErrorLine>}
 

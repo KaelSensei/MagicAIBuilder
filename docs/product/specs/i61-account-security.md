@@ -105,6 +105,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 2.2 Re-authentication uses a passkey, the password (with the second step when it is on), or a fresh Google sign-in for an account without either. It sets `reauthenticatedAt` on the session row.
 2.3 This also limits the H1 class of attack: a script injected through a sign-in link cannot delete the account or mint an API key without the factor.
 
+**Built with slice 3 (2026-12-27):** 2.1 for API keys and the deletion of the account, 2.2 with the password or a Google round trip. The deletion keeps the stricter rule it had: an account with a password gives it each time, however recent the last proof.
+
 ### 3. Passkeys
 
 3.1 A signed-in player adds a passkey from Settings → Security after re-authentication. No account is created by a passkey in v1 ([open question 5](#open-questions)).
