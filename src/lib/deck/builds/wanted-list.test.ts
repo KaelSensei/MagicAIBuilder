@@ -103,6 +103,49 @@ describe("wantedCards", () => {
     expect(lines[0]).toBe(`1 ${ATRAXA} main scryfall-atraxa-praetors-voice`);
   });
 
+  it("keeps the companion when the list heads a commander alone", () => {
+    const companion = row("Lurrus of the Dream-Den", { category: "companion" });
+
+    const { commandZone } = wantedOf(
+      "Commander\n1 Thrasios, Triton Hero\n\nDeck\n1 Forest",
+      [...MAIN, companion]
+    );
+
+    expect(commandZone).toEqual({
+      commander: "Thrasios, Triton Hero",
+      partner: null,
+      companion: companion.name,
+    });
+  });
+
+  it("keeps each zone's own printing of a card held in two zones", () => {
+    const sideboardForest = row("Forest", {
+      zone: "sideboard",
+      scryfallId: "forest-side",
+    });
+
+    expect(
+      wantedOf("5 Forest\n\nSideboard\n2 Forest", [...MAIN, sideboardForest])
+        .lines
+    ).toEqual([
+      "5 Forest main forest-unhinged",
+      "2 Forest sideboard forest-side",
+      "1 Ponder maybeboard scryfall-ponder",
+    ]);
+  });
+
+  it("keeps main's cards, without its commander, when the list has only a sideboard", () => {
+    const rows = wantedCards(
+      MAIN,
+      parseTextDecklist("Sideboard\n1 Opt"),
+      matchLines([{ name: "Opt" }], CARDS, indexPrintings([]))
+    );
+
+    expect(rows.map(({ name }) => name).toSorted()).toEqual(
+      [ATRAXA, "Forest", "Opt", "Ponder"].toSorted()
+    );
+  });
+
   describe("with a pair of commanders", () => {
     const THRASIOS = "Thrasios, Triton Hero";
     const TYMNA = "Tymna the Weaver";

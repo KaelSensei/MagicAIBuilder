@@ -211,7 +211,8 @@ describe("creating a build", () => {
     });
 
     expect(response.status).toBe(201);
-    const { build } = await response.json();
+    const { build, printingsNotFound } = await response.json();
+    expect(printingsNotFound).toEqual([]);
     expect(build).toMatchObject({
       name: "Table B2",
       slug: "table-b2",
@@ -245,6 +246,22 @@ describe("creating a build", () => {
         "add Mystic Remora: applied",
       ],
     });
+  });
+
+  it("from a snapshot without a companion drops the one main has since", async () => {
+    const snapshotId = deck.addSnapshot(MAIN);
+    const lurrus = newDeckCard("Lurrus of the Dream-Den", {
+      category: "companion",
+    });
+    deck.setCards(stored([...MAIN, lurrus]));
+
+    const response = await post({ source: { kind: "snapshot", snapshotId } });
+
+    const { build, printingsNotFound } = await response.json();
+    expect(printingsNotFound).toEqual([]);
+    expect((await shown(build.id)).changes).toEqual([
+      "commandSlot companion: applied",
+    ]);
   });
 
   it("from a snapshot too old to name its companion keeps the main build's", async () => {
@@ -572,6 +589,22 @@ describe("changing and deleting a build", () => {
     expect(theirs.map(([status]) => status)).toEqual([404, 404, 404]);
     expect(await answers("no-build", DECK_ID)).toEqual(theirs);
     expect(await answers("no-build", "no-deck")).toEqual(theirs);
+
+    const creations = await Promise.all(
+      [DECK_ID, "no-deck"].map(async (deckId) => {
+        const response = await createBuild(ports())(
+          sending("POST", {
+            name: "Mine",
+            source: FROM_MAIN,
+            mainFingerprint: "0".repeat(64),
+          }),
+          inDeck(deckId)
+        );
+        return [response.status, await response.json()];
+      })
+    );
+    expect(creations[0][0]).toBe(404);
+    expect(creations[0]).toEqual(creations[1]);
 
     const lists = [await list(DECK_ID), await list("no-deck")];
     expect(lists.map(({ status }) => status)).toEqual([404, 404]);
