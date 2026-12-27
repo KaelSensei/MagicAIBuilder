@@ -158,6 +158,8 @@ node scripts/rules-freshness.mjs                 (locally: prints what the issue
 node scripts/rules-freshness.mjs --open-issue    (the workflow: gh issue create, or edit the open one)
 ```
 
+No workflow checks the Secret Lair and The List set codes of the printing rules yet (I-57 requirement 1.5). `pnpm printing:set-codes` checks them by hand: one request to Scryfall, and exit 1 with a line per code to review.
+
 ---
 
 ## Branch Protection
