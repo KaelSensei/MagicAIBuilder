@@ -145,13 +145,10 @@ function isFailure(value: unknown): value is Failure {
 
 /**
  * What `lhci assert` reports for these runs under `lighthouserc.yml`, one
- * line per assertion missed at this level: the URL's path, the audit and the
- * value judged. The level `error`, the default, is what fails the job.
+ * line per assertion that fails the job: the URL's path, the audit and the
+ * value judged.
  */
-function failuresOf(
-  runs: readonly Run[],
-  level: "error" | "warn" = "error"
-): readonly string[] {
+function failuresOf(runs: readonly Run[]): readonly string[] {
   const results: unknown = getAllAssertionResults(
     OPTIONS,
     runs.map(lighthouseResultOf)
@@ -160,7 +157,7 @@ function failuresOf(
     throw new Error("LHCI returned something other than assertion results");
   return results
     .filter(isFailure)
-    .filter((result) => result.level === level)
+    .filter((result) => result.level === "error")
     .map(
       ({ url, auditId, auditProperty, actual }) =>
         `${new URL(url).pathname} ${auditId}${auditProperty === undefined ? "" : `:${auditProperty}`} ${actual}`
@@ -260,14 +257,13 @@ describe("lighthouserc.yml — what the Lighthouse job fails", () => {
     );
   });
 
-  it("warns, without failing, when a seeded page scores low", () => {
+  it("fails when a seeded page scores low", () => {
     const seeded = AUDITED_URLS.filter((url) =>
       /\/(deck|commanders)\//.test(url)
     );
     const runs = seeded.map((url) => run(url, { performance: 0.5 }));
 
-    expect(failuresOf(runs)).toEqual([]);
-    expect(failuresOf(runs, "warn")).toEqual([
+    expect(failuresOf(runs)).toEqual([
       "/deck/audit-deck-1 categories:performance 0.5",
       "/commanders/atraxa-praetors-voice/decks categories:performance 0.5",
     ]);
