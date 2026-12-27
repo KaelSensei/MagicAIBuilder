@@ -441,9 +441,14 @@ async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-  const menuId = await toggle.getAttribute("aria-controls");
-  const links = page.locator(`[id="${menuId}"] a[href]`);
-  await expect(links.first()).toBeVisible();
+  // React may replace the server's generated id while the page starts, so an id
+  // read once can name an element that is gone (run 52064618177).
+  let links = page.locator("a[href]");
+  await expect(async () => {
+    const menuId = await toggle.getAttribute("aria-controls");
+    links = page.locator(`[id="${menuId}"] a[href]`);
+    await expect(links.first()).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5_000 });
   // Each link's text, unless it is hidden or runs past the window's edge.
   const unreachable = await links.evaluateAll((elements) =>
     elements
