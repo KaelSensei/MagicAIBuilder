@@ -165,7 +165,7 @@ test("adds the whole proposal at once, takes it back, and never drops a later ch
 
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(
-    page.getByText(/^The deck has changed since the cards were added/)
+    page.getByText(/^The deck has changed since, so nothing is undone yet/)
   ).toBeVisible();
   await expect(page.getByText("Sol Ring: 1 → 0")).toBeVisible();
   expect(await storedRows(page.request, deckId)).toEqual(
@@ -188,7 +188,7 @@ test("adds the whole proposal at once, takes it back, and never drops a later ch
   // The page names the version its own add left, so the later change is announced first.
   await last.getByRole("button", { name: "Take these cards back" }).click();
   await expect(
-    page.getByText(/^Undone: these cards are out of the deck/)
+    page.getByText(/^Undone, and your later changes are kept/)
   ).toBeVisible();
   await expect(last).toBeHidden();
   expect(await storedRows(page.request, deckId)).toEqual([
