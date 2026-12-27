@@ -9,55 +9,34 @@
  *
  * @module components/settings/printings/PrintingRuleSettings
  */
-import { useId, useRef, useState, type SyntheticEvent } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button";
-import { ErrorLine } from "@/components/ui/ErrorLine";
 import {
   ruleOf,
   type PrintingPreferenceAnswer,
-  type PrintingPreferenceFields,
 } from "@/lib/printing/printing-preference";
 import { PANEL_CLASS } from "./panel-class";
 import { PrintingPreview } from "./PrintingPreview";
 import { PrintingRuleFields } from "./PrintingRuleFields";
 import { PrintingRuleSummary } from "./PrintingRuleSummary";
-import { savePrintingRule, type SaveAnswer } from "./printing-rule-requests";
-
-type SaveState = "idle" | "saving" | SaveAnswer;
-
-/** The rule on screen, and where its save stands. */
-function useRuleForm({ isSaved, preference }: PrintingPreferenceAnswer) {
-  const [fields, setFields] = useState(preference);
-  const [state, setState] = useState<SaveState>("idle");
-  const [hasRule, setHasRule] = useState(isSaved);
-  const onScreen = useRef(preference);
-
-  function change(next: PrintingPreferenceFields) {
-    onScreen.current = next;
-    setFields(next);
-    // The last answer spoke of the rule before this change.
-    setState((current) => (current === "saving" ? current : "idle"));
-  }
-
-  async function save(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (state === "saving") return;
-    setState("saving");
-    const answer = await savePrintingRule(fields);
-    if (answer === "saved") setHasRule(true);
-    // A choice made meanwhile is not saved: "Saved" would be untrue of it.
-    const isStale = answer === "saved" && onScreen.current !== fields;
-    setState(isStale ? "idle" : answer);
-  }
-
-  return { fields, state, hasRule, change, save };
-}
+import { savePrintingRule } from "./printing-rule-requests";
+import { SaveRuleButton } from "./SaveRuleButton";
+import { useSavedChoice } from "./use-saved-choice";
 
 /** @param props - the rule as the server read it */
 export function PrintingRuleSettings(props: PrintingPreferenceAnswer) {
   const t = useTranslations("settings.printings");
-  const { fields, state, hasRule, change, save } = useRuleForm(props);
+  const [hasRule, setHasRule] = useState(props.isSaved);
+  const {
+    choice: fields,
+    state,
+    change,
+    submit,
+  } = useSavedChoice(props.preference, async (rule) => {
+    const answer = await savePrintingRule(rule);
+    if (answer === "saved") setHasRule(true);
+    return answer;
+  });
   const ruleHeadingId = useId();
 
   return (
@@ -66,14 +45,14 @@ export function PrintingRuleSettings(props: PrintingPreferenceAnswer) {
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
           {t("reach.title")}
         </h2>
-        {(["follows", "notYet", "kept"] as const).map((part) => (
+        {(["follows", "ownRule", "notYet", "kept"] as const).map((part) => (
           <p key={part} className="text-sm text-[var(--text-secondary)]">
             {t(`reach.${part}`)}
           </p>
         ))}
       </div>
       <form
-        onSubmit={(event) => void save(event)}
+        onSubmit={(event) => void submit(event)}
         aria-labelledby={ruleHeadingId}
         className={PANEL_CLASS}
       >
@@ -90,15 +69,14 @@ export function PrintingRuleSettings(props: PrintingPreferenceAnswer) {
           </p>
         )}
         <PrintingRuleFields fields={fields} onChange={change} />
-        <Button type="submit" size="md" disabled={state === "saving"}>
-          {t(state === "saving" ? "saving" : "save")}
-        </Button>
-        {(state === "failed" || state === "signedOut") && (
-          <ErrorLine className="text-sm">{t(`notSaved.${state}`)}</ErrorLine>
-        )}
-        <output className="block text-sm text-[var(--text-primary)]">
-          {state === "saved" && t("saved")}
-        </output>
+        <SaveRuleButton
+          state={state}
+          words={{
+            saved: t("saved"),
+            failed: t("notSaved.failed"),
+            signedOut: t("notSaved.signedOut"),
+          }}
+        />
       </form>
       <div className={PANEL_CLASS}>
         <PrintingPreview fields={fields} />

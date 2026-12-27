@@ -1,5 +1,5 @@
 /**
- * The player's printing rule on one deck, wired to PostgreSQL and Scryfall (I-57 slice 9).
+ * The printing rule in force on one deck, its own or its owner's, wired to PostgreSQL and Scryfall (I-57 slice 9).
  *
  * Deck building, composition root for the server. The routes under
  * `src/app/api/decks/[id]/printings` import from here and nothing from the adapters. Taking the
@@ -24,7 +24,11 @@ import type {
   PrintingOrderLine,
   PrintingReviewAnswer,
 } from "@/lib/deck/printing-review-answer";
-import { printingDecisions } from "@/lib/printing/printings-for-player";
+import {
+  decideOwnPrintings,
+  printingDecisions,
+  readOwnPrintings,
+} from "@/lib/printing/printings-for-player";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -50,7 +54,7 @@ async function printingsHeld(
 }
 
 /**
- * What the player's saved rule would change in a deck, every zone included. It writes nothing.
+ * What the rule in force would change in a deck, every zone included. It writes nothing.
  *
  * @returns null when the deck is gone
  * @throws when the database fails
@@ -61,11 +65,17 @@ export async function reviewDeckPrintings(
 ): Promise<PrintingReviewAnswer | null> {
   const deck = await store.readDeck(deckId);
   if (deck === null) return null;
-  const decisions = await printingDecisions(userId, namesToReview(deck.cards));
-  if (decisions === null) return { kind: "noRule" };
+  const own = await readOwnPrintings({ userId, deckId });
+  if (own.rule === null) return { kind: "noRule" };
+  const decisions = await decideOwnPrintings(
+    userId,
+    namesToReview(deck.cards),
+    own
+  );
   const review = reviewPrintings(deck.cards, decisions);
   return {
     kind: "ready",
+    isDeckRule: own.isDeckRule,
     deckVersion: deck.version,
     ...answerOfReview(review, await printingsHeld(review.changes)),
   };
@@ -103,7 +113,7 @@ export function applyPrintingRule({
       snapshotName,
       plan: (deck) =>
         planPrintingRule(deck, lines, (names) =>
-          printingDecisions(userId, names)
+          printingDecisions({ userId, deckId }, names)
         ),
     },
     store

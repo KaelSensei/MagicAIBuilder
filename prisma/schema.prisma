@@ -126,6 +126,22 @@ model PrintingPreference {
   updatedAt              DateTime @updatedAt
 }
 
+/// The printing rule of one deck, in place of its owner's (I-57 requirement 5.1). No row: the owner's.
+/// Private: only the owner's own requests read it. Its words are those of `PrintingPreference`.
+model DeckPrintingRule {
+  deckId                 String   @id
+  deck                   Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  order                  String
+  frame                  String?
+  excludeUniversesBeyond Boolean
+  excludeSecretLair      Boolean
+  excludeTheList         Boolean
+  excludePromo           Boolean
+  ownedFirst             Boolean
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
 /// The printing a player pinned for a card (I-57 requirement 5.2): it goes before their rule in every deck.
 model PrintingPin {
   id              String   @id @default(cuid())
@@ -270,6 +286,7 @@ model Deck {
   acquisitionIntents AcquisitionIntent[]
   savedBy            SavedPublicDeck[]
   ruleZeroSheet      RuleZeroSheet?
+  printingRule       DeckPrintingRule?
   bugReports         BugReport[]
   /// Client-chosen key that makes POST /api/decks safe to repeat: a retry with
   /// the same key returns this deck instead of writing a second one.

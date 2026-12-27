@@ -203,6 +203,11 @@ export const ROUTE_LIMITS: RouteLimits = {
   // Counted when the player's printing rule is asked, which costs Scryfall searches.
   "decks/[id]/fork": { POST: limited("deck-printings") },
   "decks/[id]/legality": { GET: OPEN_READ },
+  "decks/[id]/printing-rule": {
+    GET: OPEN_READ,
+    PUT: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
   "decks/[id]/printings/apply": { POST: limited("deck-change-set") },
   "decks/[id]/printings/preview": { POST: limited("deck-printings") },
   "decks/[id]/playtest-sessions": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },

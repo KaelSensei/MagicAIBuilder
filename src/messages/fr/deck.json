@@ -2203,6 +2203,37 @@
       "open": "Ouvrir ma copie"
     }
   },
+  "ownPrintingRule": {
+    "title": "Règle d’édition de ce deck",
+    "label": "Règle d’édition",
+    "inForce": {
+      "deck": "Propre à ce deck",
+      "account": "Celle des paramètres",
+      "none": "Aucune",
+      "loading": "Chargement…",
+      "unknown": "Non lue"
+    },
+    "intro": "Un deck peut suivre sa propre règle d’édition : par exemple des versions spéciales pour un deck que vous aimez montrer, ou les moins chères pour un petit budget. Les cartes que vous ajoutez à ce deck la suivent alors, à la place de votre règle des paramètres. Les éditions que vous avez épinglées passent toujours d’abord.",
+    "legend": "Quelle règle ce deck suit-il ?",
+    "choices": {
+      "account": "Ma règle des paramètres",
+      "deck": "Une règle pour ce deck seulement"
+    },
+    "noAccount": "Vous n’en avez pas enregistré : les cartes que vous ajoutez reçoivent les éditions habituelles du site.",
+    "changeAccount": "Modifier ma règle dans les paramètres",
+    "chooseAccount": "Choisir une règle dans les paramètres",
+    "kept": "Enregistrer ne change aucune carte déjà dans ce deck. Pour les changer aussi, appuyez sur « Appliquer ma règle d’édition » sous le prix du deck : vous voyez d’abord chaque changement.",
+    "saved": {
+      "deck": "Enregistré. Ce deck suit sa propre règle, et les cartes déjà présentes n’ont pas changé.",
+      "account": "Enregistré. Ce deck n’a pas de règle à lui, et les cartes déjà présentes n’ont pas changé."
+    },
+    "notSaved": {
+      "failed": "La règle de ce deck n’a pas été enregistrée. Réessayez dans un instant.",
+      "signedOut": "Vous n’êtes plus connecté ici. La règle de ce deck n’a pas été enregistrée."
+    },
+    "notRead": "La règle d’édition de ce deck n’a pas pu être lue.",
+    "retry": "Réessayer"
+  },
   "printingRule": {
     "title": "Appliquer ma règle d’édition",
     "guest": "Une règle d’édition dit quelle version d’une carte vous préférez : la plus récente, la moins chère, un ancien cadre… Elle est enregistrée avec votre compte, puis vous pouvez l’appliquer à vos decks. Créez un compte ou connectez-vous pour en avoir une.",
@@ -2210,6 +2241,7 @@
     "chooseRule": "Choisir ma règle d’édition",
     "loading": "Recherche des éditions que votre règle choisit. La première fois, cela peut prendre quelques secondes.",
     "intro": "Votre règle changerait l’édition de ces cartes. Les éditions que vous avez choisies, épinglées ou que vous possédez sont décochées au départ. Rien ne change avant que vous appuyiez sur le bouton du bas, et votre deck est d’abord sauvegardé dans son historique.",
+    "deckRule": "Ce deck suit sa propre règle d’édition, et non celle de vos paramètres.",
     "legacyNote": "Certaines cartes indiquent « raison non enregistrée » : elles ont été ajoutées avant que l’application note qui choisit l’édition. C’est peut-être vous. Décochez celles que vous voulez garder.",
     "checkAll": "Tout cocher",
     "uncheckAll": "Tout décocher",

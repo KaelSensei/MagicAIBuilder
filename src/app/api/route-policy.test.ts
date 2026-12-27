@@ -134,6 +134,11 @@ const ROUTE_POLICIES: Readonly<
   "decks/[id]/completion/substitute": { POST: "deck-owner" },
   "decks/[id]/legality": { GET: "deck-owner" },
   "decks/[id]/playtest-sessions": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/printing-rule": {
+    GET: "deck-owner",
+    PUT: "deck-owner",
+    DELETE: "deck-owner",
+  },
   "decks/[id]/printings/apply": { POST: "deck-owner" },
   "decks/[id]/printings/preview": { POST: "deck-owner" },
   "decks/[id]/rule-zero": {
@@ -689,7 +694,8 @@ describe("a caller with no session", () => {
  * deck. Most answer 403: `requireDeckOwner`, and the inline checks in
  * `decks/[id]`. Three answer 404: the folder move, whose ownership check sits
  * in its query, and the playtest routes, whose own `findOwnedDeck` treats
- * someone else's deck as missing. So do the build routes (I-55). B2-57 (owner decision OD-08) makes them all
+ * someone else's deck as missing. So do the build routes (I-55)
+ * and a deck's printing rule (I-57). B2-57 (owner decision OD-08) makes them all
  * answer 404.
  */
 const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
@@ -702,6 +708,9 @@ const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
   "PATCH /api/decks/[id]/folder (deck-owner)": 404,
   "GET /api/decks/[id]/playtest-sessions (deck-owner)": 404,
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": 404,
+  "GET /api/decks/[id]/printing-rule (deck-owner)": 404,
+  "PUT /api/decks/[id]/printing-rule (deck-owner)": 404,
+  "DELETE /api/decks/[id]/printing-rule (deck-owner)": 404,
 };
 
 /**

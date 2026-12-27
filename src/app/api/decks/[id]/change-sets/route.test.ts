@@ -8,14 +8,17 @@
  */
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { preferenceOf } from "@/lib/printing/printing-preference";
+import { DEFAULT_PRINTING_RULE } from "@/lib/printing/printing-rule";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { CARDS_DECK, deckCardsDb } from "@/test/deck-cards-db-fake";
 import { setupMsw } from "@/test/msw";
 import { deckCard } from "@/test/playtest-db-fake";
 
-const { auth, collection } = vi.hoisted(() => ({
+const { auth, collection, deckRule } = vi.hoisted(() => ({
   auth: vi.fn(),
   collection: vi.fn(),
+  deckRule: vi.fn(),
 }));
 vi.mock(import("@/lib/auth/config"), () => ({ auth }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
@@ -24,6 +27,9 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     ...db.prisma,
     collectionCard: { findMany: collection },
+    printingPin: { findMany: async () => [] },
+    printingPreference: { findUnique: async () => null },
+    deckPrintingRule: { findFirst: deckRule },
     cardCache: {
       findUnique: () => Promise.resolve(null),
       upsert: () => Promise.resolve({}),
@@ -107,6 +113,7 @@ beforeEach(() => {
   player = `player-${visit}`;
   auth.mockResolvedValue({ user: { id: player } });
   collection.mockResolvedValue([{ scryfallId: STONE.id }]);
+  deckRule.mockResolvedValue(null);
   const boss = {
     ...deckCard("Boss"),
     deckId: CARDS_DECK.id,
@@ -136,6 +143,37 @@ describe("POST /api/decks/[id]/change-sets", () => {
       ],
     });
     expect(deckNames()).toEqual(["1 Boss", "1 Stone", "3 Island"]);
+  });
+
+  it("gives the basics the printing of the deck's own rule, for a player who saved none", async () => {
+    const byRule = { ...ISLAND, id: "00000000-0000-4000-8000-000000000003" };
+    deckRule.mockResolvedValue({
+      ...preferenceOf(DEFAULT_PRINTING_RULE),
+      ownedFirst: false,
+    });
+    scryfall.use(
+      http.get("https://api.scryfall.com/cards/search", () =>
+        HttpResponse.json({
+          object: "list",
+          total_cards: 1,
+          has_more: false,
+          data: [byRule],
+        })
+      )
+    );
+
+    expect((await apply()).status).toBe(201);
+
+    expect(deckRule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { deckId: CARDS_DECK.id, deck: { userId: player } },
+      })
+    );
+    const island = deckCardsDb.cards().find(({ name }) => name === "Island");
+    expect(island).toMatchObject({
+      scryfallId: byRule.id,
+      printingSource: "rule",
+    });
   });
 
   it("answers a repeated request with the first change set, whatever the order of its lines", async () => {

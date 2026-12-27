@@ -17,6 +17,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     // A player who saved no printing rule.
     printingPin: { findMany: async () => [] },
     printingPreference: { findUnique: async () => null },
+    deckPrintingRule: { findFirst: async () => null },
   });
 });
 

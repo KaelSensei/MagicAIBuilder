@@ -61,6 +61,7 @@ export const fr: ArticleText = {
             text`Une fois enregistrée, elle choisit l’édition d’une carte que vous ajoutez par son seul nom.`,
             text`Elle ne remplace pas une édition que vous avez choisie, ou qu’une liste précise, sauf si vous demandez à l’import de suivre votre règle pour chaque carte.`,
             text`Quand vous choisissez une édition pour un deck, ${ui("card.printing.rulePick")} signale celle qu’elle prendrait.`,
+            text`Un deck peut suivre sa propre règle à la place : ouvrez-le et appuyez sur ${ui("deck.ownPrintingRule.title")}, sous son prix dans les statistiques.`,
             text`Elle ne touche pas aux cartes déjà dans vos decks.`,
           ],
         },

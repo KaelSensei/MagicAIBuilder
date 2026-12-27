@@ -19,6 +19,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   user: { findUnique: vi.fn() },
   deck: { findUnique: vi.fn(), create: vi.fn() },
+  deckPrintingRule: { findFirst: vi.fn() },
 }));
 
 vi.mock(import("@/lib/auth/config"), () => ({ auth: fake.auth }));
@@ -31,6 +32,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const models: Readonly<Record<string, unknown>> = {
     user: fake.user,
     deck: fake.deck,
+    deckPrintingRule: fake.deckPrintingRule,
   };
   return {
     prisma: new Proxy(prisma, {
@@ -161,6 +163,7 @@ beforeEach(() => {
   vi.stubEnv("PLAYWRIGHT_TEST", "0");
   signInAs(OWNER_ID);
   fake.deck.findUnique.mockResolvedValue(ORIGINAL);
+  fake.deckPrintingRule.findFirst.mockResolvedValue(null);
   fake.deck.create.mockImplementation(async ({ data }) => ({
     ...data,
     id: "deck-copy",
@@ -180,6 +183,33 @@ describe("POST /api/decks/[id]/duplicate", () => {
       id: "deck-copy",
       name: "Atraxa Superfriends (Copy)",
     });
+  });
+
+  // I-57 slice 10: a setting of the deck, like its budget and its theme.
+  it("gives the copy the deck's own printing rule", async () => {
+    const rule = {
+      order: "bling",
+      frame: null,
+      excludeUniversesBeyond: true,
+      excludeSecretLair: false,
+      excludeTheList: false,
+      excludePromo: false,
+      ownedFirst: false,
+    };
+    fake.deckPrintingRule.findFirst.mockResolvedValue(rule);
+
+    await duplicate();
+
+    expect(createdData().printingRule).toEqual({ create: rule });
+  });
+
+  it("copies a deck while the table of the decks' rules does not exist", async () => {
+    fake.deckPrintingRule.findFirst.mockRejectedValue(
+      Object.assign(new Error("no table"), { code: "P2021" })
+    );
+
+    expect((await duplicate()).status).toBe(201);
+    expect(createdData()).not.toHaveProperty("printingRule");
   });
 
   it("writes the copy for the caller, with exactly these deck columns", async () => {
@@ -395,7 +425,10 @@ it("gives the copy each card's status under today's Commander rules", async () =
 
   await duplicate();
 
-  expect(createdCard()).toMatchObject({ name: "Farewell", isGameChanger: true });
+  expect(createdCard()).toMatchObject({
+    name: "Farewell",
+    isGameChanger: true,
+  });
 });
 
 // I-38 slice 9: a copy of a hidden deck would be the same content, public again.

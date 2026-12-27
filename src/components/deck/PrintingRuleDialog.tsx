@@ -137,6 +137,7 @@ function ReviewSteps({ deckId }: { readonly deckId: string }) {
             <PrintingReviewForm
               key={ready.deckVersion}
               review={ready}
+              isDeckRule={ready.isDeckRule}
               isApplying={apply.isPending}
               outcome={apply.data}
               onApply={(printings) => {

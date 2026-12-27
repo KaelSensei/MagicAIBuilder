@@ -33,7 +33,7 @@ export const CHOOSE_A_PRINTING: HelpArticle = {
       fr: "Si je possède une édition de la carte, la prendre d’abord",
     },
     "settings.printings.save": {
-      file: "src/components/settings/printings/PrintingRuleSettings.tsx",
+      file: "src/components/settings/printings/SaveRuleButton.tsx",
       en: "Save",
       fr: "Enregistrer",
     },
@@ -56,6 +56,11 @@ export const CHOOSE_A_PRINTING: HelpArticle = {
       file: "src/components/settings/printings/PinnedPrintings.tsx",
       en: "Unpin",
       fr: "Désépingler",
+    },
+    "deck.ownPrintingRule.title": {
+      file: "src/components/deck/DeckPrintingRuleSlot.tsx",
+      en: "This deck’s printing rule",
+      fr: "Règle d’édition de ce deck",
     },
     "deck.printingRule.title": {
       file: "src/components/deck/PrintingRuleDialogSlot.tsx",

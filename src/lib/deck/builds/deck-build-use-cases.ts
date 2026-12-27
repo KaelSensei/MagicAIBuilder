@@ -72,9 +72,9 @@ export interface DeckBuildPorts {
     list: List,
     locale: string
   ) => Promise<{ readonly list: List; readonly lookup: DecklistLookup }>;
-  /** What the player's saved printing rule gives these cards, by name; never throws. */
+  /** What the printing rule in force in the deck gives these cards, by name; never throws. */
   readonly printingsByRule: (
-    userId: string,
+    deck: PlayerDeck,
     names: readonly string[]
   ) => Promise<ReadonlyMap<string, PrintingColumns>>;
 }
@@ -204,7 +204,7 @@ async function cardsOfList(
     kind: "wanted",
     cards:
       names.length > 0
-        ? inRuledPrintings(cards, await printingsByRule(main.userId, names))
+        ? inRuledPrintings(cards, await printingsByRule(main, names))
         : cards,
     printingsNotFound: lookup.fallbacks.map(printedLineText),
   };

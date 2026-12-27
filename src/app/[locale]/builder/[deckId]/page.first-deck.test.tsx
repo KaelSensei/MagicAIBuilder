@@ -45,6 +45,7 @@ import {
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { scryfallStandInHandlers } from "@/test/scryfall-stand-in";
 import BuilderPage from "./page";
@@ -56,6 +57,7 @@ vi.mock(
 );
 
 setupMsw(
+  noDeckPrintingRule,
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
   ),

@@ -248,7 +248,7 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 
 | Context       | Models                                                                                                                                                                         |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`, `DeckChangeSetApply`, `DeckBuild`, `DeckBuildChange`                                                                         |
+| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`, `DeckChangeSetApply`, `DeckBuild`, `DeckBuildChange`, `DeckPrintingRule`                                                     |
 | Playtest      | `PlaytestSession`                                                                                                                                                              |
 | Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                                             |
 | Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                                                    |

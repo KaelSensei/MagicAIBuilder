@@ -40,6 +40,8 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   cache: new Map<string, { readonly data: unknown; readonly cachedAt: Date }>(),
   rules: new Map<string, unknown>(),
+  deckRules: new Map<string, unknown>(),
+  deckRulesRead: new Array<string>(),
   pins: new Array<{ readonly cardName: string; readonly scryfallId: string }>(),
   source: { current: null as unknown },
   held: new Array<unknown>(),
@@ -57,6 +59,12 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     printingPreference: {
       findUnique: async ({ where }: { where: { userId: string } }) =>
         fake.rules.get(where.userId) ?? null,
+    },
+    deckPrintingRule: {
+      findFirst: async ({ where }: { where: { deckId: string } }) => {
+        fake.deckRulesRead.push(where.deckId);
+        return fake.deckRules.get(where.deckId) ?? null;
+      },
     },
     printingPin: { findMany: async () => fake.pins },
     collectionCard: { findMany: async () => [] },
@@ -209,6 +217,9 @@ const SOURCE = {
   ],
 };
 
+/** "The original": the oldest printing of each card. */
+const OLDEST = { ...preferenceOf(DEFAULT_PRINTING_RULE), order: "oldest" };
+
 const Identifiers = z.object({
   identifiers: z.array(z.object({ id: z.string() })),
 });
@@ -277,22 +288,34 @@ const silenceScryfall = () => {
 beforeEach(() => {
   fake.cache.clear();
   fake.rules.clear();
+  fake.deckRules.clear();
+  fake.deckRulesRead.length = 0;
   fake.pins.length = 0;
   fake.held.length = 0;
   fake.forks.length = 0;
   fake.added.length = 0;
   fake.versionSteps.count = 0;
   fake.source.current = SOURCE;
-  // "The original": the oldest printing of each card.
-  fake.rules.set("kael", {
-    ...preferenceOf(DEFAULT_PRINTING_RULE),
-    order: "oldest",
-  });
+  fake.rules.set("kael", OLDEST);
   scryfall = fakeScryfallSearch(PRINTINGS);
   fake.auth.mockResolvedValue({ user: { id: "kael" } });
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+// Slice 10: the source's own rule is its owner's affair.
+it("a fork follows its new owner's rule, and never reads the source deck's", async () => {
+  fake.auth.mockResolvedValue({ user: { id: "fay" } });
+  fake.rules.set("fay", OLDEST);
+  fake.deckRules.set("source-1", preferenceOf(DEFAULT_PRINTING_RULE));
+
+  const answer = await fork({ printings: "rule" });
+
+  expect(forkedRows()[2]).toBe("1 Sol Ring in maybeboard: ring-old rule");
+  expect(fake.deckRulesRead).toEqual([]);
+  expect(savedFork()).not.toHaveProperty("printingRule");
+  expect(await answer.json()).not.toHaveProperty("printingRule");
+});
 
 const FORK_AS_BEFORE = [
   "1 Leading Cat in main: cat-new explicit",
@@ -476,6 +499,32 @@ describe("a card package", () => {
   it("refuses an unknown choice", async () => {
     expect((await apply({ printings: "cheapest" })).status).toBe(400);
     expect(fake.added).toEqual([]);
+  });
+
+  // Slice 10.
+  it("follows the own rule of the deck it joins, also when its player saved none", async () => {
+    // An account of its own: the route counts what each one asks.
+    fake.auth.mockResolvedValue({ user: { id: "dora" } });
+    fake.deckRules.set("deck-1", OLDEST);
+
+    await apply();
+
+    expect(inWords(fake.added)).toEqual([
+      "5 Island in main: island-old rule",
+      "1 Sol Ring in main: ring-old rule",
+    ]);
+  });
+
+  it("tells the preview of the deck's own rule", async () => {
+    fake.rules.clear();
+    fake.deckRules.set("deck-1", OLDEST);
+
+    const preview = await previewPackage(
+      post({ deckId: "deck-1" }),
+      packageRoute
+    );
+
+    expect(await preview.json()).toMatchObject({ hasPrintingRule: true });
   });
 
   it("tells the preview whether there is a rule to choose", async () => {

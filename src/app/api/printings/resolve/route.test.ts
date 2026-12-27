@@ -34,6 +34,9 @@ const fake = vi.hoisted(() => ({
   rules: new Map<string, unknown>(),
   owned: new Array<unknown>(),
   pins: { rows: new Array<unknown>(), isTableMissing: false },
+  /** The owner of each deck. */
+  decks: new Map<string, string>(),
+  deckRules: { byDeck: new Map<string, unknown>(), isTableMissing: false },
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
@@ -46,6 +49,28 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     printingPreference: {
       findUnique: async ({ where }: { where: { userId: string } }) =>
         fake.rules.get(where.userId) ?? null,
+    },
+    deck: {
+      findFirst: async ({
+        where,
+      }: {
+        where: { id: string; userId: string };
+      }) =>
+        fake.decks.get(where.id) === where.userId ? { id: where.id } : null,
+    },
+    deckPrintingRule: {
+      findFirst: async ({
+        where,
+      }: {
+        where: { deckId: string; deck: { userId: string } };
+      }) => {
+        if (fake.deckRules.isTableMissing) {
+          throw Object.assign(new Error("no table"), { code: "P2021" });
+        }
+        return fake.decks.get(where.deckId) === where.deck.userId
+          ? (fake.deckRules.byDeck.get(where.deckId) ?? null)
+          : null;
+      },
     },
     printingPin: {
       findMany: async ({ where }: { where: { userId: string } }) => {
@@ -230,8 +255,12 @@ const Answer = z.object({
   ),
 });
 /** What each card came to, as `"<name>: <printing> <reason>"`. */
-async function decided(...names: readonly string[]) {
-  const answer = await resolve({ names });
+const decided = (...names: readonly string[]) => decidedFor({ names });
+async function decidedFor(body: {
+  readonly deckId?: string;
+  readonly names: readonly string[];
+}) {
+  const answer = await resolve(body);
   expect(answer.status).toBe(200);
   return Answer.parse(await answer.json()).printings.map(
     ({ name, columns }) =>
@@ -248,6 +277,9 @@ beforeEach(() => {
   fake.owned.length = 0;
   fake.pins.rows.length = 0;
   fake.pins.isTableMissing = false;
+  fake.decks.clear();
+  fake.deckRules.byDeck.clear();
+  fake.deckRules.isTableMissing = false;
   fake.rules.set("kael", OLDEST);
   scryfall = fakeScryfallSearch(PRINTINGS);
   fake.auth.mockResolvedValue({ user: { id: "kael" } });
@@ -336,6 +368,70 @@ describe("the printings of a saved rule", () => {
     );
 
     expect(await decided("Sol Ring")).toEqual([]);
+  });
+});
+
+describe("a deck with a rule of its own", () => {
+  const NEWEST = { ...OLDEST, order: "newest" } as const;
+  const IN_SHOWCASE = { deckId: "showcase", names: ["Sol Ring"] };
+  // An account of its own: the route counts what each one asks.
+  beforeEach(() => {
+    fake.auth.mockResolvedValue({ user: { id: "dora" } });
+    fake.rules.set("dora", OLDEST);
+    fake.decks.set("showcase", "dora").set("other", "dora");
+    fake.deckRules.byDeck.set("showcase", NEWEST);
+  });
+
+  it("follows it in place of its owner's, which their other decks follow", async () => {
+    expect(await decidedFor(IN_SHOWCASE)).toEqual(["Sol Ring: sol-fdc rule"]);
+    expect(await decidedFor({ ...IN_SHOWCASE, deckId: "other" })).toEqual([
+      "Sol Ring: sol-lea rule",
+    ]);
+  });
+
+  it("follows it when its owner saved no rule, and no other deck does", async () => {
+    fake.rules.clear();
+
+    expect(await (await resolve(IN_SHOWCASE)).json()).toMatchObject({
+      hasRule: true,
+      printings: [{ columns: { scryfallId: "sol-fdc" } }],
+    });
+    const other = await resolve({ ...IN_SHOWCASE, deckId: "other" });
+    expect(await other.json()).toEqual({ hasRule: false, printings: [] });
+  });
+
+  it("decides by its own word whether an owned copy goes first", async () => {
+    own("dora", "Sol Ring", "sol-c13");
+    fake.deckRules.byDeck.set("showcase", { ...NEWEST, ownedFirst: false });
+
+    expect(await decidedFor(IN_SHOWCASE)).toEqual(["Sol Ring: sol-fdc rule"]);
+    expect(await decidedFor({ ...IN_SHOWCASE, deckId: "other" })).toEqual([
+      "Sol Ring: sol-c13 owned",
+    ]);
+  });
+
+  it("gives way to a pin", async () => {
+    pin("dora", "Sol Ring", "sol-c13");
+
+    expect(await decidedFor(IN_SHOWCASE)).toEqual(["Sol Ring: sol-c13 pin"]);
+  });
+
+  it("is a missing deck to another player, as one that does not exist", async () => {
+    fake.auth.mockResolvedValue({ user: { id: "kael" } });
+
+    const stranger = await resolve(IN_SHOWCASE);
+    const missing = await resolve({ ...IN_SHOWCASE, deckId: "nowhere" });
+
+    expect(stranger.status).toBe(404);
+    expect(missing.status).toBe(404);
+    expect(await stranger.json()).toEqual(await missing.json());
+    expect(scryfall.queries).toEqual([]);
+  });
+
+  it("follows its owner's rule while the table does not exist", async () => {
+    fake.deckRules.isTableMissing = true;
+
+    expect(await decidedFor(IN_SHOWCASE)).toEqual(["Sol Ring: sol-lea rule"]);
   });
 });
 

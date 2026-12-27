@@ -35,21 +35,29 @@ function useOrderWords() {
       : t(`order.${order.kind}`);
 }
 
-export function PrintingRuleSummary({ rule }: { readonly rule: PrintingRule }) {
-  const t = useTranslations("settings.printings");
+/** Says a rule in one sentence. */
+export function useRuleSentence() {
+  const t = useTranslations("settings.printings.says");
   const groupList = useGroupList();
   const orderWords = useOrderWords();
+  return ({ order, exclusions, ownedFirst }: PrintingRule) =>
+    t("sentence", {
+      order: orderWords(order),
+      count: exclusions.size,
+      groups: groupList(exclusions),
+      ownedFirst: String(ownedFirst),
+    });
+}
+
+export function PrintingRuleSummary({ rule }: { readonly rule: PrintingRule }) {
+  const t = useTranslations("settings.printings");
+  const sentence = useRuleSentence();
 
   return (
     <div className="space-y-2">
       <output className="block space-y-1">
         <span className="block text-base text-[var(--text-primary)]">
-          {t("says.sentence", {
-            order: orderWords(rule.order),
-            count: rule.exclusions.size,
-            groups: groupList(rule.exclusions),
-            ownedFirst: String(rule.ownedFirst),
-          })}
+          {sentence(rule)}
         </span>
         {rule.exclusions.size > 0 && (
           <span className="block text-sm text-[var(--text-secondary)]">

@@ -161,6 +161,35 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     );
   });
 
+  it("deletes the own printing rule of the player's decks with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const deckId = await harness.seedDeck({ ownerId: userId });
+    const otherDeckId = await harness.seedDeck({
+      ownerId: await harness.seedAccount(),
+    });
+    await client.deckPrintingRule.createMany({
+      data: [deckId, otherDeckId].map((id) => ({
+        deckId: id,
+        order: "bling",
+        excludeUniversesBeyond: false,
+        excludeSecretLair: false,
+        excludeTheList: false,
+        excludePromo: false,
+        ownedFirst: false,
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.deckPrintingRule.findMany({
+        where: { deckId: { in: [deckId, otherDeckId] } },
+        select: { deckId: true },
+      })
+    ).toEqual([{ deckId: otherDeckId }]);
+  });
+
   it("deletes the player's pinned printings with the account, and nobody else's", async () => {
     const harness = prismaHarness(client, seededUsers);
     const userId = await harness.seedAccount();

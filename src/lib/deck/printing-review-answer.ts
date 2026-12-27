@@ -80,9 +80,14 @@ export interface PrintingReview {
   readonly kept: KeptCost;
 }
 
-/** Body of the preview: `noRule` for a player who saved none. */
+/** Body of the preview: `noRule` when neither the deck nor its owner has one. */
 export type PrintingReviewAnswer =
-  { readonly kind: "noRule" } | ({ readonly kind: "ready" } & PrintingReview);
+  | { readonly kind: "noRule" }
+  | ({
+      readonly kind: "ready";
+      /** True when the rule is the deck's own, in place of its owner's (I-57 slice 10). */
+      readonly isDeckRule: boolean;
+    } & PrintingReview);
 
 /** A line the player kept checked, as the page sends it back: ids only. */
 export interface PrintingOrderLine {

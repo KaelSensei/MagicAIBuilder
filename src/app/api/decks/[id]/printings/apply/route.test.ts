@@ -24,6 +24,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   collection: vi.fn(),
   rule: vi.fn(),
+  deckRule: vi.fn(),
   pins: vi.fn(),
   cache: new Map<string, { readonly data: unknown; readonly cachedAt: Date }>(),
 }));
@@ -34,6 +35,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     ...db.prisma,
     printingPreference: { findUnique: fake.rule },
+    deckPrintingRule: { findFirst: fake.deckRule },
     printingPin: { findMany: fake.pins },
     collectionCard: { findMany: fake.collection },
     cardCache: {
@@ -168,6 +170,7 @@ beforeEach(() => {
   fake.auth.mockResolvedValue({ user: { id: player } });
   fake.collection.mockResolvedValue([]);
   fake.pins.mockResolvedValue([]);
+  fake.deckRule.mockResolvedValue(null);
   fake.rule.mockResolvedValue(
     preferenceOf({ ...DEFAULT_PRINTING_RULE, order: { kind: "newest" } })
   );
@@ -282,6 +285,27 @@ describe("POST /api/decks/[id]/printings/preview", () => {
     fake.pins.mockResolvedValue([{ cardName: "Opt", scryfallId: OPT[1].id }]);
 
     expect(await (await preview()).json()).toEqual({ kind: "noRule" });
+  });
+
+  // Slice 10: the review and the write ask the same rule.
+  it("follows the deck's own rule, for a player who saved none, and applies it", async () => {
+    fake.deckRule.mockResolvedValue(await fake.rule());
+    fake.rule.mockResolvedValue(null);
+
+    expect(await (await preview()).json()).toMatchObject({
+      kind: "ready",
+      isDeckRule: true,
+    });
+    expect((await apply()).status).toBe(201);
+    expect(held("Opt")).toMatchObject({
+      scryfallId: OPT[1].id,
+      printingSource: "rule",
+    });
+    expect(fake.deckRule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { deckId: CARDS_DECK.id, deck: { userId: player } },
+      })
+    );
   });
 
   it("names the cards Scryfall gave no answer for, and changes none of them", async () => {

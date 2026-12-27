@@ -25,7 +25,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `schemaVersion`, `generatedAt`    | The archive version and when the export ran                                                                              |
 | `profile`                         | Id, username, display name, email, email verification date, avatar URL, onboarding and moderator flags, dates            |
-| `decks`                           | Each deck's settings, folder id, theme, cards (notes, zones, printings), snapshots, `changeSets`, `builds`, `plainText`  |
+| `decks`                           | Each deck's settings, folder id, theme, cards and notes, snapshots, `changeSets`, `builds`, `printingRule`, `plainText`  |
 | `deckFolders`                     | The account's deck folders                                                                                               |
 | `collection`                      | Collection cards: printing, quantity, foil, condition, acquisition date, price                                           |
 | `acquisitionIntents`              | How each missing printing of a deck will be acquired                                                                     |

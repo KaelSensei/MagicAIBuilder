@@ -529,6 +529,21 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  // Each player's deck has a rule of its own; the archive holds the exporting player's only.
+  tables.set(
+    "deckPrintingRule",
+    ["deck-mine", "deck-theirs"].map((deckId) => ({
+      deckId,
+      order: "bling",
+      frame: null,
+      excludeUniversesBeyond: false,
+      excludeSecretLair: deckId === "deck-mine",
+      excludeTheList: false,
+      excludePromo: false,
+      ownedFirst: false,
+      ...dates,
+    }))
+  );
   tables.set(
     "printingPin",
     [PLAYER, RIVAL].map((userId) => ({

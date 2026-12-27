@@ -2203,6 +2203,37 @@
       "open": "Open my copy"
     }
   },
+  "ownPrintingRule": {
+    "title": "This deck’s printing rule",
+    "label": "Printing rule",
+    "inForce": {
+      "deck": "This deck’s own",
+      "account": "My rule in Settings",
+      "none": "None",
+      "loading": "Loading…",
+      "unknown": "Not read"
+    },
+    "intro": "A deck can follow a printing rule of its own: special versions for a deck you like to show, for example, or the cheapest for a deck on a budget. The cards you add to this deck then follow it instead of your rule in Settings. The printings you pinned still go first.",
+    "legend": "Which rule does this deck follow?",
+    "choices": {
+      "account": "My rule in Settings",
+      "deck": "A rule for this deck only"
+    },
+    "noAccount": "You have not saved one, so the cards you add get the site’s usual printings.",
+    "changeAccount": "Change my rule in Settings",
+    "chooseAccount": "Choose a rule in Settings",
+    "kept": "Saving changes no card already in this deck. To change those too, press “Apply my printing rule” under the deck’s price: you see each change first.",
+    "saved": {
+      "deck": "Saved. This deck follows its own rule, and the cards already in it have not changed.",
+      "account": "Saved. This deck has no rule of its own, and the cards already in it have not changed."
+    },
+    "notSaved": {
+      "failed": "This deck’s rule was not saved. Try again in a moment.",
+      "signedOut": "You are no longer signed in here. This deck’s rule was not saved."
+    },
+    "notRead": "This deck’s printing rule could not be read.",
+    "retry": "Try again"
+  },
   "printingRule": {
     "title": "Apply my printing rule",
     "guest": "A printing rule says which version of a card you like best: the newest, the cheapest, an old frame… It is saved with your account, then you can apply it to your decks. Create an account or sign in to have one.",
@@ -2210,6 +2241,7 @@
     "chooseRule": "Choose my printing rule",
     "loading": "Looking for the printings your rule chooses. The first time, this can take a few seconds.",
     "intro": "Your rule would change the printing of these cards. The printings you picked, pinned or own start unchecked. Nothing changes until you press the button at the bottom, and your deck is saved in its History first.",
+    "deckRule": "This deck follows a printing rule of its own, not the one in your settings.",
     "legacyNote": "Some cards say “reason not recorded”: they were added before the app noted who chose their printing, so you may have picked it yourself. Uncheck the ones you want to keep.",
     "checkAll": "Check all",
     "uncheckAll": "Uncheck all",
