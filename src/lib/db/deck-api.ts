@@ -285,6 +285,8 @@ export interface CreateDeckWithCardsBody {
   readonly companionId: string | null;
   readonly pairingType: CommanderPairingType;
   readonly cards: readonly AddCardPayload[];
+  /** The theme as this browser holds it; one the server cannot read is left out of the deck. */
+  readonly theme?: unknown;
 }
 
 /**
@@ -350,6 +352,31 @@ export async function updateDeck(
   });
   if (!res.ok) await handleApiError(res, "updateDeck");
   return res.json();
+}
+
+/**
+ * Stores a deck's theme, or removes it with `null`, through
+ * `PUT /api/decks/[id]/theme` (I-102 slice 2).
+ *
+ * @param target - the deck, and the version this browser read when it can
+ *   vouch for one; a guest deck answers locally and writes nothing
+ * @param theme - a `DeckTheme`, which the server reads again
+ * @returns the deck's new version
+ * @throws DeckApiError when the server refuses (409 for a stale version) or fails the write
+ */
+export async function updateDeckTheme(
+  { deckId, expectedVersion }: DeckWriteTarget,
+  theme: unknown
+): Promise<VersionedAnswer> {
+  if (isGuestDeckId(deckId)) return {};
+  const res = await fetch(`/api/decks/${deckId}/theme`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ theme, expectedVersion }),
+    signal: AbortSignal.timeout(DECK_WRITE_TIMEOUT_MS),
+  });
+  if (!res.ok) await handleApiError(res, "updateDeckTheme");
+  return readAnsweredVersion(res);
 }
 
 export async function deleteDeck(id: string): Promise<void> {

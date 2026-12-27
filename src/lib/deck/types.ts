@@ -192,6 +192,11 @@ export interface Deck {
   seekingFeedback?: boolean;
   feedbackQuestion?: string | null;
   /**
+   * The owner's theme (I-102) as it is stored, unread: `readStoredTheme` in
+   * `stored-theme.ts` says what it holds. Absent or `null` for none.
+   */
+  theme?: unknown;
+  /**
    * The deck's optimistic lock (`Deck.version` on the server), as the store
    * last read it: with the whole deck (`GET /api/decks/[id]`, the bulk edit's
    * answer) or with the answer of its last row write. Every versioned write

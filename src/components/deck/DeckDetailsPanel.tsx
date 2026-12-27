@@ -20,8 +20,8 @@
  * computes that assessment once and also hands it to the Rule 0 sheet, whose
  * calculated column (I-15 slice 2) shows the same estimate.
  *
- * The Theme panel (I-102 slice 3) closes the section: it counts the cards on
- * the player's theme and keeps the theme in its own state, unsaved.
+ * The Theme panel (I-102 slices 2 and 3) closes the section: it counts the
+ * cards on the player's theme and saves the theme with the deck.
  *
  * Not responsible for: the manual bracket override, which lives in
  * `BracketIndicator`.

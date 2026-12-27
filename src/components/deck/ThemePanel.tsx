@@ -1,33 +1,29 @@
 "use client";
 /**
- * The builder's Theme panel: the player names one to three handles and sees
- * how many of the deck's cards hold them, which do, and which do not.
+ * The builder's Theme panel: a disclosure, closed at first, and the lazy entry
+ * to the theme's editor and its count (`OpenedTheme`).
  *
- * Deck analysis (ui), I-102 slice 3
- * (`docs/product/specs/i102-a-theme-you-can-measure.md`). The player chooses
- * the theme; the product never infers one (requirement 1.1). The theme lives
- * in this panel's state for the session and is not saved with the deck, which
- * the panel says: storing it is slice 2. The count runs on the deck the
- * builder holds, a guest deck included, with no request and no store write;
- * the on-theme alternatives of slice 4 search and add only on a press.
- * Mounted from the deck details panel, closed until the player opens it.
- * Not responsible for: matching and counting (`lib/deck/theme-match.ts`,
- * `lib/deck/theme-coverage.ts`), the editor (`ThemeHandleEditor`) or the
- * lists (`ThemeCoverageView`).
+ * Deck analysis (ui), I-102 slices 2 and 3
+ * (`docs/product/specs/i102-a-theme-you-can-measure.md`). What it opens
+ * arrives in a chunk of its own on the first opening, so the builder's first
+ * load holds the button only (`perf-budgets.json`, I-71 slice 7). Once opened
+ * it stays mounted, hidden while the panel is closed, so that changes the
+ * player has not saved are still there.
  *
  * @module components/deck/ThemePanel
  */
-import { useMemo, useReducer, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { themeCoverage } from "@/lib/deck/theme-coverage";
+import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { useOnDemandPart } from "@/hooks/useOnDemandPart";
+import { onDemandPart } from "@/lib/async/on-demand-part";
 import type { Deck } from "@/lib/deck/types";
-import { ThemeCoverageView } from "./ThemeCoverageView";
-import { ThemeHandleEditor } from "./ThemeHandleEditor";
-import {
-  INITIAL_THEME_DRAFT,
-  themeDraftReducer,
-  themeFromDraft,
-} from "./theme-draft";
+
+/** The code of the opened panel, in a chunk of its own. */
+const openedThemeCode = onDemandPart("OpenedTheme", () =>
+  import("./OpenedTheme").then((module) => module.OpenedTheme)
+);
 
 interface ThemePanelProps {
   /** The deck the builder holds, open in the deck store */
@@ -37,53 +33,52 @@ interface ThemePanelProps {
 /**
  * A disclosure that opens the theme editor and the deck's coverage of it.
  *
- * @param props.deck - the deck measured, which an on-theme alternative joins
+ * @param props.deck - the deck measured, whose theme the player edits
  */
 export function ThemePanel({ deck }: ThemePanelProps) {
   const t = useTranslations("builder.theme");
-  const [open, setOpen] = useState(false);
-  const [draft, dispatch] = useReducer(themeDraftReducer, INITIAL_THEME_DRAFT);
-  const editorRef = useRef<HTMLDivElement>(null);
-  const theme = useMemo(() => themeFromDraft(draft), [draft]);
-  const coverage = useMemo(
-    () => (theme ? themeCoverage(deck, theme) : null),
-    [deck, theme]
-  );
+  const contentId = useId();
+  const [isOpen, setIsOpen] = useState(false);
+  const [wasOpened, setWasOpened] = useState(false);
 
   return (
     <section className="border-t border-[var(--line)]">
       <button
         type="button"
-        className="w-full px-3 py-2 text-left text-sm font-medium text-[var(--text-primary)]"
-        aria-expanded={open}
-        onClick={() => setOpen((wasOpen) => !wasOpen)}
+        className={`w-full px-3 py-2 text-left text-sm font-medium text-[var(--text-primary)] ${TOUCH_MIN_HEIGHT}`}
+        aria-expanded={isOpen}
+        aria-controls={wasOpened ? contentId : undefined}
+        onClick={() => {
+          setIsOpen(!isOpen);
+          setWasOpened(true);
+        }}
       >
         {t("title")}
       </button>
-      {open ? (
-        <div className="flex flex-col gap-3 px-3 pb-3">
-          <p className="text-xs text-[var(--text-secondary)]">
-            {t("notSaved")}
-          </p>
-          <div ref={editorRef}>
-            <ThemeHandleEditor draft={draft} dispatch={dispatch} />
-          </div>
-          {theme && coverage ? (
-            <ThemeCoverageView
-              theme={theme}
-              coverage={coverage}
-              deck={deck}
-              onChangeHandles={() =>
-                editorRef.current?.querySelector("input")?.focus()
-              }
-            />
-          ) : (
-            <p className="text-xs text-[var(--text-secondary)]">
-              {t("noHandle")}
-            </p>
-          )}
+      {wasOpened ? (
+        <div id={contentId} hidden={!isOpen} className="px-3 pb-3">
+          <OpenedPanel deck={deck} />
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** The editor and the count once their code is there; until then, a loading line. */
+function OpenedPanel({ deck }: ThemePanelProps) {
+  const t = useTranslations("common.onDemand");
+  const part = useOnDemandPart(openedThemeCode, true);
+  if (part.status === "ready") {
+    const OpenedTheme = part.value;
+    // One editor per deck: changes made to one deck's theme are not another's.
+    return <OpenedTheme key={deck.id} deck={deck} />;
+  }
+  if (part.status === "failed") {
+    return <OnDemandFailure onRetry={() => void openedThemeCode.load()} />;
+  }
+  return (
+    <output className="block text-xs text-[var(--text-secondary)]">
+      {t("loading")}
+    </output>
   );
 }

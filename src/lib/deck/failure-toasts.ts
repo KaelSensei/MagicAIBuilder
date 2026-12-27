@@ -21,6 +21,7 @@ export type DeckFailureToastKey =
   | "deck.sync.targetBracketFailed"
   | "deck.sync.manualBracketFailed"
   | "deck.sync.budgetFailed"
+  | "deck.sync.themeFailed"
   | "deck.sync.cardRemovalFailed"
   | "deck.sync.commanderFailed"
   | "deck.sync.partnerFailed"
@@ -51,6 +52,7 @@ export const DECK_FAILURE_TOASTS = {
   targetBracket: { key: "deck.sync.targetBracketFailed" },
   manualBracket: { key: "deck.sync.manualBracketFailed" },
   budget: { key: "deck.sync.budgetFailed" },
+  theme: { key: "deck.sync.themeFailed" },
   cardRemoval: { key: "deck.sync.cardRemovalFailed" },
   commander: { key: "deck.sync.commanderFailed" },
   partner: { key: "deck.sync.partnerFailed" },

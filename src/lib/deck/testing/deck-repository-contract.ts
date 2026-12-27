@@ -42,6 +42,8 @@ export interface StoredDeckState {
   readonly companionId: string | null;
   /** Stored as a plain string; `PAIRING_TYPES` lists the values. */
   readonly pairingType: string;
+  /** The theme as stored, `null` for none; PostgreSQL orders its keys its own way. */
+  readonly theme: unknown;
 }
 
 /** One adapter under test, with the seeding and inspection the suite needs. */
@@ -49,7 +51,7 @@ export interface DeckRepositoryHarness {
   readonly repository: DeckRepository;
   /**
    * Stores a new deck at version 0 with `updatedAt` = {@link SEEDED_AT},
-   * an empty command zone (`pairingType` "none") and these cards.
+   * an empty command zone (`pairingType` "none"), no theme and these cards.
    */
   readonly seedDeck: (cards: readonly NewDeckCard[]) => Promise<SeededDeck>;
   /** @returns the stored deck, or `undefined` when no deck has this id. */
@@ -686,6 +688,58 @@ export function describeDeckRepositoryContract(
         expect(after.updatedAt).toEqual(SEEDED_AT);
       }
     );
+  });
+
+  describe("writeTheme", () => {
+    const DRAGONS = {
+      handles: [{ kind: "creatureType", value: "Dragon" }],
+      match: "any",
+      countBasics: false,
+    } as const;
+
+    it("stores the theme, keeps the cards and moves the version by one", async () => {
+      const deck = await harness.seedDeck([SIGNET]);
+
+      const result = await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        DRAGONS
+      );
+
+      expect(result).toEqual({ kind: "saved", value: DRAGONS, version: 1 });
+      const after = await stored(deck.deckId);
+      expect(after).toMatchObject({ theme: DRAGONS, version: 1 });
+      expect(namesOf(after.cards)).toEqual(["Arcane Signet"]);
+      expect(after.updatedAt.getTime()).toBeGreaterThan(SEEDED_AT.getTime());
+    });
+
+    it("removes the theme with null", async () => {
+      const { deckId } = await harness.seedDeck([]);
+      await harness.repository.writeTheme({ deckId }, DRAGONS);
+
+      const result = await harness.repository.writeTheme({ deckId }, null);
+
+      expect(result).toEqual({ kind: "saved", value: null, version: 2 });
+      expect((await stored(deckId)).theme).toBeNull();
+    });
+
+    it("stores nothing and answers stale when the expected version is outdated", async () => {
+      const deck = await harness.seedDeck([]);
+      await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        DRAGONS
+      );
+
+      const result = await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        null
+      );
+
+      expect(result).toEqual({ kind: "stale" });
+      expect(await stored(deck.deckId)).toMatchObject({
+        theme: DRAGONS,
+        version: 1,
+      });
+    });
   });
 
   it("answers not-found for a deck that does not exist and stores nothing", async () => {

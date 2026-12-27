@@ -84,6 +84,25 @@ describe("claimGuestDeck — idempotency key", () => {
     expect(await keySentToClaim(deck)).toBe("guest-claim-1juap1ugah1");
   });
 
+  // I-102 slice 2: a deck saved before themes, or whose theme was removed.
+  it("sends the same key for a deck without a theme (pinned)", async () => {
+    expect(await keySentToClaim({ ...DRAGONS, theme: null })).toBe(
+      "guest-claim-0anmy1qga1r"
+    );
+  });
+
+  it("claims the deck's theme, as this browser holds it", async () => {
+    const theme = {
+      handles: [{ kind: "creatureType", value: "Dragon" }],
+      match: "any",
+      countBasics: false,
+    };
+
+    const sent = await claimSent({ ...DRAGONS, theme });
+
+    expect(await sent.json()).toMatchObject({ theme });
+  });
+
   it("claims why each card has its printing", async () => {
     const picked = aDeckCard({ name: "Sol Ring", printingSource: "explicit" });
 

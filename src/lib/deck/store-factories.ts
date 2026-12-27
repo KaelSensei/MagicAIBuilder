@@ -183,6 +183,7 @@ export function apiDeckToStoreDeck(d: deckApi.ApiDeck): Deck {
       .map(apiCardToDeckCard),
     createdAt: new Date(d.createdAt),
     updatedAt: new Date(d.updatedAt),
+    theme: d.theme,
   };
   const held = d._count ? deck : withLoadedCardCount(deck);
   // A whole deck just read is current: its version is the one to write with.
