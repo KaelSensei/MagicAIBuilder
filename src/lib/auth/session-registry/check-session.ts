@@ -6,17 +6,20 @@
  *
  * @module auth/session-registry/check-session
  */
-import {
-  isLastSeenStale,
-  isLive,
-  type SessionRecord,
-} from "./session-lifetime";
-import type { SessionAccount, SessionStore } from "./session-store";
+import type { SecurityLog } from "@/lib/auth/security-log/security-log";
+import { isLastSeenStale, isLive } from "./session-lifetime";
+import type {
+  CheckedSession,
+  SessionAccount,
+  SessionStore,
+} from "./session-store";
 import type { TokenSession } from "./session-token";
 
 /** What the registry needs of its surroundings. */
 export interface SessionRegistryPorts {
   readonly store: SessionStore;
+  /** What the account's owner reads in Settings → Security. */
+  readonly log: SecurityLog;
   readonly now: () => Date;
   /** Told of a write the request went on without. */
   readonly onFailure: (action: string, error: unknown) => void;
@@ -32,7 +35,7 @@ export type SessionStanding =
   | {
       readonly kind: "registered";
       readonly account: SessionAccount;
-      readonly record: SessionRecord;
+      readonly record: CheckedSession;
     }
   /** It stands, and its row is still to be written. */
   | { readonly kind: "unregistered"; readonly account: SessionAccount }
@@ -49,7 +52,11 @@ const OVER: SessionStanding = { kind: "over" };
  *   must neither serve the player's data nor sign them out.
  */
 export async function checkSession(
-  { store, now, onFailure }: SessionRegistryPorts,
+  {
+    store,
+    now,
+    onFailure,
+  }: Pick<SessionRegistryPorts, "store" | "now" | "onFailure">,
   claim: SessionClaim
 ): Promise<SessionStanding> {
   const found = await store.find(claim);

@@ -433,6 +433,18 @@ function seedCommunity(tables: InMemoryTables): void {
     aUserSessionRow({ id: "session-1", userId: PLAYER }),
     aUserSessionRow({ id: "session-2", userId: RIVAL, country: "ZZ" }),
   ]);
+  const event = {
+    type: "sign-in",
+    method: "password",
+    browser: "firefox",
+    os: "linux",
+    country: "FR",
+    createdAt: AT,
+  };
+  tables.set("securityEvent", [
+    { ...event, id: "event-1", userId: PLAYER },
+    { ...event, id: "event-2", userId: RIVAL, country: "ZZ" },
+  ]);
   tables.set("bugReport", [
     aBugReportRow({ id: "K7QF2-9XMPT", userId: PLAYER }),
     aBugReportRow({

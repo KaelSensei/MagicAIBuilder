@@ -52,7 +52,7 @@ export interface DeleteAccountHandlerPorts extends Pick<
     | {
         readonly session: {
           readonly user: { readonly id: string };
-          readonly signedInAt?: number;
+          readonly provenAt?: number;
         };
         readonly error?: never;
       }
@@ -81,13 +81,13 @@ export function deleteAccountHandler(
       const parsed = bodySchema.safeParse(body.value);
       if (!parsed.success) return jsonError(400, "Invalid input");
 
-      const { user, signedInAt } = auth.session;
+      const { user, provenAt } = auth.session;
       const outcome = await deleteAccount(
         {
           ...ports,
           admitAttempt: (email) => ports.admitAttempt(email, request),
         },
-        { userId: user.id, password: parsed.data.password, signedInAt }
+        { userId: user.id, password: parsed.data.password, provenAt }
       );
       return answer(outcome, request, ports);
     } catch (error) {

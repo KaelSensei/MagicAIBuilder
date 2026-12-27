@@ -164,6 +164,7 @@ describe("GET /api/user/export", () => {
       moderationDecisions: archive.moderationDecisions.length,
       problemReports: archive.problemReports.length,
       sessions: archive.sessions.length,
+      securityEvents: archive.securityEvents.length,
       aiCalls: archive.aiUsage.calls.length,
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);

@@ -8,6 +8,8 @@
  * that minted it. Merging them would invite a refetch that quietly drops it.
  */
 import { useCallback, useEffect, useState } from "react";
+import { proofNeededIn } from "@/components/settings/reauth/reauth-request";
+import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
 
 export interface ApiKeySummary {
   readonly id: string;
@@ -48,6 +50,26 @@ async function readError(res: Response): Promise<string> {
   }
 }
 
+/** What the server answers to a new key it did not refuse. */
+type NewKeyAnswer =
+  | { readonly kind: "created"; readonly token: string }
+  | { readonly kind: "proof-needed"; readonly proof: ProofNeeded };
+
+/** @throws an error to show when no key was made and no proof would help */
+async function postKey(input: CreateKeyInput): Promise<NewKeyAnswer> {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const proof = await proofNeededIn(res);
+  if (proof !== null) return { kind: "proof-needed", proof };
+  if (!res.ok) throw new Error(await readError(res));
+  const data = (await res.json()) as CreateResponse;
+  if (!data.token) throw new Error("The server did not return a token");
+  return { kind: "created", token: data.token };
+}
+
 export function useApiKeys() {
   const [keys, setKeys] = useState<readonly ApiKeySummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -75,24 +97,29 @@ export function useApiKeys() {
     void refresh();
   }, [refresh]);
 
+  /**
+   * Creates a key. When the server first wants a proof that the owner is
+   * there, no key exists: `onProofNeeded` hears which proof, and nothing is
+   * shown as an error.
+   */
   const createKey = useCallback(
-    async (input: CreateKeyInput): Promise<boolean> => {
+    async (
+      input: CreateKeyInput,
+      onProofNeeded: (proof: ProofNeeded) => void
+    ): Promise<boolean> => {
       setIsSubmitting(true);
       setError(null);
       try {
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
-        });
-        if (!res.ok) throw new Error(await readError(res));
-        const data = (await res.json()) as CreateResponse;
-        if (!data.token) throw new Error("The server did not return a token");
+        const answer = await postKey(input);
+        if (answer.kind === "proof-needed") {
+          onProofNeeded(answer.proof);
+          return false;
+        }
 
         // Surfaced before the list is refetched. If the refetch failed and this
         // were set after it, the token would be lost to a network blip — and it
         // cannot be recovered from anywhere.
-        setFreshToken(data.token);
+        setFreshToken(answer.token);
         await refresh();
         return true;
       } catch (err) {

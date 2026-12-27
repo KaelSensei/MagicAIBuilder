@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
 import { ModerationDecisionsSection } from "@/components/settings/ModerationDecisionsSection";
-import { PrintingRuleLink } from "@/components/settings/PrintingRuleLink";
+import { SettingsLinkCard } from "@/components/settings/SettingsLinkCard";
 import { UsernameSection } from "@/components/settings/UsernameSection";
 import { Header } from "@/components/layout/Header";
 import { redirect } from "@/i18n/navigation";
@@ -32,12 +32,12 @@ export default async function AccountSettingsPage() {
   if (!session) {
     return redirect({ href: "/auth/signin", locale: await getLocale() });
   }
-  const { user, signedInAt } = session;
+  const { user, provenAt } = session;
   const [t, proof, account] = await Promise.all([
     getTranslations("settings.account"),
     ownershipProofOf(
       { store: accountStore, now: Date.now },
-      { userId: user.id, signedInAt }
+      { userId: user.id, provenAt }
     ),
     readOwnUsername(user.id),
   ]);
@@ -56,7 +56,8 @@ export default async function AccountSettingsPage() {
         </header>
         <UsernameSection initialUsername={account?.username ?? null} />
         <ModerationDecisionsSection />
-        <PrintingRuleLink />
+        <SettingsLinkCard page="security" />
+        <SettingsLinkCard page="printings" />
         <AccountDataSection />
         <AccountDeletionSection
           accountId={user.id}

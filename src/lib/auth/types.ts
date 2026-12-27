@@ -8,7 +8,8 @@ declare module "next-auth" {
     /**
      * When the account's owner last signed in on this device, in milliseconds
      * since 1970. Absent from a session opened before 2026-12-26, or by a
-     * Google identity whose address is not the account's.
+     * Google identity whose address is not the account's. A password given
+     * again since is on the session's row only (`CurrentSession.provenAt`).
      */
     signedInAt?: number;
     /**

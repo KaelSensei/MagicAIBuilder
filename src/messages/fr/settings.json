@@ -5,7 +5,7 @@
     "loading": "Chargement de votre compte…",
     "data": {
       "heading": "Télécharger mes données",
-      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés et votre usage de l’IA.",
+      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés et votre usage de l’IA.",
       "free": "C’est gratuit et immédiat, sans demande à qui que ce soit. Vous pouvez le télécharger une fois par heure.",
       "button": "Télécharger mes données",
       "busy": "Préparation de votre archive…",
@@ -221,6 +221,88 @@
       "failed": "L’aperçu n’est pas complet. Vous pouvez quand même enregistrer votre règle.",
       "tooMany": "Cela fait beaucoup d’aperçus. Attendez une minute, puis réessayez. Vous pouvez quand même enregistrer votre règle.",
       "retry": "Réessayer"
+    }
+  },
+  "reauth": {
+    "title": "Confirmez que c’est bien vous",
+    "password": {
+      "body": "Entrez votre mot de passe pour continuer. Il ne vous sera pas redemandé pendant 10 minutes.",
+      "label": "Mot de passe actuel",
+      "confirm": "Confirmer",
+      "confirming": "Vérification…"
+    },
+    "google": {
+      "body": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à vous demander. Reconnectez-vous avec {email}. Vous reviendrez ensuite sur cette page, avec 10 minutes pour recommencer.",
+      "sameAddress": "l’adresse de ce compte",
+      "confirm": "Continuer avec Google",
+      "leaving": "Ouverture de Google…",
+      "failed": "La connexion Google n’a pas pu démarrer. Réessayez."
+    },
+    "failure": {
+      "wrongPassword": "Ce n’est pas votre mot de passe actuel.",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard.",
+      "signInAgain": "Ce compte n’a pas de mot de passe. Déconnectez-vous, reconnectez-vous avec Google, puis revenez ici dans les 10 minutes.",
+      "notRecorded": "Votre mot de passe est le bon, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
+      "signedOut": "Vous n’êtes plus connecté. Reconnectez-vous, puis recommencez.",
+      "failed": "Votre mot de passe n’a pas pu être vérifié. Réessayez dans un instant."
+    }
+  },
+  "security": {
+    "title": "Sécurité",
+    "intro": "Voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "open": "Voir mes sessions",
+    "loading": "Chargement de vos sessions…",
+    "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "signedOut": "Cet appareil n’est plus connecté.",
+    "signIn": "Se connecter",
+    "place": {
+      "device": "{browser} sur {system}",
+      "unknownBrowser": "Navigateur inconnu",
+      "unknownSystem": "système inconnu",
+      "unknownCountry": "Pays inconnu"
+    },
+    "sessions": {
+      "heading": "Où vous êtes connecté",
+      "explain": "Chaque ligne est un navigateur où vous vous êtes connecté. Nous gardons son nom, le système et le pays, jamais votre adresse IP. L’heure de la dernière utilisation est donnée à une heure près.",
+      "unavailable": "La liste de vos sessions n’est pas encore disponible. Revenez plus tard.",
+      "current": "Cet appareil",
+      "inUse": "en cours d’utilisation",
+      "lastUsed": "dernière utilisation : {date}",
+      "signedIn": {
+        "password": "connexion par mot de passe : {date}",
+        "google": "connexion avec Google : {date}",
+        "unknown": "connexion avant : {date}"
+      },
+      "nowhereElse": "Vous n’êtes connecté nulle part ailleurs.",
+      "end": "Déconnecter",
+      "endNamed": "Déconnecter {device}",
+      "endedOne": "{device} : session déconnectée.",
+      "alreadyEnded": "Cette session était déjà terminée.",
+      "endOthers": "Déconnecter tous les autres appareils",
+      "endedOthers": "{count, plural, =0 {Aucune autre session n’était ouverte.} one {# session a été déconnectée. Vous restez connecté ici.} other {# sessions ont été déconnectées. Vous restez connecté ici.}}",
+      "failed": "Le site n’a pas confirmé la déconnexion. Regardez la liste, puis réessayez.",
+      "signedOut": "Cet appareil n’est plus connecté. Reconnectez-vous pour gérer vos sessions.",
+      "confirm": {
+        "title": "Déconnecter tous les autres appareils ?",
+        "body": "{count, plural, one {L’autre appareil devra} other {Les # autres appareils devront}} se reconnecter. Une page ouverte là-bas reste à l’écran, mais ne peut plus rien charger ni enregistrer. Vous restez connecté ici.",
+        "button": "Tout déconnecter ailleurs"
+      }
+    },
+    "events": {
+      "heading": "Activité récente",
+      "explain": "Vos connexions, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
+      "unavailable": "L’activité de votre compte n’est pas encore enregistrée.",
+      "empty": "Rien ces 90 derniers jours.",
+      "signIn": {
+        "password": "Connexion par mot de passe",
+        "google": "Connexion avec Google",
+        "unknown": "Connexion"
+      },
+      "sessionEnded": "Session déconnectée depuis cette page",
+      "showAll": "Afficher les {count} lignes",
+      "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes."
     }
   }
 }

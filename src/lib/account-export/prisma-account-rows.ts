@@ -15,6 +15,7 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
+import { isMissingTable } from "@/lib/db/prisma-errors";
 import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
   ACQUISITION_INTENT,
@@ -41,7 +42,7 @@ import {
   type AccountRows,
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
-import { USER_SESSION } from "./archive-sessions";
+import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
@@ -170,7 +171,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -183,6 +184,7 @@ async function readSettingsRows(userId: string) {
     moderationDecisions,
     bugReports,
     userSessions,
+    securityEvents,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -206,7 +208,12 @@ async function readSettingsRows(userId: string) {
       select: DECISION,
     }),
     prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
-    prisma.userSession.findMany({ ...byUser, select: USER_SESSION }),
+    noneBeforeTheTable(
+      prisma.userSession.findMany({ ...byUser, select: USER_SESSION })
+    ),
+    noneBeforeTheTable(
+      prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
+    ),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -220,7 +227,18 @@ async function readSettingsRows(userId: string) {
     moderationDecisions,
     bugReports,
     userSessions,
+    securityEvents,
     usageCounters,
     aiCalls,
   };
+}
+
+/** The rows, or none while the site runs before the migration that creates their table. */
+async function noneBeforeTheTable<Row>(rows: Promise<Row[]>): Promise<Row[]> {
+  try {
+    return await rows;
+  } catch (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
 }
