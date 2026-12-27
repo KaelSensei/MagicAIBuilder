@@ -10,6 +10,7 @@
  * @module deck/colourless-basic-lands
  */
 import { isBasicLand } from "@/lib/scryfall/type-line";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { BASIC_LAND_FOR } from "./basic-land-names";
 
 /** What the exception reads of a main-deck row. */
@@ -19,7 +20,8 @@ interface LandRow {
 }
 
 /** The five basic land types (CR 305.6), by name, so that a tie has one answer. */
-const BASIC_LAND_TYPES: readonly string[] = Object.values(BASIC_LAND_FOR).sort();
+const BASIC_LAND_TYPES: readonly string[] =
+  Object.values(BASIC_LAND_FOR).toSorted(compareCodeUnits);
 
 /** The basic land type of a basic land, a snow one included; undefined for any other card. */
 function basicTypeOf({ typeLine }: LandRow): string | undefined {

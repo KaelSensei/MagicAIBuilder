@@ -32,6 +32,7 @@ import {
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import { applyChangeSet, type ApplyResult } from "./change-set-use-cases";
 import { prismaChangeSetStore } from "./prisma-change-set-store";
 
@@ -127,7 +128,7 @@ const hashOf = (lines: readonly PrintingOrderLine[]): string =>
       JSON.stringify(
         lines
           .map(({ cardId, scryfallId }) => `${cardId} ${scryfallId}`)
-          .toSorted()
+          .toSorted(compareCodeUnits)
       )
     )
     .digest("hex");
