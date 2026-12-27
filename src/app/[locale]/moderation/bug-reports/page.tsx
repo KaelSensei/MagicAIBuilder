@@ -1,6 +1,6 @@
 /**
- * The problem reports, for moderators to read (`/moderation/bug-reports`,
- * I-52 slice 3).
+ * The problem reports, for moderators to read and handle
+ * (`/moderation/bug-reports`, I-52 slices 3 and 5).
  *
  * Anyone without moderation access gets 404, not 403, like
  * `/moderation/reports`, so the page's existence is not disclosed.
@@ -8,6 +8,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { BugReportInbox } from "@/components/bug-report/BugReportInbox";
+import { bugReportsAddress } from "@/components/bug-report/bug-reports-address";
 import { Header } from "@/components/layout/Header";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -16,25 +17,35 @@ import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { isModerator } from "@/lib/auth/is-moderator";
 import { REFERENCE_PATTERN } from "@/lib/bug-report/bug-report";
 import { readBugReports } from "@/lib/bug-report/bug-report-server";
-import type { BugReportPage } from "@/lib/bug-report/bug-report-store";
+import type {
+  BugReportPage,
+  BugReportView,
+} from "@/lib/bug-report/bug-report-store";
 
 interface BugReportsPageProps {
-  readonly searchParams: Promise<{ readonly before?: string | string[] }>;
+  readonly searchParams: Promise<{
+    readonly before?: string | string[];
+    readonly state?: string | string[];
+  }>;
 }
 
-/** The newest reports, or the ones before the report `?before=` names. */
+/**
+ * The newest reports to handle, or the closed ones with `?state=closed`, from
+ * the report `?before=` names.
+ */
 export default async function BugReportsPage({
   searchParams,
 }: BugReportsPageProps) {
   if (!(await isModerator(await readViewerId()))) notFound();
 
-  const { before } = await searchParams;
+  const { before, state } = await searchParams;
+  const view: BugReportView = state === "closed" ? "closed" : "open";
   const after =
     typeof before === "string" && REFERENCE_PATTERN.test(before)
       ? before
       : null;
   const t = await getTranslations("problemReport.inbox");
-  const page = await readPage(after);
+  const page = await readPage(view, after);
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
@@ -60,7 +71,7 @@ export default async function BugReportsPage({
           </ButtonLink>
           {after === null ? null : (
             <ButtonLink
-              href="/moderation/bug-reports"
+              href={bugReportsAddress(view)}
               variant="secondary"
               className="[@media(pointer:coarse)]:min-h-11"
             >
@@ -71,7 +82,7 @@ export default async function BugReportsPage({
         {page === null ? (
           <ErrorLine className="text-sm">{t("unreadable")}</ErrorLine>
         ) : (
-          <BugReportInbox page={page} />
+          <BugReportInbox view={view} page={page} />
         )}
       </main>
     </div>
@@ -79,9 +90,12 @@ export default async function BugReportsPage({
 }
 
 /** The reports, or null when the store does not answer. */
-async function readPage(after: string | null): Promise<BugReportPage | null> {
+async function readPage(
+  view: BugReportView,
+  after: string | null
+): Promise<BugReportPage | null> {
   try {
-    return await readBugReports(after);
+    return await readBugReports(view, after);
   } catch (error) {
     logRouteFailure(error, "/moderation/bug-reports");
     return null;

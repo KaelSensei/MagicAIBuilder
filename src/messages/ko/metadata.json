@@ -93,6 +93,10 @@
       "title": "API Keys",
       "description": "Create and revoke keys for the MagicAIBuilder public API"
     },
+    "myReports": {
+      "title": "My reports",
+      "description": "Follow the problems and ideas you sent us"
+    },
     "notifications": {
       "title": "Notification preferences",
       "description": "Choose which community events can notify you"
