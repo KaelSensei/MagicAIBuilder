@@ -12,15 +12,18 @@ import { vi } from "vitest";
 
 /**
  * @param props.push - receives each address the component asks to go to
+ * @param props.refresh - called when the component asks for the page again
  * @param props.path - the page's address with its locale, for a component that
  *   reads it; the home page by default, as in `render.tsx`
  */
 export function AppRouter({
   push = vi.fn(),
+  refresh = vi.fn(),
   path = "/",
   children,
 }: {
   readonly push?: (href: string) => void;
+  readonly refresh?: () => void;
   readonly path?: string;
   readonly children: ReactNode;
 }): ReactElement {
@@ -28,7 +31,7 @@ export function AppRouter({
     bfcacheId: "test",
     back: vi.fn(),
     forward: vi.fn(),
-    refresh: vi.fn(),
+    refresh,
     push,
     replace: vi.fn(),
     prefetch: vi.fn(),

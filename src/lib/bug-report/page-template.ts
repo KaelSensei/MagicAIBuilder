@@ -53,6 +53,7 @@ export const PAGE_TEMPLATES = [
   "/saved-decks",
   "/settings/account",
   "/settings/api-keys",
+  "/settings/my-reports",
   "/settings/notifications",
   "/settings/printings",
   "/settings/security",

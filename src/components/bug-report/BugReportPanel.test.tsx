@@ -100,6 +100,34 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+/** Writes a report and sends it. */
+async function sendOne(): Promise<void> {
+  const user = userEvent.setup();
+  await user.type(description(), "The curve is empty");
+  await user.click(sendButton());
+  await screen.findByRole("heading", { name: "Report received" });
+}
+
+describe("after the report is received", () => {
+  it("leads a signed-in player to their reports", async () => {
+    openForm({ signedIn: true });
+
+    await sendOne();
+
+    expect(
+      screen.getByRole("link", { name: "See my reports" })
+    ).toHaveAttribute("href", "/settings/my-reports");
+  });
+
+  it("offers a guest no list: the report is anonymous", async () => {
+    openForm();
+
+    await sendOne();
+
+    expect(screen.queryByRole("link", { name: "See my reports" })).toBeNull();
+  });
+});
+
 describe("the report form", () => {
   it("sends a visitor's report and shows its reference", async () => {
     openForm({ search: "?page=%2Fshare%2F%5Btoken%5D" });
