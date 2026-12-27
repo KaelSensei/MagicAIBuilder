@@ -17,18 +17,9 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   });
 });
 
-// ─── Mock bcryptjs ────────────────────────────────────────────────────────────
-
-const { mockHash } = vi.hoisted(() => ({
-  mockHash: vi.fn(),
-}));
-
-vi.mock(import("bcryptjs"), () => ({
-  hash: mockHash,
-}));
-
 // ─── Import after mocks ──────────────────────────────────────────────────────
 
+import { passwordHasher } from "@/lib/auth/password-hash";
 import { POST } from "./route";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -52,8 +43,8 @@ function makeRequest(body: Record<string, unknown>, ip?: string): Request {
 
 describe("POST /api/auth/signup", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockHash.mockResolvedValue("hashed-password-123");
+    mockUserFindUnique.mockReset();
+    mockUserCreate.mockReset();
   });
 
   it("creates a new user and returns 201", async () => {
@@ -65,7 +56,7 @@ describe("POST /api/auth/signup", () => {
     });
 
     const res = await POST(
-      makeRequest({ name: "Test User", email: "test@example.com", password: "securepass" })
+      makeRequest({ name: "Test User", email: "test@example.com", password: "a secure password" })
     );
 
     expect(res.status).toBe(201);
@@ -86,7 +77,7 @@ describe("POST /api/auth/signup", () => {
     });
 
     await POST(
-      makeRequest({ name: "Test", email: "Test@Example.COM", password: "securepass" })
+      makeRequest({ name: "Test", email: "Test@Example.COM", password: "a secure password" })
     );
 
     expect(mockUserFindUnique).toHaveBeenCalledWith({
@@ -97,17 +88,19 @@ describe("POST /api/auth/signup", () => {
     });
   });
 
-  it("hashes the password with bcrypt cost 12", async () => {
+  // I-61 requirements 5.1 and 5.5: bcrypt read 72 bytes and ignored the rest.
+  it("stores an Argon2id hash of the whole password, past 72 bytes too", async () => {
     mockUserFindUnique.mockResolvedValueOnce(null);
-    mockUserCreate.mockResolvedValueOnce({
-      id: "u1",
-      name: "T",
-      email: "t@t.com",
-    });
+    mockUserCreate.mockResolvedValueOnce({ id: "u1", name: "T", email: "t@t.com" });
+    const first72Bytes = "a".repeat(72);
 
-    await POST(makeRequest({ name: "T", email: "t@t.com", password: "mypassword" }));
+    await POST(makeRequest({ name: "T", email: "t@t.com", password: `${first72Bytes}b` }));
 
-    expect(mockHash).toHaveBeenCalledWith("mypassword", 12);
+    const stored: unknown = mockUserCreate.mock.calls[0]?.[0]?.data.password;
+    if (typeof stored !== "string") throw new Error("no hash was stored");
+    expect(stored).toMatch(/^\$argon2id\$/);
+    expect(await passwordHasher.matches(`${first72Bytes}b`, stored)).toBe(true);
+    expect(await passwordHasher.matches(`${first72Bytes}c`, stored)).toBe(false);
   });
 
   it("returns 409 when email already exists", async () => {
@@ -117,7 +110,7 @@ describe("POST /api/auth/signup", () => {
     });
 
     const res = await POST(
-      makeRequest({ name: "New", email: "taken@example.com", password: "securepass" })
+      makeRequest({ name: "New", email: "taken@example.com", password: "a secure password" })
     );
 
     expect(res.status).toBe(409);
@@ -128,7 +121,7 @@ describe("POST /api/auth/signup", () => {
 
   it("returns 400 for missing name", async () => {
     const res = await POST(
-      makeRequest({ email: "test@example.com", password: "securepass" })
+      makeRequest({ email: "test@example.com", password: "a secure password" })
     );
 
     expect(res.status).toBe(400);
@@ -137,7 +130,7 @@ describe("POST /api/auth/signup", () => {
 
   it("returns 400 for missing email", async () => {
     const res = await POST(
-      makeRequest({ name: "Test", password: "securepass" })
+      makeRequest({ name: "Test", password: "a secure password" })
     );
 
     expect(res.status).toBe(400);
@@ -153,18 +146,29 @@ describe("POST /api/auth/signup", () => {
 
   it("returns 400 for invalid email format", async () => {
     const res = await POST(
-      makeRequest({ name: "Test", email: "not-an-email", password: "securepass" })
+      makeRequest({ name: "Test", email: "not-an-email", password: "a secure password" })
     );
 
     expect(res.status).toBe(400);
   });
 
-  it("returns 400 for password shorter than 8 characters", async () => {
-    const res = await POST(
-      makeRequest({ name: "Test", email: "test@example.com", password: "short" })
-    );
+  // I-61 requirement 5.1. A character outside the basic plane counts once,
+  // though a JavaScript string holds it as two units.
+  it.each([
+    ["11 characters", "a".repeat(11), 400],
+    ["12 characters", "a".repeat(12), 201],
+    ["128 characters", "a".repeat(128), 201],
+    ["129 characters", "a".repeat(129), 400],
+    ["11 emoji", "🂡".repeat(11), 400],
+    ["128 emoji", "🂡".repeat(128), 201],
+  ])("checks the length of a password of %s", async (_length, password, status) => {
+    mockUserFindUnique.mockResolvedValueOnce(null);
+    mockUserCreate.mockResolvedValueOnce({ id: "u1", name: "T", email: "t@t.com" });
 
-    expect(res.status).toBe(400);
+    const res = await POST(makeRequest({ name: "T", email: "t@t.com", password }));
+
+    expect(res.status).toBe(status);
+    expect(mockUserCreate).toHaveBeenCalledTimes(status === 201 ? 1 : 0);
   });
 
   it("returns 400 for name exceeding 100 characters", async () => {
@@ -172,7 +176,7 @@ describe("POST /api/auth/signup", () => {
       makeRequest({
         name: "a".repeat(101),
         email: "test@example.com",
-        password: "securepass",
+        password: "a secure password",
       })
     );
 
@@ -183,7 +187,7 @@ describe("POST /api/auth/signup", () => {
     mockUserFindUnique.mockRejectedValueOnce(new Error("DB connection lost"));
 
     const res = await POST(
-      makeRequest({ name: "Test", email: "test@example.com", password: "securepass" })
+      makeRequest({ name: "Test", email: "test@example.com", password: "a secure password" })
     );
 
     expect(res.status).toBe(500);
@@ -197,7 +201,7 @@ describe("POST /api/auth/signup", () => {
       email: "rl@example.com",
     });
 
-    const body = { name: "Test", email: "rl@example.com", password: "securepass" };
+    const body = { name: "Test", email: "rl@example.com", password: "a secure password" };
     let last: Response = new Response(null);
     for (let i = 0; i < 6; i += 1) {
       last = await POST(makeRequest(body, "10.99.99.99"));

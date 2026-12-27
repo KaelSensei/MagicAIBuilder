@@ -27,6 +27,7 @@ Records), following Michael Nygard's original proposal,
 | [0011](0011-run-the-full-suites-on-github-not-on-the-shared-machine.md) | Run the full suites on GitHub, and only the touched tests on the shared machine                           | Accepted | 2026-12-25 |
 | [0012](0012-offline-copy-lease.md)                                      | Read a saved deck offline under a lease that ends with the sign-in                                        | Accepted | 2026-12-25 |
 | [0013](0013-shared-rate-limits-in-postgresql.md)                        | Count the rate limits that matter in PostgreSQL, and fall back to memory                                  | Accepted | 2026-12-26 |
+| [0014](0014-argon2id-password-hashes.md)                                | Hash passwords with Argon2id, and check both algorithms while bcrypt hashes remain                        | Accepted | 2026-12-27 |
 
 Add a row here in the same pull request that adds an ADR. A test that fails when this index and
 the files in this folder disagree is planned (see [ADR 0006](0006-comment-and-documentation-standard.md)).

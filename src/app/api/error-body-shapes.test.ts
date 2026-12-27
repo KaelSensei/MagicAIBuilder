@@ -351,7 +351,10 @@ describe("400 shape 2: { error, details: string[] } (Zod issue messages)", () =>
     );
     expect(await answer(response)).toEqual({
       status: 400,
-      body: { error: "Invalid input", details: [tooShort(8)] },
+      body: {
+        error: "Invalid input",
+        details: ["A password has 12 to 128 characters"],
+      },
     });
   });
 

@@ -70,8 +70,8 @@ answers of Scryfall, Commander Spellbook, Moxfield, Archidekt and any imported f
 the database are trusted. Only server code holds secrets.
 
 **Controls in place**, with their evidence: authentication and ownership checks on every
-mutating route, Zod input parsing, rate limits shared by every server instance on sign-in, AI, imports and community writes, bcrypt
-with a constant-time dummy comparison, CSV formula escaping, an allowlisted image proxy that
+mutating route, Zod input parsing, rate limits shared by every server instance on sign-in, AI, imports and community writes, Argon2id
+password hashes with the same work for an unknown address, CSV formula escaping, an allowlisted image proxy that
 follows no redirect, security headers and a Content Security Policy
 ([security.md](security/security.md), [production-checklist.md](security/production-checklist.md)).
 

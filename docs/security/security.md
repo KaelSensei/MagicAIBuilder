@@ -7,7 +7,15 @@
 
 ## Password sign-in
 
-Sign-in runs one bcrypt comparison for every attempt it checks. When the address is unknown, or its account only uses Google, the password is compared against a fixed dummy hash of the same cost as a real one (`src/lib/auth/password-hash.ts`), and the attempt is refused whatever the comparison answers. The response time therefore no longer shows which addresses have a password (I-61 requirement 8.6). When the sign-up cost changes, the dummy hash must change with it (a test fails otherwise), and stored hashes must move to the new cost, since an account at the old cost would answer in another time. This does not stop account enumeration: sign-up still answers 409 for an address that already has an account.
+**A new password has 12 to 128 characters**, with no rule on what they are (I-61 requirements 5.1 and 5.2, `src/lib/auth/password-policy.ts`). Each Unicode code point counts as one, and nothing is trimmed, normalised or cut. The rule is for new passwords only: an older password of 8 characters still signs in.
+
+**Hashes.** A new password is hashed whole with Argon2id at 19 MiB, 2 passes and 1 thread, one of [OWASP's minimums](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (read 2026-12-27; `src/lib/auth/password-hash.ts`). A bcrypt hash from before is checked as it was made, then replaced after a successful sign-in, unless the account's hash changed in the meantime (`password-upgrade.ts`). If the new hash cannot be stored, the sign-in still succeeds and the next one tries again. No password and no hash is ever logged.
+
+**What stays on bcrypt.** bcrypt read 72 bytes. When the password typed has 72 bytes or more, the server cannot tell whether the end of it is right, so it keeps the old hash: storing a slip would lock the player out, and no reset exists yet. Such an account opens with the first 72 bytes of its password, as before, until the player can change it (I-61 slice 6).
+
+**Same time for everyone.** Each attempt is checked with both algorithms, against a fixed dummy hash where the account has none: an unknown address, an account that only uses Google, one still on bcrypt and one on Argon2id all cost the same work (requirement 8.6). A test fails when a dummy's cost differs from that of real hashes. What remains: a successful sign-in that replaces its hash takes one more hash and one write, which only someone with the right password sees; and sign-up still answers 409 for an address that already has an account.
+
+**Memory.** Argon2 runs on Node's worker threads, four by default, so one server instance holds at most four checks of 19 MiB at a time, about 76 MiB, and the others wait their turn. The limits below keep one client or one e-mail from filling that queue.
 
 Password attempts, at sign-in and before the deletion of an account, have two limits. Both are checked before any read of the account or hash work, and both count **wrong passwords only**: an attempt counts as failed until its password proves right, so attempts sent at once cannot pass together (`src/lib/auth/password-attempt.ts`).
 

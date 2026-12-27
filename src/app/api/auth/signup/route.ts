@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { hash } from "bcryptjs";
 import { z } from "zod";
-import { PASSWORD_HASH_COST } from "@/lib/auth/password-hash";
+import { passwordHasher } from "@/lib/auth/password-hash";
+import {
+  hasNewPasswordLength,
+  MAX_PASSWORD_CHARACTERS,
+  MIN_PASSWORD_CHARACTERS,
+} from "@/lib/auth/password-policy";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -11,7 +15,12 @@ import { rateLimitResponse } from "@/lib/api/route-kit";
 const signupSchema = z.object({
   name: z.string().min(1).max(100),
   email: z.email().max(255),
-  password: z.string().min(8).max(128),
+  password: z
+    .string()
+    .refine(
+      hasNewPasswordLength,
+      `A password has ${MIN_PASSWORD_CHARACTERS} to ${MAX_PASSWORD_CHARACTERS} characters`
+    ),
 });
 
 /** POST /api/auth/signup — Register a new user with email + password */
@@ -51,7 +60,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const hashedPassword = await hash(password, PASSWORD_HASH_COST);
+    const hashedPassword = await passwordHasher.hash(password);
 
     const user = await prisma.user.create({
       data: {

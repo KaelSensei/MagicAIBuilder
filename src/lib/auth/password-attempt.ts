@@ -1,5 +1,6 @@
 /**
- * One attempt at an account's password: may it go on, and is it right.
+ * One attempt at an account's password: may it go on. Whether the password is
+ * right is `password-hasher.ts`'s subject.
  *
  * Identity context, server only. Sign-in (`config.ts`) and the deletion of an
  * account (`DELETE /api/user/profile`) both use it, and share its counters: a
@@ -25,7 +26,6 @@
  * @module auth/password-attempt
  */
 import "server-only";
-import { compare } from "bcryptjs";
 import {
   getClientIp,
   sharedRateLimitStore,
@@ -37,7 +37,6 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit/limits";
 import type { CounterKey } from "@/lib/rate-limit/rate-limit-store";
-import { DUMMY_PASSWORD_HASH } from "./password-hash";
 
 const CLIENT_LIMIT = RATE_LIMITS["sign-in-client"];
 
@@ -124,21 +123,4 @@ export async function rememberSignInNetwork(
     knownNetworkKey(email, ip),
     KNOWN_NETWORK_MS
   );
-}
-
-/**
- * Whether `password` is the one behind `storedHash`.
- *
- * It takes as long when there is no hash, and answers false: answering sooner
- * would reveal by the time taken which addresses have a password.
- *
- * @param storedHash - the account's hash, or null when it has no password or
- *   there is no account
- */
-export async function passwordMatches(
-  password: string,
-  storedHash: string | null
-): Promise<boolean> {
-  const isValid = await compare(password, storedHash ?? DUMMY_PASSWORD_HASH);
-  return storedHash !== null && isValid;
 }
