@@ -23,6 +23,8 @@ export interface ScryfallImageUris {
 export interface ScryfallCardFace {
   name: string; mana_cost?: string; type_line?: string; oracle_text?: string;
   power?: string; toughness?: string;
+  /** The card's identity, given per side on a reversible card only */
+  oracle_id?: string;
   /** Mana value of one side of a reversible card, the only layout that gives it per face */
   cmc?: number;
   image_uris?: ScryfallImageUris; colors?: string[]; color_indicator?: string[];

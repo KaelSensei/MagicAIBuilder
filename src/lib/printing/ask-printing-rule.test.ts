@@ -183,6 +183,25 @@ describe("a player without a rule", () => {
     expect(await arrived(printingByRule(DECK, "Sol Ring"))).toBeDefined();
   });
 
+  it("but with a pin is asked about at each card, and keeps the name of a lost pin", async () => {
+    respond = () =>
+      HttpResponse.json({
+        hasRule: false,
+        pins: { lost: ["Sol Ring"] },
+        printings: [],
+      });
+    const { printingsByRule, pickOf } = await freshClient();
+
+    const list = await arrived(printingsByRule(DECK, ["Sol Ring"]));
+    expect(list).toEqual({ ...NOTHING, lostPins: new Set(["Sol Ring"]) });
+
+    expect(await arrived(pickOf(DECK, "Sol Ring"))).toEqual({
+      columns: undefined,
+      isPinLost: true,
+    });
+    expect(asked).toHaveLength(2);
+  });
+
   it("is a guest, or has no deck open: nothing is asked", async () => {
     const { printingsByRule, printingByRule } = await freshClient();
 

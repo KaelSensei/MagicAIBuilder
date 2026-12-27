@@ -30,6 +30,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "DeckVote.user": "votes",
     "NotificationPreference.user": "notificationPreferences",
     "PlaytestSession.user": "playtests",
+    "PrintingPin.user": "printingPins",
     "PrintingPreference.user": "printingPreference",
     "PublicDeckFolder.user": "publicDeckFolders",
     "ReleaseNotesSeen.user": "releaseNotesSeen",

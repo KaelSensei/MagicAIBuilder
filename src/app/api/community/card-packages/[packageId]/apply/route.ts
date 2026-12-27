@@ -134,7 +134,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const rows = readyCards.map(rowOf);
-    const copy = copyUnderRule(rule.decisions, rows, deckCards);
+    const copy = copyUnderRule(rule, rows, deckCards);
     if (!copy.ok) return copy.response;
     const { ruled } = copy;
 

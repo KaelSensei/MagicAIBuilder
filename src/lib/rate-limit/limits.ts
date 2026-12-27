@@ -113,6 +113,11 @@ export const RATE_LIMITS = {
    */
   "printing-resolve": shared(20, MINUTE),
   /**
+   * Pins a printing, unpins one or lists them all. A pin of a printing nobody read that day costs
+   * Scryfall one request, 500 ms apart: at most half a minute of the queue. A list costs four, once.
+   */
+  "printing-pin": shared(60, MINUTE),
+  /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.
    */

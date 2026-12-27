@@ -1,6 +1,6 @@
 /**
- * Asks the server which printing the player's saved rule gives to cards that
- * enter a deck by their name alone (I-57 slice 5).
+ * Asks the server which printing the player's pins and saved rule give to cards
+ * that enter a deck by their name alone (I-57 slices 5 and 11).
  *
  * Deck building, browser only, and loaded on demand: the builder's first load
  * has no room for it. It never throws and never blocks an addition: a card
@@ -25,8 +25,9 @@ import { MAX_RULED_NAMES, type RuledPrintingsAnswer } from "./ruled-printing";
 export const ASK_SPACING_MS = 3_000;
 
 /**
- * How long "this player saved no rule" is believed. It spares such a player a
- * request per card; a rule saved in another tab is followed within the minute.
+ * How long "this player saved no rule and pinned nothing" is believed. It spares
+ * such a player a request per card; a rule saved or a printing pinned in another
+ * tab is followed within the minute.
  */
 const NO_RULE_TTL_MS = 60_000;
 
@@ -38,8 +39,10 @@ export interface RuledPrintings {
    * and when no answer tells.
    */
   readonly hasRule: boolean;
-  /** The printing of each card the rule decided, by the name asked. */
+  /** The printing of each card a pin or the rule decided, by the name asked. */
   readonly byName: ReadonlyMap<string, PrintingColumns>;
+  /** The cards asked whose pinned printing no longer exists; absent when there is none. */
+  readonly lostPins?: ReadonlySet<string>;
 }
 
 const NONE: RuledPrintings = { hasRule: false, byName: new Map() };
@@ -60,6 +63,8 @@ function isAnswer(body: unknown): body is RuledPrintingsAnswer {
   return (
     isRecord(body) &&
     typeof body.hasRule === "boolean" &&
+    (body.pins === undefined ||
+      (isRecord(body.pins) && Array.isArray(body.pins.lost))) &&
     Array.isArray(body.printings) &&
     body.printings.every(
       (printing) => isRecord(printing) && isRecord(printing.columns)
@@ -87,9 +92,14 @@ async function request(
   }
 }
 
+/** Whether the player saved no rule and pinned nothing. */
+const hasNothing = (answer: RuledPrintingsAnswer) =>
+  !answer.hasRule && !answer.pins;
+
 /** Asks for every name, and stops at the first request without an answer. */
 async function ask(names: readonly string[]): Promise<RuledPrintings> {
   const byName = new Map<string, PrintingColumns>();
+  const lostPins = new Set<string>();
   let hasRule = false;
   let isStopped = false;
   const starts = Array.from(
@@ -99,14 +109,16 @@ async function ask(names: readonly string[]): Promise<RuledPrintings> {
   await forEachSequential(starts, async (start) => {
     if (isStopped || Date.now() < noRuleUntil) return;
     const answer = await request(names.slice(start, start + MAX_RULED_NAMES));
-    if (answer?.hasRule === false) noRuleUntil = Date.now() + NO_RULE_TTL_MS;
-    isStopped = !answer?.hasRule;
-    hasRule ||= answer?.hasRule === true;
-    for (const { name, columns } of answer?.printings ?? []) {
-      byName.set(name, columns);
+    if (!answer || hasNothing(answer)) {
+      if (answer) noRuleUntil = Date.now() + NO_RULE_TTL_MS;
+      isStopped = true;
+      return;
     }
+    hasRule ||= answer.hasRule;
+    for (const { name, columns } of answer.printings) byName.set(name, columns);
+    for (const name of answer.pins?.lost ?? []) lostPins.add(name);
   });
-  return { hasRule, byName };
+  return { hasRule, byName, ...(lostPins.size > 0 && { lostPins }) };
 }
 
 const pause = (ms: number) =>
@@ -131,23 +143,46 @@ function openNextBatch(): OpenBatch {
 const isWithoutRule = (deckId: string) =>
   isGuestDeckId(deckId) || Date.now() < noRuleUntil;
 
+/** What one card came to. */
+export interface PickedPrinting {
+  /** The printing adding the card gives; absent when the card keeps the one it has. */
+  readonly columns?: PrintingColumns;
+  /** True when the player pinned a printing that no longer exists: `columns` is then the rule's. */
+  readonly isPinLost: boolean;
+}
+
 /**
- * The printing the player's rule gives to a card just added.
+ * What the player's pin or rule gives to one card, asked with the others of the moment.
+ *
+ * @param deckId - the deck it goes to
+ * @param name - Scryfall's English name of the card
+ */
+export async function pickOf(
+  deckId: string,
+  name: string
+): Promise<PickedPrinting> {
+  if (isWithoutRule(deckId)) return { isPinLost: false };
+  openBatch ??= openNextBatch();
+  const { names, answer } = openBatch;
+  names.add(name);
+  const { byName, lostPins } = await answer;
+  return {
+    columns: byName.get(name),
+    isPinLost: lostPins?.has(name) === true,
+  };
+}
+
+/**
+ * The printing the player's pin or rule gives to a card just added.
  *
  * @param deckId - the deck it was added to
  * @param name - Scryfall's English name of the card
  * @returns its printing, or undefined when it keeps the one it has
  */
-export async function printingByRule(
+export const printingByRule = async (
   deckId: string,
   name: string
-): Promise<PrintingColumns | undefined> {
-  if (isWithoutRule(deckId)) return undefined;
-  openBatch ??= openNextBatch();
-  const { names, answer } = openBatch;
-  names.add(name);
-  return (await answer).byName.get(name);
-}
+): Promise<PrintingColumns | undefined> => (await pickOf(deckId, name)).columns;
 
 /**
  * The printings the player's rule gives to a list about to be added.
@@ -165,7 +200,7 @@ export async function printingsByRule(
   return ask([...new Set(names)]);
 }
 
-/** Forgets that the player had no rule. Called once they save one, so that the next card follows it. */
+/** Forgets that the player had neither rule nor pin. Called once they save one, so that the next card follows it. */
 export function printingRuleWasSaved(): void {
   noRuleUntil = 0;
 }

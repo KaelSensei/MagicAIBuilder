@@ -209,7 +209,10 @@ export function isExcludedBy(
 }
 
 /** Whether a printing exists only in a video game, which a paper deck never gets by rule (requirement 1.2). */
-function isDigitalOnly({ digital, games }: PrintingFacts): boolean {
+export function isDigitalOnly({
+  digital,
+  games,
+}: Pick<PrintingFacts, "digital" | "games">): boolean {
   return digital === true || (games !== undefined && !games.includes("paper"));
 }
 

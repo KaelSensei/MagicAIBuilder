@@ -30,7 +30,24 @@
     "rulePick": "Choix de votre règle",
     "rulePicks": "Votre règle d’édition choisit {printing}.",
     "rulePicksFallback": "Votre règle d’édition écarte toutes les éditions de cette carte. La meilleure qui reste est {printing}.",
-    "showRulePick": "La voir"
+    "showRulePick": "La voir",
+    "pinned": "Épinglée",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "pinNamed": "Épingler {printing}",
+    "unpinNamed": "Désépingler {printing}",
+    "pinHelp": "Appuyez sur une image pour utiliser cette édition ici. Appuyez sur « Épingler » pour recevoir une édition chaque fois que vous ajoutez cette carte à un deck : les cartes déjà dans vos decks ne changent pas.",
+    "youPinned": "Vous avez épinglé {printing} : vous la recevez chaque fois que vous ajoutez cette carte à un deck.",
+    "pinSaving": "Enregistrement…",
+    "noLongerPinned": "{printing} n’est plus épinglée. Les cartes déjà dans vos decks ne changent pas.",
+    "pinLost": "L’édition que vous avez épinglée n’existe plus en version papier : elle n’est donc pas utilisée. Épinglez-en une autre, ou retirez-la dans les paramètres.",
+    "pinRefused": {
+      "signedOut": "Vous n’êtes plus connecté ici. Votre épingle n’a pas changé.",
+      "full": "Vous avez atteint le nombre maximal d’éditions épinglées. Retirez-en dans les paramètres, sous « Éditions des cartes ».",
+      "gone": "Scryfall n’a pas de version papier de cette édition : elle ne peut pas être épinglée.",
+      "tooMany": "Cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
+      "failed": "Votre épingle n’a pas changé. Réessayez dans un instant."
+    }
   },
   "scryfallPrices": {
     "label": "Prix Scryfall",

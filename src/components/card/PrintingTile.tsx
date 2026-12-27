@@ -1,7 +1,8 @@
 "use client";
 /**
  * One printing in the printing selector: its picture, which is the button that chooses it, then its
- * set and number, its price, the copies owned and the mark of the rule's pick (I-57 requirement 7.3).
+ * set and number, its price, the copies owned, and the mark of the player's pin or of their rule's
+ * pick, then the button that pins it (I-57 requirements 5.2 and 7.3).
  *
  * Card catalog (ui). The button is named by the card, the set and the number; what is under the
  * picture describes it, so a screen reader hears the same facts. Not responsible for: which
@@ -11,8 +12,9 @@
  */
 import { memo, useId, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+import { Check, Pin, PinOff } from "lucide-react";
 import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 import { formatUsdPrice } from "@/i18n/number-format";
 import { listedPriceOf, type ListedPrice } from "@/lib/printing/listed-price";
 import { getCardImageUri } from "@/lib/scryfall/images";
@@ -26,10 +28,41 @@ interface PrintingTileProps {
   readonly owned: number;
   readonly isPreviewed: boolean;
   readonly isRulePick: boolean;
+  /** Whether the player pinned this printing. */
+  readonly isPinned: boolean;
   /** The button, for a caller that gives it focus. */
   readonly buttonRef?: Ref<HTMLButtonElement>;
   readonly onPreview: (printingId: string) => void;
   readonly onChoose: (printing: ScryfallCard) => void;
+  /** Pins this printing or removes its pin; left out where a player cannot. */
+  readonly onTogglePin?: (printing: ScryfallCard, isPinned: boolean) => void;
+}
+
+/** Pins the printing, or removes its pin. */
+function PinButton({
+  place,
+  isPinned,
+  onPress,
+}: {
+  /** The printing in words, which tells one button from the next. */
+  readonly place: string;
+  readonly isPinned: boolean;
+  readonly onPress: () => void;
+}) {
+  const t = useTranslations("card.printing");
+  const action = isPinned ? "unpin" : "pin";
+  const Icon = isPinned ? PinOff : Pin;
+  return (
+    <Button
+      variant="ghost"
+      aria-label={t(`${action}Named`, { printing: place })}
+      className="mt-auto px-1 py-1 text-xs"
+      onClick={onPress}
+    >
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      {t(action)}
+    </Button>
+  );
 }
 
 /** The price in words; the finish is said when it is not the ordinary one. */
@@ -58,9 +91,11 @@ export const PrintingTile = memo(function PrintingTile({
   owned,
   isPreviewed,
   isRulePick,
+  isPinned,
   buttonRef,
   onPreview,
   onChoose,
+  onTogglePin,
 }: PrintingTileProps) {
   const t = useTranslations("card.printing");
   const tOwnership = useTranslations("collection.ownership");
@@ -70,6 +105,8 @@ export const PrintingTile = memo(function PrintingTile({
   const { name } = resolveLocalizedText(printing);
   const place = labels.long(printing);
   const preview = () => onPreview(printing.id);
+  const mark = isPinned ? "pinned" : isRulePick ? "rulePick" : null;
+  const MarkIcon = isPinned ? Pin : Check;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <button
@@ -100,13 +137,13 @@ export const PrintingTile = memo(function PrintingTile({
       <div className="space-y-0.5 text-center text-[0.6875rem] break-words text-(--text-secondary)">
         <p>{labels.short(printing)}</p>
         <div id={factsId} className="space-y-0.5">
-          {isRulePick && (
+          {mark && (
             <p className="font-medium text-(--accent-text)">
-              <Check
+              <MarkIcon
                 className="mr-0.5 inline size-3 align-[-0.125em]"
                 aria-hidden="true"
               />
-              {t("rulePick")}
+              {t(mark)}
             </p>
           )}
           <p>{price}</p>
@@ -117,6 +154,13 @@ export const PrintingTile = memo(function PrintingTile({
           )}
         </div>
       </div>
+      {onTogglePin && (
+        <PinButton
+          place={place || name}
+          isPinned={isPinned}
+          onPress={() => onTogglePin(printing, isPinned)}
+        />
+      )}
     </div>
   );
 });

@@ -1,7 +1,7 @@
 "use client";
 /**
  * How the printings of a list that just joined a deck were chosen, for a player with a printing
- * rule: under an import's result and under the wizard's finished deck (I-57 requirement 3.5).
+ * rule or pins: under an import's result and under the wizard's finished deck (I-57 requirement 3.5).
  *
  * Deck building (ui). The live region is always in the page, so a screen reader hears the summary
  * when it arrives. Not responsible for: the counts (`lib/deck/added-printings.ts`), or whether the
@@ -19,6 +19,7 @@ import type { AddedPrintings } from "@/lib/deck/added-printings";
  */
 const LISTED_SOURCES = [
   "source",
+  "pin",
   "owned",
   "rule",
   "fallback",

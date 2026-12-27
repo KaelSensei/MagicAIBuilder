@@ -12,6 +12,7 @@
  * @module account-export/account-row-selects
  */
 import type { Prisma } from "@prisma/client";
+import type { PrintingPinRow } from "@/lib/printing/printing-pin-row";
 import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
 import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 import type { DeckBuildChangeRow, DeckBuildRow } from "./archive-builds";
@@ -304,6 +305,7 @@ export interface AccountRows {
     select: typeof NOTIFICATION_PREFERENCES;
   }> | null;
   readonly printingPreference: PrintingPreferenceRow | null;
+  readonly printingPins: readonly PrintingPinRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];

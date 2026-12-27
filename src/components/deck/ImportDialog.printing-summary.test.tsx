@@ -209,6 +209,42 @@ describe("the summary of an import under a printing rule", () => {
   });
 });
 
+describe("the summary of an import for a player who pinned printings and saved no rule", () => {
+  const pinnedOnly = (...printings: RuledPrintingsAnswer["printings"]) => {
+    answer = { hasRule: false, pins: { lost: [] }, printings };
+  };
+
+  it.each<[TestLocale, string]>([
+    ["en", "1 card: a printing you pinned."],
+    ["fr", "1 carte : une édition que vous avez épinglée."],
+  ])(
+    "counts the pinned cards and says nothing of the others (%s)",
+    async (locale, line) => {
+      pinnedOnly(ruled("Arcane Signet", "pin"));
+
+      expect(await summaryOf("1 Arcane Signet\n4 Island", locale)).toEqual([
+        line,
+      ]);
+    }
+  );
+
+  it("is absent when no card of the list is pinned", async () => {
+    pinnedOnly();
+
+    expect(await summaryOf("4 Island")).toEqual([]);
+  });
+
+  // The list names it: that goes before a pin (2.1).
+  it("keeps the printing the list names", async () => {
+    pinnedOnly(ruled("Sol Ring", "pin"));
+
+    expect(await summaryOf("1 Sol Ring (C21) 263")).toEqual([]);
+    expect(useDeckStore.getState().decks[DECK_ID]?.cards).toMatchObject([
+      { scryfallId: "c21-263", printingSource: "source" },
+    ]);
+  });
+});
+
 describe("the option to use the rule for every card", () => {
   const OPTION = "Use my printing rule for every card";
   const NAMED = "1 Sol Ring (C21) 263\n1 Arcane Signet";

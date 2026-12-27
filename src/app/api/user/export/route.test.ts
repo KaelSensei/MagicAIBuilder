@@ -207,6 +207,16 @@ describe("GET /api/user/export", () => {
       ownedFirst: true,
     });
     expect(archive.releaseNotesSeen).toEqual({ version: "0.2.0" });
+    expect(archive.printingPins).toEqual([
+      {
+        cardName: "Sol Ring",
+        oracleId: "oracle-sol-ring",
+        scryfallId: `sol-ring-of-${PLAYER}`,
+        setCode: "lea",
+        collectorNumber: "270",
+        pinnedAt: "2026-10-01T09:00:00.000Z",
+      },
+    ]);
   });
 
   // I-52 slice 7: the code reaches production before the migration.
@@ -224,6 +234,20 @@ describe("GET /api/user/export", () => {
     const archive = accountArchiveSchema.parse(await response.json());
     expect(archive.releaseNotesSeen).toBeNull();
     expect(archive.decks).toHaveLength(1);
+  });
+
+  // I-57 slice 11: the site may run before the migration that creates the table.
+  it("holds no pinned printing, and everything else, before their table exists", async () => {
+    signInAs(PLAYER);
+    const missing = () => {
+      throw Object.assign(new Error("no table"), { code: "P2021" });
+    };
+    fake.tables.set("printingPin", Object.assign([], { filter: missing }));
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.printingPins).toEqual([]);
+    expect(archive.printingPreference).not.toBeNull();
   });
 
   // I-52 slice 5: what the team made of a report is data about it.

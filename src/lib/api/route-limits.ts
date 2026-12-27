@@ -256,6 +256,11 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: openWrite(ONE_OWN_ROW),
   },
   "user/password": { PUT: limited("sign-in-client") },
+  "user/printing-pins": { GET: limited("printing-pin") },
+  "user/printing-pins/[scryfallId]": {
+    PUT: limited("printing-pin"),
+    DELETE: limited("printing-pin"),
+  },
   "user/printing-preference": {
     GET: OPEN_READ,
     PUT: openWrite(ONE_OWN_ROW),

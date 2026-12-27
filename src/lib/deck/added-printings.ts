@@ -62,3 +62,10 @@ export function addedPrintings(
   }
   return added;
 }
+
+/**
+ * The part of a summary a player who saved no rule reads: the cards they pinned. The others got the
+ * usual printing, of which nothing is said (D-46).
+ */
+export const pinnedAmong = (added: AddedPrintings): AddedPrintings =>
+  new Map([...added].filter(([source]) => source === "pin"));

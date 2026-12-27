@@ -97,7 +97,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
       namesToReview(forkData.cards)
     );
     if (!rule.ok) return rule.response;
-    const copy = copyUnderRule(rule.decisions, forkData.cards);
+    const copy = copyUnderRule(rule, forkData.cards);
     if (!copy.ok) return copy.response;
     const { ruled } = copy;
     const { cards, ...deckData } = ruled

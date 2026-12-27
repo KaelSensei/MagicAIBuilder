@@ -316,6 +316,31 @@ describe.each(ENTRY_POINTS)("%s", (_, { add, today }) => {
     expect(asked).toEqual([[CAT.name]]);
   });
 
+  // Slice 11: the pin goes before the rule, and does not need one.
+  it("gives the printing the player pinned, though they saved no rule", async () => {
+    answer = (names) => ({
+      hasRule: false,
+      pins: { lost: [] },
+      printings: names.map((name) => ({
+        name,
+        columns: { ...RULED, scryfallId: "pinned", printingSource: "pin" },
+      })),
+    });
+
+    await add();
+
+    await vi.waitFor(() => expect(savedRows()).toEqual(["pinned: pin"]));
+  });
+
+  it("gives the printing of today to a player who pinned other cards only", async () => {
+    answer = () => ({ ...NO_RULE, pins: { lost: [] } });
+
+    await add();
+    await settled();
+
+    expect(savedRows()).toEqual([today]);
+  });
+
   it("gives the printing of today to a player who saved no rule", async () => {
     answer = () => NO_RULE;
 
@@ -356,7 +381,7 @@ it.each([
   expect(asked).toEqual([]);
 });
 
-it.each(["explicit", "source", "pin", "owned"] as const)(
+it.each(["explicit", "source", "pin"] as const)(
   "a card of the open deck whose printing is %s takes that very printing to another deck",
   async (printingSource) => {
     await addCardToOtherDeck({
@@ -369,6 +394,35 @@ it.each(["explicit", "source", "pin", "owned"] as const)(
     expect(asked).toEqual([]);
   }
 );
+
+describe("a card of the open deck whose printing the player owns", () => {
+  const addOwned = () =>
+    addCardToOtherDeck({
+      card: { ...makeDeckCard(CAT), printingSource: "owned" },
+      deckId: OTHER_DECK_ID,
+      zone: "main",
+    });
+
+  it("goes to another deck as it is, before the rule (2.1)", async () => {
+    await addOwned();
+
+    expect(savedRows()).toEqual(["found: owned"]);
+  });
+
+  it("gives way to a pin", async () => {
+    answer = () => ({
+      hasRule: false,
+      pins: { lost: [] },
+      printings: [
+        { name: CAT.name, columns: { ...RULED, printingSource: "pin" } },
+      ],
+    });
+
+    await addOwned();
+
+    expect(savedRows()).toEqual(["ruled: pin"]);
+  });
+});
 
 const SOURCE = join(__dirname, "..", "..");
 const modules = readdirSync(SOURCE, { recursive: true, encoding: "utf8" })
@@ -406,7 +460,7 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "lib/deck/store.ts": "follows it: above",
   "app/api/community/card-packages/[packageId]/apply/route.ts":
     "follows it unless the player keeps the package's printings: copied-printings.test.ts",
-  // An owned printing, which goes before the rule (2.1).
+  // An owned copy the player adds as that copy: a printing chosen in this action, before a pin (2.1).
   "components/deck/DeckCompletionLine.tsx": "a printing the player owns",
   "lib/deck/swap-for-owned.ts": "a printing the player owns",
   // The printings of a source (3.3).

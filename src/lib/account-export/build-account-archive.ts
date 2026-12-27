@@ -59,6 +59,10 @@ export function buildAccountArchive(
       rows.notificationPreferences
     ),
     printingPreference: printingPreferenceOf(rows.printingPreference),
+    printingPins: rows.printingPins.map(({ createdAt, ...pin }) => ({
+      ...pin,
+      pinnedAt: createdAt.toISOString(),
+    })),
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),

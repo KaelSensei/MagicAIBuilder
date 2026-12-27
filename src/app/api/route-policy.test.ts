@@ -177,6 +177,8 @@ const ROUTE_POLICIES: Readonly<
   "user/notification-preferences": { GET: "session", PATCH: "session" },
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
   "user/password": { PUT: "session" },
+  "user/printing-pins": { GET: "session" },
+  "user/printing-pins/[scryfallId]": { PUT: "session", DELETE: "session" },
   "user/printing-preference": { GET: "session", PUT: "session" },
   "user/profile": { GET: "session", PATCH: "session", DELETE: "session" },
   "user/reauth": { POST: "session" },

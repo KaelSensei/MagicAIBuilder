@@ -1,9 +1,10 @@
 /**
  * The printing selector says each printing's number and price, and marks the one the player's rule
  * picks; the player still chooses another by hand. Without a saved rule nothing is marked (I-57
- * slice 12, D-46).
+ * slice 12, D-46). A printing the player pins there goes to their other decks, without a rule, until
+ * they remove the pin in the settings (slice 11).
  *
- * An account of this test's own, on the real routes and database. The Scryfall stand-in holds two
+ * Each test has an account of its own, on the real routes and database. The Scryfall stand-in holds two
  * recorded printings of Grizzly Bears: The Zeta Set (2026), without a price, and Tenth Edition
  * (2007), which the rule "The original" picks.
  *
@@ -23,6 +24,16 @@ import { expectNoHorizontalScroll } from "./phone/phone-gate";
 const CARD = "Grizzly Bears";
 const ZETA_SET = "6090e321-94c3-4755-b01e-121ea1828fbd";
 const TENTH_EDITION = "409f9b88-f03e-40b6-9883-68c14c37c0de";
+const BEARS = {
+  scryfallId: TENTH_EDITION,
+  name: CARD,
+  manaCost: "{1}{G}",
+  cmc: 2,
+  typeLine: "Creature — Bear",
+  colorIdentity: ["G"],
+  category: "creature",
+  quantity: 1,
+};
 const DESKTOP = { width: 1280, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
 
@@ -82,18 +93,7 @@ test("the printing selector shows number and price, and marks the pick of a save
   // The list of printings is the browser's own request.
   await forwardScryfallToStandIn(page.context());
   const deckId = await createDeckThroughApi(page.request, "Printing selector");
-  await addCardsThroughApi(page.request, deckId, [
-    {
-      scryfallId: TENTH_EDITION,
-      name: CARD,
-      manaCost: "{1}{G}",
-      cmc: 2,
-      typeLine: "Creature — Bear",
-      colorIdentity: ["G"],
-      category: "creature",
-      quantity: 1,
-    },
-  ]);
+  await addCardsThroughApi(page.request, deckId, [BEARS]);
   const zetaSet = `${CARD} — The Zeta Set, no. 319`;
   const tenthEdition = `${CARD} — Tenth Edition, no. 268`;
 
@@ -144,6 +144,94 @@ test("the printing selector shows number and price, and marks the pick of a save
     await expect
       .poll(() => savedPrintings(page, deckId))
       .toEqual([{ scryfallId: ZETA_SET, printingSource: "explicit" }]);
+  });
+
+  await page.context().close();
+});
+
+/** Adds the open deck's card to another deck of the player, from its row. */
+async function addToOtherDeck(page: Page, deckName: string): Promise<void> {
+  await page
+    .getByRole("button", { name: `More actions for ${CARD}`, exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Add to another deck…" }).click();
+  const picker = page.getByRole("dialog", {
+    name: `Add ${CARD} to another deck`,
+  });
+  await picker.getByRole("button", { name: deckName }).click();
+  await expect(picker).toHaveCount(0);
+}
+
+test("a pinned printing goes to the player's other decks, without a rule, until the pin is removed", async ({
+  browser,
+}, testInfo) => {
+  const page = await newPlayer(browser, {
+    name: "Pina",
+    email: `printing-pin-${Date.now()}@test.local`,
+    address: "203.0.113.77",
+  });
+  await forwardScryfallToStandIn(page.context());
+  const deckId = await createDeckThroughApi(page.request, "Pins at home");
+  const pinnedDeck = await createDeckThroughApi(page.request, "Deck with pin");
+  const laterDeck = await createDeckThroughApi(page.request, "Deck after pin");
+  await addCardsThroughApi(page.request, deckId, [BEARS]);
+
+  await test.step("they pin The Zeta Set: it is marked, and the row keeps its printing", async () => {
+    await openDeckInListView(page, deckId);
+    const dialog = await openSelector(page);
+    await dialog
+      .getByRole("button", { name: "Pin The Zeta Set, no. 319", exact: true })
+      .click();
+
+    await expect(dialog.getByRole("status")).toHaveText(
+      "You pinned The Zeta Set, no. 319: you get it each time you add this card to a deck."
+    );
+    await expect(dialog.getByText("Pinned", { exact: true })).toHaveCount(1);
+    await capture(page, testInfo, dialog, "printing-selector-pinned");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    expect(await savedPrintings(page, deckId)).toMatchObject([
+      { scryfallId: TENTH_EDITION },
+    ]);
+  });
+
+  await test.step("the card added to another deck is the pinned printing", async () => {
+    await addToOtherDeck(page, "Deck with pin");
+    await expect
+      .poll(() => savedPrintings(page, pinnedDeck))
+      .toEqual([{ scryfallId: ZETA_SET, printingSource: "pin" }]);
+  });
+
+  await test.step("they remove the pin in the settings", async () => {
+    await page.goto("/settings/printings");
+    const pins = page.getByRole("region", { name: "My pinned printings" });
+    const pin = pins.getByRole("listitem").filter({ hasText: CARD });
+    await expect(pin).toContainText("The Zeta Set (SLZ) no. 319");
+    for (const size of [PHONE, DESKTOP]) {
+      await page.setViewportSize(size);
+      await pins.scrollIntoViewIfNeeded();
+      if (size === PHONE) await expectNoHorizontalScroll(page);
+      await page.screenshot({
+        path: testInfo.outputPath(`printing-pins-${size.width}.png`),
+        animations: "disabled",
+        fullPage: true,
+      });
+    }
+
+    await pins.getByRole("button", { name: `Unpin ${CARD}` }).click();
+    await expect(pins.getByRole("status")).toContainText("no longer pinned");
+    await expect(pin).toHaveCount(0);
+  });
+
+  await test.step("the next deck gets the usual printing, and the last one keeps the pinned", async () => {
+    await openDeckInListView(page, deckId);
+    await addToOtherDeck(page, "Deck after pin");
+    await expect
+      .poll(() => savedPrintings(page, laterDeck))
+      .toMatchObject([{ scryfallId: TENTH_EDITION }]);
+    expect(await savedPrintings(page, pinnedDeck)).toEqual([
+      { scryfallId: ZETA_SET, printingSource: "pin" },
+    ]);
   });
 
   await page.context().close();

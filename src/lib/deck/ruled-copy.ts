@@ -21,6 +21,15 @@ import type { PrintingColumns } from "./types";
 /** A row about to be saved, in the source's printing. */
 export type CopiedRow = NewPrintingRow & { readonly quantity: number };
 
+/** The same, under the index its answer is given by. */
+interface NumberedRow extends CopiedRow {
+  readonly id: string;
+  readonly index: number;
+}
+
+const numbered = (rows: readonly CopiedRow[]): readonly NumberedRow[] =>
+  rows.map((row, index) => ({ ...row, id: `${index}`, index }));
+
 /** A copy under the rule. */
 export interface RuledCopy {
   /** The printing of each row the rule decided, by the row's index; the others keep theirs. */
@@ -64,17 +73,45 @@ export function ruledCopyOf(
   decisions: ReadonlyMap<string, PrintingResolution>,
   held: readonly NewPrintingRow[] = []
 ): RuledCopy | null {
-  const numbered = rows.map((row, index) => ({
-    ...row,
-    id: `${index}`,
-    index,
-  }));
-  const { changes, undecided } = reviewPrintings(numbered, decisions, held);
+  return copyOf({ rows, reviewed: numbered(rows), decisions, held });
+}
+
+/**
+ * The same for a player who saved no rule: only the cards they pinned are looked at, and nothing is
+ * said of the others, which keep the source's printing (D-46).
+ */
+export function pinnedCopyOf(
+  rows: readonly CopiedRow[],
+  decisions: ReadonlyMap<string, PrintingResolution>,
+  held: readonly NewPrintingRow[] = []
+): RuledCopy | null {
+  const isPinned = ({ name }: CopiedRow) => decisions.has(name);
+  return copyOf({
+    rows,
+    reviewed: numbered(rows).filter(isPinned),
+    decisions,
+    held: [...held, ...rows.filter((row) => !isPinned(row))],
+  });
+}
+
+/** The copy of `rows` when only `reviewed` may change printing. */
+function copyOf({
+  rows,
+  reviewed,
+  decisions,
+  held,
+}: {
+  readonly rows: readonly CopiedRow[];
+  readonly reviewed: readonly NumberedRow[];
+  readonly decisions: ReadonlyMap<string, PrintingResolution>;
+  readonly held: readonly NewPrintingRow[];
+}): RuledCopy | null {
+  const { changes, undecided } = reviewPrintings(reviewed, decisions, held);
   if (undecided.some(({ why }) => why === "unavailable")) return null;
 
   const changed = new Set(changes.map(({ row }) => row.index));
   const columns = new Map<number, PrintingColumns>();
-  for (const { index, name, scryfallId } of numbered) {
+  for (const { index, name, scryfallId } of reviewed) {
     const decision = decisions.get(name);
     if (decision?.kind !== "chosen") continue;
     // A row in the rule's printing already is no change, but its reason is now the player's rule.

@@ -16,6 +16,7 @@
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
 import { isMissingTable } from "@/lib/db/prisma-errors";
+import { PRINTING_PIN_ROW } from "@/lib/printing/printing-pin-row";
 import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
   ACQUISITION_INTENT,
@@ -216,6 +217,7 @@ async function readSettingsRows(userId: string) {
     publicDeckFolders,
     notificationPreferences,
     printingPreference,
+    printingPins,
     apiKeys,
     reportsFiled,
     moderationDecisions,
@@ -236,6 +238,9 @@ async function readSettingsRows(userId: string) {
       ...byUser,
       select: PRINTING_PREFERENCE_ROW,
     }),
+    noneBeforeTheTable(
+      prisma.printingPin.findMany({ ...byUser, select: PRINTING_PIN_ROW })
+    ),
     prisma.apiKey.findMany({ ...byUser, select: API_KEY }),
     prisma.report.findMany({
       where: { reporterId: userId },
@@ -266,6 +271,7 @@ async function readSettingsRows(userId: string) {
     publicDeckFolders,
     notificationPreferences,
     printingPreference,
+    printingPins,
     apiKeys,
     reportsFiled,
     moderationDecisions,
