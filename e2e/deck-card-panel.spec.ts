@@ -9,6 +9,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  settled,
   showDeckAs,
   suppressOnboarding,
   waitForBuilder,
@@ -107,6 +108,12 @@ const panel = (page: Page, name = "Card panel"): Locator =>
 const place = (page: Page, name: string): Locator =>
   page.locator("[data-deck-card]").filter({ hasText: name }).last();
 
+/** Longer than the pointer rests on a card before its preview shows (`CardTooltip`: 300 ms). */
+const PREVIEW_DELAY_MS = 500;
+/** The card image that follows the pointer. */
+const pointerPreview = (page: Page): Locator =>
+  page.locator("body > div.fixed img");
+
 /** The id a deck's row in the list carries, as the card does in every view. */
 const idOf = (page: Page, name: string) =>
   place(page, name).getAttribute("data-deck-card");
@@ -123,16 +130,9 @@ function places(page: Page): Promise<readonly string[]> {
   );
 }
 
-/** Reads {@link places} once two readings agree: the rows slide to a new place. */
-async function settledPlaces(page: Page): Promise<readonly string[]> {
-  let last: readonly string[] = [];
-  await expect(async () => {
-    const before = last;
-    last = await places(page);
-    expect(last).toEqual(before);
-  }).toPass();
-  return last;
-}
+/** {@link places} once at rest: the rows slide to a new place. */
+const settledPlaces = (page: Page): Promise<readonly string[]> =>
+  settled(() => places(page));
 
 async function openDeck(page: Page, deckId: string, path = "") {
   await suppressOnboarding(page);
@@ -145,6 +145,7 @@ test.describe("The card panel", () => {
     page,
     seededDeck,
   }) => {
+    await page.clock.install();
     await openDeck(page, await seededDeck.create(DECK));
     await waitForBuilder(page);
     await showDeckAs(page, "list");
@@ -162,14 +163,15 @@ test.describe("The card panel", () => {
     await expect(
       panel(page).getByRole("heading", { name: "Insectile Aberration" })
     ).toBeAttached();
-    // The preview that follows the pointer, which waits 300 ms, stays away.
-    await page.waitForTimeout(500);
-    await expect(page.locator("body > div.fixed img")).toHaveCount(0);
+    await page.clock.fastForward(PREVIEW_DELAY_MS);
 
     await page.getByRole("button", { name: "Remove Ponder" }).focus();
     await expect(
       panel(page).getByRole("heading", { name: "Ponder" })
     ).toBeVisible();
+    // The pointer still rests on Delver of Secrets, and the page has drawn since: with the panel
+    // open, no preview came.
+    await expect(pointerPreview(page)).toHaveCount(0);
     await expect(
       panel(page).getByRole("link", { name: "EDHREC" })
     ).toHaveAttribute("href", "https://edhrec.com/route/?cc=Ponder");
@@ -182,6 +184,22 @@ test.describe("The card panel", () => {
     await page.keyboard.press("p");
     await expect(panel(page)).toHaveCount(0);
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("leaves the preview to the pointer while it is closed", async ({
+    page,
+    seededDeck,
+  }) => {
+    await page.clock.install();
+    await openDeck(page, await seededDeck.create(DECK));
+    await waitForBuilder(page);
+    await showDeckAs(page, "list");
+    await expect(panel(page)).toHaveCount(0);
+
+    await place(page, "Counterspell").hover();
+    await page.clock.fastForward(PREVIEW_DELAY_MS);
+
+    await expect(pointerPreview(page)).toHaveCount(1);
   });
 
   test("shows a card in each view", async ({ page, seededDeck }) => {
