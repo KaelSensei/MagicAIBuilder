@@ -35,7 +35,12 @@ export interface BuildCards {
 /** What sets a line apart from the main build, null when nothing does. */
 export type LineMarker =
   | { readonly kind: "add" }
-  | { readonly kind: "quantity"; readonly mainQuantity: number }
+  | {
+      readonly kind: "quantity";
+      readonly mainQuantity: number;
+      /** Whether the printing differs too. */
+      readonly isOtherPrinting: boolean;
+    }
   | { readonly kind: "printing" }
   /** The main build moved since: the line shows the main build's copies. */
   | { readonly kind: "held" };
@@ -213,7 +218,11 @@ function markerOf(line: StandingLine | undefined): LineMarker | null {
   const { expected, value } = line.change;
   if (expected === null) return { kind: "add" };
   return hasOtherCopies(expected, value)
-    ? { kind: "quantity", mainQuantity: expected.quantity }
+    ? {
+        kind: "quantity",
+        mainQuantity: expected.quantity,
+        isOtherPrinting: value !== null && expected.printing !== value.printing,
+      }
     : { kind: "printing" };
 }
 

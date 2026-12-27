@@ -1,13 +1,13 @@
 /**
- * A player makes a build of their deck, edits it, finds the main build as it was, and finds the
- * build again after a reload (I-55 slice 3).
+ * A player makes a build of their deck, edits it card by card and as text, finds the main build as
+ * it was, and finds the build again when they come back (I-55 slice 3).
  *
- * An account of this test's own, with the real routes and database. The card search is answered
- * here with a recorded printing of Grizzly Bears.
+ * An account of this test's own, with the real routes and database. The card search, the printings
+ * and the card lookup are answered here with recorded printings of Grizzly Bears.
  *
  * @module e2e/deck-builds
  */
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import { GRIZZLY_BEARS_PRINTINGS_RECORDED } from "@/lib/scryfall/fixtures/e2e-stand-in-v1";
 import { expect, test } from "./fixtures";
 import {
@@ -43,6 +43,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+/** The request that stores a build's edits. */
+const isBuildEdit = (request: Request): boolean =>
+  request.method() === "PATCH" &&
+  /\/builds\/[^/]+\/cards$/.test(new URL(request.url()).pathname);
+
 /** "6 Forest" and the like: the deck's own rows on the server. */
 async function mainBuild(page: Page, deckId: string): Promise<string[]> {
   const answer = await getThroughApi(page.request, `/api/decks/${deckId}`);
@@ -72,6 +77,28 @@ test("a build is edited beside the main build, which stays as it was", async ({
           has_more: false,
           data: GRIZZLY_BEARS_PRINTINGS_RECORDED.slice(0, 1),
         },
+      },
+    })
+  );
+  await page.route("https://api.scryfall.com/cards/search**", (route) =>
+    route.fulfill({
+      json: {
+        object: "list",
+        total_cards: GRIZZLY_BEARS_PRINTINGS_RECORDED.length,
+        has_more: false,
+        data: GRIZZLY_BEARS_PRINTINGS_RECORDED,
+      },
+    })
+  );
+  // The one name the saved list brings back; its card takes the printing the deck has.
+  await page.route("https://api.scryfall.com/cards/collection", (route) =>
+    route.fulfill({
+      json: {
+        object: "list",
+        not_found: [],
+        data: [
+          { ...GRIZZLY_BEARS_PRINTINGS_RECORDED[0], name: "Llanowar Elves" },
+        ],
       },
     })
   );
@@ -153,6 +180,80 @@ test("a build is edited beside the main build, which stays as it was", async ({
     await expect(banner).toBeVisible();
     await expect(page.getByText("Added in this build")).toBeVisible();
     await expect(page.getByText("Out of this build (1)")).toBeVisible();
+  });
+
+  const menuOf = async (name: string, action: string) => {
+    await page
+      .getByRole("button", { name: `More actions for ${name}` })
+      .click();
+    await page.getByRole("menuitem", { name: action, exact: true }).click();
+  };
+
+  await test.step("they give a card another printing", async () => {
+    await menuOf(ADDED, "Change printing");
+    const selector = page.getByRole("dialog", { name: ADDED });
+    const printings = selector.getByRole("button", {
+      name: new RegExp(`^${ADDED} — `),
+    });
+    await expect(printings).toHaveCount(
+      GRIZZLY_BEARS_PRINTINGS_RECORDED.length
+    );
+    const saved = page.waitForRequest(isBuildEdit);
+    await printings.last().click();
+    expect((await saved).postData()).toContain('"printingSource":"explicit"');
+    await expect(selector).toBeHidden();
+    await expect(page.getByText("All changes saved")).toBeVisible();
+  });
+
+  await test.step("they move a card to the sideboard", async () => {
+    await page.getByRole("button", { name: "More actions for Forest" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("build-card-menu-1280.png"),
+      animations: "disabled",
+    });
+    await page
+      .getByRole("menuitem", { name: "Move to: Sideboard", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Sideboard (5)" })
+    ).toBeVisible();
+    await expect(page.getByText("All changes saved")).toBeVisible();
+    await picture("build-card-moved");
+  });
+
+  await test.step("they save the whole list as text, and undo it at once", async () => {
+    await page.getByRole("button", { name: "Bulk Edit" }).click();
+    const dialog = page.getByRole("dialog", { name: "Bulk Edit: Table B2" });
+    const list = dialog.getByRole("textbox", { name: "Decklist" });
+    await expect(list).toHaveValue(`Deck\n1 ${ADDED}\n\nSideboard\n5 Forest`);
+    await list.fill("6 Forest\n1 Llanowar Elves");
+    await picture("build-bulk-edit");
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Same cards as the main build")).toBeVisible();
+    await expect(page.getByText("All changes saved")).toBeVisible();
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Sideboard (5)" })
+    ).toBeVisible();
+    await expect(page.getByText("All changes saved")).toBeVisible();
+    expect(await mainBuild(page, deckId)).toEqual([
+      "1 Llanowar Elves",
+      "6 Forest",
+    ]);
+  });
+
+  await test.step("the deck opens again on the build, until they leave it", async () => {
+    await page.goto(`/en/builder/${deckId}`);
+    await expect(banner).toBeVisible();
+    await expect(page).toHaveURL(/\?build=table-b2$/);
+    await page.getByRole("button", { name: "Go to the main build" }).click();
+    await expect(page.getByRole("button", { name: SWITCHER })).toBeVisible();
+    await page.goto(`/en/builder/${deckId}`);
+    await expect(page.getByRole("button", { name: SWITCHER })).toBeVisible();
+    await expect(banner).toHaveCount(0);
   });
 
   await page.context().close();

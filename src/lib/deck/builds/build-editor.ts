@@ -19,14 +19,9 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { DeckBuildAnswer } from "@/lib/db/deck-build-api";
 import { DeckApiError } from "@/lib/db/deck-api-answer";
-import {
-  editBuild,
-  editTakingBack,
-  subjectOf,
-  type BuildEdit,
-  type BuildEditRefusal,
-  type EditableBuild,
-} from "./build-edits";
+import type { BuildEdit, EditableBuild, RefusedEdit } from "./build-edit";
+import { editTakingBack } from "./build-edit-undo";
+import { editBuild } from "./build-edits";
 import { MAX_EDITS_PER_WRITE } from "./build-limits";
 import type { BuildChangeWithCard } from "./build-rows";
 
@@ -56,6 +51,8 @@ export interface OpenBuild extends Omit<DeckBuildAnswer, "changes"> {
   readonly failure: BuildSavingFailure | null;
   /** The cards of the edits that no longer fit the build, and were dropped. */
   readonly dropped: readonly string[];
+  /** The same for edits made together, dropped whole for the one named. */
+  readonly droppedTogether: readonly string[];
   /** The edits that take the last ones back, oldest first. */
   readonly undo: readonly BuildEdit[];
 }
@@ -93,14 +90,11 @@ export interface BuildEditor {
   /** Reads the build, unless edits of it still wait here. */
   readonly open: (address: BuildAddress) => Promise<void>;
   /** @returns why nothing changed, or null */
-  readonly edit: (
-    address: BuildAddress,
-    edit: BuildEdit
-  ) => BuildEditRefusal | null;
+  readonly edit: (address: BuildAddress, edit: BuildEdit) => RefusedEdit | null;
   /** The same for a detail of the last edit that no undo should name, such as its printing. */
   readonly complete: (address: BuildAddress, edit: BuildEdit) => void;
   /** Takes the last edit back. */
-  readonly undo: (address: BuildAddress) => BuildEditRefusal | null;
+  readonly undo: (address: BuildAddress) => RefusedEdit | null;
   /** Sends the waiting edits now. */
   readonly retry: (address: BuildAddress) => void;
   /** Drops the edits that wait, and shows what is stored. */
@@ -150,6 +144,7 @@ const openBuildOf = (answer: DeckBuildAnswer): OpenBuild => {
     waiting: [],
     failure: null,
     dropped: [],
+    droppedTogether: [],
     undo: [],
   };
 };
@@ -158,13 +153,32 @@ const openBuildOf = (answer: DeckBuildAnswer): OpenBuild => {
 function putBack(fresh: OpenBuild, edits: readonly BuildEdit[]): OpenBuild {
   const waiting: BuildEdit[] = [];
   const dropped = new Set<string>();
+  const droppedTogether = new Set<string>();
   for (const edit of edits) {
     const result = editBuild(shownBuild({ ...fresh, waiting }), [edit]);
     if (result.kind === "edited") waiting.push(edit);
-    else dropped.add(subjectOf(edit));
+    else if (edit.kind === "together") droppedTogether.add(result.subject);
+    else dropped.add(result.subject);
   }
-  return { ...fresh, waiting, dropped: [...dropped] };
+  return {
+    ...fresh,
+    waiting,
+    dropped: [...dropped],
+    droppedTogether: [...droppedTogether],
+  };
 }
+
+/** The edits of the next request. Those made together leave alone: they may fill it (I-55 3.5). */
+function nextToSend(waiting: readonly BuildEdit[]): readonly BuildEdit[] {
+  const at = waiting.findIndex(({ kind }) => kind === "together");
+  if (at === 0) return waiting.slice(0, 1);
+  return waiting.slice(
+    0,
+    Math.min(MAX_EDITS_PER_WRITE, at < 0 ? Infinity : at)
+  );
+}
+
+const NOTHING_DROPPED = { dropped: [], droppedTogether: [] } as const;
 
 class OpenBuilds implements BuildEditor {
   readonly entries = createStore<BuildEntries>(() => ({}));
@@ -214,11 +228,13 @@ class OpenBuilds implements BuildEditor {
     address: BuildAddress,
     edit: BuildEdit,
     undoAfter: (build: OpenBuild) => readonly BuildEdit[]
-  ): BuildEditRefusal | null {
+  ): RefusedEdit | null {
     const build = this.buildAt(address);
     if (!build) return null;
     const result = editBuild(shownBuild(build), [edit]);
-    if (result.kind === "refused") return result.reason;
+    if (result.kind === "refused") {
+      return { reason: result.reason, subject: result.subject };
+    }
     this.update(address, {
       waiting: [...build.waiting, edit],
       undo: undoAfter(build),
@@ -238,7 +254,7 @@ class OpenBuilds implements BuildEditor {
     this.apply(address, edit, ({ undo }) => undo);
   };
 
-  readonly undo = (address: BuildAddress): BuildEditRefusal | null => {
+  readonly undo = (address: BuildAddress): RefusedEdit | null => {
     const last = this.buildAt(address)?.undo.at(-1);
     if (!last) return null;
     const refusal = this.apply(address, last, ({ undo }) => undo.slice(0, -1));
@@ -252,7 +268,12 @@ class OpenBuilds implements BuildEditor {
   };
 
   readonly dropWaiting = (address: BuildAddress): void => {
-    this.update(address, { waiting: [], undo: [], failure: null, dropped: [] });
+    this.update(address, {
+      waiting: [],
+      undo: [],
+      failure: null,
+      ...NOTHING_DROPPED,
+    });
   };
 
   readonly rename = (address: BuildAddress, name: string): void => {
@@ -288,8 +309,8 @@ class OpenBuilds implements BuildEditor {
     address: BuildAddress,
     { build, mainFingerprint, waiting }: OpenBuild
   ): Promise<void> {
-    const edits = waiting.slice(0, MAX_EDITS_PER_WRITE);
-    this.update(address, { failure: null, dropped: [] });
+    const edits = nextToSend(waiting);
+    this.update(address, { failure: null, ...NOTHING_DROPPED });
     try {
       const saved = await this.host.save(
         { deckId: address.deckId, buildId: build.id },

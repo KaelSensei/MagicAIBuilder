@@ -141,7 +141,10 @@ describe("adding a card to a build", () => {
   });
 
   it("says when the deck may hold no more copies, and asks no rule", async () => {
-    expect(await add("Sol Ring")).toBe("copy-limit");
+    expect(await add("Sol Ring")).toEqual({
+      reason: "copy-limit",
+      subject: "Sol Ring",
+    });
     expect(ruleAskedFor).toEqual([]);
   });
 });

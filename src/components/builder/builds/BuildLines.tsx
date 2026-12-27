@@ -7,32 +7,32 @@
  * @module builder/builds/BuildLines
  */
 import { useTranslations } from "next-intl";
-import type { BuildViewLine } from "@/lib/deck/builds/build-view";
+import type { BuildView } from "@/lib/deck/builds/build-view";
 import { BUILD_ZONES } from "@/lib/deck/builds/build-totals";
+import type { DeckFormat } from "@/lib/deck/formats";
 import { BuildLine } from "./BuildLine";
 import type { BuildEdits } from "./use-build-edits";
 import { FOCUS_PLACE } from "./use-focus-in-place";
 
 /** Props of {@link BuildLines}. */
 export interface BuildLinesProps {
-  readonly lines: readonly BuildViewLine[];
+  readonly view: BuildView;
+  readonly format: DeckFormat;
   readonly isDifferencesOnly: boolean;
-  /** Whether anything differs, lines left out and the command zone included. */
-  readonly hasDifferences: boolean;
   readonly edits: BuildEdits;
 }
 
 /** The zones that hold a line to show; the main deck always, for the empty build. */
 export function BuildLines({
-  lines,
+  view,
+  format,
   isDifferencesOnly,
-  hasDifferences,
   edits,
 }: BuildLinesProps) {
   const t = useTranslations("builder.builds");
   const shown = isDifferencesOnly
-    ? lines.filter(({ marker }) => marker !== null)
-    : lines;
+    ? view.lines.filter(({ marker }) => marker !== null)
+    : view.lines;
   const zones = BUILD_ZONES.map((zone) => ({
     zone,
     lines: shown.filter(({ card }) => card.zone === zone),
@@ -52,7 +52,7 @@ export function BuildLines({
       {shown.length === 0 && (
         <p className="text-[var(--text-secondary)]">
           {t(
-            isDifferencesOnly && !hasDifferences
+            isDifferencesOnly && view.differences === 0
               ? "screen.noDifferences"
               : "screen.noCards"
           )}
@@ -60,7 +60,13 @@ export function BuildLines({
       )}
       <ul className="gap-x-6 md:columns-2">
         {held.map((line) => (
-          <BuildLine key={line.key} line={line} edits={edits} />
+          <BuildLine
+            key={line.key}
+            line={line}
+            format={format}
+            view={view}
+            edits={edits}
+          />
         ))}
       </ul>
     </section>

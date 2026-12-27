@@ -24,3 +24,9 @@ export const MAX_PASTED_LIST_LENGTH = 40_000;
 
 /** Edits of a build's cards in one request; the page sends the rest in the next one. */
 export const MAX_EDITS_PER_WRITE = 50;
+
+/**
+ * Edits one press may make together, such as a saved list: each is about a line or a slot that
+ * differs from the main build before it or after it.
+ */
+export const MAX_EDITS_TOGETHER = 2 * MAX_CHANGES_PER_BUILD;

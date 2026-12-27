@@ -28,7 +28,8 @@ import type { DecklistLookup } from "@/lib/deck/import-lookup";
 import { decklistLines, printedLineText } from "@/lib/deck/import-printings";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
 import type { PrintingColumns } from "@/lib/deck/types";
-import { editBuild, type BuildEdit } from "./build-edits";
+import type { BuildEdit } from "./build-edit";
+import { editBuild } from "./build-edits";
 import { MAX_CHANGES_PER_BUILD } from "./build-limits";
 import {
   buildCardOf,

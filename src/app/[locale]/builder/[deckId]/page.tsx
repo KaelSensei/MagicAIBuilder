@@ -348,7 +348,7 @@ function UnavailableBuilderPage({
 /** The builder: the main build's editor, or a build's while one is open (I-55 slice 3). */
 export default function BuilderPage() {
   const { deckId } = useParams<{ deckId: string }>();
-  const slug = useShownBuild();
+  const slug = useShownBuild(deckId);
   // A guest deck has one list: builds need an account, as every other deck of this page does. The
   // address says so from the first paint; the session, known later, would move the page.
   const canHaveBuilds = deckId !== GUEST_DECK_ID;

@@ -48,7 +48,7 @@ export function BuildBanner({
           deckId={deckId}
           shown={{ slug, label: t("screen.change") }}
         />
-        <Button variant="secondary" onClick={() => showBuild(null)}>
+        <Button variant="secondary" onClick={() => showBuild(deckId, null)}>
           {t("screen.toMain")}
         </Button>
       </div>

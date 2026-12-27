@@ -5,8 +5,8 @@
  * Sociable: the page, the real stores and clients. The build routes are the real handlers on the
  * in-memory build store, which has the contract of the PostgreSQL one; MSW serves the rest.
  */
-import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { Session } from "next-auth";
 import { SessionContext } from "next-auth/react";
@@ -30,10 +30,13 @@ import {
   listBuilds,
   readBuild,
 } from "@/app/api/decks/[id]/builds/builds-handler";
+import { buildBulkEditCode } from "@/components/builder/builds/BuildBulkEditSlot";
 import { buildScreenCode } from "@/components/builder/builds/BuildScreenSlot";
 import { buildsDialogCode } from "@/components/builder/builds/BuildSwitcher";
 import { pageBuilds } from "@/components/builder/builds/builds-on-page";
 import { showBuild } from "@/components/builder/builds/use-shown-build";
+import { printingSelectorModalCode } from "@/components/card/PrintingSelectorModalSlot";
+import { OpenDeckAccountSync } from "@/components/deck/OpenDeckAccountSync";
 import { quickAddPaletteCode } from "@/components/search/QuickAddPaletteSlot";
 import { useToastStore } from "@/hooks/useToast";
 import type { DeckBuildPorts } from "@/lib/deck/builds/deck-build-use-cases";
@@ -165,6 +168,8 @@ beforeAll(async () => {
   await buildsDialogCode.load();
   await buildScreenCode.load();
   await quickAddPaletteCode.load();
+  await buildBulkEditCode.load();
+  await printingSelectorModalCode.load();
 });
 
 beforeEach(() => {
@@ -193,6 +198,13 @@ const openPage = (session: Session | null = PLAYER) =>
   renderPage(<BuilderPage />, session);
 
 function renderPage(page: ReactElement, session: Session | null = PLAYER) {
+  return renderWithProviders(inRouter(page, session ? DECK_ID : "guest"), {
+    session,
+  });
+}
+
+/** The page at a deck's address. */
+function inRouter(page: ReactElement, deckId: string) {
   const router = {
     back: vi.fn(),
     forward: vi.fn(),
@@ -201,14 +213,12 @@ function renderPage(page: ReactElement, session: Session | null = PLAYER) {
     replace: vi.fn(),
     prefetch: vi.fn(),
   };
-  const deckId = session ? DECK_ID : "guest";
-  return renderWithProviders(
+  return (
     <AppRouterContext.Provider value={router}>
       <PathParamsContext.Provider value={{ locale: "en", deckId }}>
         {page}
       </PathParamsContext.Provider>
-    </AppRouterContext.Provider>,
-    { session }
+    </AppRouterContext.Provider>
   );
 }
 
@@ -237,15 +247,21 @@ async function openNewBuild(name = "Table B2") {
 }
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const storedChanges = async () => {
+const storedBuild = async () => {
   const deck = { userId: PLAYER_ID, deckId: DECK_ID };
   const [summary] = (await builds.store.list(deck))?.builds ?? [];
   if (!summary) return null;
   const build = await builds.store.find({ ...deck, buildId: summary.id });
-  return build?.changes.map(({ change }) =>
-    change.target === "line"
-      ? `${change.value?.quantity ?? 0} ${change.name}`
-      : change.slot
+  return build?.changes ?? null;
+};
+const storedChanges = async () => {
+  const changes = await storedBuild();
+  return (
+    changes?.map(({ change }) =>
+      change.target === "line"
+        ? `${change.value?.quantity ?? 0} ${change.name}`
+        : change.slot
+    ) ?? null
   );
 };
 
@@ -424,6 +440,327 @@ describe("editing a build", () => {
   });
 });
 
+/** Opens a line's menu and picks one of its actions. */
+async function pick(user: UserEvent, name: string, action: string) {
+  await user.click(button(`More actions for ${name}`));
+  await user.click(await screen.findByRole("menuitem", { name: action }));
+}
+
+describe("changing a card of a build by hand", () => {
+  it("moves its copies to another zone, in one step to undo", async () => {
+    const user = await openNewBuild();
+
+    await pick(user, "Sol Ring", "Move to: Sideboard");
+
+    expect(
+      await screen.findByRole("heading", { name: "Sideboard (1)" })
+    ).toBeInTheDocument();
+    // The button left with its line: the keyboard stays with the cards.
+    await waitFor(() =>
+      expect(document.activeElement).toHaveTextContent("Main deck (7)")
+    );
+    await screen.findByText("All changes saved");
+    expect(await storedChanges()).toEqual(["0 Sol Ring", "1 Sol Ring"]);
+
+    await user.click(button("Undo"));
+    expect(screen.queryByRole("heading", { name: /^Sideboard/ })).toBeNull();
+    expect(
+      screen.getByText(/Same cards as the main build/)
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the printing the player picks as their own choice", async () => {
+    const neo = aScryfallCard({
+      id: "00000000-0000-4000-8000-0000000000bb",
+      name: "Sol Ring",
+      set: "neo",
+      set_name: "Neon Dynasty",
+      type_line: "Artifact",
+    });
+    server.use(
+      http.get("https://api.scryfall.com/cards/search", () =>
+        HttpResponse.json({
+          ...EMPTY_SEARCH_RESPONSE,
+          total_cards: 1,
+          data: [neo],
+        })
+      )
+    );
+    const user = await openNewBuild();
+
+    await pick(user, "Sol Ring", "Change printing");
+    const selector = await screen.findByRole("dialog", { name: "Sol Ring" });
+    await user.click(
+      await within(selector).findByRole("button", { name: /Neon Dynasty/ })
+    );
+
+    expect(
+      await screen.findByText("Another printing than the main build")
+    ).toBeInTheDocument();
+    await screen.findByText("All changes saved");
+    expect(await storedBuild()).toMatchObject([
+      { card: { scryfallId: neo.id, printingSource: "explicit" } },
+    ]);
+  });
+
+  it("gives the build a commander of its own, then the main build's again", async () => {
+    builds.setCards([
+      ...MAIN,
+      {
+        ...row("Atraxa", 1, "Legendary Creature — Phyrexian"),
+        isCommander: true,
+        category: "commander",
+      },
+      row("Krenko", 1, "Legendary Creature — Goblin"),
+    ]);
+    const user = await openNewBuild();
+    expect(screen.getByText("As in the main build")).toBeInTheDocument();
+
+    await pick(user, "Krenko", "Make it the commander");
+    expect(
+      await screen.findByText("Different here. Main build: Atraxa")
+    ).toBeInTheDocument();
+    await screen.findByText("All changes saved");
+    expect(await storedChanges()).toEqual(["0 Krenko", "commander"]);
+
+    await user.click(button("Commander: as in the main build"));
+    expect(screen.queryByText(/^Different here/)).toBeNull();
+    await user.click(button("Commander: leave empty"));
+    expect(screen.getByText("None")).toBeInTheDocument();
+  });
+
+  it("offers nothing on a line to check", async () => {
+    const user = await openNewBuild();
+    await user.click(button("Remove one Forest"));
+    await screen.findByText("All changes saved");
+    builds.setCards([row("Forest", 9, "Basic Land — Forest")]);
+    await user.click(button("Go to the main build"));
+    showBuild(DECK_ID, "table-b2");
+    await screen.findByText("To check: the main build changed");
+
+    expect(
+      screen.queryByRole("button", { name: "More actions for Forest" })
+    ).toBeNull();
+  });
+});
+
+describe("Bulk Edit on a build", () => {
+  /** Opens the build's text and types this one over it. */
+  async function type(user: UserEvent, text: string) {
+    await user.click(button("Bulk Edit"));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Bulk Edit: Table B2",
+    });
+    const field = within(dialog).getByRole("textbox", { name: "Decklist" });
+    await user.clear(field);
+    await user.click(field);
+    await user.paste(text);
+    return { dialog, field };
+  }
+  const saveList = (user: UserEvent, dialog: HTMLElement) =>
+    user.click(within(dialog).getByRole("button", { name: "Save" }));
+  const knowRemora = () =>
+    server.use(
+      http.post("*/cards/collection", () =>
+        HttpResponse.json({ data: [REMORA], not_found: [] })
+      )
+    );
+
+  it("saves the whole list in one request, that one undo takes back", async () => {
+    knowRemora();
+    const user = await openNewBuild();
+    let requests = 0;
+    server.events.on("request:start", ({ request }) => {
+      if (request.method === "PATCH") requests += 1;
+    });
+
+    const { dialog } = await type(user, "5 Forest\n1 Mystic Remora");
+    await saveList(user, dialog);
+
+    expect(
+      await within(dialog).findByText("Saved 2 cards successfully.")
+    ).toBeInTheDocument();
+    expect(requests).toBe(1);
+    expect((await storedChanges())?.toSorted()).toEqual([
+      "0 Rhystic Study",
+      "0 Sol Ring",
+      "1 Mystic Remora",
+      "5 Forest",
+    ]);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    await user.click(button("Undo"));
+    await waitFor(async () => expect(await storedChanges()).toEqual([]));
+    expect(api.updateDeck).not.toHaveBeenCalled();
+  });
+
+  it("names what it does not know, keeps the text and changes nothing", async () => {
+    const user = await openNewBuild();
+
+    const { dialog, field } = await type(user, "6 Forest\n1 Sol Rign");
+    await saveList(user, dialog);
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Nothing was saved. No card found for: Sol Rign"
+    );
+    expect(field).toHaveValue("6 Forest\n1 Sol Rign");
+    expect(await storedChanges()).toEqual([]);
+  });
+
+  it("says which card passes the copy limit", async () => {
+    const user = await openNewBuild();
+
+    const { dialog } = await type(user, "6 Forest\n2 Sol Ring");
+    await saveList(user, dialog);
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Nothing was saved. The deck cannot have more copies of Sol Ring."
+    );
+  });
+
+  it("shows the list in the build, not saved yet, when the site does not answer", async () => {
+    const user = await openNewBuild();
+    server.use(http.patch(CARDS_ROUTE, () => HttpResponse.error()));
+
+    const { dialog } = await type(user, "6 Forest");
+    await saveList(user, dialog);
+
+    expect(
+      await screen.findByText(/^Your last changes to this build are not saved/)
+    ).toBeInTheDocument();
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(screen.getByText("Out of this build (2)")).toBeInTheDocument();
+    server.resetHandlers();
+    await user.click(button("Try again"));
+    await waitFor(async () => expect(await storedChanges()).toHaveLength(2));
+  });
+
+  it("asks before saving over a main build that changed, and keeps its new cards", async () => {
+    const user = await openNewBuild();
+    const { dialog } = await type(user, "6 Forest\n1 Sol Ring");
+    builds.setCards([...MAIN, row("Arcane Signet")]);
+    await saveList(user, dialog);
+
+    await screen.findByText(/^The main build changed in the meantime/);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await user.click(button("Save my changes"));
+    await waitFor(async () =>
+      expect(await storedChanges()).toEqual(["0 Rhystic Study"])
+    );
+    expect(screen.getByText("Arcane Signet")).toBeInTheDocument();
+  });
+
+  it("keeps the text when the main build made the list impossible", async () => {
+    knowRemora();
+    const user = await openNewBuild();
+    const { dialog, field } = await type(
+      user,
+      "6 Forest\n1 Rhystic Study\n1 Sol Ring\n1 Mystic Remora"
+    );
+    builds.setCards([
+      ...MAIN,
+      { ...row("Mystic Remora"), zone: "sideboard" as const },
+    ]);
+    await saveList(user, dialog);
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Nothing was saved: this list is no longer possible"
+    );
+    expect(field).toHaveDisplayValue(/Mystic Remora/);
+    expect(await storedChanges()).toEqual([]);
+  });
+});
+
+describe("the last build viewed", () => {
+  const visit = (address = "/en/builder/atraxa") => {
+    window.history.replaceState(null, "", address);
+    return openPage();
+  };
+
+  it("opens again with the deck, by its name and at its address", async () => {
+    await openNewBuild();
+    cleanup();
+
+    visit();
+
+    await banner("Table B2");
+    await waitFor(() => expect(window.location.search).toBe("?build=table-b2"));
+  });
+
+  it.each([
+    ["the button", () => userEvent.click(button("Go to the main build"))],
+    [
+      "the browser's Back",
+      async () => {
+        window.history.replaceState(null, "", "/en/builder/atraxa");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      },
+    ],
+  ])("is the main build after %s to it", async (_how, goBack) => {
+    await openNewBuild();
+    await goBack();
+    await switcher();
+    cleanup();
+
+    visit();
+
+    expect(await switcher()).toBeInTheDocument();
+  });
+
+  it("gives way to the main build once it is deleted, without a word", async () => {
+    await openNewBuild();
+    cleanup();
+    pageBuilds.entries.setState({}, true);
+    builds = inMemoryDeckBuildStore({
+      userId: PLAYER_ID,
+      deckId: DECK_ID,
+      name: "Atraxa counters",
+      format: "commander",
+      cards: MAIN,
+    });
+
+    visit();
+
+    expect(await switcher()).toBeInTheDocument();
+    expect(screen.queryByText(/^This deck has no build/)).toBeNull();
+    expect(localStorage.getItem("magic-ai-builder:last-builds:v1")).toBe("[]");
+  });
+
+  it("never changes what another tab of the deck is editing", async () => {
+    const view = visit();
+    await switcher();
+    localStorage.setItem(
+      "magic-ai-builder:last-builds:v1",
+      JSON.stringify([{ deck: DECK_ID, build: "table-b2" }])
+    );
+
+    view.rerender(inRouter(<BuilderPage />, DECK_ID));
+
+    expect(await switcher()).toBeInTheDocument();
+    expect(window.location.search).toBe("");
+  });
+
+  it("leaves a link that asks for something else to the main build", async () => {
+    await openNewBuild();
+    cleanup();
+
+    visit("/en/builder/atraxa?add=Opt");
+
+    expect(await switcher()).toBeInTheDocument();
+  });
+
+  it("is forgotten when the player signs out, for a computer others use", async () => {
+    await openNewBuild();
+    cleanup();
+    renderPage(<OpenDeckAccountSync />, null);
+    cleanup();
+
+    visit();
+
+    expect(await switcher()).toBeInTheDocument();
+  });
+});
+
 describe("a build that is not saved", () => {
   it("keeps the edit, says why, and saves it when asked", async () => {
     const user = await openNewBuild();
@@ -495,7 +832,7 @@ describe("a change the main build overtook", () => {
     await screen.findByText("All changes saved");
     builds.setCards([row("Forest", 9, "Basic Land — Forest")]);
     await user.click(button("Go to the main build"));
-    showBuild("table-b2");
+    showBuild(DECK_ID, "table-b2");
 
     expect(
       await screen.findByText(

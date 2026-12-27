@@ -16,7 +16,11 @@ import type { BuildAddress } from "@/lib/deck/builds/build-editor";
 import { BuildEditorPanel } from "./BuildEditorPanel";
 import { enterBuildScreen, pageBuilds, useBuildEntry } from "./builds-on-page";
 import { SignInAgainLink } from "./SignInAgainLink";
-import { showBuild } from "./use-shown-build";
+import {
+  forgetMissingBuild,
+  settleOnBuild,
+  showBuild,
+} from "./use-shown-build";
 
 /** Props of the screen of one build. */
 export interface BuildScreenProps {
@@ -33,6 +37,11 @@ export function BuildScreen({ deckId, slug }: BuildScreenProps) {
     void pageBuilds.open(address);
     return enterBuildScreen(address);
   }, [address]);
+  const kind = entry?.kind;
+  useEffect(() => {
+    if (kind === "open") settleOnBuild(deckId, slug);
+    if (kind === "gone") forgetMissingBuild(deckId, slug);
+  }, [kind, deckId, slug]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -87,7 +96,10 @@ function NoBuild({
             {t("retry")}
           </Button>
         )}
-        <Button variant="secondary" onClick={() => showBuild(null)}>
+        <Button
+          variant="secondary"
+          onClick={() => showBuild(address.deckId, null)}
+        >
           {t("toMain")}
         </Button>
       </div>

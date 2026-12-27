@@ -7,7 +7,11 @@
  * the PostgreSQL one.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { MAX_EDITS_PER_WRITE } from "@/lib/deck/builds/build-limits";
+import {
+  MAX_CHANGES_PER_BUILD,
+  MAX_EDITS_PER_WRITE,
+  MAX_EDITS_TOGETHER,
+} from "@/lib/deck/builds/build-limits";
 import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
 import {
   inMemoryDeckBuildStore,
@@ -78,6 +82,21 @@ const line = (name: string, quantity: number, card: unknown = null) => ({
   zone: "main",
   quantity,
   card,
+});
+
+const THRASIOS = {
+  ...newDeckCard("Thrasios, Triton Hero", {
+    typeLine: "Legendary Creature — Merfolk Wizard",
+    oracleText: "Partner",
+    isCommander: true,
+    category: "commander",
+  }),
+  scryfallId: "00000000-0000-4000-8000-000000000002",
+};
+const seat = (slot: string, card: unknown) => ({ kind: "setSlot", slot, card });
+const together = (...edits: readonly unknown[]) => ({
+  kind: "together",
+  edits,
 });
 
 const patch = (body: object, id = DECK_ID) =>
@@ -171,6 +190,50 @@ describe("PATCH /api/decks/[id]/builds/[buildId]/cards", () => {
     expect(await stand()).toEqual([]);
   });
 
+  it("gives the build another commander, and leaves the deck's own", async () => {
+    const response = await patch({ edits: [seat("commander", THRASIOS)] });
+
+    expect(response.status).toBe(200);
+    expect(await stand()).toMatchObject([
+      {
+        change: { slot: "commander", value: "Thrasios, Triton Hero" },
+        card: { name: "Thrasios, Triton Hero" },
+      },
+    ]);
+    const main = await deck.store.readMain({ userId: OWNER, deckId: DECK_ID });
+    expect(main && mainFingerprint(main.cards)).toBe(mainFingerprint(MAIN));
+  });
+
+  it("refuses a partner the commander cannot lead with (CR 702.124)", async () => {
+    const response = await patch({
+      edits: [seat("partner", { ...THRASIOS, isPartner: true })],
+    });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ reason: "no-pair" });
+    expect(await stand()).toEqual([]);
+  });
+
+  it("stores a whole list of more cards than a request has single edits, or nothing", async () => {
+    const cards = Array.from({ length: MAX_CHANGES_PER_BUILD }, (_, index) =>
+      line(`Card ${index}`, 1, {
+        ...REMORA,
+        name: `Card ${index}`,
+        oracleText: "a".repeat(1_500),
+      })
+    );
+
+    const refused = await patch({
+      edits: [together(...cards, line("Forest", 4))],
+    });
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toMatchObject({ reason: "too-many-changes" });
+    expect(await stand()).toEqual([]);
+
+    expect((await patch({ edits: [together(...cards)] })).status).toBe(200);
+    expect(await stand()).toHaveLength(MAX_CHANGES_PER_BUILD);
+  });
+
   it("answers another player as if there were no such build", async () => {
     player = "somebody-else";
     expect((await patch({ edits: [line("Forest", 4)] })).status).toBe(404);
@@ -227,6 +290,35 @@ describe("PATCH /api/decks/[id]/builds/[buildId]/cards", () => {
       "a two-faced card sent under one of its faces",
       { edits: [line("Fire", 1, { ...REMORA, name: "Fire // Ice" })] },
     ],
+    ["edits made together, but none", { edits: [together()] }],
+    [
+      "too many edits made together",
+      {
+        edits: [
+          together(
+            ...Array.from({ length: MAX_EDITS_TOGETHER + 1 }, () =>
+              line("Forest", 4)
+            )
+          ),
+        ],
+      },
+    ],
+    [
+      "edits made together beside others",
+      { edits: [together(line("Forest", 4)), line("Forest", 5)] },
+    ],
+    [
+      "edits made together within others",
+      { edits: [together(together(line("Forest", 4)))] },
+    ],
+    [
+      "a commander flagged for another slot",
+      { edits: [seat("companion", THRASIOS)] },
+    ],
+    [
+      "two copies of a commander",
+      { edits: [seat("commander", { ...THRASIOS, quantity: 2 })] },
+    ],
     [
       "no fingerprint",
       { edits: [line("Forest", 4)], mainFingerprint: undefined },
@@ -245,9 +337,9 @@ describe("PATCH /api/decks/[id]/builds/[buildId]/cards", () => {
     expect(await stand()).toMatchObject([{ change: { name: "Fire // Ice" } }]);
   });
 
-  it("refuses a body over 256 KiB", async () => {
+  it("refuses a body over 768 KiB", async () => {
     const response = await patch({
-      edits: [line("a".repeat(256 * 1024), 1)],
+      edits: [line("a".repeat(768 * 1024), 1)],
     });
 
     expect(response.status).toBe(413);

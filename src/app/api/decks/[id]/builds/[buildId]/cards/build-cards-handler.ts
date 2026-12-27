@@ -26,8 +26,8 @@ export interface EditBuildCardsPorts extends PlayerPorts {
   readonly cardsBudget: Budget;
 }
 
-/** Largest body read: 50 cards with long rules text fit. */
-const MAX_BODY_BYTES = 256 * 1024;
+/** Largest body read: a saved list may bring 150 cards with their text, about 2 KiB each. */
+const MAX_BODY_BYTES = 768 * 1024;
 
 /**
  * PATCH /api/decks/[id]/builds/[buildId]/cards — `{ changes }`, every change of the build after the

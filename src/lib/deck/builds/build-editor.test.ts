@@ -18,9 +18,12 @@ import {
   type BuildEditor,
   type OpenBuild,
 } from "./build-editor";
-import { editBuild, type BuildEdit } from "./build-edits";
+import type { BuildEdit } from "./build-edit";
+import { editBuild } from "./build-edits";
+import { MAX_EDITS_PER_WRITE } from "./build-limits";
 import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
 import { buildView } from "./build-view";
+import { outcomeOf } from "./edit-outcome";
 
 const card = (name: string, quantity = 1) =>
   buildCardOf(newDeckCard(name, { quantity, typeLine: "Artifact" }));
@@ -193,7 +196,7 @@ describe("editing a build in the page", () => {
         quantity: 2,
         card: null,
       })
-    ).toBe("copy-limit");
+    ).toEqual({ reason: "copy-limit", subject: "Sol Ring" });
     await settled();
     expect(requests).toEqual([]);
   });
@@ -351,5 +354,106 @@ describe("opening a build", () => {
 
     editor.forget(TABLE);
     expect(editor.entries.getState()).toEqual({});
+  });
+});
+
+describe("edits made together, such as a saved list", () => {
+  const many = Array.from(
+    { length: MAX_EDITS_PER_WRITE + 10 },
+    (_, index) => `Card ${index}`
+  );
+  const list = (...names: readonly string[]): BuildEdit => ({
+    kind: "together",
+    edits: names.map((name) => ({
+      kind: "setLine",
+      name,
+      zone: "main",
+      quantity: 1,
+      card: card(name),
+    })),
+  });
+
+  it("leave whole, in a request of their own, in the order they were made", async () => {
+    await editor.open(TABLE);
+    editor.edit(TABLE, drop("Sol Ring"));
+    editor.edit(TABLE, list(...many));
+    editor.edit(TABLE, drop("Card 0"));
+    await settled();
+
+    expect(requests).toEqual([
+      ["table-b2", 1],
+      ["table-b2", 1],
+      ["table-b2", 1],
+    ]);
+    expect(namesStored("table-b2")).toHaveLength(many.length);
+  });
+
+  it("are undone in one step", async () => {
+    await editor.open(TABLE);
+    editor.edit(TABLE, list(...many));
+
+    editor.undo(TABLE);
+
+    expect(namesIn(TABLE)).toEqual(["Rhystic Study", "Sol Ring"]);
+    expect(openBuild(TABLE).undo).toEqual([]);
+  });
+
+  it("are dropped whole when one no longer fits, and name it", async () => {
+    await editor.open(TABLE);
+    editor.edit(TABLE, list("Ponder", "Opt"));
+    main = [...MAIN, { ...card("Opt"), zone: "sideboard" }];
+    fingerprint = "second";
+    await settled();
+
+    expect(openBuild(TABLE)).toMatchObject({
+      dropped: [],
+      droppedTogether: ["Opt"],
+      waiting: [],
+    });
+    expect(namesIn(TABLE)).not.toContain("Ponder");
+  });
+
+  describe("tell the dialog that waits for them", () => {
+    const outcome = (edit: BuildEdit) => {
+      expect(editor.edit(TABLE, edit)).toBeNull();
+      return outcomeOf(editor.entries, TABLE, edit);
+    };
+
+    beforeEach(() => editor.open(TABLE));
+
+    it("once they are stored, even after an outage", async () => {
+      expect(await outcome(list("Ponder"))).toBe("saved");
+
+      failWith = new TypeError("Failed to fetch");
+      editor.edit(TABLE, drop("Sol Ring"));
+      await settled();
+      failWith = null;
+      expect(await outcome(list("Opt"))).toBe("saved");
+    });
+
+    it("when they wait for the network, or for the player's answer", async () => {
+      failWith = new TypeError("Failed to fetch");
+      expect(await outcome(list("Ponder"))).toBe("waiting");
+
+      await settled();
+      failWith = null;
+      fingerprint = "second";
+      editor.retry(TABLE);
+      await settled();
+      expect(openBuild(TABLE).failure).toBe("mainChanged");
+      expect(await outcome(list("Opt"))).toBe("waiting");
+    });
+
+    it("when they are dropped, or the build is", async () => {
+      const unfit = list("Ponder", "Opt");
+      main = [...MAIN, { ...card("Opt"), zone: "sideboard" }];
+      fingerprint = "second";
+      expect(await outcome(unfit)).toBe("dropped");
+
+      editor.dropWaiting(TABLE);
+      const last = outcome(list("Brainstorm"));
+      editor.forget(TABLE);
+      expect(await last).toBe("dropped");
+    });
   });
 });

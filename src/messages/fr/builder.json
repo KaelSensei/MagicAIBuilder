@@ -607,7 +607,7 @@
       "notFound": "Ce deck n’a pas de configuration à cette adresse. Elle a peut-être été supprimée.",
       "cards": "{count, plural, one {# carte} other {# cartes}} (configuration principale : {main, number})",
       "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
-      "mainOnly": "Les statistiques, la légalité, le bracket, le prix, les notes, les éditions, la modification en masse, l’export, le partage et le test ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
+      "mainOnly": "Les statistiques, la légalité, le bracket, le prix, les notes, l’export, le partage et le test ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
       "add": "Ajouter une carte",
       "addTo": "Ajouter à",
       "added": "{name} est dans la configuration « {build} » ({zone}).",
@@ -629,7 +629,15 @@
       "partner": "Partenaire",
       "companion": "Compagnon",
       "empty": "Aucun",
-      "changed": "Différent ici. Configuration principale : {name}"
+      "changed": "Différent ici. Configuration principale : {name}",
+      "changePrinting": "Changer d’édition",
+      "changePrintingNamed": "Changer l’édition de {name}",
+      "follows": "Comme la configuration principale",
+      "clear": "Laisser vide",
+      "clearNamed": "{slot} : laisser vide",
+      "follow": "Comme la configuration principale",
+      "followNamed": "{slot} : comme la configuration principale",
+      "hint": "Pour choisir un autre commandant, partenaire ou compagnon, ouvrez le menu « Plus d’actions » d’une carte de cette configuration."
     },
     "line": {
       "add": "Ajoutée dans cette configuration",
@@ -639,7 +647,15 @@
       "addOne": "Ajouter un exemplaire de {name}",
       "removeOne": "Retirer un exemplaire de {name}",
       "follow": "Comme la configuration principale",
-      "followNamed": "{name} : comme la configuration principale"
+      "followNamed": "{name} : comme la configuration principale",
+      "more": "Plus d’actions pour {name}",
+      "changePrinting": "Changer d’édition",
+      "moveTo": "Déplacer vers : {zone}",
+      "seat": {
+        "commander": "En faire le commandant",
+        "partner": "En faire le partenaire",
+        "companion": "En faire le compagnon"
+      }
     },
     "out": {
       "title": "Hors de cette configuration ({count, number})",
@@ -662,7 +678,9 @@
       "copyLimit": "Le deck ne peut pas contenir plus d’exemplaires de {name}.",
       "noSuchCard": "{name} n’est plus ni dans la configuration principale ni dans celle-ci.",
       "held": "La configuration principale a changé sur {name}. Choisissez d’abord sous « À vérifier ».",
-      "tooManyChanges": "Une configuration peut avoir au plus {limit, number} différences avec la configuration principale. {name} n’a pas changé."
+      "tooManyChanges": "Une configuration peut avoir au plus {limit, number} différences avec la configuration principale. {name} n’a pas changé.",
+      "noPair": "{name} ne peut pas être le partenaire du commandant de cette configuration.",
+      "noCompanion": "{name} ne peut pas être le compagnon de cette configuration."
     },
     "saving": {
       "saved": "Tout est enregistré",
@@ -678,7 +696,16 @@
       "retry": "Réessayer",
       "save": "Enregistrer mes changements",
       "drop": "Abandonner mes changements",
-      "ok": "OK"
+      "ok": "OK",
+      "droppedTogether": "Des changements faits d’un seul coup, par exemple en modifiant la liste en texte, ne sont plus possibles : aucun n’a été gardé. À cause de : {names}"
+    },
+    "bulkEdit": {
+      "notSaved": "Rien n’a été enregistré. {reason}",
+      "tooManyChanges": "Rien n’a été enregistré : cette liste a trop de différences avec la configuration principale. Une configuration peut en avoir au plus {limit, number}. Un deck séparé lui convient mieux.",
+      "unreadLines": "Rien n’a été enregistré. Lignes que le site ne peut pas lire : {lines}",
+      "twoPrintings": "Rien n’a été enregistré : cette liste contient {name} en deux éditions dans la même zone. Une configuration a une seule édition d’une carte par zone.",
+      "slotPrinting": "Rien n’a été enregistré : {name} est aussi dans la zone de commandement de la configuration principale, donc son édition est celle de la principale. Changez-la là-bas.",
+      "dropped": "Rien n’a été enregistré : cette liste n’est plus possible, car la configuration principale ou celle-ci a changé entre-temps. Votre texte est conservé ici : vérifiez-le, puis enregistrez de nouveau."
     }
   }
 }

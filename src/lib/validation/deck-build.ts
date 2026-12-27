@@ -11,9 +11,11 @@ import {
   MAX_BUILD_DESCRIPTION_LENGTH,
   MAX_BUILD_NAME_LENGTH,
   MAX_EDITS_PER_WRITE,
+  MAX_EDITS_TOGETHER,
   MAX_PASTED_LIST_LENGTH,
 } from "@/lib/deck/builds/build-limits";
 import { lineKey } from "@/lib/deck/bulk-edit";
+import { rowFillsCommandSlot } from "@/lib/deck/bulk-edit-command-zone";
 import { sanitizeDisplayName } from "@/lib/deck/display-name";
 import { MAX_DECKLIST_LINES } from "@/lib/deck/import";
 import { addCardSchema, commandSlotSchema, VALID_ZONES } from "./card";
@@ -83,7 +85,7 @@ export const editBuildSchema = z
 const lineName = z.string().trim().min(1).max(200);
 const lineZone = z.enum(VALID_ZONES);
 
-/** A card among the lines of a build: the command zone is not edited here, and has no copy limit. */
+/** A card among the lines of a build: `setSlot` is what fills the command zone. */
 const lineCard = z.strictObject({
   ...addCardSchema.shape,
   isCommander: z.literal(false).default(false),
@@ -109,21 +111,60 @@ const setLine = z
     "The card is not the one the line names"
   );
 
-const buildEdit = z.discriminatedUnion("kind", [
+const setSlot = z
+  .strictObject({
+    kind: z.literal("setSlot"),
+    slot: commandSlotSchema,
+    card: z
+      .strictObject({
+        ...addCardSchema.shape,
+        quantity: z.literal(1),
+        zone: z.literal("main"),
+      })
+      .nullable(),
+  })
+  // Else the build would show the card in one slot and store it in another.
+  .refine(
+    ({ slot, card }) => card === null || rowFillsCommandSlot(card, slot),
+    "The card is not flagged for this slot"
+  );
+
+const singleEdits = [
   setLine,
   z.strictObject({
     kind: z.literal("followMainLine"),
     name: lineName,
     zone: lineZone,
   }),
+  setSlot,
   z.strictObject({
     kind: z.literal("followMainSlot"),
     slot: commandSlotSchema,
+  }),
+] as const;
+
+const buildEdit = z.discriminatedUnion("kind", [
+  ...singleEdits,
+  z.strictObject({
+    kind: z.literal("together"),
+    edits: z
+      .array(z.discriminatedUnion("kind", singleEdits))
+      .min(1)
+      .max(MAX_EDITS_TOGETHER),
   }),
 ]);
 
 /** Body of PATCH /api/decks/[id]/builds/[buildId]/cards. */
 export const editBuildCardsSchema = z.strictObject({
   mainFingerprint,
-  edits: z.array(buildEdit).min(1).max(MAX_EDITS_PER_WRITE),
+  edits: z
+    .array(buildEdit)
+    .min(1)
+    .max(MAX_EDITS_PER_WRITE)
+    // One group may hold as much as a request may: a second one would double the work.
+    .refine(
+      (edits) =>
+        edits.length === 1 || edits.every(({ kind }) => kind !== "together"),
+      "Edits made together are sent alone"
+    ),
 });

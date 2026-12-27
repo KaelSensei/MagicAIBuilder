@@ -34,7 +34,9 @@ export function useFocusInPlace(shown: unknown) {
 
   return {
     ref: container,
-    onFocus: ({ target }: FocusEvent<HTMLElement>) => {
+    onFocus: ({ target, currentTarget }: FocusEvent<HTMLElement>) => {
+      // React sends the focus of an open menu here too, though it is elsewhere in the page.
+      if (!currentTarget.contains(target)) return;
       last.current = { pressed: target, section: target.closest("section") };
     },
   };

@@ -7,6 +7,7 @@
  * @module deck/builds/testing/deck-build-store-contract
  */
 import { beforeEach, describe, expect, it } from "vitest";
+import { editBuild } from "@/lib/deck/builds/build-edits";
 import { MAX_BUILDS_PER_DECK } from "@/lib/deck/builds/build-limits";
 import {
   buildCardOf,
@@ -351,6 +352,36 @@ export function describeDeckBuildStoreContract(
       expect(result).toEqual({ kind: "stale" });
       expect(asked).toBe(0);
       expect((await harness.store.find(build))?.changes).toEqual(CHANGES);
+    });
+
+    it("gives a build another commander, and then an empty slot, in place of the last change", async () => {
+      const build = await created("Table B2");
+      const seat = (card: BuildCard | null): BuildCardsEdit => ({
+        mainFingerprint: mainFingerprint(MAIN),
+        edit: (stored) =>
+          editBuild(stored, [{ kind: "setSlot", slot: "commander", card }]),
+      });
+      const [krenko] = cardsOf([
+        {
+          ...REMORA,
+          name: "Krenko, Mob Boss",
+          category: "commander",
+          isCommander: true,
+        },
+      ]);
+      const slots = async () =>
+        (await harness.store.find(build))?.changes.flatMap((stored) =>
+          stored.change.target === "commandSlot" ? stored : []
+        );
+
+      await harness.store.editCards(build, seat(krenko));
+      expect(await slots()).toMatchObject([
+        { change: { slot: "commander", value: krenko.name }, card: krenko },
+      ]);
+      await harness.store.editCards(build, seat(null));
+      expect(await slots()).toMatchObject([
+        { change: { slot: "commander", value: null }, card: null },
+      ]);
     });
 
     it("loses no edit when two arrive at once", async () => {

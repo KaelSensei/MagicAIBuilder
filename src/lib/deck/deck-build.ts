@@ -235,7 +235,7 @@ export function sameLineState(
  * @param right - another slot's card name, or null
  * @returns whether both name the same card as bulk edit matches names
  */
-function sameCard(left: string | null, right: string | null): boolean {
+export function sameCard(left: string | null, right: string | null): boolean {
   if (left === null || right === null) return left === right;
   return normalizeImportedName(left) === normalizeImportedName(right);
 }
