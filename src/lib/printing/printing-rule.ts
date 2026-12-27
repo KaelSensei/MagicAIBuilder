@@ -13,7 +13,18 @@
  * The frame a player prefers. `default` is the ordinary frame of its time,
  * `classic` the frames of 1993 and 1997.
  */
-export type PreferredFrame = "default" | "classic" | "borderless" | "fullArt";
+export const PREFERRED_FRAMES = [
+  "default",
+  "classic",
+  "borderless",
+  "fullArt",
+] as const;
+
+/** One of {@link PREFERRED_FRAMES}. */
+export type PreferredFrame = (typeof PREFERRED_FRAMES)[number];
+
+/** The orders that need no frame. {@link PrintingOrder} says what each puts first. */
+export const PLAIN_ORDERS = ["newest", "oldest", "cheapest", "bling"] as const;
 
 /**
  * What the rule puts first.
@@ -24,12 +35,19 @@ export type PreferredFrame = "default" | "classic" | "borderless" | "fullArt";
  * - `bling`: atypical treatments first (requirement 1.4).
  */
 export type PrintingOrder =
-  | { readonly kind: "newest" | "oldest" | "cheapest" | "bling" }
+  | { readonly kind: (typeof PLAIN_ORDERS)[number] }
   | { readonly kind: "frame"; readonly frame: PreferredFrame };
 
-/** A group of printings a rule can leave out, unless nothing else is printed (requirement 2.3). */
-export type PrintingExclusion =
-  "universesBeyond" | "secretLair" | "theList" | "promo";
+/** The groups of printings a rule can leave out, unless nothing else is printed (requirement 2.3). */
+export const PRINTING_EXCLUSIONS = [
+  "universesBeyond",
+  "secretLair",
+  "theList",
+  "promo",
+] as const;
+
+/** One of {@link PRINTING_EXCLUSIONS}. */
+export type PrintingExclusion = (typeof PRINTING_EXCLUSIONS)[number];
 
 /** A player's printing rule. */
 export interface PrintingRule {
@@ -38,3 +56,15 @@ export interface PrintingRule {
   /** Whether a printing the player owns goes before the rule's own result. */
   readonly ownedFirst: boolean;
 }
+
+/**
+ * The rule of a player who has saved none (requirement 1.6): the newest ordinary
+ * printing, a copy they own first. It is what I-57 recommends in its open
+ * questions 1 and 4; decision D-46 is the owner's and still open, and this
+ * constant is the one place to change. A new default never touches a deck.
+ */
+export const DEFAULT_PRINTING_RULE: PrintingRule = {
+  order: { kind: "newest" },
+  exclusions: new Set(PRINTING_EXCLUSIONS),
+  ownedFirst: true,
+};

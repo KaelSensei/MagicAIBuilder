@@ -48,7 +48,13 @@ describe("the searches of an order", () => {
     [{ kind: "oldest" }, ["rule: game:paper prefer:oldest"]],
     [{ kind: "cheapest" }, ["rule: game:paper prefer:usd-low"]],
     [{ kind: "bling" }, ["rule: game:paper prefer:atypical"]],
-    [{ kind: "frame", frame: "default" }, ["rule: game:paper prefer:default"]],
+    [
+      { kind: "frame", frame: "default" },
+      [
+        "rule: game:paper is:default prefer:newest",
+        "rule: game:paper prefer:newest",
+      ],
+    ],
     [
       { kind: "frame", frame: "classic" },
       [

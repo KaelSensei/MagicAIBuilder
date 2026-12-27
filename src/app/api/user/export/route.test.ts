@@ -138,6 +138,12 @@ describe("GET /api/user/export", () => {
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
     expect(archive.notificationPreferences?.mentions).toBe(false);
+    expect(archive.printingPreference).toMatchObject({
+      order: "frame",
+      frame: "classic",
+      exclusions: ["universesBeyond", "promo"],
+      ownedFirst: true,
+    });
   });
 
   // I-38 slice 9: the author's copy of each statement of reasons, without its moderator.

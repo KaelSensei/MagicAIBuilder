@@ -5,7 +5,7 @@
     "loading": "Loading your account…",
     "data": {
       "heading": "Download my data",
-      "contents": "One JSON file with everything tied to your account: your profile, your decks with their cards, notes, snapshots and folders, your collection, card packages, ratings and reviews, votes, comments, playtests, follows and followers, saved decks, acquisition plans, notification preferences, the names and dates of your API keys (never the keys themselves), the reports you filed, the problems you reported and your AI usage.",
+      "contents": "One JSON file with everything tied to your account: your profile, your decks with their cards, notes, snapshots and folders, your collection, card packages, ratings and reviews, votes, comments, playtests, follows and followers, saved decks, acquisition plans, notification preferences, printing rule, the names and dates of your API keys (never the keys themselves), the reports you filed, the problems you reported and your AI usage.",
       "free": "It is free and ready straight away, with no request to anyone. You can download it once an hour.",
       "button": "Download my data",
       "busy": "Preparing your archive…",
@@ -131,6 +131,94 @@
       "copy": "Copy",
       "copied": "Copied",
       "dismiss": "I have saved it"
+    }
+  },
+  "printings": {
+    "title": "Printings",
+    "intro": "The same card exists in many printings. Choose the one you want when nobody has named one.",
+    "open": "Choose my printing rule",
+    "loading": "Loading your printing rule…",
+    "notYet": {
+      "title": "Your decks do not follow this rule yet",
+      "body": "For now, this page saves your rule and shows what it picks. The cards you add or import still get the printing they get today. When decks start to follow the rule, it will apply only to cards added from then on: no card already in a deck will change."
+    },
+    "heading": "My rule",
+    "says": {
+      "sentence": "{order}{count, plural, =0 {} other {, no {groups}}}{ownedFirst, select, true {, my copies first} other {}}.",
+      "order": {
+        "newest": "Newest printing",
+        "oldest": "Original printing",
+        "cheapest": "Cheapest printing in US dollars",
+        "bling": "A special version if there is one, otherwise the newest printing"
+      },
+      "frame": {
+        "default": "Newest printing in an ordinary frame",
+        "classic": "An old frame if there is one, otherwise the newest printing",
+        "borderless": "A borderless printing if there is one, otherwise the newest printing",
+        "fullArt": "A full-art printing if there is one, otherwise the newest printing"
+      },
+      "fallback": "A card printed only in what you leave out still gets a printing, and we say so."
+    },
+    "checkOnScryfall": "Check this rule on Scryfall",
+    "isDefault": "You have not saved a rule: this is the site’s default.",
+    "groups": {
+      "universesBeyond": "Universes Beyond",
+      "secretLair": "Secret Lair",
+      "theList": "The List",
+      "promo": "promos"
+    },
+    "fields": {
+      "order": "Which printing first?",
+      "orders": {
+        "newest": "The newest",
+        "oldest": "The original",
+        "cheapest": "The cheapest, in US dollars",
+        "bling": "A special version: borderless, full art, showcase…",
+        "frame": "A frame I prefer"
+      },
+      "frame": "Which frame?",
+      "frames": {
+        "default": "Ordinary",
+        "classic": "Old (1993 and 1997)",
+        "borderless": "Borderless",
+        "fullArt": "Full art"
+      },
+      "exclusions": "What to leave out",
+      "collection": "My collection",
+      "ownedFirst": "If I own a printing of the card, use it first"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Your rule is saved.",
+    "notSaved": {
+      "failed": "Your rule was not saved. Try again in a moment.",
+      "signedOut": "You are no longer signed in here. Your rule was not saved."
+    },
+    "preview": {
+      "heading": "Preview",
+      "explain": "What this rule picks for three cards, without looking at your collection.",
+      "loading": "Loading…",
+      "unavailable": "Scryfall gave no answer for this card.",
+      "none": "This card has no paper printing.",
+      "set": "{set} ({code}) no. {number}",
+      "alt": "{name}, {set}, {treatments}",
+      "ordinary": "Ordinary version",
+      "noPrice": "No known price",
+      "fallback": "Printed only in what you leave out: {groups}.",
+      "treatments": {
+        "borderless": "Borderless",
+        "fullArt": "Full art",
+        "showcase": "Showcase",
+        "extendedArt": "Extended art",
+        "classicFrame": "Old frame",
+        "universesBeyond": "Universes Beyond",
+        "secretLair": "Secret Lair",
+        "theList": "The List",
+        "promo": "Promo"
+      },
+      "failed": "The preview is not complete. You can still save your rule.",
+      "tooMany": "That was a lot of previews. Wait a minute, then try again. You can still save your rule.",
+      "retry": "Try again"
     }
   }
 }
