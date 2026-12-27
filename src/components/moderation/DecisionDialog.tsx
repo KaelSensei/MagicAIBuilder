@@ -66,7 +66,7 @@ function DecidedItem({ pending }: { readonly pending: PendingDecision }) {
       <p className="text-xs text-[var(--text-secondary)]">
         {t(`kinds.${target.type}`)}
         {" · "}
-        {t("author", { author: item.author ?? t("unknown") })}
+        {t("author", { author: item.authorLabel ?? t("unknown") })}
       </p>
       {item.text === null ? null : (
         <blockquote className="max-h-32 overflow-y-auto border-l-2 border-[var(--line)] pl-3 whitespace-pre-wrap wrap-anywhere">

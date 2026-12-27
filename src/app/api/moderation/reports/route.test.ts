@@ -93,6 +93,7 @@ describe("GET /api/moderation/reports", () => {
             name: "Ana",
             text: null,
             author: "ana",
+            authorLabel: "Ana (@ana)",
             path: "/u/ana",
             isPublic: true,
             isHidden: false,

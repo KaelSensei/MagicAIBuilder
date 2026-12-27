@@ -20,6 +20,7 @@ const ITEM: ReportedItem = {
   name: "Atraxa",
   text: "Buy my cards",
   author: "ana",
+  authorLabel: "Ana (@ana)",
   path: "/deck/deck-1#comment-comment-1",
   isPublic: true,
   isHidden: false,

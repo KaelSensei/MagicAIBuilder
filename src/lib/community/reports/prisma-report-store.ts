@@ -11,6 +11,7 @@
  */
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { playerLabelOf } from "./player-label";
 import {
   isReportReason,
   isReportTargetType,
@@ -39,7 +40,7 @@ const PENDING_REPORT = {
   reason: true,
   explanation: true,
   createdAt: true,
-  reporter: { select: { username: true } },
+  reporter: { select: { name: true, username: true } },
 } as const;
 
 /** The stored kind and id as a target; a kind this version does not know is dropped. */
@@ -78,7 +79,7 @@ function casesOf(
       reason: isReportReason(row.reason) ? row.reason : "other",
       explanation: row.explanation,
       createdAt: row.createdAt,
-      reporter: row.reporter?.username ?? null,
+      reporter: playerLabelOf(row.reporter),
     });
     reportsByItem.set(targetKey(target), reports);
   }

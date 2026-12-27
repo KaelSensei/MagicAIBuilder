@@ -56,6 +56,7 @@ describe("what the browser accepts", () => {
       name: "Atraxa",
       text: null,
       author: null,
+      authorLabel: null,
       path: null,
       isPublic: true,
       isHidden: false,

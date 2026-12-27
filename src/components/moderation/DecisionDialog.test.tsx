@@ -21,6 +21,7 @@ const ITEM = {
   name: "Atraxa",
   text: "Buy my cards",
   author: "ana",
+  authorLabel: "Ana (@ana)",
   path: "/deck/deck-1#comment-comment-1",
   isPublic: true,
   isHidden: false,
@@ -110,7 +111,7 @@ describe("hiding a reported item", () => {
     const { user, form } = await fillHiding("  It is an advert.  ");
     expect(form.getByText("Atraxa")).toBeInTheDocument();
     expect(form.getByText("Buy my cards")).toBeInTheDocument();
-    expect(form.getByText("Comment · By ana")).toBeInTheDocument();
+    expect(form.getByText("Comment · By Ana (@ana)")).toBeInTheDocument();
     expect(sent).toEqual([]);
     await user.click(form.getByRole("button", { name: "Hide it" }));
 
