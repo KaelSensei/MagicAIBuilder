@@ -94,6 +94,26 @@ export async function proposeWithoutCombos(
   return { proposal, combos: { state: "notChecked", heldBack } };
 }
 
+/**
+ * The cards that would finish a two-card infinite combo below Bracket 4, looked up again when they
+ * are written (4.3). One lookup.
+ *
+ * @param deck - the deck they join, judged at its target bracket
+ * @param cards - the cards about to be written; of a pair, the last is named
+ * @param combosOf - looks a card list up
+ * @returns the names of those cards; null when the lookup failed, which never reads as "no combos"
+ */
+export async function comboPiecesAmong(
+  deck: Deck,
+  cards: readonly NamedCard[],
+  combosOf: CombosOfList
+): Promise<readonly string[] | null> {
+  const { twoCardCombos } = BRACKET_DEFINITIONS[deck.targetBracket];
+  if (twoCardCombos === "unrestricted" || cards.length === 0) return [];
+  const combos = await combosOf(listOf(deck, cards));
+  return combos && comboPieces(combos, cards).map(({ name }) => name);
+}
+
 /** A checked proposal, without the alternatives that would bring a combo in. */
 async function withoutComboAlternatives(
   deck: Deck,

@@ -193,6 +193,22 @@ function seedAccountsAndDecks(tables: InMemoryTables): void {
       createdAt: AT,
     },
   ]);
+  const changeSetRow = (id: string, deckId: string, name: string) => ({
+    id,
+    deckId,
+    kind: "completion",
+    reviewedVersion: 1,
+    appliedVersion: 2,
+    beforeSnapshotId: null,
+    changeSet: { ruleVersion: 5, lines: [{ action: "add", name }] },
+    inputsHash: "hash",
+    appliedAt: AT,
+    revertedAt: null,
+  });
+  tables.set("deckChangeSetApply", [
+    changeSetRow("change-set-mine", "deck-mine", "Arcane Signet"),
+    changeSetRow("change-set-theirs", "deck-theirs", "Rival's added card"),
+  ]);
   tables.set("deckFolder", [
     {
       id: "folder-mine",

@@ -172,6 +172,13 @@ export const ROUTE_LIMITS: RouteLimits = {
     PATCH: openWrite(OWN_ROWS),
     DELETE: openWrite(OWN_ROWS),
   },
+  "decks/[id]/change-sets": {
+    GET: OPEN_READ,
+    POST: limited("deck-change-set"),
+  },
+  "decks/[id]/change-sets/[changeSetId]/revert": {
+    POST: limited("deck-change-set"),
+  },
   "decks/[id]/command-zone": { PATCH: openWrite(OWN_ROWS) },
   "decks/[id]/completion": { GET: limited("deck-completion") },
   "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },

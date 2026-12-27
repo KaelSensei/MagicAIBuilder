@@ -24,8 +24,6 @@ import {
   CARD_PACKAGE,
   COLLECTION_CARD,
   COMMENT,
-  DECK,
-  DECK_CARD,
   FOLDER,
   FOLLOW,
   HANDLE,
@@ -38,16 +36,16 @@ import {
   REPORT,
   RULE_ZERO_SHEET,
   SAVED_DECK,
-  SNAPSHOT,
   USAGE_COUNTER,
   VOTE,
   type AccountRows,
 } from "./account-row-selects";
+import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
   AccountRows,
-  "deckCards" | "snapshots" | "packageCards" | "handles"
+  "deckCards" | "snapshots" | "changeSets" | "packageCards" | "handles"
 >;
 
 /**
@@ -67,22 +65,31 @@ export async function readAccountRows(
   ];
   const deckIds = { in: owned.decks.map((deck) => deck.id) };
   const packageIds = { in: owned.cardPackages.map((pack) => pack.id) };
-  const [deckCards, snapshots, packageCards, handles] = await Promise.all([
-    prisma.deckCard.findMany({ where: { deckId: deckIds }, select: DECK_CARD }),
-    prisma.deckSnapshot.findMany({
-      where: { deckId: deckIds },
-      select: SNAPSHOT,
-    }),
-    prisma.cardPackageCard.findMany({
-      where: { packageId: packageIds },
-      select: PACKAGE_CARD,
-    }),
-    prisma.user.findMany({
-      where: { id: { in: otherPlayers } },
-      select: HANDLE,
-    }),
-  ]);
-  return { ...owned, deckCards, snapshots, packageCards, handles };
+  const [deckCards, snapshots, changeSets, packageCards, handles] =
+    await Promise.all([
+      prisma.deckCard.findMany({
+        where: { deckId: deckIds },
+        select: DECK_CARD,
+      }),
+      prisma.deckSnapshot.findMany({
+        where: { deckId: deckIds },
+        select: SNAPSHOT,
+      }),
+      prisma.deckChangeSetApply.findMany({
+        where: { deckId: deckIds },
+        select: CHANGE_SET,
+        orderBy: { appliedAt: "asc" },
+      }),
+      prisma.cardPackageCard.findMany({
+        where: { packageId: packageIds },
+        select: PACKAGE_CARD,
+      }),
+      prisma.user.findMany({
+        where: { id: { in: otherPlayers } },
+        select: HANDLE,
+      }),
+    ]);
+  return { ...owned, deckCards, snapshots, changeSets, packageCards, handles };
 }
 
 /** @returns the rows whose owning column is the account's id, or null with no account */

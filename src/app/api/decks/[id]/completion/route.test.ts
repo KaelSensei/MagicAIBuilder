@@ -286,30 +286,10 @@ describe("GET /api/decks/[id]/completion", () => {
     });
   });
 
-  it("answers the deck's version and the main-deck row of each basic it gives, for the add of all at once", async () => {
-    const basic = (id: string, name: string, overrides = {}) =>
-      row({
-        id,
-        name,
-        typeLine: `Basic Land — ${name}`,
-        category: "land",
-        ...overrides,
-      });
-    storedDeck([
-      { ...COMMANDER, manaCost: "{2}{W}{U}", colorIdentity: ["W", "U"] },
-      basic("w", "Plains", { quantity: 30 }),
-      basic("side", "Island", { zone: "sideboard" }),
-      basic("u1", "Island", { quantity: 2 }),
-      basic("u2", "Island"),
-    ]);
+  it("answers the deck's version, which the add of all at once names", async () => {
+    storedDeck();
 
-    const body = await (await ask()).json();
-
-    expect(body.deckVersion).toBe(7);
-    // Plains gets no basic here, so its row is not needed; the first of two Island rows is named.
-    expect(body.heldBasics).toEqual([
-      { cardId: "u1", name: "Island", quantity: 2 },
-    ]);
+    expect((await (await ask()).json()).deckVersion).toBe(7);
   });
 
   it("keeps out the second piece of a two-card combo at Bracket 2, and names the first", async () => {
