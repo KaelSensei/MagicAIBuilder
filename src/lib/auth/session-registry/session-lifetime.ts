@@ -42,12 +42,20 @@ export function isLive(
   { lastSeenAt, absoluteExpiresAt, revokedAt }: SessionRecord,
   now: Date
 ): boolean {
-  const idleUntil =
-    lastSeenAt.getTime() + INACTIVITY_LIMIT_MS + LAST_SEEN_RESOLUTION_MS;
   return (
     revokedAt === null &&
-    now.getTime() < idleUntil &&
+    lastSeenAt.getTime() > idleSince(now).getTime() &&
     now.getTime() < absoluteExpiresAt.getTime()
+  );
+}
+
+/**
+ * The last use before which a session is over at `now` for want of use: what a
+ * query compares `lastSeenAt` with, by the same rule as {@link isLive}.
+ */
+export function idleSince(now: Date): Date {
+  return new Date(
+    now.getTime() - INACTIVITY_LIMIT_MS - LAST_SEEN_RESOLUTION_MS
   );
 }
 

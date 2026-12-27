@@ -19,6 +19,7 @@
  */
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { prismaCredentialsStore } from "@/lib/auth/reauthentication/prisma-credentials-store";
 import { prisma } from "@/lib/db/prisma";
 import type { AccountStore, ErasedAccount } from "./account-store";
 
@@ -34,13 +35,7 @@ export function prismaAccountStore(
   client: Pick<PrismaClient, "$transaction" | "user">
 ): AccountStore {
   return {
-    credentialsOf: async (userId) => {
-      const user = await client.user.findUnique({
-        where: { id: userId },
-        select: { email: true, password: true },
-      });
-      return user && { email: user.email, passwordHash: user.password };
-    },
+    ...prismaCredentialsStore(client),
     erase: (userId) =>
       client.$transaction((tx) => eraseWithin(tx, userId), {
         timeout: TRANSACTION_TIMEOUT_MS,

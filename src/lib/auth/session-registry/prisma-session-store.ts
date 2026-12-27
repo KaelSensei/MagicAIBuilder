@@ -12,6 +12,7 @@ import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { isMissingTable } from "@/lib/db/prisma-errors";
+import { prismaOwnSessions } from "./prisma-own-sessions";
 import type { SessionAccount, SessionStore } from "./session-store";
 
 /** Rows one sweep deletes at most. A sign-in adds one, so the table shrinks back. */
@@ -32,6 +33,7 @@ interface CheckedRow extends SessionAccount {
   readonly lastSeenAt: Date | null;
   readonly absoluteExpiresAt: Date | null;
   readonly revokedAt: Date | null;
+  readonly reauthenticatedAt: Date | null;
 }
 
 /**
@@ -43,12 +45,14 @@ export function prismaSessionStore(
   client: Pick<PrismaClient, "$queryRaw" | "user" | "userSession">
 ): SessionStore {
   return {
+    ...prismaOwnSessions(client),
     async find({ userId, sid }) {
       try {
         const [row] = await client.$queryRaw<CheckedRow[]>`
           SELECT account."id", account."name", account."email", account."image",
                  account."createdAt", account."onboardingDone",
-                 held."lastSeenAt", held."absoluteExpiresAt", held."revokedAt"
+                 held."lastSeenAt", held."absoluteExpiresAt", held."revokedAt",
+                 held."reauthenticatedAt"
           FROM "User" account
           LEFT JOIN "UserSession" held
             ON held."sid" = ${sid} AND held."userId" = account."id"
@@ -75,6 +79,18 @@ export function prismaSessionStore(
         data: { lastSeenAt: now },
       });
     },
+    async prove({ userId, sid }, now) {
+      try {
+        const { count } = await client.userSession.updateMany({
+          where: { sid, userId, revokedAt: null },
+          data: { reauthenticatedAt: now },
+        });
+        return count > 0;
+      } catch (error) {
+        if (!isMissingTable(error)) throw error;
+        return false;
+      }
+    },
     async revoke({ userId, sid }, reason, now) {
       await client.userSession.updateMany({
         where: { sid, userId, revokedAt: null },
@@ -94,6 +110,7 @@ function foundIn({
   lastSeenAt,
   absoluteExpiresAt,
   revokedAt,
+  reauthenticatedAt,
   ...account
 }: CheckedRow) {
   return {
@@ -101,7 +118,7 @@ function foundIn({
     record:
       lastSeenAt === null || absoluteExpiresAt === null
         ? null
-        : { lastSeenAt, absoluteExpiresAt, revokedAt },
+        : { lastSeenAt, absoluteExpiresAt, revokedAt, reauthenticatedAt },
   };
 }
 

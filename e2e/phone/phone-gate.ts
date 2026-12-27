@@ -268,6 +268,12 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
   },
   {
+    name: "security settings",
+    path: "/settings/security",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
     name: "collection",
     path: "/collection",
     signedIn: true,

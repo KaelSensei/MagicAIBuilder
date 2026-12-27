@@ -99,7 +99,7 @@ describe("useApiKeys — creating", () => {
         name: "CLI",
         scopes: ["decks:read"],
         expiresInDays: 30,
-      });
+      }, vi.fn());
     });
 
     const [url, init] = vi.mocked(globalThis.fetch).mock.calls[1];
@@ -120,7 +120,7 @@ describe("useApiKeys — creating", () => {
 
     let created = false;
     await act(async () => {
-      created = await result.current.createKey({ name: "CLI" });
+      created = await result.current.createKey({ name: "CLI" }, vi.fn());
     });
 
     expect(created).toBe(true);
@@ -138,7 +138,7 @@ describe("useApiKeys — creating", () => {
       .mockRejectedValueOnce(new Error("network down"));
 
     await act(async () => {
-      await result.current.createKey({ name: "CLI" });
+      await result.current.createKey({ name: "CLI" }, vi.fn());
     });
 
     expect(result.current.freshToken).toBe("mab_secret");
@@ -153,7 +153,7 @@ describe("useApiKeys — creating", () => {
 
     let created = true;
     await act(async () => {
-      created = await result.current.createKey({ name: "one too many" });
+      created = await result.current.createKey({ name: "one too many" }, vi.fn());
     });
 
     expect(created).toBe(false);
@@ -171,7 +171,7 @@ describe("useApiKeys — creating", () => {
 
     let created = true;
     await act(async () => {
-      created = await result.current.createKey({ name: "CLI" });
+      created = await result.current.createKey({ name: "CLI" }, vi.fn());
     });
 
     expect(created).toBe(false);
@@ -186,7 +186,7 @@ describe("useApiKeys — creating", () => {
       .mockResolvedValueOnce(listOk([keyRow()]));
 
     await act(async () => {
-      await result.current.createKey({ name: "CLI" });
+      await result.current.createKey({ name: "CLI" }, vi.fn());
     });
     expect(result.current.freshToken).toBe("mab_secret");
 

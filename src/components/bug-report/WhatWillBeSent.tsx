@@ -14,31 +14,9 @@ import {
   type BugReport,
   type BugReportContext,
 } from "@/lib/bug-report/bug-report";
-import type { DeviceSummary } from "@/lib/bug-report/device-summary";
+import { browserName, systemName } from "@/lib/bug-report/device-names";
 
 type Field = Exclude<keyof BugReport, "context"> | keyof BugReportContext;
-
-/** Names written alike in every language. */
-const BROWSER_NAMES: Readonly<
-  Record<Exclude<DeviceSummary["browser"], "other">, string>
-> = {
-  chrome: "Chrome",
-  edge: "Edge",
-  firefox: "Firefox",
-  safari: "Safari",
-  opera: "Opera",
-  samsung: "Samsung Internet",
-};
-const SYSTEM_NAMES: Readonly<
-  Record<Exclude<DeviceSummary["os"], "other">, string>
-> = {
-  windows: "Windows",
-  macos: "macOS",
-  linux: "Linux",
-  chromeos: "ChromeOS",
-  android: "Android",
-  ios: "iOS",
-};
 
 /** A field's name and its value in words; no value when the report holds none. */
 type Row = readonly [name: string, value: string | null];
@@ -60,12 +38,9 @@ function useRows(report: BugReport): Readonly<Record<Field, Row>> {
     errorEventId: [t("sent.errorEventId"), context.errorEventId],
     signedIn: [t("sent.signedIn"), t(`sent.account.${account}`)],
     locale: [t("sent.locale"), common(`locale.${context.locale}`)],
-    browser: [
-      t("sent.browser"),
-      browser === "other" ? t("sent.other") : BROWSER_NAMES[browser],
-    ],
+    browser: [t("sent.browser"), browserName(browser) ?? t("sent.other")],
     browserMajor: [t("sent.browserMajor"), browserMajor?.toString() ?? null],
-    os: [t("sent.os"), os === "other" ? t("sent.other") : SYSTEM_NAMES[os]],
+    os: [t("sent.os"), systemName(os) ?? t("sent.other")],
     viewport: [t("sent.viewport"), t(`sent.viewports.${context.viewport}`)],
     build: [
       t("sent.build"),

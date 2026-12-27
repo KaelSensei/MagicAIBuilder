@@ -104,6 +104,10 @@
     "printings": {
       "title": "Éditions des cartes",
       "description": "Choisissez l’édition des cartes que vous voulez par défaut"
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Voyez où votre compte est connecté et déconnectez d’autres appareils"
     }
   },
   "precons": {

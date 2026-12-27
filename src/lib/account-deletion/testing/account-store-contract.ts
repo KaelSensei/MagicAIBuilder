@@ -8,10 +8,8 @@
  * @module account-deletion/testing/account-store-contract
  */
 import { expect } from "vitest";
-import type {
-  AccountCredentials,
-  AccountStore,
-} from "@/lib/account-deletion/account-store";
+import type { AccountStore } from "@/lib/account-deletion/account-store";
+import type { AccountCredentials } from "@/lib/auth/reauthentication/credentials-store";
 
 /** A deck to store. */
 export interface SeededDeck {

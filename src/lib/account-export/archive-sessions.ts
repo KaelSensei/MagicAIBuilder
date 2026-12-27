@@ -1,6 +1,7 @@
 /**
- * The account's sign-ins, for the account archive (I-38 requirement 7, I-61
- * requirement 10.3): the columns read, and what the archive says of each.
+ * The account's sign-ins and its security log, for the account archive (I-38
+ * requirement 7, I-61 requirement 10.3): the columns read, and what the archive
+ * says of each.
  *
  * Identity context, pure. Two columns are never read: `sid`, which names the
  * session the player's cookie holds, and `deviceId`, a digest that means
@@ -65,4 +66,39 @@ export function sessionOf(
     revokedAt: row.revokedAt?.toISOString() ?? null,
     revokedReason: row.revokedReason,
   };
+}
+
+/** A security event's exported columns: all it holds but its keys. */
+export const SECURITY_EVENT = {
+  type: true,
+  method: true,
+  browser: true,
+  os: true,
+  country: true,
+  createdAt: true,
+} as const satisfies Prisma.SecurityEventSelect;
+
+/** One line of the log as the reader returns it. */
+export type SecurityEventRow = Prisma.SecurityEventGetPayload<{
+  select: typeof SECURITY_EVENT;
+}>;
+
+/** One line of the security log, kept 90 days. */
+export const archivedSecurityEvent = z.strictObject({
+  /** "sign-in" or "session-ended". */
+  type: z.string(),
+  /** Of a sign-in: "password" or "google". */
+  method: z.string().nullable(),
+  browser: z.string().nullable(),
+  os: z.string().nullable(),
+  /** ISO 3166-1 alpha-2. */
+  country: z.string().nullable(),
+  createdAt: instant,
+});
+
+/** @returns the line as the archive publishes it */
+export function securityEventOf(
+  row: SecurityEventRow
+): z.infer<typeof archivedSecurityEvent> {
+  return { ...row, createdAt: row.createdAt.toISOString() };
 }
