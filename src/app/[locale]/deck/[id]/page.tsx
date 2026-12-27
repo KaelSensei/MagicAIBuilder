@@ -15,7 +15,7 @@ import {
 } from "@/lib/deck/deck-for-request";
 import { forkCreditOf } from "@/lib/deck/fork-credit";
 import { findInspiredForks } from "@/lib/deck/public-fork-store";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 
 interface Params {
   readonly params: Promise<PublicDeckParams>;
@@ -27,7 +27,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PublicDeckPage({ params }: Params) {
   const { id, locale } = await params;
-  const [deck, session] = await Promise.all([fetchDeckForViewer(id), auth()]);
+  const [deck, viewerId] = await Promise.all([
+    fetchDeckForViewer(id),
+    readViewerId(),
+  ]);
 
   if (!deck) notFound();
   // Read once the deck is found, not beside it: `forkedFromDeckId` has no
@@ -45,7 +48,7 @@ export default async function PublicDeckPage({ params }: Params) {
       <Header />
       <PublicDeckView
         deck={deck}
-        isSignedIn={session?.user != null}
+        isSignedIn={viewerId !== null}
         forkCredit={forkCreditOf(deck, forkSource)}
         inspiredForks={inspiredForks}
       />

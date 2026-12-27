@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Header } from "@/components/layout/Header";
 import { CommanderDecksView } from "@/components/community/CommanderDecksView";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { findCommanderDecksForViewer } from "@/lib/community/commander-decks-lookup";
 import type { CommanderDecksResponse } from "@/lib/community/discovery-types";
 import { logger } from "@/lib/logger";
@@ -45,8 +45,7 @@ interface CommanderDecksForViewer {
  */
 const fetchCommanderDecksForViewer = cache(
   async (slug: string): Promise<CommanderDecksForViewer> => {
-    const session = await auth();
-    const viewerId = session?.user?.id ?? null;
+    const viewerId = await readViewerId();
 
     try {
       const listing = await findCommanderDecksForViewer(slug, viewerId);

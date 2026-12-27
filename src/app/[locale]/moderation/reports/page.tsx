@@ -2,7 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { HiddenItems } from "@/components/moderation/HiddenItems";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { isModerator } from "@/lib/auth/is-moderator";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -14,8 +14,7 @@ import { notFound } from "next/navigation";
  * is not disclosed.
  */
 export default async function ModerationReportsPage() {
-  const session = await auth();
-  if (!(await isModerator(session?.user?.id ?? null))) notFound();
+  if (!(await isModerator(await readViewerId()))) notFound();
 
   const t = await getTranslations("deck.moderation");
   const problemReports = await getTranslations("problemReport.inbox");

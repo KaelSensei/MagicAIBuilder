@@ -10,3 +10,10 @@
  * session cookie all the same.
  */
 export const STORAGE_STATE = "playwright/.auth/user.json";
+
+/** The account `auth.setup.ts` creates and signs in. */
+export const SHARED_ACCOUNT = {
+  name: "Playwright Session",
+  email: "playwright-session@test.local",
+  password: "playwright-session-password",
+} as const;

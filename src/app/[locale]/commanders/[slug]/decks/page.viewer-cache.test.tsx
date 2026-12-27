@@ -24,9 +24,11 @@ const { mockDeckFindMany, mockQueryRaw, mockAuth } = vi.hoisted(() => ({
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   const { deckCardGroupByFake } =
     await import("@/test/deck-card-group-by-fake");
   return stubPrisma(await importOriginal(), {
+    user: { findUnique: anyAccount },
     deck: { findMany: mockDeckFindMany },
     // The listing also sums card copies; these tests read votes, not counts.
     deckCard: { groupBy: deckCardGroupByFake([]).groupBy },

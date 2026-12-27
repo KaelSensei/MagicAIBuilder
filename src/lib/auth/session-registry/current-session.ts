@@ -1,0 +1,100 @@
+/**
+ * Who is signed in: the only reader of the session for the site's own code
+ * (I-61 requirement 1.2). `requireAuth` and every page or route that asks for
+ * the viewer go through here.
+ *
+ * Identity context, server only. The cookie alone proves nothing: its session
+ * can have been ended elsewhere and its account deleted, so both are read from
+ * the database each time, in one statement. Nothing is kept from one request to
+ * the next: a session that ends is refused at the very next one.
+ *
+ * `session-readers.test.ts` fails when another module reads the cookie.
+ *
+ * **When the database does not answer**, the session is neither accepted nor
+ * ended, for as long as that lasts. The caller fails as it does for any other
+ * read, and the browser keeps its cookie.
+ *
+ * @module auth/session-registry/current-session
+ */
+import "server-only";
+import { cache } from "react";
+import type { Session } from "next-auth";
+import { auth } from "@/lib/auth/config";
+import { prisma } from "@/lib/db/prisma";
+import { checkSession } from "./check-session";
+import { SESSION_ACCOUNT_SELECT } from "./prisma-session-store";
+import { sessionRegistry } from "./registry";
+import type { SessionAccount } from "./session-store";
+
+/** Who makes the request. */
+export type CurrentSession =
+  | {
+      readonly kind: "signed-in";
+      readonly user: SessionAccount;
+      /** When the owner last signed in on this device; see `Session.signedInAt`. */
+      readonly signedInAt: number | undefined;
+    }
+  /** The browser holds no session. */
+  | { readonly kind: "guest" }
+  /** It holds one that no longer stands: ended, run out, or of a deleted account. */
+  | { readonly kind: "ended" }
+  /** The database did not answer: nothing says whether the session stands. */
+  | { readonly kind: "unknown"; readonly cause: unknown };
+
+/**
+ * The request's session. A page and its metadata share one read: React keeps
+ * the answer for the length of one render.
+ *
+ * It does not reject when the database fails. A page that catches a failure
+ * must not wrap `auth()` in its `try`: that call is also how Next.js learns
+ * that the page cannot be prerendered, by an error of its own.
+ */
+export const readCurrentSession = cache(async (): Promise<CurrentSession> => {
+  const session = await auth();
+  if (!session?.user) return { kind: "guest" };
+
+  try {
+    const user = await findLiveAccount(session);
+    return user === null
+      ? { kind: "ended" }
+      : { kind: "signed-in", user, signedInAt: session.signedInAt };
+  } catch (cause) {
+    return { kind: "unknown", cause };
+  }
+});
+
+/**
+ * The signed-in player's id, or null for a visitor and for a session that has
+ * ended: a public page serves both alike.
+ *
+ * @throws when the database does not answer
+ */
+export async function readViewerId(): Promise<string | null> {
+  const current = await readCurrentSession();
+  if (current.kind === "unknown") throw current.cause;
+  return current.kind === "signed-in" ? current.user.id : null;
+}
+
+/** The account of a session that still stands, or null. */
+async function findLiveAccount({
+  user,
+  registration,
+}: Session): Promise<SessionAccount | null> {
+  if (!user.id) return null;
+
+  // A token that names no session is not one Auth.js issued.
+  if (registration === null) return null;
+  // `auth()` always says which session it read (`session-token.ts`). A caller
+  // that stands in for it, as the route tests do, may name an account only.
+  if (registration === undefined) {
+    return prisma.user.findUnique({
+      where: { id: user.id },
+      select: SESSION_ACCOUNT_SELECT,
+    });
+  }
+  const standing = await checkSession(sessionRegistry, {
+    userId: user.id,
+    ...registration,
+  });
+  return standing.kind === "over" ? null : standing.account;
+}

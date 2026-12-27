@@ -33,6 +33,8 @@ export const SECRETS = {
   apiKeyHash: "api-key-sha256-value",
   apiKeyPrefix: "mab_a1b2c3d4",
   shareToken: "deck-share-token-value",
+  sid: "session-sid-value",
+  deviceId: "session-device-digest-value",
 } as const;
 
 const AT = new Date("2026-10-01T09:00:00.000Z");
@@ -419,6 +421,10 @@ function seedCommunity(tables: InMemoryTables): void {
       facts: "Rival decision facts",
     },
   ]);
+  tables.set("userSession", [
+    aUserSessionRow({ id: "session-1", userId: PLAYER }),
+    aUserSessionRow({ id: "session-2", userId: RIVAL, country: "ZZ" }),
+  ]);
   tables.set("bugReport", [
     aBugReportRow({ id: "K7QF2-9XMPT", userId: PLAYER }),
     aBugReportRow({
@@ -514,6 +520,24 @@ export function seedAccounts(tables: InMemoryTables): void {
 }
 
 /** One stored problem report (I-52), with every column. */
+function aUserSessionRow(row: TableRow): TableRow {
+  return {
+    sid: SECRETS.sid,
+    deviceId: SECRETS.deviceId,
+    method: "password",
+    browser: "firefox",
+    os: "linux",
+    country: "FR",
+    createdAt: AT,
+    lastSeenAt: AT,
+    reauthenticatedAt: AT,
+    absoluteExpiresAt: new Date("2026-10-31T09:00:00.000Z"),
+    revokedAt: null,
+    revokedReason: null,
+    ...row,
+  };
+}
+
 function aBugReportRow(row: TableRow): TableRow {
   return {
     kind: "bug",

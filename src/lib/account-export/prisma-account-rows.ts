@@ -41,6 +41,7 @@ import {
   type AccountRows,
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import { USER_SESSION } from "./archive-sessions";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
@@ -169,7 +170,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -181,6 +182,7 @@ async function readSettingsRows(userId: string) {
     reportsFiled,
     moderationDecisions,
     bugReports,
+    userSessions,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -204,6 +206,7 @@ async function readSettingsRows(userId: string) {
       select: DECISION,
     }),
     prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
+    prisma.userSession.findMany({ ...byUser, select: USER_SESSION }),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -216,6 +219,7 @@ async function readSettingsRows(userId: string) {
     reportsFiled,
     moderationDecisions,
     bugReports,
+    userSessions,
     usageCounters,
     aiCalls,
   };

@@ -22,9 +22,27 @@ Password attempts, at sign-in and before the deletion of an account, have two li
 - **Per client address, all e-mails together:** 50 in 15 minutes (I-61 requirement 8.2). An attempt it refuses is not counted against the e-mail.
 - **Per e-mail, whether or not an account has it:** after five wrong passwords in a row, the next attempt waits 15 seconds, then 30, and so on, doubling to 15 minutes (requirement 8.3). A right password, or a day without an attempt, starts the count again.
 
-**How this avoids a malicious lockout.** After a sign-in, the network it came from is known as the account's own for 30 days, and its failures are counted apart. A stranger's wrong passwords make strangers wait, not the owner at home. An owner on a new network can have to wait, 15 minutes at most, and Google sign-in never waits. Requirement 8.5 asks for a signed device cookie; that comes with the session registry (I-61 slice 2), and the network stands in for it until then. The stop at 100 failures (8.3) waits for a password reset to exist: before that it would lock the owner out for good.
+**How this avoids a malicious lockout.** After a sign-in, the browser and the network it came from are known as the account's own for 30 days, and the failures of each are counted apart (requirement 8.5). A stranger's wrong passwords make strangers wait, not the owner at home or on their own laptop elsewhere. An owner on a new browser and a new network can have to wait, 15 minutes at most, and Google sign-in never waits. The browser is known by a cookie that opens nothing ([Sessions](#sessions)). The stop at 100 failures (8.3) waits for a password reset to exist: before that it would lock the owner out for good.
 
 Refusals look like a wrong password, for a known address and an unknown one alike. An attacker with many addresses still gets four guesses an hour per e-mail once the wait is at its longest, and five more from each network the account uses.
+
+## Sessions
+
+Each sign-in is a row of `UserSession`, and the Auth.js cookie only names it. Every server read of the session checks the row and the account, in one statement (`src/lib/auth/session-registry/`). A session that is ended is refused at the next request, on every server instance. The decision and what it costs are in [ADR 0015](../adr/0015-session-registry.md).
+
+| Limit              | Value                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Without use        | 7 days. The row notes the last use at most once an hour, and gives that hour back             |
+| In all             | 30 days after the sign-in, then the player signs in again                                     |
+| Kept after the end | 30 days after the 30-day limit, so 60 days after the sign-in; or until the account is deleted |
+
+The numbers are in `session-lifetime.ts` (I-61 requirement 1.3; OWASP ASVS 5.0, 7.1.1). There is no scheduled job: each sign-in deletes up to 100 rows that are past their date, so a row can stay a little longer when nobody signs in.
+
+- **What ends a session.** Signing out ends its row, so a copy of the cookie is refused too. Deleting the account deletes its rows in the same transaction, on every device.
+- **What is stored.** How the player signed in, the browser and the system by name, the country in two letters as Vercel's edge gives it, and dates. Never an IP address, a user agent or the cookie. The browser's own cookie is stored as an HMAC that differs for each account. The account archive holds the rows, without the two identifiers.
+- **The middleware** reads the cookie only, to send a signed-out visitor to the sign-in page. No private data is rendered from that.
+- **When the database does not answer**, the session is neither accepted nor ended: the API answers 500 and the browser keeps its cookie. A sign-in goes on without its row, which the next page writes. A sign-out clears the cookie; if the row could not be ended, one log line says so ("The session registry failed", action `revoke`), and a copy of the cookie lasts until it runs out.
+- **The device cookie** `mab.device` is 128 random bits, `HttpOnly`, for 30 days after a sign-in, sent to `/api` only. It is not a proof of anything: it lets the password limits tell the owner's browser from a stranger's.
 
 ## Rate limits
 
