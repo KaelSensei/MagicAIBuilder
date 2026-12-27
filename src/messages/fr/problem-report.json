@@ -1,7 +1,7 @@
 {
   "title": "Signaler un problème",
   "intro": "Parlez-nous d’un bug, d’une carte ou d’une règle fausse, ou d’une idée. Vous n’avez pas besoin de compte.",
-  "noReply": "Nous ne pouvons pas répondre depuis cette page : écrivez tout ce que nous devons savoir.",
+  "noReply": "Nous ne pouvons pas vous écrire. Si vous êtes connecté, suivez votre rapport, et lisez notre réponse s’il y en a une, dans Compte → Mes rapports. Sans compte, le rapport est anonyme : écrivez tout ce que nous devons savoir.",
   "loading": "Chargement du formulaire…",
   "form": {
     "kind": "De quoi s’agit-il ?",
@@ -57,12 +57,13 @@
     "title": "Rapport reçu",
     "reference": "Sa référence est {reference}.",
     "another": "Signaler un autre problème",
-    "home": "Retour à l’accueil"
+    "home": "Retour à l’accueil",
+    "follow": "Voir mes rapports"
   },
   "inbox": {
     "eyebrow": "Pour l’équipe",
     "title": "Rapports de problème",
-    "description": "Ce que les joueurs ont signalé à propos du site, du plus récent au plus ancien. Cette page sert seulement à lire : rien n’y modifie un rapport.",
+    "description": "Ce que les joueurs ont signalé à propos du site, du plus récent au plus ancien. Un joueur qui a un compte lit l’état et la réponse que vous enregistrez, jamais qui les a écrits.",
     "contentReports": "Signalements de contenu",
     "loading": "Chargement des rapports de problème…",
     "empty": "Aucun rapport de problème ici.",
@@ -71,6 +72,86 @@
     "fromAccount": "Envoyé depuis un compte",
     "fromVisitor": "Envoyé sans compte",
     "older": "Rapports plus anciens",
-    "newest": "Rapports les plus récents"
+    "newest": "Rapports les plus récents",
+    "views": "Quels rapports",
+    "open": "À traiter",
+    "closed": "Clos",
+    "state": "État",
+    "answer": "Réponse",
+    "issue": "Ticket GitHub",
+    "triage": "Changer l’état ou répondre",
+    "promote": "Suivre sur GitHub",
+    "saved": "Le rapport {reference} est enregistré. Son état : {status}."
+  },
+  "status": {
+    "new": {
+      "name": "Reçu",
+      "meaning": "Nous avons votre rapport. Personne ne l’a encore examiné."
+    },
+    "confirmed": {
+      "name": "Accepté",
+      "meaning": "Nous sommes d’accord avec votre rapport et voulons y donner suite. Nous ne pouvons pas donner de date."
+    },
+    "fixed": {
+      "name": "Fait",
+      "meaning": "Nous avons fait le changement. Il peut mettre quelques jours à arriver sur le site."
+    },
+    "notReproducible": {
+      "name": "Non retrouvé",
+      "meaning": "Nous avons essayé et n’avons pas vu le problème. S’il revient, envoyez un nouveau rapport en décrivant chaque étape."
+    },
+    "duplicate": {
+      "name": "Déjà connu",
+      "meaning": "Quelqu’un nous en avait parlé avant vous, et nous le suivons dans son rapport."
+    },
+    "wontFix": {
+      "name": "Pas de changement prévu",
+      "meaning": "Nous avons lu votre rapport et choisi de laisser les choses ainsi."
+    }
+  },
+  "mine": {
+    "title": "Mes rapports",
+    "intro": "Les problèmes et les idées que vous nous avez envoyés en étant connecté, et ce qu’ils sont devenus.",
+    "open": "Voir mes rapports",
+    "loading": "Chargement de vos rapports…",
+    "empty": "Vous n’avez envoyé aucun rapport depuis ce compte.",
+    "anonymous": "Les rapports envoyés sans être connecté sont anonymes : ils n’apparaissent pas ici.",
+    "report": "Signaler un problème",
+    "unreadable": "Vos rapports ne peuvent pas être lus pour le moment. Rien n’est perdu : réessayez dans un instant.",
+    "sentAt": "Envoyé",
+    "updatedAt": "Mis à jour",
+    "answer": "Notre réponse",
+    "issue": "Suivre le travail sur GitHub",
+    "onlyLatest": "Seuls vos {count, number} derniers rapports sont affichés. Le téléchargement de vos données les contient tous."
+  },
+  "triage": {
+    "title": "État du rapport {reference}",
+    "status": "État",
+    "senderReads": "L’expéditeur lit : « {meaning} »",
+    "answer": "Réponse à l’expéditeur (facultatif)",
+    "answerHint": "{max, number} caractères au plus. L’expéditeur la lit dans Compte → Mes rapports, sans votre nom.",
+    "anonymous": "Ce rapport a été envoyé sans compte : personne ne peut lire son état ni une réponse.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "refusals": {
+      "missing": "Ce rapport n’existe plus : son expéditeur a supprimé son compte.",
+      "changed": "Quelqu’un a modifié ce rapport après que vous l’avez ouvert. Copiez votre texte, fermez cette fenêtre et rechargez la page.",
+      "failed": "Rien n’a été enregistré. Votre texte est toujours là : réessayez dans un instant."
+    }
+  },
+  "promote": {
+    "title": "Ticket GitHub du rapport {reference}",
+    "public": "Ce projet GitHub est public : tout le monde peut lire le ticket. Il ne contiendra que le titre et le résumé que vous écrivez ici. Rien n’est copié du rapport. N’écrivez ni les mots du joueur, ni qui il est, ni la page, le navigateur ou la référence du rapport.",
+    "issueTitle": "Titre",
+    "summary": "Résumé, avec vos propres mots",
+    "incomplete": "Écrivez un titre et un résumé pour obtenir le lien vers GitHub.",
+    "tooLong": "Ce texte est trop long pour être transmis à GitHub. Raccourcissez-le.",
+    "open": "Ouvrir GitHub avec ce texte",
+    "opens": "(nouvel onglet)",
+    "next": "Rien n’est publié tant que vous n’avez pas confirmé sur GitHub. Collez ensuite ici l’adresse du ticket.",
+    "address": "Adresse du ticket",
+    "addressHint": "Si le rapport vient d’un compte, son expéditeur verra ce lien. Videz le champ pour retirer le lien.",
+    "addressInvalid": "Ce n’est pas un ticket de ce projet. L’adresse ressemble à {example}."
   }
 }

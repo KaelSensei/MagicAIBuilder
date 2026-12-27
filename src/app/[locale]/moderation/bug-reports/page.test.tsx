@@ -1,6 +1,6 @@
 /**
  * The moderators' list of problem reports: who may open it, what it shows of a
- * report, and what it never shows (I-52 slice 3).
+ * report, and what it never shows (I-52 slices 3 and 5).
  *
  * Sociable: the real page, header, list and Prisma adapter, on a stubbed client.
  */
@@ -15,13 +15,14 @@ const fake = vi.hoisted(() => ({
   getTranslations: vi.fn(),
   findUser: vi.fn(),
   findReports: vi.fn(),
+  findReport: vi.fn(),
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
     user: { findUnique: fake.findUser },
-    bugReport: { findMany: fake.findReports },
+    bugReport: { findMany: fake.findReports, findUnique: fake.findReport },
   });
 });
 vi.mock(import("next-intl/server"), () => ({
@@ -51,12 +52,19 @@ const ROW = {
   errorDigest: null,
   errorEventId: null,
   createdAt: new Date("2026-12-26T10:00:00.000Z"),
+  status: "fixed",
+  answer: "It is done.",
+  githubIssueNumber: 42,
+  triagedAt: new Date("2026-12-27T10:00:00.000Z"),
+  closedAt: new Date("2026-12-27T10:00:00.000Z"),
 };
 
-async function open(before?: string): Promise<void> {
+async function open(before?: string, state?: string): Promise<void> {
   renderWithProviders(
     <AppRouter path="/moderation/bug-reports">
-      {await BugReportsPage({ searchParams: Promise.resolve({ before }) })}
+      {await BugReportsPage({
+        searchParams: Promise.resolve({ before, state }),
+      })}
     </AppRouter>,
     {
       session: {
@@ -74,6 +82,7 @@ beforeEach(() => {
   fake.auth.mockReset().mockResolvedValue({ user: { id: "mod" } });
   fake.findUser.mockReset().mockResolvedValue({ id: "mod", isModerator: true });
   fake.findReports.mockReset().mockResolvedValue([]);
+  fake.findReport.mockReset().mockResolvedValue({ createdAt: ROW.createdAt });
 });
 
 describe("/moderation/bug-reports", () => {
@@ -111,6 +120,59 @@ describe("/moderation/bug-reports", () => {
       "/deck/deck-1"
     );
     expect(screen.getByRole("article")).not.toHaveTextContent("ada");
+  });
+
+  it("shows the state, the answer and the public issue of a report", async () => {
+    fake.findReports.mockResolvedValue([ROW]);
+
+    await open();
+
+    const entry = within(screen.getByRole("article"));
+    expect(entry.getByText("Done")).toBeVisible();
+    expect(entry.getByText("It is done.")).toBeVisible();
+    expect(entry.getByRole("link", { name: "#42" })).toHaveAttribute(
+      "href",
+      "https://github.com/KaelSensei/MagicAIBuilder/issues/42"
+    );
+  });
+
+  it("lists the reports to handle, and the closed ones on their own page", async () => {
+    await open();
+    expect(fake.findReports.mock.lastCall?.[0].where).toEqual({
+      closedAt: null,
+    });
+    const views = within(
+      screen.getByRole("navigation", { name: "Which reports" })
+    );
+    expect(views.getByRole("link", { name: "To handle" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(views.getByRole("link", { name: "Closed" })).toHaveAttribute(
+      "href",
+      "/moderation/bug-reports?state=closed"
+    );
+
+    await open(undefined, "closed");
+    expect(fake.findReports.mock.lastCall?.[0].where).toEqual({
+      closedAt: { not: null },
+    });
+  });
+
+  it("keeps the view on the way to older closed reports", async () => {
+    fake.findReports.mockResolvedValue(
+      Array.from({ length: 51 }, (_, index) => ({
+        ...ROW,
+        id: `K7QF2-9X${String(index + 200)}`,
+      }))
+    );
+
+    await open(undefined, "closed");
+
+    expect(screen.getByRole("link", { name: "Older reports" })).toHaveAttribute(
+      "href",
+      "/moderation/bug-reports?state=closed&before=K7QF2-9X249"
+    );
   });
 
   it("still shows a report of a kind this version does not know", async () => {

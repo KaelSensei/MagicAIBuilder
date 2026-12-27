@@ -1,109 +1,134 @@
 "use client";
 /**
- * The stored problem reports, for a moderator to read (I-52 slice 3). It only
- * reads: closing a report is slice 5's. It says whether an account sent a
- * report, never which one.
+ * The stored problem reports, for a moderator to read and handle (I-52 slices 3
+ * and 5): one view at a time, with the two dialogs of a report.
+ *
+ * The page reads the reports on the server, so a save asks it to read them
+ * again; the line that confirms the save takes the focus, because the report
+ * may have left the list with the button that was pressed.
  *
  * @module components/bug-report/BugReportInbox
  */
-import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Link } from "@/i18n/navigation";
-import { BUG_REPORT_KINDS } from "@/lib/bug-report/bug-report";
+import { useRouter } from "@/i18n/navigation";
 import type {
   BugReportPage,
+  BugReportView,
   StoredBugReport,
 } from "@/lib/bug-report/bug-report-store";
+import type { BugReportStatus } from "@/lib/bug-report/triage";
+import { bugReportsAddress } from "./bug-reports-address";
+import { BugReportEntry } from "./BugReportEntry";
+import { IssueDialog } from "./IssueDialog";
+import { TriageDialog } from "./TriageDialog";
 
-/** One page of reports, and the way to the older ones. */
-export function BugReportInbox({ page }: { readonly page: BugReportPage }) {
-  const t = useTranslations("problemReport.inbox");
+const VIEWS = ["open", "closed"] as const satisfies readonly BugReportView[];
+
+const DIALOGS = { triage: TriageDialog, issue: IssueDialog } as const;
+
+interface OpenDialog {
+  readonly kind: keyof typeof DIALOGS;
+  readonly report: StoredBugReport;
+}
+
+interface SavedReport {
+  readonly reference: string;
+  readonly status: BugReportStatus;
+}
+
+interface BugReportInboxProps {
+  readonly view: BugReportView;
+  readonly page: BugReportPage;
+}
+
+/** One page of a view, and the way to the other view and to older reports. */
+export function BugReportInbox({ view, page }: BugReportInboxProps) {
+  const t = useTranslations("problemReport");
+  const router = useRouter();
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [saved, setSaved] = useState<SavedReport | null>(null);
+  const savedRef = useRef<HTMLParagraphElement>(null);
+  const focusSaved = useCallback(() => savedRef.current?.focus(), []);
+  const Dialog = dialog && DIALOGS[dialog.kind];
+
+  const open = (next: OpenDialog) => {
+    // The last confirmation goes, so that closing without a save focuses the button.
+    setSaved(null);
+    setDialog(next);
+  };
+
   return (
     <div className="space-y-6">
+      <ViewLinks view={view} />
+      {saved === null ? null : (
+        <p
+          ref={savedRef}
+          tabIndex={-1}
+          className="text-sm text-[var(--tone-success)] outline-none"
+        >
+          {t("inbox.saved", {
+            reference: saved.reference,
+            status: t(`status.${saved.status}.name`),
+          })}
+        </p>
+      )}
       {page.reports.length === 0 ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
+        <p className="text-sm text-[var(--text-secondary)]">
+          {t("inbox.empty")}
+        </p>
       ) : (
         <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {page.reports.map((report) => (
             <li key={report.reference} className="py-5">
-              <ReportEntry report={report} />
+              <BugReportEntry
+                report={report}
+                onTriage={() => open({ kind: "triage", report })}
+                onPromote={() => open({ kind: "issue", report })}
+              />
             </li>
           ))}
         </ul>
       )}
       {page.olderThan === null ? null : (
         <ButtonLink
-          href={`/moderation/bug-reports?before=${page.olderThan}`}
+          href={bugReportsAddress(view, page.olderThan)}
           variant="secondary"
-          className="[@media(pointer:coarse)]:min-h-11"
         >
-          {t("older")}
+          {t("inbox.older")}
         </ButtonLink>
       )}
+      {dialog && Dialog ? (
+        <Dialog
+          report={dialog.report}
+          onClose={() => setDialog(null)}
+          onClosed={focusSaved}
+          onSaved={(status) => {
+            setSaved({ reference: dialog.report.reference, status });
+            setDialog(null);
+            router.refresh();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
 
-function ReportEntry({ report }: { readonly report: StoredBugReport }) {
-  const t = useTranslations("problemReport");
-  const format = useFormatter();
-  const kind = BUG_REPORT_KINDS.find((known) => known === report.kind);
-  const browser = [report.browser, report.browserMajor]
-    .filter((part) => part !== null)
-    .join(" ");
-  const facts = [
-    [t("sent.expected"), report.expected],
-    [t("sent.page"), report.page],
-    [t("sent.locale"), report.locale],
-    [t("sent.browser"), `${browser}, ${report.os}, ${report.viewport}`],
-    [t("sent.build"), report.build],
-    [t("sent.errorDigest"), report.errorDigest],
-    [t("sent.errorEventId"), report.errorEventId],
-  ] as const;
-
+function ViewLinks({ view }: { readonly view: BugReportView }) {
+  const t = useTranslations("problemReport.inbox");
   return (
-    <article className="min-w-0 space-y-2 text-sm">
-      <h2 className="font-semibold text-[var(--text-primary)]">
-        {report.reference} · {kind ? t(`form.kinds.${kind}`) : report.kind}
-      </h2>
-      <p className="text-xs text-[var(--text-secondary)]">
-        {t("inbox.receivedAt")}{" "}
-        <time dateTime={report.receivedAt.toISOString()}>
-          {format.dateTime(report.receivedAt, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
-        </time>{" "}
-        · {t(report.fromAccount ? "inbox.fromAccount" : "inbox.fromVisitor")}
-      </p>
-      <p className="break-words whitespace-pre-wrap text-[var(--text-primary)]">
-        {report.description}
-      </p>
-      <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[10rem_minmax(0,1fr)]">
-        {facts.map(([name, value]) =>
-          value === null ? null : (
-            <div key={name} className="contents">
-              <dt className="text-[var(--text-secondary)]">{name}</dt>
-              <dd className="min-w-0 break-words whitespace-pre-wrap">
-                {value}
-              </dd>
-            </div>
-          )
-        )}
-        {report.deckId === null ? null : (
-          <div className="contents">
-            <dt className="text-[var(--text-secondary)]">{t("sent.deckId")}</dt>
-            <dd>
-              <Link
-                href={`/deck/${report.deckId}`}
-                className="inline-flex min-h-6 items-center break-all underline [@media(pointer:coarse)]:min-h-11"
-              >
-                {report.deckId}
-              </Link>
-            </dd>
-          </div>
-        )}
-      </dl>
-    </article>
+    <nav aria-label={t("views")} className="flex flex-wrap gap-3">
+      {VIEWS.map((option) => (
+        <ButtonLink
+          key={option}
+          href={bugReportsAddress(option)}
+          variant={option === view ? "primary" : "secondary"}
+          aria-current={option === view ? "page" : undefined}
+        >
+          {t(option)}
+        </ButtonLink>
+      ))}
+    </nav>
   );
 }

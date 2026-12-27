@@ -39,7 +39,11 @@ export function BugReportPanel({ build }: BugReportPanelProps) {
 function BugReportFlow({ build }: BugReportPanelProps) {
   const form = useBugReportForm(build);
   return form.status.kind === "received" ? (
-    <Received reference={form.report.reference} onRestart={form.restart} />
+    <Received
+      reference={form.report.reference}
+      canFollow={form.report.context.signedIn}
+      onRestart={form.restart}
+    />
   ) : (
     <BugReportForm form={form} />
   );
@@ -48,9 +52,12 @@ function BugReportFlow({ build }: BugReportPanelProps) {
 /** Says the report arrived. Its title takes the focus the form's button had. */
 function Received({
   reference,
+  canFollow,
   onRestart,
 }: {
   readonly reference: string;
+  /** Whether the report is linked to an account, which lists it in Settings. */
+  readonly canFollow: boolean;
   readonly onRestart: () => void;
 }) {
   const t = useTranslations("problemReport.received");
@@ -70,6 +77,15 @@ function Received({
       </h2>
       <p>{t("reference", { reference })}</p>
       <div className="flex flex-wrap gap-3">
+        {canFollow ? (
+          <ButtonLink
+            href="/settings/my-reports"
+            size="md"
+            className="min-h-11"
+          >
+            {t("follow")}
+          </ButtonLink>
+        ) : null}
         <Button
           variant="secondary"
           size="md"

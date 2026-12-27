@@ -211,6 +211,11 @@ export const BUG_REPORT = {
   errorDigest: true,
   errorEventId: true,
   createdAt: true,
+  status: true,
+  answer: true,
+  githubIssueNumber: true,
+  triagedAt: true,
+  closedAt: true,
 } as const satisfies Prisma.BugReportSelect;
 
 export const USAGE_COUNTER = {

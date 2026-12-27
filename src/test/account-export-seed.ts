@@ -446,7 +446,15 @@ function seedCommunity(tables: InMemoryTables): void {
     { ...event, id: "event-2", userId: RIVAL, country: "ZZ" },
   ]);
   tables.set("bugReport", [
-    aBugReportRow({ id: "K7QF2-9XMPT", userId: PLAYER }),
+    aBugReportRow({
+      id: "K7QF2-9XMPT",
+      userId: PLAYER,
+      status: "fixed",
+      answer: "It is done.",
+      githubIssueNumber: 42,
+      triagedAt: AT,
+      closedAt: AT,
+    }),
     aBugReportRow({
       id: "R7QF2-9XMPT",
       userId: RIVAL,
@@ -574,6 +582,11 @@ function aBugReportRow(row: TableRow): TableRow {
     errorDigest: null,
     errorEventId: null,
     createdAt: dates.createdAt,
+    status: null,
+    answer: null,
+    githubIssueNumber: null,
+    triagedAt: null,
+    closedAt: null,
     ...row,
   };
 }

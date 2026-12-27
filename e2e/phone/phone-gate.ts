@@ -256,6 +256,12 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
   },
   {
+    name: "my reports in French",
+    path: "/fr/settings/my-reports",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
     name: "notification settings",
     path: "/settings/notifications",
     signedIn: true,

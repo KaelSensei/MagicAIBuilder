@@ -93,6 +93,10 @@
       "title": "Clés d’API",
       "description": "Créez et révoquez des clés pour l’API publique de MagicAIBuilder"
     },
+    "myReports": {
+      "title": "Mes rapports",
+      "description": "Suivez les problèmes et les idées que vous nous avez envoyés"
+    },
     "notifications": {
       "title": "Préférences de notification",
       "description": "Choisissez quels événements de la communauté peuvent vous notifier"
