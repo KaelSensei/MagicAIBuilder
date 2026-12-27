@@ -62,9 +62,7 @@ function reportResponse(result: FileReportResult): Response {
 }
 
 /** The 429 of a player who reports too fast, or null. */
-async function refuseTooFast(
-  reporterId: string
-): Promise<NextResponse | null> {
+async function refuseTooFast(reporterId: string): Promise<NextResponse | null> {
   const budget = await checkRateLimit("community-report", reporterId);
   return budget.allowed ? null : rateLimitResponse(budget, "Too many reports");
 }
