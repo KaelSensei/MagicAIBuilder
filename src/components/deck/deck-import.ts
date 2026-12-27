@@ -79,6 +79,14 @@ export interface DeckImportPlan {
   readonly lines: readonly PlannedLine[];
 }
 
+/** Whether the import keeps at least one printing its source names. */
+export function keepsNamedPrinting({
+  commandZone,
+  lines,
+}: DeckImportPlan): boolean {
+  return [...commandZone, ...lines].some(({ printing }) => printing);
+}
+
 /**
  * Why the deck refused a card: the store's own reasons for an add, or a command-zone slot
  * that does not hold the card once its setter has settled.
@@ -124,7 +132,7 @@ export type DeckImportOutcome =
       readonly refused: readonly RefusedCard[];
       /**
        * How the printings of the new rows were chosen (I-57 requirement 3.5). Absent unless the
-       * player saved a printing rule and the list left it a card to choose for.
+       * player saved a printing rule, and the list left it a card to choose for or they asked for it.
        */
       readonly printings?: AddedPrintings;
     }
@@ -272,37 +280,42 @@ export function planUrlImport(
  *
  * @param plan - The cards to add, from {@link planTextImport} or {@link planUrlImport}
  * @param actions - The deck store's actions and a read of the open deck
+ * @param usesRuleForAll - The player asked that their printing rule replace the printings the list
+ *   names (I-57 requirement 3.2); a card the rule has no answer for keeps the list's
  * @returns The copies added, the cards shortened and refused, or `no-open-deck` when no deck was open
  */
 export async function importIntoDeck(
   plan: DeckImportPlan,
-  actions: DeckImportActions
+  actions: DeckImportActions,
+  usesRuleForAll = false
 ): Promise<DeckImportOutcome> {
   // Before the first write: a wait between two would look like the end of the import.
-  const unnamed = [...plan.commandZone, ...plan.lines].filter(
-    ({ printing }) => !printing
+  const toRule = [...plan.commandZone, ...plan.lines].filter(
+    ({ printing }) => usesRuleForAll || !printing
   );
   const ruled =
-    unnamed.length > 0
-      ? await actions.printingsByRule(unnamed.map(({ card }) => card.name))
+    toRule.length > 0
+      ? await actions.printingsByRule(toRule.map(({ card }) => card.name))
       : null;
-  // Only a player with a rule reads how the printings were chosen.
-  const before = ruled?.hasRule ? actions.openDeck() : undefined;
+  const printingOf = ({ card, printing }: FoundCard) => {
+    const byRule = ruled?.byName.get(card.name);
+    return usesRuleForAll ? (byRule ?? printing) : (printing ?? byRule);
+  };
+  // Only a player with a rule reads how the printings were chosen. Who asked for it hears it even
+  // when no answer came: the list's printings were then kept.
+  const isRuleInPlay = usesRuleForAll || ruled?.hasRule === true;
+  const before = isRuleInPlay ? actions.openDeck() : undefined;
   const imported: ImportedCard[] = [];
   await forEachSequential(plan.commandZone, async (planned) => {
     imported.push({
       name: planned.card.name,
       quantity: 1,
-      outcome: await seat(
-        planned,
-        planned.printing ?? ruled?.byName.get(planned.card.name) ?? "as-found",
-        actions
-      ),
+      outcome: await seat(planned, printingOf(planned) ?? "as-found", actions),
     });
   });
-  await forEachSequential(plan.lines, async ({ card, ...addition }) => {
-    const printing =
-      addition.printing ?? ruled?.byName.get(card.name) ?? "owned-first";
+  await forEachSequential(plan.lines, async (line) => {
+    const { card, ...addition } = line;
+    const printing = printingOf(line) ?? "owned-first";
     imported.push({
       name: card.name,
       quantity: addition.quantity,

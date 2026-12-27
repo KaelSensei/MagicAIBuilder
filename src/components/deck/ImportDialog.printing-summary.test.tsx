@@ -1,7 +1,8 @@
 /**
  * What an import says of the printings it added, for a player who saved a printing rule (I-57
  * requirement 3.5): how many cards each reason chose, and the names of those the rule could not
- * serve. A player without a rule reads nothing more than before (D-46).
+ * serve. The same player may also ask that their rule replace the printings a list names (3.2). A
+ * player without a rule reads nothing more than before (D-46).
  *
  * The dialog, the deck store and the rule client are the real ones; Scryfall, the app's URL import
  * route, the rule route and the deck API are replaced at the HTTP boundary by MSW (ADR 0005).
@@ -70,10 +71,19 @@ const NO_RULE: RuledPrintingsAnswer = { hasRule: false, printings: [] };
 
 const api = createInMemoryDeckApi();
 let answer: RuledPrintingsAnswer | null;
+let isRuleSaved: boolean;
+let asked: readonly string[][];
+const Names = z.object({ names: z.array(z.string()) });
 const server = setupMsw(
-  http.post("/api/printings/resolve", () =>
-    answer ? HttpResponse.json(answer) : new HttpResponse(null, { status: 502 })
+  http.get("/api/user/printing-preference", () =>
+    HttpResponse.json({ isSaved: isRuleSaved })
   ),
+  http.post("/api/printings/resolve", async ({ request }) => {
+    asked = [...asked, Names.parse(await request.json()).names];
+    return answer
+      ? HttpResponse.json(answer)
+      : new HttpResponse(null, { status: 502 });
+  }),
   http.post("*/cards/collection", async ({ request }) => {
     const { identifiers } = Lookup.parse(await request.json());
     return HttpResponse.json({
@@ -102,6 +112,8 @@ beforeEach(() => {
   vi.resetModules();
   api.reset();
   answer = RULED;
+  isRuleSaved = true;
+  asked = [];
   useCollectionStore.setState({ collectionCards: {}, collectionCardsFoil: {} });
   useDeckStore.setState({
     decks: { [DECK_ID]: aDeck({ id: DECK_ID, cards: [], cardRowCount: 0 }) },
@@ -197,6 +209,106 @@ describe("the summary of an import under a printing rule", () => {
   });
 });
 
+describe("the option to use the rule for every card", () => {
+  const OPTION = "Use my printing rule for every card";
+  const NAMED = "1 Sol Ring (C21) 263\n1 Arcane Signet";
+
+  async function preview(list: string) {
+    renderWithProviders(<ImportDialog open onOpenChange={vi.fn()} />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: list } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
+    return screen.findByRole("button", { name: "Import this preview" });
+  }
+
+  /** Imports the list under the option, and reads the summary and the rows of the deck. */
+  async function importUnderRule(list: string) {
+    const confirm = await preview(list);
+    fireEvent.click(await screen.findByRole("checkbox", { name: OPTION }));
+    fireEvent.click(confirm);
+    const title = await screen.findByText("How the printings were chosen");
+    const region = title.closest<HTMLElement>("[aria-live=polite]");
+    const rows = useDeckStore.getState().decks[DECK_ID]?.cards ?? [];
+    return {
+      summary: region
+        ? within(region)
+            .getAllByRole("listitem")
+            .map(({ textContent }) => textContent)
+        : [],
+      printings: rows.map(({ name, scryfallId, printingSource }) => [
+        name,
+        scryfallId,
+        printingSource,
+      ]),
+    };
+  }
+
+  it("is off at first, so the list's printings are kept", async () => {
+    fireEvent.click(await preview(NAMED));
+    await screen.findByText(/Successfully imported/);
+
+    expect(screen.getByRole("checkbox", { name: OPTION })).not.toBeChecked();
+    expect(asked).toEqual([["Arcane Signet"]]);
+  });
+
+  it("gives the rule's printing to a card whose printing the list names", async () => {
+    answer = {
+      hasRule: true,
+      printings: [ruled("Sol Ring", "rule"), ruled("Arcane Signet", "owned")],
+    };
+
+    expect(await importUnderRule(NAMED)).toEqual({
+      summary: [
+        "1 card: a printing you own.",
+        "1 card: chosen by your printing rule.",
+      ],
+      printings: [
+        ["Sol Ring", "Sol Ring by rule", "rule"],
+        ["Arcane Signet", "Arcane Signet by rule", "owned"],
+      ],
+    });
+    expect(asked).toEqual([["Sol Ring", "Arcane Signet"]]);
+  });
+
+  it.each([
+    [
+      "the rule cannot decide",
+      () => (answer = { hasRule: true, printings: [] }),
+    ],
+    ["the server does not answer", () => (answer = null)],
+  ])("keeps the list's printing, and says so, when %s", async (_, given) => {
+    given();
+
+    expect(await importUnderRule("1 Sol Ring (C21) 263")).toEqual({
+      summary: ["1 card: the printing your list names."],
+      printings: [["Sol Ring", "c21-263", "source"]],
+    });
+  });
+
+  it("is not offered when the list names no printing: the rule already chooses", async () => {
+    await preview("1 Arcane Signet");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("is not offered to a player who saved no rule", async () => {
+    isRuleSaved = false;
+    await preview(NAMED);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("is asked again for another list", async () => {
+    await preview(NAMED);
+    fireEvent.click(await screen.findByRole("checkbox", { name: OPTION }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "1 Sol Ring (C21) 263" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
+    expect(
+      await screen.findByRole("checkbox", { name: OPTION })
+    ).not.toBeChecked();
+  });
+});
+
 describe("the import of a deck from its address", () => {
   const siteCard = (name: string): UrlImportCard => ({
     name,
@@ -235,6 +347,40 @@ describe("the import of a deck from its address", () => {
       await screen.findByText("1 card: a printing you own.")
     ).toBeVisible();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("offers the rule for the printings the site names", async () => {
+    const deck: UrlImportResult = {
+      name: "Site deck",
+      source: "archidekt",
+      cards: [
+        {
+          ...siteCard("Sol Ring"),
+          printing: { setCode: "c21", collectorNumber: "263" },
+        },
+      ],
+      ignored: [],
+    };
+    answer = { hasRule: true, printings: [ruled("Sol Ring", "rule")] };
+    server.use(http.post("*/api/import/url", () => HttpResponse.json(deck)));
+    renderWithProviders(<ImportDialog open onOpenChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "From URL" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /publicId/ }), {
+      target: { value: "https://archidekt.com/decks/1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    fireEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "Use my printing rule for every card",
+      })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Import this preview" })
+    );
+
+    expect(
+      await screen.findByText("1 card: chosen by your printing rule.")
+    ).toBeVisible();
   });
 
   it("closes the dialog as before for a player without a rule", async () => {

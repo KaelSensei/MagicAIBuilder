@@ -1,7 +1,8 @@
 /**
  * A player saves "the original" as their printing rule, adds a card by its name
  * and gets its oldest printing; one undo takes the card back. The same card in a
- * pasted list gets it too, and the import says why (I-57 slice 5).
+ * pasted list gets it too, and the import says why (I-57 slice 5). A list that names another
+ * printing keeps it, unless they ask the import to use their rule for every card (slice 6).
  *
  * An account of this test's own. The card search is answered here with the
  * recorded newest printing of Grizzly Bears. The rule goes through the real
@@ -134,6 +135,44 @@ test("a card added by its name takes the printing of the player's rule", async (
         animations: "disabled",
       });
     }
+  });
+
+  await test.step("a list that names a printing takes the rule's when they ask for it", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const namedDeckId = await createDeckThroughApi(page.request, "Named list");
+    await openDeckInListView(page, namedDeckId);
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Import" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Import Decklist" });
+    await dialog.getByRole("textbox").fill(`1 ${CARD} (SLZ) 319`);
+    await dialog.getByRole("button", { name: "Preview decklist" }).click();
+    const option = dialog.getByRole("checkbox", {
+      name: "Use my printing rule for every card",
+    });
+    await expect(option).not.toBeChecked();
+    await option.check();
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await option.scrollIntoViewIfNeeded();
+      await expect(option).toBeInViewport();
+      await page.screenshot({
+        path: testInfo.outputPath(`printing-rule-for-all-${width}.png`),
+        animations: "disabled",
+      });
+    }
+    await dialog.getByRole("button", { name: "Import this preview" }).click();
+
+    await expect(
+      dialog.getByText("1 card: chosen by your printing rule.")
+    ).toBeVisible();
+    await expect
+      .poll(() => savedPrintings(page, namedDeckId))
+      .toEqual([{ scryfallId: TENTH_EDITION, printingSource: "rule" }]);
   });
 
   await page.context().close();

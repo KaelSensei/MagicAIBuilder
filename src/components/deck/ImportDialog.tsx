@@ -30,6 +30,10 @@ import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportReadNames } from "@/components/deck/ImportReadNames";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
+import {
+  ImportRuleForAll,
+  type RuleForAllChoice,
+} from "@/components/deck/ImportRuleForAll";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import {
@@ -130,10 +134,12 @@ function TextImportPreview({
   preview: { list: preview, lookup },
   reading,
   joinsOpenDeck,
+  ruleForAll,
 }: {
   readonly preview: ImportPreviewState<ParsedImport>;
   readonly reading: Reading;
   readonly joinsOpenDeck: boolean;
+  readonly ruleForAll: RuleForAllChoice;
 }) {
   const t = useTranslations("deck");
   const duplicateNames = getDuplicateImportedNames(
@@ -162,6 +168,7 @@ function TextImportPreview({
       )}
       {joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
       {joinsOpenDeck && <ImportHeldBasics plan={plan} />}
+      <ImportRuleForAll plan={plan} {...ruleForAll} />
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
       <ImportZeroCopyLines names={preview.zeroCopyNames ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
@@ -325,6 +332,7 @@ export function ImportDialog({
   const [preview, setPreview] = useState<Reading>(null);
   // As of the preview: the new deck is the open one by the time the import runs.
   const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
+  const [usesRuleForAll, setUsesRuleForAll] = useState(false);
   const previewRequest = useRef(0);
   const decklistRef = useRef<HTMLTextAreaElement>(null);
 
@@ -360,7 +368,8 @@ export function ImportDialog({
       }
       const outcome = await importIntoDeck(
         planTextImport(list, matched.cards, matched.printings),
-        importActions
+        importActions,
+        usesRuleForAll
       );
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
@@ -423,6 +432,7 @@ export function ImportDialog({
   const clearPreview = () => {
     previewRequest.current++;
     setPreview(null);
+    setUsesRuleForAll(false);
     setReport(NOTHING_TO_REPORT);
   };
 
@@ -432,6 +442,7 @@ export function ImportDialog({
     setMessage("");
     setReport(NOTHING_TO_REPORT);
     setPreview(null);
+    setUsesRuleForAll(false);
     setActiveTab("text");
   }, []);
   const scheduleFormReset = useResetAfterClose(open, resetForm);
@@ -570,6 +581,11 @@ export function ImportDialog({
                   preview={corrected}
                   reading={preview}
                   joinsOpenDeck={joinsOpenDeck}
+                  ruleForAll={{
+                    checked: usesRuleForAll,
+                    disabled: status !== "idle",
+                    onChange: setUsesRuleForAll,
+                  }}
                 />
               )}
               <TextImportFeedback

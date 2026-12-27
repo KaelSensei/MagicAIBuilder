@@ -31,6 +31,7 @@ import { ImportNote } from "@/components/deck/ImportNote";
 import { AddedPrintingsNote } from "@/components/deck/AddedPrintingsNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
+import { ImportRuleForAll } from "@/components/deck/ImportRuleForAll";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { MoxfieldProfileImport } from "@/components/deck/MoxfieldProfileImport";
 import { PasteInsteadButton } from "@/components/deck/PasteInsteadButton";
@@ -144,6 +145,7 @@ export function ImportFromUrlTab({
   const [takesSiteFormat, setTakesSiteFormat] = useState(false);
   // As of the preview: the new deck is the open one by the time the import runs.
   const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
+  const [usesRuleForAll, setUsesRuleForAll] = useState(false);
   // Kept once imported, since the lines that fell back stay listed under the result.
   const [lookup, setLookup] = useState<DecklistLookup | null>(null);
 
@@ -211,6 +213,7 @@ export function ImportFromUrlTab({
     }
 
     setStatus("loading");
+    setUsesRuleForAll(false);
     setMessage(t("import.url.fetching"));
     setRefused(false);
     setIgnored([]);
@@ -271,7 +274,11 @@ export function ImportFromUrlTab({
         setMessage(t("import.url.sourceFormat.notSaved"));
         return;
       }
-      const outcome = await importIntoDeck(plan, importActions);
+      const outcome = await importIntoDeck(
+        plan,
+        importActions,
+        usesRuleForAll
+      );
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
         setMessage(t("import.noDeckSelected"));
@@ -383,6 +390,14 @@ export function ImportFromUrlTab({
           </Verdict>
           {plan && joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
           {plan && joinsOpenDeck && <ImportHeldBasics plan={plan} />}
+          {plan && (
+            <ImportRuleForAll
+              plan={plan}
+              checked={usesRuleForAll}
+              disabled={status === "loading"}
+              onChange={setUsesRuleForAll}
+            />
+          )}
           <ImportLeftOutTags lines={preview.taggedLines} />
           {offeredFormat && (
             <ImportFormatOffer
