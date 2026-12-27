@@ -38,7 +38,7 @@ function HiddenItemRow({
         <p className="text-xs font-medium">{t(`kinds.${target.type}`)}</p>
         <p className="font-semibold wrap-anywhere">{item.name}</p>
         <p className="text-xs text-[var(--text-secondary)]">
-          {t("author", { author: item.author ?? t("unknown") })}
+          {t("author", { author: item.authorLabel ?? t("unknown") })}
         </p>
         {item.text === null ? null : (
           <blockquote className="border-l-2 border-[var(--line)] pl-3 text-sm whitespace-pre-wrap wrap-anywhere">
