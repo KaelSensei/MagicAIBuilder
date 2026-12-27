@@ -24,6 +24,7 @@ import {
 } from "@/lib/deck/import-printings";
 import {
   addedPrintings,
+  pinnedAmong,
   type AddedPrintings,
   type DeckRows,
 } from "@/lib/deck/added-printings";
@@ -133,6 +134,7 @@ export type DeckImportOutcome =
       /**
        * How the printings of the new rows were chosen (I-57 requirement 3.5). Absent unless the
        * player saved a printing rule, and the list left it a card to choose for or they asked for it.
+       * Without a rule, the cards they pinned only.
        */
       readonly printings?: AddedPrintings;
     }
@@ -304,7 +306,8 @@ export async function importIntoDeck(
   // Only a player with a rule reads how the printings were chosen. Who asked for it hears it even
   // when no answer came: the list's printings were then kept.
   const isRuleInPlay = usesRuleForAll || ruled?.hasRule === true;
-  const before = isRuleInPlay ? actions.openDeck() : undefined;
+  const isPinInPlay = ruled !== null && ruled.byName.size > 0;
+  const before = isRuleInPlay || isPinInPlay ? actions.openDeck() : undefined;
   const imported: ImportedCard[] = [];
   await forEachSequential(plan.commandZone, async (planned) => {
     imported.push({
@@ -324,9 +327,9 @@ export async function importIntoDeck(
   });
   const outcome = tally(imported);
   const after = before && actions.openDeck();
-  return outcome.kind === "imported" && before && after
-    ? { ...outcome, printings: addedPrintings(before, after) }
-    : outcome;
+  if (outcome.kind !== "imported" || !before || !after) return outcome;
+  const added = addedPrintings(before, after);
+  return { ...outcome, printings: isRuleInPlay ? added : pinnedAmong(added) };
 }
 
 /** Sets a command-zone card, then reads whether the slot holds it. */

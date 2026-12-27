@@ -529,6 +529,19 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  tables.set(
+    "printingPin",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `pin-${userId}`,
+      userId,
+      cardName: "Sol Ring",
+      oracleId: "oracle-sol-ring",
+      scryfallId: `sol-ring-of-${userId}`,
+      setCode: "lea",
+      collectorNumber: "270",
+      ...dates,
+    }))
+  );
   tables.set("apiKey", [
     {
       id: "key-1",

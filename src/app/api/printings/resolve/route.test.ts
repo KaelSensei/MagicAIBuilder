@@ -33,6 +33,7 @@ const fake = vi.hoisted(() => ({
   cache: new Map<string, { readonly data: unknown; readonly cachedAt: Date }>(),
   rules: new Map<string, unknown>(),
   owned: new Array<unknown>(),
+  pins: { rows: new Array<unknown>(), isTableMissing: false },
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
@@ -45,6 +46,16 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     printingPreference: {
       findUnique: async ({ where }: { where: { userId: string } }) =>
         fake.rules.get(where.userId) ?? null,
+    },
+    printingPin: {
+      findMany: async ({ where }: { where: { userId: string } }) => {
+        if (fake.pins.isTableMissing) {
+          throw Object.assign(new Error("no table"), { code: "P2021" });
+        }
+        return PinRows.parse(fake.pins.rows).filter(
+          ({ userId }) => userId === where.userId
+        );
+      },
     },
     collectionCard: {
       findMany: async ({
@@ -91,6 +102,13 @@ const OwnedRows = z.array(
   })
 );
 const owned = (): readonly OwnedRow[] => OwnedRows.parse(fake.owned);
+const PinRows = z.array(
+  z.object({
+    userId: z.string(),
+    cardName: z.string(),
+    scryfallId: z.string(),
+  })
+);
 
 const printing = (
   name: string,
@@ -135,7 +153,32 @@ const PRINTINGS: readonly ScryfallCard[] = [
     promo_types: ["universesbeyond"],
     prices: { usd: null },
   }),
+  printing("Fire // Ice", "fire-apc", {
+    layout: "split",
+    set: "apc",
+    collector_number: "128",
+    released_at: "2001-06-04",
+    prices: { usd: "1.00" },
+  }),
+  printing("Fire // Ice", "fire-dmr-fr", {
+    layout: "split",
+    lang: "fr",
+    printed_name: "Feu // Glace",
+    set: "dmr",
+    collector_number: "215",
+    released_at: "2023-01-13",
+    prices: { usd: "0.50" },
+  }),
+  printing("Sol Ring", "sol-online", {
+    set: "vma",
+    collector_number: "284",
+    released_at: "2014-06-16",
+    digital: true,
+    games: ["mtgo"],
+  }),
 ];
+/** A printing Scryfall says it does not have. */
+const GONE = "sol-gone";
 
 const Identifiers = z.object({
   identifiers: z.array(z.object({ id: z.string() })),
@@ -157,7 +200,7 @@ const server = setupMsw(
       const asked = new Set(identifiers.map(({ id }) => id));
       return HttpResponse.json({
         object: "list",
-        not_found: [],
+        not_found: identifiers.filter(({ id }) => id === GONE),
         data: PRINTINGS.filter(({ id }) => asked.has(id)),
       });
     }
@@ -203,6 +246,8 @@ beforeEach(() => {
   fake.cache.clear();
   fake.rules.clear();
   fake.owned.length = 0;
+  fake.pins.rows.length = 0;
+  fake.pins.isTableMissing = false;
   fake.rules.set("kael", OLDEST);
   scryfall = fakeScryfallSearch(PRINTINGS);
   fake.auth.mockResolvedValue({ user: { id: "kael" } });
@@ -291,6 +336,125 @@ describe("the printings of a saved rule", () => {
     );
 
     expect(await decided("Sol Ring")).toEqual([]);
+  });
+});
+
+const pin = (userId: string, cardName: string, scryfallId: string) =>
+  fake.pins.rows.push({ userId, cardName, scryfallId });
+
+describe("a pinned printing", () => {
+  // An account of its own: the route counts what each one asks.
+  beforeEach(() => {
+    fake.rules.set("mina", OLDEST);
+    fake.auth.mockResolvedValue({ user: { id: "mina" } });
+  });
+
+  it("goes before an owned one and before the rule, for its card and its player only", async () => {
+    pin("mina", "Sol Ring", "sol-fdc");
+    pin("somebody-else", "Delighted Halfling", "sol-c13");
+    own("mina", "Sol Ring", "sol-c13");
+
+    expect(await decided("Sol Ring", "Delighted Halfling")).toEqual([
+      "Sol Ring: sol-fdc pin",
+      "Delighted Halfling: halfling-hoc fallback",
+    ]);
+  });
+
+  it("is given to a player who saved no rule, whose other cards get no answer", async () => {
+    fake.rules.clear();
+    pin("mina", "Sol Ring", "sol-c13");
+    own("mina", "Delighted Halfling", "halfling-hoc");
+
+    const answer = await resolve({
+      names: ["Sol Ring", "Delighted Halfling"],
+    });
+
+    expect(await answer.json()).toEqual({
+      hasRule: false,
+      pins: { lost: [] },
+      printings: [
+        {
+          name: "Sol Ring",
+          columns: expect.objectContaining({
+            scryfallId: "sol-c13",
+            price: 1.2,
+            printingSource: "pin",
+          }),
+        },
+      ],
+    });
+    expect(scryfall.queries).toEqual([]);
+  });
+
+  it.each(["Fire // Ice", "Fire", "fire // ice"])(
+    "is found for %s, a split card pinned in French",
+    async (name) => {
+      pin("mina", "Fire // Ice", "fire-dmr-fr");
+
+      expect(await decided(name)).toEqual([`${name}: fire-dmr-fr pin`]);
+    }
+  );
+
+  it("is not the pin of a card that has its name on the back", async () => {
+    pin("mina", "Fire // Ice", "fire-apc");
+
+    expect(await decided("Ice")).toEqual([]);
+  });
+
+  it("is found for the two names of a reversible printing", async () => {
+    pin("mina", "Sol Ring", "sol-c13");
+
+    expect(await decided("Sol Ring // Sol Ring")).toEqual([
+      "Sol Ring // Sol Ring: sol-c13 pin",
+    ]);
+  });
+
+  it("costs one request to Scryfall for a whole list, and none the next time", async () => {
+    pin("mina", "Sol Ring", "sol-c13");
+    pin("mina", "Fire // Ice", "fire-apc");
+    const asked: unknown[] = [];
+    server.events.on("request:start", ({ request }) => {
+      if (request.url.includes("scryfall")) asked.push(request.url);
+    });
+
+    await decided("Sol Ring", "Fire // Ice");
+    await decided("Fire // Ice", "Sol Ring");
+
+    expect(asked).toEqual(["https://api.scryfall.com/cards/collection"]);
+  });
+
+  it.each([
+    ["Scryfall no longer has", GONE],
+    ["exists only in a video game", "sol-online"],
+  ])("that %s leaves its card to the rule, and is named", async (_, id) => {
+    pin("mina", "Sol Ring", id);
+
+    const answer = await resolve({ names: ["Sol Ring"] });
+
+    expect(await answer.json()).toMatchObject({
+      pins: { lost: ["Sol Ring"] },
+      printings: [
+        { columns: { scryfallId: "sol-lea", printingSource: "rule" } },
+      ],
+    });
+  });
+
+  it("Scryfall gives no answer for is not passed over: the card gets no answer", async () => {
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    pin("mina", "Sol Ring", "sol-c13");
+    server.use(
+      http.post("https://api.scryfall.com/cards/collection", () =>
+        HttpResponse.error()
+      )
+    );
+
+    expect(await decided("Sol Ring")).toEqual([]);
+  });
+
+  it("does not exist before the table does: the rule answers as before", async () => {
+    fake.pins.isTableMissing = true;
+
+    expect(await decided("Sol Ring")).toEqual(["Sol Ring: sol-lea rule"]);
   });
 });
 

@@ -5,7 +5,7 @@
     "loading": "Chargement de votre compte…",
     "data": {
       "heading": "Télécharger mes données",
-      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés, la dernière version vue dans les nouveautés et votre usage de l’IA.",
+      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, éditions épinglées, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés, la dernière version vue dans les nouveautés et votre usage de l’IA.",
       "free": "C’est gratuit et immédiat, sans demande à qui que ce soit. Vous pouvez le télécharger une fois par heure.",
       "button": "Télécharger mes données",
       "busy": "Préparation de votre archive…",
@@ -220,6 +220,28 @@
       },
       "failed": "L’aperçu n’est pas complet. Vous pouvez quand même enregistrer votre règle.",
       "tooMany": "Cela fait beaucoup d’aperçus. Attendez une minute, puis réessayez. Vous pouvez quand même enregistrer votre règle.",
+      "retry": "Réessayer"
+    },
+    "pins": {
+      "heading": "Mes éditions épinglées",
+      "explain": "Une édition épinglée passe avant votre règle et avant les exemplaires que vous possédez, dans tous vos decks, même si vous n’avez pas enregistré de règle. Pour en épingler une, ouvrez un deck, choisissez « Changer d'édition » sur une carte, puis appuyez sur « Épingler ».",
+      "kept": "Épingler une édition ou la désépingler ne change aucune carte déjà dans un deck.",
+      "loading": "Chargement de vos éditions épinglées…",
+      "count": "{count, plural, =0 {Vous n’avez pas encore épinglé d’édition.} one {# édition épinglée, sur {max} au maximum.} other {# éditions épinglées, sur {max} au maximum.}}",
+      "set": "{set} ({code}) n° {number}",
+      "code": "{code} n° {number}",
+      "state": {
+        "gone": "Cette édition n’existe plus en version papier : la carte reçoit l’édition qu’elle aurait sans épingle.",
+        "unknown": "Scryfall n’a pas répondu pour cette édition. Votre épingle est conservée."
+      },
+      "remove": "Désépingler",
+      "removeNamed": "Désépingler {name}",
+      "removed": "{name} n’est plus épinglée. Les cartes déjà dans vos decks ne changent pas.",
+      "notRemoved": {
+        "failed": "L’édition n’a pas été désépinglée. Réessayez dans un instant.",
+        "signedOut": "Vous n’êtes plus connecté ici. L’édition n’a pas été désépinglée."
+      },
+      "failed": "Vos éditions épinglées n’ont pas pu être chargées.",
       "retry": "Réessayer"
     }
   },

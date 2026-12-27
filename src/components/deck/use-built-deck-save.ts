@@ -39,6 +39,7 @@ import { countCopies } from "@/hooks/useAIDeckBuild";
 import type { BuildResult } from "@/hooks/useAIDeckBuild";
 import {
   addedPrintings,
+  pinnedAmong,
   type AddedPrintings,
 } from "@/lib/deck/added-printings";
 import { asOneDeckWrite, useDeckStore, type DeckStore } from "@/lib/deck/store";
@@ -329,9 +330,11 @@ async function fillCreatedDeck(
 ): Promise<FilledDeck | null> {
   const heldDeck = () => useDeckStore.getState().decks[deckId];
   let hasRule = false;
+  let hasPinned = false;
   const printingsByRule: PrintingsByRule = async (names) => {
     const answer = await printingsForOpenDeck(names);
     hasRule ||= answer.hasRule;
+    hasPinned ||= answer.byName.size > 0;
     return answer;
   };
   try {
@@ -356,9 +359,11 @@ async function fillCreatedDeck(
       mayWrite: claim.owns,
     });
     const after = heldDeck();
-    const printings =
-      hasRule && before && after ? addedPrintings(before, after) : null;
-    return { report, printings };
+    if (!before || !after || !(hasRule || hasPinned)) {
+      return { report, printings: null };
+    }
+    const added = addedPrintings(before, after);
+    return { report, printings: hasRule ? added : pinnedAmong(added) };
   } catch (err) {
     logger.error("Built deck fill error", "DeckWizard", err);
     return null;

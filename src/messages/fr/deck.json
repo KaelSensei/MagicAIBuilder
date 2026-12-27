@@ -490,6 +490,7 @@
     "addedPrintings": {
       "title": "Comment les éditions ont été choisies",
       "source": "{count, plural, one {# carte} other {# cartes}} : l’édition que votre liste précise.",
+      "pin": "{count, plural, one {# carte} other {# cartes}} : une édition que vous avez épinglée.",
       "owned": "{count, plural, one {# carte} other {# cartes}} : une édition que vous possédez.",
       "rule": "{count, plural, one {# carte} other {# cartes}} : l’édition choisie par votre règle.",
       "fallback": "{count, plural, one {# carte} other {# cartes}} : votre règle écarte toutes les éditions, vous avez donc la meilleure de celles qui restent ({names}).",

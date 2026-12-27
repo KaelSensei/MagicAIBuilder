@@ -36,6 +36,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `savedDecks`, `publicDeckFolders` | Saved public decks and the folders they are filed in                                                                     |
 | `notificationPreferences`         | The four event switches, or `null` before the account ever set them                                                      |
 | `printingPreference`              | The printing rule (I-57): order, frame, what it leaves out, owned copies first; `null` while none is saved               |
+| `printingPins`                    | The printings the player pinned (I-57): the card, its Oracle id, the printing, its set and number, the date              |
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
 | `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |
 | `moderationDecisions`             | Moderators' decisions about the account's content: the item, the action, the ground, the facts and the date              |

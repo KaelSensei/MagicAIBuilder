@@ -4,8 +4,9 @@
  * player's own copies first, beside the text and prices of the printing under the pointer or the
  * focus.
  *
- * Card catalog (ui). Where the printing enters a deck, it marks the one the player's printing rule
- * picks (I-57 slice 12); the mark moves nothing and chooses nothing.
+ * Card catalog (ui). Where the printing enters a deck, it marks the one the player pinned, or the one
+ * their printing rule picks, and lets them pin another (I-57 slices 11 and 12). Neither the mark nor
+ * the pin moves or chooses anything here.
  *
  * @module card/PrintingSelectorModal
  */
@@ -15,6 +16,7 @@ import { X, Loader2 } from "lucide-react";
 import Image from "next/image";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { useCardPrintings } from "@/hooks/useCardPrintings";
+import { usePrintingPin } from "@/hooks/usePrintingPin";
 import { useRulePick } from "@/hooks/useRulePick";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { resolveLocalizedText, toScryfallLang } from "@/lib/scryfall/localized";
@@ -35,7 +37,7 @@ export interface PrintingSelectorModalProps {
   readonly card: ScryfallCard;
   /**
    * False where the printing chosen does not enter a deck, as in the collection: the printing rule
-   * says nothing there, so its pick is not marked.
+   * says nothing there, so its pick is not marked and nothing is pinned.
    */
   readonly isForDeck?: boolean;
   readonly onSelect: (card: ScryfallCard) => void;
@@ -69,23 +71,29 @@ export function PrintingSelectorModal({
   const collectionCardsFoil = useCollectionStore((state) => state.collectionCardsFoil);
 
   const listed = useMemo(() => data?.data ?? [card], [card, data?.data]);
-  const rulePick = useRulePick({
+  const cardPick = useRulePick({
     cardName: card.name,
     isForDeck,
     printings: isLoading ? undefined : listed,
   });
-  const pickedPrinting = rulePick?.printing;
+  const pickedPrinting = cardPick.pick?.printing;
+  const isPickPinned = cardPick.pick?.isPinned === true;
+  const pin = usePrintingPin({ cardName: card.name, isForDeck });
+  // It keeps its place, and the focus on its button, when only the pin had put it in the list.
+  const unpinned = pin.news?.kind === "unpinned" ? pin.news.printing : undefined;
   const pickRef = useRef<HTMLButtonElement>(null);
 
   const printings = useMemo(() => {
-    const isPickMissing =
-      pickedPrinting && !listed.some(({ id }) => id === pickedPrinting.id);
-    const available = isPickMissing ? [...listed, pickedPrinting] : listed;
-    return [...available].sort((first, second) =>
+    const available = new Map(
+      [...listed, unpinned, pickedPrinting].flatMap((printing) =>
+        printing ? [[printing.id, printing]] : []
+      )
+    );
+    return [...available.values()].sort((first, second) =>
       Number(ownedQuantity(second.id, collectionCards, collectionCardsFoil) > 0) -
       Number(ownedQuantity(first.id, collectionCards, collectionCardsFoil) > 0)
     );
-  }, [listed, pickedPrinting, collectionCards, collectionCardsFoil]);
+  }, [listed, unpinned, pickedPrinting, collectionCards, collectionCardsFoil]);
   const visiblePrintings = ownedOnly
     ? printings.filter((printing) => ownedQuantity(printing.id, collectionCards, collectionCardsFoil) > 0)
     : printings;
@@ -132,7 +140,8 @@ export function PrintingSelectorModal({
               : t("printingsAvailable", { count: visiblePrintings.length })}
           </p>
           <RulePickLine
-            pick={rulePick}
+            {...cardPick}
+            news={pin.news}
             onShow={
               visiblePrintings.some(({ id }) => id === pickedPrinting?.id)
                 ? () => pickRef.current?.focus()
@@ -209,6 +218,9 @@ export function PrintingSelectorModal({
                 >
                   {t("ownedPrintingsOnly")}
                 </button>
+                {pin.toggle && (
+                  <p className="text-xs text-(--text-secondary)">{t("printing.pinHelp")}</p>
+                )}
                 <div className="min-h-0 flex-1 sm:overflow-y-auto grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 content-start gap-4">
                   {ownedOnly && visiblePrintings.length === 0 && (
                     <output className="col-span-full py-10 text-center text-sm text-(--text-secondary)">
@@ -222,9 +234,11 @@ export function PrintingSelectorModal({
                       owned={ownedQuantity(printing.id, collectionCards, collectionCardsFoil)}
                       isPreviewed={previewedPrinting.id === printing.id}
                       isRulePick={printing.id === pickedPrinting?.id}
+                      isPinned={isPickPinned && printing.id === pickedPrinting?.id}
                       buttonRef={printing.id === pickedPrinting?.id ? pickRef : undefined}
                       onPreview={setPreviewedPrintingId}
                       onChoose={choose}
+                      onTogglePin={pin.toggle}
                     />
                   ))}
                 </div>

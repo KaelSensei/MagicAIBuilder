@@ -240,6 +240,16 @@ const printingPreference = z.strictObject({
   updatedAt: instant,
 });
 
+/** A printing the player pinned for a card (I-57 slice 11). */
+const printingPin = z.strictObject({
+  cardName: z.string(),
+  oracleId: z.string(),
+  scryfallId: z.string(),
+  setCode: z.string(),
+  collectorNumber: z.string(),
+  pinnedAt: instant,
+});
+
 /** An API key's label and dates. Its hash and display prefix stay out. */
 const apiKey = z.strictObject({
   name: z.string(),
@@ -347,6 +357,7 @@ export const accountArchiveSchema = z.strictObject({
   publicDeckFolders: z.array(folder),
   notificationPreferences: notificationPreferences.nullable(),
   printingPreference: printingPreference.nullable(),
+  printingPins: z.array(printingPin),
   apiKeys: z.array(apiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),

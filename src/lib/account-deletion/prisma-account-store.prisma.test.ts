@@ -161,6 +161,31 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     );
   });
 
+  it("deletes the player's pinned printings with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.printingPin.createMany({
+      data: [userId, other].map((owner) => ({
+        userId: owner,
+        oracleId: "oracle-sol-ring",
+        cardName: "Sol Ring",
+        scryfallId: "sol-ring-lea",
+        setCode: "lea",
+        collectorNumber: "270",
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.printingPin.findMany({
+        where: { userId: { in: [userId, other] } },
+        select: { userId: true },
+      })
+    ).toEqual([{ userId: other }]);
+  });
+
   it("keeps a reply that was being written when the deletion began", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();

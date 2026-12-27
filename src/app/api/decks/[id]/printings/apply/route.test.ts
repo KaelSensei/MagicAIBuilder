@@ -24,6 +24,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   collection: vi.fn(),
   rule: vi.fn(),
+  pins: vi.fn(),
   cache: new Map<string, { readonly data: unknown; readonly cachedAt: Date }>(),
 }));
 vi.mock(import("@/lib/auth/config"), () => ({ auth: fake.auth }));
@@ -33,6 +34,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     ...db.prisma,
     printingPreference: { findUnique: fake.rule },
+    printingPin: { findMany: fake.pins },
     collectionCard: { findMany: fake.collection },
     cardCache: {
       findUnique: async ({ where }: { where: { scryfallId: string } }) =>
@@ -165,6 +167,7 @@ beforeEach(() => {
   player = `player-${visit}`;
   fake.auth.mockResolvedValue({ user: { id: player } });
   fake.collection.mockResolvedValue([]);
+  fake.pins.mockResolvedValue([]);
   fake.rule.mockResolvedValue(
     preferenceOf({ ...DEFAULT_PRINTING_RULE, order: { kind: "newest" } })
   );
@@ -250,6 +253,35 @@ describe("POST /api/decks/[id]/printings/preview", () => {
     expect(
       lines.find(({ name }: { name: string }) => name === "Opt").proposed
     ).toMatchObject({ scryfallId: OPT[1].id, source: "owned" });
+  });
+
+  it("proposes the printing the player pinned before the rule's, and applies it as a pin", async () => {
+    // The rule gives the newest: only the pin can leave the old one in place, or bring it back.
+    fake.pins.mockResolvedValue([
+      { cardName: "Boss", scryfallId: BOSS[0].id },
+      { cardName: "Opt", scryfallId: OPT[1].id },
+    ]);
+
+    const { lines } = await (await preview()).json();
+
+    expect(
+      lines.map(
+        ({ name, proposed }: { name: string; proposed: { source: string } }) =>
+          `${name}: ${proposed.source}`
+      )
+    ).toEqual(["Opt: pin", "Ring: rule"]);
+    expect((await apply()).status).toBe(201);
+    expect(held("Opt")).toMatchObject({
+      scryfallId: OPT[1].id,
+      printingSource: "pin",
+    });
+  });
+
+  it("still asks for a rule of a player who only pinned printings", async () => {
+    fake.rule.mockResolvedValue(null);
+    fake.pins.mockResolvedValue([{ cardName: "Opt", scryfallId: OPT[1].id }]);
+
+    expect(await (await preview()).json()).toEqual({ kind: "noRule" });
   });
 
   it("names the cards Scryfall gave no answer for, and changes none of them", async () => {

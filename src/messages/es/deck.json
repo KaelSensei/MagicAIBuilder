@@ -490,6 +490,7 @@
     "addedPrintings": {
       "title": "How the printings were chosen",
       "source": "{count, plural, one {# card} other {# cards}}: the printing your list names.",
+      "pin": "{count, plural, one {# card} other {# cards}}: a printing you pinned.",
       "owned": "{count, plural, one {# card} other {# cards}}: a printing you own.",
       "rule": "{count, plural, one {# card} other {# cards}}: chosen by your printing rule.",
       "fallback": "{count, plural, one {# card} other {# cards}}: your rule leaves out every printing, so you get the best one left ({names}).",

@@ -57,32 +57,35 @@ export function addCardToOtherDeck(
 }
 
 /**
- * The reasons of a printing somebody chose, or a copy the player owns: it goes
- * to the other deck as it is (I-57 requirement 2.1, reasons 1 to 4).
+ * The reasons of a printing somebody chose: it goes to the other deck as it is
+ * (I-57 requirement 2.1, reasons 1 to 3).
  */
 const KEPT_SOURCES: ReadonlySet<PrintingSource> = new Set([
   "explicit",
   "source",
   "pin",
-  "owned",
 ]);
 
 /**
  * The card in the printing it enters the other deck in: the one the player's
- * saved rule gives when nobody chose its own, else its own (I-57 slice 5).
+ * pin or saved rule gives when nobody chose its own, else its own (I-57 slices 5
+ * and 11). An owned copy gives way to a pin only (requirement 2.1).
  */
 async function inPrintingToAdd(
   card: DeckCard,
   deckId: string
 ): Promise<DeckCard> {
-  if (KEPT_SOURCES.has(card.printingSource ?? "legacy")) return card;
+  const { printingSource = "legacy" } = card;
+  if (KEPT_SOURCES.has(printingSource)) return card;
   try {
     // On demand: the builder's first load has no room for it.
     const { printingsByRule } =
       await import("@/lib/printing/ask-printing-rule");
     const { byName } = await printingsByRule(deckId, [card.name]);
     const columns = byName.get(card.name);
-    return columns ? inPrinting(card, columns) : card;
+    const isTaken =
+      printingSource !== "owned" || columns?.printingSource === "pin";
+    return columns && isTaken ? inPrinting(card, columns) : card;
   } catch (error) {
     // Its code did not load: the card keeps the printing it has.
     logger.warn("The printing rule was not followed", "addToOtherDeck", error);

@@ -40,6 +40,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   cache: new Map<string, { readonly data: unknown; readonly cachedAt: Date }>(),
   rules: new Map<string, unknown>(),
+  pins: new Array<{ readonly cardName: string; readonly scryfallId: string }>(),
   source: { current: null as unknown },
   held: new Array<unknown>(),
   forks: new Array<unknown>(),
@@ -57,6 +58,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
       findUnique: async ({ where }: { where: { userId: string } }) =>
         fake.rules.get(where.userId) ?? null,
     },
+    printingPin: { findMany: async () => fake.pins },
     collectionCard: { findMany: async () => [] },
     cardCache: {
       findUnique: async ({ where }: { where: { scryfallId: string } }) =>
@@ -275,6 +277,7 @@ const silenceScryfall = () => {
 beforeEach(() => {
   fake.cache.clear();
   fake.rules.clear();
+  fake.pins.length = 0;
   fake.held.length = 0;
   fake.forks.length = 0;
   fake.added.length = 0;
@@ -482,5 +485,61 @@ describe("a card package", () => {
     expect(await preview()).toMatchObject({ hasPrintingRule: true });
     fake.rules.clear();
     expect(await preview()).toMatchObject({ hasPrintingRule: false });
+  });
+});
+
+describe("a player who pinned the newest Sol Ring", () => {
+  const pinRing = (scryfallId = "ring-new") =>
+    fake.pins.push({ cardName: "Sol Ring", scryfallId });
+
+  it("gets it in a copy under their rule, which chooses the other cards", async () => {
+    pinRing();
+
+    expect((await fork({ printings: "rule" })).status).toBe(201);
+
+    expect(forkedRows()).toEqual([
+      "1 Leading Cat in main: cat-old rule",
+      "30 Island in main: island-old rule",
+      "1 Sol Ring in maybeboard: ring-new pin",
+    ]);
+  });
+
+  // The deck copied names the printing, which goes before a pin (2.1 and 3.3).
+  it("does not get it in a copy that keeps the source's printings", async () => {
+    pinRing("ring-old");
+
+    await fork();
+
+    expect(forkedRows()).toEqual(FORK_AS_BEFORE);
+  });
+
+  it("gets it in a package without a rule, whose other cards keep the package's printings", async () => {
+    fake.rules.clear();
+    pinRing("ring-old");
+
+    const answer = await apply();
+
+    expect(inWords(fake.added)).toEqual([
+      "5 Island in main: island-new source",
+      "1 Sol Ring in main: ring-old pin",
+    ]);
+    expect(await answer.json()).toMatchObject({
+      printings: {
+        bySource: [
+          { source: "source", copies: 5, names: ["Island"] },
+          { source: "pin", copies: 1, names: ["Sol Ring"] },
+        ],
+        undecided: [],
+      },
+    });
+    expect(scryfall.queries).toEqual([]);
+  });
+
+  it("gets the package's printing, without a refusal, when Scryfall does not describe the pin", async () => {
+    fake.rules.clear();
+    pinRing("ring-unknown");
+
+    expect((await apply()).status).toBe(200);
+    expect(inWords(fake.added)).toEqual(PACKAGE_AS_BEFORE);
   });
 });

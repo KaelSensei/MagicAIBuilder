@@ -243,19 +243,19 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 
 ## Prisma Schema
 
-`prisma/schema.prisma` holds 29 models. Grouped by the bounded context that owns them (see
+`prisma/schema.prisma` holds 42 models. Grouped by the bounded context that owns them (see
 [architecture.md](architecture.md#bounded-contexts)):
 
-| Context       | Models                                                                                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`, `DeckChangeSetApply`, `DeckBuild`, `DeckBuildChange`                                                          |
-| Playtest      | `PlaytestSession`                                                                                                                                               |
-| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                              |
-| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                                     |
-| Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                                           |
-| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow`            |
-| Identity      | `User`, `Account`, `UserSession`, `SecurityEvent`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`, `PrintingPreference`, `ReleaseNotesSeen` |
-| Shared kernel | `RateLimitCounter`                                                                                                                                              |
+| Context       | Models                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`, `DeckChangeSetApply`, `DeckBuild`, `DeckBuildChange`                                                                         |
+| Playtest      | `PlaytestSession`                                                                                                                                                              |
+| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                                             |
+| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                                                    |
+| Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                                                          |
+| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow`                           |
+| Identity      | `User`, `Account`, `UserSession`, `SecurityEvent`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`, `PrintingPreference`, `PrintingPin`, `ReleaseNotesSeen` |
+| Shared kernel | `RateLimitCounter`                                                                                                                                                             |
 
 ---
 

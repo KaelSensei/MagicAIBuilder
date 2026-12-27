@@ -17,7 +17,7 @@
  *   naming it in the deck's own text.
  * - `source`: the list the card came from names it: an imported decklist, a
  *   precon, a card package, another player's deck.
- * - `pin`: the player's pin for this card (slice 11 writes the first ones).
+ * - `pin`: the player's pin for this card (`printing-pin.ts`).
  * - `owned`: a printing in the player's collection.
  * - `rule`: the player's printing rule chose it (`printings-for-player.ts`).
  * - `fallback`: the rule's exclusions left no printing, so it ignored them.

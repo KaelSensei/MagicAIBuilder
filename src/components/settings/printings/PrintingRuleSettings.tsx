@@ -18,13 +18,11 @@ import {
   type PrintingPreferenceAnswer,
   type PrintingPreferenceFields,
 } from "@/lib/printing/printing-preference";
+import { PANEL_CLASS } from "./panel-class";
 import { PrintingPreview } from "./PrintingPreview";
 import { PrintingRuleFields } from "./PrintingRuleFields";
 import { PrintingRuleSummary } from "./PrintingRuleSummary";
 import { savePrintingRule, type SaveAnswer } from "./printing-rule-requests";
-
-const PANEL_CLASS =
-  "space-y-3 rounded-[var(--lumen-radius-xl)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--lumen-shadow-sm)]";
 
 type SaveState = "idle" | "saving" | SaveAnswer;
 
