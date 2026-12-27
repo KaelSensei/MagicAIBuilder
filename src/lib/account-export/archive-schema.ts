@@ -225,6 +225,25 @@ const reportFiled = z.strictObject({
   updatedAt: instant,
 });
 
+/** A problem report the account sent to the team (I-52). */
+const problemReport = z.strictObject({
+  reference: z.string(),
+  kind: z.string(),
+  description: z.string(),
+  expected: z.string().nullable(),
+  deckId: z.string().nullable(),
+  page: z.string(),
+  locale: z.string(),
+  build: z.string(),
+  browser: z.string(),
+  browserMajor: z.number().int().nullable(),
+  os: z.string(),
+  viewport: z.string(),
+  errorDigest: z.string().nullable(),
+  errorEventId: z.string().nullable(),
+  createdAt: instant,
+});
+
 const aiUsage = z.strictObject({
   monthlyCounts: z.array(
     z.strictObject({
@@ -266,6 +285,7 @@ export const accountArchiveSchema = z.strictObject({
   notificationPreferences: notificationPreferences.nullable(),
   apiKeys: z.array(apiKey),
   reportsFiled: z.array(reportFiled),
+  problemReports: z.array(problemReport),
   aiUsage,
 });
 

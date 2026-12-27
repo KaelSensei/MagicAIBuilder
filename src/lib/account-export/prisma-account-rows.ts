@@ -19,6 +19,7 @@ import {
   ACQUISITION_INTENT,
   AI_CALL,
   API_KEY,
+  BUG_REPORT,
   CARD_PACKAGE,
   COLLECTION_CARD,
   COMMENT,
@@ -159,7 +160,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, problem reports and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -168,6 +169,7 @@ async function readSettingsRows(userId: string) {
     notificationPreferences,
     apiKeys,
     reportsFiled,
+    bugReports,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -179,6 +181,7 @@ async function readSettingsRows(userId: string) {
     }),
     prisma.apiKey.findMany({ ...byUser, select: API_KEY }),
     prisma.deckReport.findMany({ ...byUser, select: REPORT }),
+    prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -188,6 +191,7 @@ async function readSettingsRows(userId: string) {
     notificationPreferences,
     apiKeys,
     reportsFiled,
+    bugReports,
     usageCounters,
     aiCalls,
   };

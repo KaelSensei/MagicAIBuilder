@@ -14,7 +14,10 @@
  * below it. On one line it needs 1,033 px in English and 1,130 px in French;
  * from 1,024 px it fits with a few labels wrapping (measured 2026-12-04, as on
  * `origin/dev` at that width). The link to the precons joins it from `xl`
- * (1,280 px) only: My Decks and the menu lead there on narrower screens. With `viewport-fit=cover`, an iPhone in
+ * (1,280 px) only: My Decks and the menu lead there on narrower screens. The
+ * way to report a problem is an icon in the full bar (I-52 requirement 2.1);
+ * between `lg` and `xl` it takes the room of the wordmark, beside the brand
+ * mark that stays. With `viewport-fit=cover`, an iPhone in
  * landscape lays the page out 844 px wide with only 750 px between its side
  * insets, so an `md` switch clipped "Sign In" and the language switch there
  * (I-40 slice 2). The menu carries the language switch for every width below.
@@ -25,7 +28,7 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Menu, X } from "lucide-react";
+import { Bug, Menu, X } from "lucide-react";
 import {
   TOUCH_BRAND_LINK,
   TOUCH_MIN_HEIGHT,
@@ -33,6 +36,7 @@ import {
 } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
 import { BrandMark } from "@/components/layout/BrandMark";
 import {
   IDLE_HEADER_DECK_ACTIONS,
@@ -156,7 +160,7 @@ export function Header({
         )}
       >
         <BrandMark className="h-6 w-6" />
-        <span className="hidden text-[0.9375rem] font-semibold tracking-tight sm:inline">
+        <span className="hidden text-[0.9375rem] font-semibold tracking-tight sm:inline lg:hidden xl:inline">
           {t("appName")}
         </span>
       </Link>
@@ -172,6 +176,7 @@ export function Header({
             uiState={deckActions}
             onUiStateChange={setDeckActions}
           />
+          <ReportProblemIcon />
           <LocaleSwitcher />
           <UserMenu />
         </div>
@@ -202,5 +207,23 @@ export function Header({
         onClose={handleCloseMenu}
       />
     </header>
+  );
+}
+
+/** The full bar's way to the report form: an icon, named for assistive tech and on hover. */
+function ReportProblemIcon() {
+  const name = useTranslations("problemReport")("title");
+  return (
+    <ReportProblemLink
+      aria-label={name}
+      title={name}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
+        TOUCH_MIN_HEIGHT,
+        TOUCH_MIN_WIDTH
+      )}
+    >
+      <Bug className="h-4 w-4" aria-hidden="true" />
+    </ReportProblemLink>
   );
 }

@@ -626,6 +626,24 @@ of **My Decks**; you do not need an account.
 
 ---
 
+## Report a problem
+
+**Report a problem** opens a form for a bug, a wrong card or rule, or an idea, in English and French; you do
+not need an account. Open it from the bug icon in the header, from the menu on a phone, from a footer, or
+from the page shown after an error.
+
+- **What will be sent** lists everything the report holds: your text, the kind of page you came from (never
+  its address), the language, the site version, the browser and system, and the width of the page.
+- E-mail addresses and secret codes are taken out of your text.
+- From a deck, a box lets you attach the deck's number. It is empty until you tick it, and only your own
+  decks and public ones can be attached.
+- Once the report is received, the page gives its reference. The team cannot answer from there.
+- If it cannot be sent, the page says so and keeps your text.
+
+With an account, your reports are in your data export, and deleting the account deletes them.
+
+---
+
 ## Community Decks
 
 ### Browsing decks for a commander

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { Link } from "@/i18n/navigation";
@@ -23,15 +24,17 @@ const LINK_TAG = {
 /**
  * Legal footer, at the bottom of the deck library, with the way to the release
  * notes (I-52 slice 6), to the glossary (I-64 slice 2), to the methods (I-34
- * slice 3) and to the keyboard shortcuts. At the end of a scroll it is the
- * screen's bottom edge, so it pads by the bottom safe-area inset and its
- * last line stays above the home indicator (I-40 requirement 2.1).
+ * slice 3), to the report form (I-52 slice 3) and to the keyboard shortcuts. At
+ * the end of a scroll it is the screen's bottom edge, so it pads by the bottom
+ * safe-area inset and its last line stays above the home indicator (I-40
+ * requirement 2.1).
  */
 export function Footer() {
   const t = useTranslations("common");
   const whatsNew = useTranslations("whatsNew");
   const glossary = useTranslations("glossary");
   const methods = useTranslations("methods");
+  const problemReport = useTranslations("problemReport");
 
   return (
     <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-6 pt-6 safe-pb-6 mt-auto">
@@ -58,6 +61,11 @@ export function Footer() {
           >
             {methods("link")}
           </Link>
+          <ReportProblemLink
+            className={`inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors ${TOUCH_MIN_HEIGHT}`}
+          >
+            {problemReport("title")}
+          </ReportProblemLink>
           <KeyboardShortcutsTrigger className={TOUCH_MIN_HEIGHT} />
           <KeyboardShortcutsModalSlot />
         </div>

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
+import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 
@@ -22,7 +23,11 @@ interface AuthPageShellProps {
  * toolbar, and one opened on a private page lands here with no history behind
  * it, so the page offers its own way back (I-40 requirement 2.2).
  */
-export function AuthPageShell({ subtitle, error, children }: AuthPageShellProps) {
+export function AuthPageShell({
+  subtitle,
+  error,
+  children,
+}: AuthPageShellProps) {
   const t = useTranslations("auth");
 
   return (
@@ -70,6 +75,8 @@ export function AuthPageShell({ subtitle, error, children }: AuthPageShellProps)
         )}
 
         {children}
+
+        <ReportProblemLine />
       </div>
     </main>
   );

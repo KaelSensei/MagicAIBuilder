@@ -13,15 +13,15 @@ import { vi } from "vitest";
 /**
  * @param props.push - receives each address the component asks to go to
  * @param props.path - the page's address with its locale, for a component that
- *   reads it; none by default
+ *   reads it; the home page by default, as in `render.tsx`
  */
 export function AppRouter({
   push = vi.fn(),
-  path = null,
+  path = "/",
   children,
 }: {
   readonly push?: (href: string) => void;
-  readonly path?: string | null;
+  readonly path?: string;
   readonly children: ReactNode;
 }): ReactElement {
   const router = {

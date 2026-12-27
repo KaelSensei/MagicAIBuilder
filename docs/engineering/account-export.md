@@ -37,6 +37,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `notificationPreferences`         | The four event switches, or `null` before the account ever set them                                                      |
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
 | `reportsFiled`                    | Deck reports the account filed, with their status                                                                        |
+| `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
 A snapshot's `cardCount` is the cards it holds, counted as the deck list and the builder's history count them (`snapshotCardCopies` in `src/lib/deck/snapshot-card-count.ts`): every copy in the main zone, plus the commander and the partner; the sideboard, Considering and the companion stay out. It is read from the snapshot's `cardList`, so a snapshot saved when the database stored its row count exports its copies too. When the card list cannot be read, it is the stored number.
