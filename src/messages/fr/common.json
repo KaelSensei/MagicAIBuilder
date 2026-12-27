@@ -61,6 +61,13 @@
     "reference": "Référence",
     "tooManyRequests": "Trop d’actions en peu de temps. Attendez une minute, puis réessayez."
   },
+  "helpTip": {
+    "about": "À propos de {term}",
+    "readMore": "En savoir plus",
+    "glossary": "Voir dans le glossaire",
+    "method": "Comment ce chiffre est calculé",
+    "keepAdvice": "Garder ou faire un mulligan"
+  },
   "onDemand": {
     "loading": "Chargement…",
     "failed": "Le chargement a échoué. Vérifiez votre connexion et réessayez, ou rechargez la page.",

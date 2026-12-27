@@ -1,0 +1,128 @@
+{
+  "game-changers": {
+    "name": "Carte à impact (Game Changer)",
+    "basis": "Définition officielle",
+    "definition": "Une carte que Wizards range parmi celles qui peuvent bouleverser une partie de Commander. Un deck en admet : aucune en brackets 1 et 2, 3 au plus en bracket 3, 6 au plus en bracket 4, sans limite en bracket 5. Celles de mana rapide permanent ont aussi leur propre limite.",
+    "link": {
+      "path": "/help/brackets-and-game-changers",
+      "words": "En savoir plus"
+    }
+  },
+  "two-card-combos": {
+    "name": "Combo à deux cartes",
+    "basis": "Définition officielle",
+    "definition": "Deux cartes qui, ensemble, gagnent la partie, la bloquent ou lancent une boucle. En brackets 1, 2 et 3, un deck n’est pas construit pour en faire.",
+    "link": {
+      "path": "/help/brackets-and-game-changers",
+      "words": "En savoir plus"
+    }
+  },
+  "combos": {
+    "name": "Combo",
+    "basis": "Mot des joueurs",
+    "definition": "Des cartes qui font ensemble ce qu’aucune ne fait seule, comme une boucle sans fin ou une victoire. Le panneau Combos d’un deck montre ceux que Commander Spellbook connaît et dont toutes les cartes nommées sont dans le deck.",
+    "link": {
+      "path": "/help/glossary#combo",
+      "words": "Voir dans le glossaire"
+    }
+  },
+  "mana-curve": {
+    "name": "Courbe de mana",
+    "basis": "Notre définition",
+    "definition": "Le nombre de cartes de votre deck pour chaque valeur de mana. La dernière barre compte aussi toutes les cartes plus chères. Votre commandant est compté ; les cartes rangées parmi les terrains ne le sont pas.",
+    "link": {
+      "path": "/help/glossary#mana-curve",
+      "words": "Voir dans le glossaire"
+    }
+  },
+  "average-mana-value": {
+    "name": "Valeur de mana moyenne",
+    "basis": "Calculé",
+    "definition": "Ce que coûte en moyenne une carte de votre deck principal, terrains exclus.",
+    "link": {
+      "path": "/methods#average-mana-value",
+      "words": "Comment ce chiffre est calculé"
+    }
+  },
+  "color-distribution": {
+    "name": "Répartition des couleurs",
+    "basis": "Notre définition",
+    "definition": "Les symboles de mana colorés dans les coûts de vos cartes, terrains exclus. Un symbole hybride de deux couleurs compte pour moitié dans chacune. Une carte sans coût de mana compte une fois pour chaque couleur de son identité.",
+    "link": {
+      "path": "/help/glossary#color-distribution",
+      "words": "Voir dans le glossaire"
+    }
+  },
+  "deck-checks": {
+    "name": "Vérifications du deck",
+    "basis": "Notre définition",
+    "definition": "Vos terrains, votre accélération de mana, votre pioche et votre retrait, chacun à côté du nombre que nous suggérons pour le bracket cible du deck. Ces nombres sont les nôtres, pas des limites de Wizards : un bon deck peut en avoir d’autres.",
+    "link": {
+      "path": "/help/glossary#deck-checks",
+      "words": "Voir dans le glossaire"
+    }
+  },
+  "banned-cards": {
+    "name": "Liste des cartes bannies",
+    "basis": "Définition officielle",
+    "definition": "Les cartes que vous ne pouvez pas mettre dans un deck d’un format donné. Wizards publie la liste du Commander et la modifie de temps en temps.",
+    "link": {
+      "path": "/help/glossary#banned-list",
+      "words": "Voir dans le glossaire"
+    }
+  },
+  "mana-base": {
+    "name": "Terrains et sources de couleur à viser",
+    "basis": "Calculé",
+    "definition": "Le nombre de terrains vient de la formule de Frank Karsten : 31,42 + 3,13 × valeur de mana moyenne − 0,28 × cartes d’accélération et de pioche bon marché. Les sources de chaque couleur viennent de son tableau, pour le sort le plus exigeant de cette couleur.",
+    "link": {
+      "path": "/methods#mana-base",
+      "words": "Comment ce chiffre est calculé"
+    }
+  },
+  "turn-one": {
+    "name": "Probabilités de pioche",
+    "basis": "Calculé",
+    "definition": "La probabilité exacte que les cartes piochées contiennent au moins autant de terrains, ou d’exemplaires d’une carte, que vous le demandez. Rien n’est tiré au hasard : le même deck donne toujours la même réponse.",
+    "link": {
+      "path": "/methods#draw-odds",
+      "words": "Comment ce chiffre est calculé"
+    }
+  },
+  "deck-price": {
+    "name": "Prix du deck",
+    "basis": "Données",
+    "definition": "La somme des prix en dollars américains que Scryfall donne pour vos éditions. Dessous, « Total en dollars et en euros » relit les prix de Scryfall à votre demande.",
+    "link": {
+      "path": "/methods#deck-price",
+      "words": "Comment ce chiffre est calculé"
+    }
+  },
+  "cards-owned": {
+    "name": "Possédée",
+    "basis": "Notre définition",
+    "definition": "Dans la liste et le panneau de collection d’un deck, un exemplaire que votre collection a dans cette édition précise, foil ou non. Il compte même si un autre de vos decks l’utilise. « Seulement mes cartes », dans la recherche, et la complétion d’un deck acceptent toute édition.",
+    "link": {
+      "path": "/help/cards-you-own",
+      "words": "En savoir plus"
+    }
+  },
+  "cards-missing": {
+    "name": "Manquante",
+    "basis": "Notre définition",
+    "definition": "Un exemplaire dont votre deck a besoin et que votre collection n’a pas dans cette édition précise. Le commandant et le deck principal comptent ; les terrains de base, la réserve et À considérer ne comptent pas.",
+    "link": {
+      "path": "/help/cards-you-own",
+      "words": "En savoir plus"
+    }
+  },
+  "keep-advice": {
+    "name": "Garder ou faire un mulligan",
+    "basis": "Calculé",
+    "definition": "S’il vaut mieux garder une main de sept cartes, d’après des tableaux que nous avons calculés une fois pour chaque bracket. Ils comparent le mana que vous dépenseriez pendant les premiers tours en gardant la main, et en faisant un mulligan.",
+    "link": {
+      "path": "/methods#keep-advice",
+      "words": "Comment ce chiffre est calculé"
+    }
+  }
+}

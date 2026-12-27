@@ -1,0 +1,128 @@
+{
+  "game-changers": {
+    "name": "Game Changer",
+    "basis": "Official definition",
+    "definition": "A card on Wizards’ list of cards that can dramatically warp a Commander game. A deck may hold none in Brackets 1 and 2, up to 3 in Bracket 3, up to 6 in Bracket 4, any number in Bracket 5. Those listed as permanent fast mana also have a limit of their own.",
+    "link": {
+      "path": "/help/brackets-and-game-changers",
+      "words": "Read more"
+    }
+  },
+  "two-card-combos": {
+    "name": "Two-card combo",
+    "basis": "Official definition",
+    "definition": "Two cards that together win the game, lock it or start a loop. In Brackets 1, 2, and 3, a deck is not built to make one.",
+    "link": {
+      "path": "/help/brackets-and-game-changers",
+      "words": "Read more"
+    }
+  },
+  "combos": {
+    "name": "Combo",
+    "basis": "Players’ word",
+    "definition": "Cards that do together what none does alone, such as an endless loop or a win. A deck’s Combos panel lists the ones Commander Spellbook knows whose named cards are all in the deck.",
+    "link": {
+      "path": "/help/glossary#combo",
+      "words": "See it in the glossary"
+    }
+  },
+  "mana-curve": {
+    "name": "Mana curve",
+    "basis": "Our definition",
+    "definition": "How many cards your deck has at each mana value. The last bar also holds every card above it. Your commander counts; cards filed as lands do not.",
+    "link": {
+      "path": "/help/glossary#mana-curve",
+      "words": "See it in the glossary"
+    }
+  },
+  "average-mana-value": {
+    "name": "Average mana value",
+    "basis": "Computed",
+    "definition": "What a card of your main deck costs on average, lands left out.",
+    "link": {
+      "path": "/methods#average-mana-value",
+      "words": "How it is computed"
+    }
+  },
+  "color-distribution": {
+    "name": "Color distribution",
+    "basis": "Our definition",
+    "definition": "The colored mana symbols in the costs of your cards, lands left out. A two-color hybrid symbol counts as half for each color. A card without a mana cost counts once for each color of its color identity.",
+    "link": {
+      "path": "/help/glossary#color-distribution",
+      "words": "See it in the glossary"
+    }
+  },
+  "deck-checks": {
+    "name": "Deck checks",
+    "basis": "Our definition",
+    "definition": "Your lands, ramp, card draw and removal, each beside the number we suggest for your deck’s target bracket. These numbers are ours, not limits from Wizards: a good deck can have others.",
+    "link": {
+      "path": "/help/glossary#deck-checks",
+      "words": "See it in the glossary"
+    }
+  },
+  "banned-cards": {
+    "name": "Banned list",
+    "basis": "Official definition",
+    "definition": "The cards you may not put in a deck of a given format. Wizards publishes the Commander list and changes it from time to time.",
+    "link": {
+      "path": "/help/glossary#banned-list",
+      "words": "See it in the glossary"
+    }
+  },
+  "mana-base": {
+    "name": "Lands and color sources to aim for",
+    "basis": "Computed",
+    "definition": "The number of lands comes from Frank Karsten’s formula: 31.42 + 3.13 × average mana value − 0.28 × cheap ramp and card draw. The sources of each color come from his table, for the most demanding spell of that color.",
+    "link": {
+      "path": "/methods#mana-base",
+      "words": "How it is computed"
+    }
+  },
+  "turn-one": {
+    "name": "Draw odds",
+    "basis": "Computed",
+    "definition": "The exact chance that the cards you have drawn hold at least as many lands, or copies of a card, as you ask for. Nothing is drawn at random: the same deck always gives the same answer.",
+    "link": {
+      "path": "/methods#draw-odds",
+      "words": "How it is computed"
+    }
+  },
+  "deck-price": {
+    "name": "Deck price",
+    "basis": "Data",
+    "definition": "The US dollar prices Scryfall gives for your printings, added up. Under it, “Total in dollars and euros” reads Scryfall’s prices again when you ask.",
+    "link": {
+      "path": "/methods#deck-price",
+      "words": "How it is computed"
+    }
+  },
+  "cards-owned": {
+    "name": "Owned",
+    "basis": "Our definition",
+    "definition": "In a deck’s list and collection panel, a copy your collection holds in that exact printing, foil or not. It counts even if another of your decks uses it. “Only cards I own” in search, and deck completion, accept any printing.",
+    "link": {
+      "path": "/help/cards-you-own",
+      "words": "Read more"
+    }
+  },
+  "cards-missing": {
+    "name": "Missing",
+    "basis": "Our definition",
+    "definition": "A copy your deck needs and your collection does not hold in that exact printing. The commander and the main deck count; basic lands, the sideboard and Considering do not.",
+    "link": {
+      "path": "/help/cards-you-own",
+      "words": "Read more"
+    }
+  },
+  "keep-advice": {
+    "name": "Keep or mulligan",
+    "basis": "Computed",
+    "definition": "Whether a hand of seven cards is worth keeping, from tables we computed once for each bracket. They compare the mana you would spend over the first turns if you keep, and if you take a mulligan.",
+    "link": {
+      "path": "/methods#keep-advice",
+      "words": "How it is computed"
+    }
+  }
+}
