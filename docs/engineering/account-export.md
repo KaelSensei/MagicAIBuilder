@@ -75,4 +75,4 @@ Some models are excluded on purpose, each with its reason in `src/lib/account-ex
 
 `src/lib/account-export/archive-coverage.test.ts` reads `prisma/schema.prisma` and lists every relation from a model to `User` (`userId`, `authorId`, `followerId`, `followingId`, `reviewedById`). Each one must be either in `EXPORTED_USER_RELATIONS`, with the archive section that holds its rows, or in `EXCLUDED_USER_RELATIONS`, with a reason. A new user-owned model that is in neither table fails the test, which names it as `Model.field`.
 
-When you add such a model, add its rows to the reader (`prisma-account-rows.ts` and `account-row-selects.ts`), the builder and the schema, then list the relation as exported. Or list it as excluded and say why.
+When you add such a model, add its rows to the reader (`prisma-account-rows.ts` and `account-row-selects.ts`, or `deck-row-selects.ts` for what belongs to a deck), the builder and the schema, then list the relation as exported. Or list it as excluded and say why.

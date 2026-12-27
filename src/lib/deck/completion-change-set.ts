@@ -12,7 +12,10 @@
  *
  * @module deck/completion-change-set
  */
-import type { PrintingSource } from "@/lib/printing/printing-source";
+import {
+  printingSourceOf,
+  type PrintingSource,
+} from "@/lib/printing/printing-source";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { addCardSchema } from "@/lib/validation/card";
 import type { BasicLandCount } from "./basic-land-split";
@@ -81,7 +84,13 @@ export async function planCompletion(
   order: CompletionOrder,
   sources: CompletionSources
 ): Promise<PlannedEdit<CompletionRefusal>> {
-  const deck = currentDeckOf(stored, stored.cards);
+  const deck = currentDeckOf(
+    stored,
+    stored.cards.map((row) => ({
+      ...row,
+      printingSource: printingSourceOf(row.printingSource),
+    }))
+  );
   if (deck?.format !== "commander" || deck.commander === null) return refused();
   if (!hasRoomFor(order, deck)) return refused();
 

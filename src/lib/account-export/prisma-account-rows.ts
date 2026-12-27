@@ -22,11 +22,8 @@ import {
   API_KEY,
   BUG_REPORT,
   CARD_PACKAGE,
-  CHANGE_SET,
   COLLECTION_CARD,
   COMMENT,
-  DECK,
-  DECK_CARD,
   FOLDER,
   FOLLOW,
   HANDLE,
@@ -39,11 +36,11 @@ import {
   REPORT,
   RULE_ZERO_SHEET,
   SAVED_DECK,
-  SNAPSHOT,
   USAGE_COUNTER,
   VOTE,
   type AccountRows,
 } from "./account-row-selects";
+import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
