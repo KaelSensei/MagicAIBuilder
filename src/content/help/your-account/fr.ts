@@ -18,7 +18,7 @@ export const fr: ArticleText = {
       blocks: [
         {
           kind: "paragraph",
-          text: text`Ouvrez ${link("/auth/signup", "la page d’inscription")}. Appuyez sur ${ui("auth.google.continueWith")}, ou donnez un nom, une adresse e-mail et un mot de passe de ${fact("minPassword")} à ${fact("maxPassword")} caractères. Quelques mots à la suite conviennent bien.`,
+          text: text`Ouvrez ${link("/auth/signup", "la page d’inscription")}. Appuyez sur ${ui("auth.google.continueWith")}, ou donnez un nom, une adresse e-mail et un mot de passe de ${fact("minPassword")} à ${fact("maxPassword")} caractères. Quelques mots à la suite conviennent bien. Un mot de passe connu d’une fuite publique est refusé.`,
         },
         {
           kind: "paragraph",
@@ -62,6 +62,10 @@ export const fr: ArticleText = {
             text`${ui("settings.security.password.endOthers")} est coché. Décochez cette case pour rester connecté partout.`,
             text`Appuyez sur ${ui("settings.security.password.save")}.`,
           ],
+        },
+        {
+          kind: "paragraph",
+          text: text`Si le mot de passe avec lequel vous vous connectez est connu d’une fuite publique, le site vous demande de le changer avant de continuer. Vos decks et vos réglages restent tels quels.`,
         },
         {
           kind: "paragraph",

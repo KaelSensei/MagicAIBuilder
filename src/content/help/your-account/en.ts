@@ -18,7 +18,7 @@ export const en: ArticleText = {
       blocks: [
         {
           kind: "paragraph",
-          text: text`Open ${link("/auth/signup", "the sign-up page")}. Press ${ui("auth.google.continueWith")}, or give a name, an email address and a password of ${fact("minPassword")} to ${fact("maxPassword")} characters. A few words in a row work well.`,
+          text: text`Open ${link("/auth/signup", "the sign-up page")}. Press ${ui("auth.google.continueWith")}, or give a name, an email address and a password of ${fact("minPassword")} to ${fact("maxPassword")} characters. A few words in a row work well. A password known from a public leak is refused.`,
         },
         {
           kind: "paragraph",
@@ -62,6 +62,10 @@ export const en: ArticleText = {
             text`${ui("settings.security.password.endOthers")} is ticked. Untick it to stay signed in everywhere.`,
             text`Press ${ui("settings.security.password.save")}.`,
           ],
+        },
+        {
+          kind: "paragraph",
+          text: text`If the password you sign in with is known from a public leak, the site asks you to change it before you go on. Your decks and settings stay as they are.`,
         },
         {
           kind: "paragraph",

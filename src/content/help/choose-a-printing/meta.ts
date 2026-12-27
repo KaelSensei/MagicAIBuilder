@@ -42,6 +42,21 @@ export const CHOOSE_A_PRINTING: HelpArticle = {
       en: "Your rule’s pick",
       fr: "Choix de votre règle",
     },
+    "card.printing.pin": {
+      file: "src/components/card/PrintingTile.tsx",
+      en: "Pin",
+      fr: "Épingler",
+    },
+    "settings.printings.pins.heading": {
+      file: "src/components/settings/printings/PinnedPrintings.tsx",
+      en: "My pinned printings",
+      fr: "Mes éditions épinglées",
+    },
+    "settings.printings.pins.remove": {
+      file: "src/components/settings/printings/PinnedPrintings.tsx",
+      en: "Unpin",
+      fr: "Désépingler",
+    },
     "deck.printingRule.title": {
       file: "src/components/deck/PrintingRuleDialogSlot.tsx",
       en: "Apply my printing rule",

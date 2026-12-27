@@ -19,7 +19,7 @@ const ORDERS: Readonly<Record<PrintingOrder["kind"], RichText>> = {
 export const en: ArticleText = {
   title: "Choose which printing of a card you use",
   summary:
-    "Change the printing of one card, or save a rule that chooses for the cards you add.",
+    "Change the printing of one card, pin the one you always want, or save a rule that chooses for the cards you add.",
   checkedOn: "2026-12-27",
   sections: [
     {
@@ -62,6 +62,21 @@ export const en: ArticleText = {
             text`It does not replace a printing that you chose, or that a list names, unless you ask the import to use your rule for every card.`,
             text`When you choose a printing for a deck, ${ui("card.printing.rulePick")} marks the one it would take.`,
             text`It does not touch the cards already in your decks.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "pin-a-printing",
+      title: "Pin a printing",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            text`When you choose a printing for a deck, press ${ui("card.printing.pin")} under the one you want. You then get it each time you add this card to a deck by its name alone.`,
+            text`A pin goes before your rule and before the copies you own. It works without a rule, and it needs an account.`,
+            text`It does not touch the cards already in your decks.`,
+            text`Your pins are listed on ${link("/settings/printings", "the page of your rule")}, under ${ui("settings.printings.pins.heading")}. Press ${ui("settings.printings.pins.remove")} beside one to remove it.`,
           ],
         },
       ],

@@ -19,7 +19,7 @@ const ORDERS: Readonly<Record<PrintingOrder["kind"], RichText>> = {
 export const fr: ArticleText = {
   title: "Choisir l’édition d’une carte",
   summary:
-    "Changez l’édition d’une carte, ou enregistrez une règle qui choisit pour les cartes que vous ajoutez.",
+    "Changez l’édition d’une carte, épinglez celle que vous voulez toujours, ou enregistrez une règle qui choisit pour les cartes que vous ajoutez.",
   checkedOn: "2026-12-27",
   sections: [
     {
@@ -62,6 +62,21 @@ export const fr: ArticleText = {
             text`Elle ne remplace pas une édition que vous avez choisie, ou qu’une liste précise, sauf si vous demandez à l’import de suivre votre règle pour chaque carte.`,
             text`Quand vous choisissez une édition pour un deck, ${ui("card.printing.rulePick")} signale celle qu’elle prendrait.`,
             text`Elle ne touche pas aux cartes déjà dans vos decks.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "pin-a-printing",
+      title: "Épingler une édition",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            text`Quand vous choisissez une édition pour un deck, appuyez sur ${ui("card.printing.pin")} sous celle que vous voulez. Vous la recevez alors chaque fois que vous ajoutez cette carte à un deck par son seul nom.`,
+            text`Une épingle passe avant votre règle et avant les exemplaires que vous possédez. Elle fonctionne sans règle, et il faut un compte.`,
+            text`Elle ne touche pas aux cartes déjà dans vos decks.`,
+            text`Vos épingles sont dans ${link("/settings/printings", "la page de votre règle")}, sous ${ui("settings.printings.pins.heading")}. Appuyez sur ${ui("settings.printings.pins.remove")} à côté de l’une d’elles pour l’enlever.`,
           ],
         },
       ],
