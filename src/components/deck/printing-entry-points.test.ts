@@ -411,6 +411,8 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "app/api/decks/[id]/fork/route.ts": "the forked deck",
   "lib/deck/guest-claim.ts": "the guest's own deck",
   "lib/deck/prisma-snapshot-store.ts": "a saved version of the deck",
+  "lib/deck/builds/wanted-list.ts":
+    "the main build's printing; a card new to the deck comes as found, until slice 3 of I-55 opens it to players",
   "lib/precon/open-working-copy.ts": "the precon",
   // Carry rows another module of this list made.
   "app/api/decks/[id]/cards/route.ts": "carries rows",
