@@ -173,6 +173,15 @@ DeckSnapshot     + buildId?   -- null: the main build
 - `GET /api/deck/[id]?build=`, `GET /api/share/[token]?build=` and `GET /api/v1/decks/[id]?build=` return a shown build's resolved list through the existing allowlists.
 - All routes are owner-scoped like `snapshots`, except the public reads of shown builds.
 
+**As built (slice 2, 2026-12-27).**
+
+- `DeckBuild` has no `visibility`, `assembledSeparately`, `archivedAt` or `reviewedSnapshotId`, and `DeckSnapshot` no `buildId`: the slice that first uses each adds it (11, 9, 5.5's, 6 and 10). Without a `visibility`, no build can be shown. `kind` is not stored: `buildChangeKind` reads it from `expected` and `value`.
+- `PATCH` changes the name, the description and the brackets. It takes no cards until slice 3, which brings editing in a build. So `POST` is the one write that computes changes and sends the fingerprint today.
+- The limits of 1.8 are enforced on the server, under a lock on the deck. A pasted list has at most 500 lines and 40,000 characters, and a body 128 KiB.
+- What a pasted list does not mention stays as the main build has it: the commanders and the companion when it heads none, and each zone it has no line for. One unknown name, or one line that names no card, refuses the whole list and is named.
+- A line is one card in one zone with one printing (1.3), so a change between two printings of one card in one zone, or of a commander's printing, is not recorded.
+- A duplicate and a fork start without builds. An edit of the main build and a restored snapshot leave the builds as they are; each change then reads as applied, absorbed or held.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -202,7 +211,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | #   | Slice                                                                                                                             | Depends on                                     |
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566). | —                                              |
-| 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409                                      | 1                                              |
+| 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                 | 1                                              |
 | 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build                                     | 2                                              |
 | 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots                                       | 2                                              |
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list         | 3                                              |
