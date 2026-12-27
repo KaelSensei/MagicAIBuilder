@@ -66,7 +66,12 @@ test("a player applies their printing rule to a deck, and takes it back", async 
     email: `printing-apply-${Date.now()}@test.local`,
     address: "203.0.113.63",
   });
-  const deckId = await createDeckThroughApi(page.request, "Older printings");
+  // Commander would allow one copy of the card in the whole deck.
+  const deckId = await createDeckThroughApi(
+    page.request,
+    "Older printings",
+    "modern"
+  );
   const bears = {
     scryfallId: ZETA_SET,
     name: CARD,
