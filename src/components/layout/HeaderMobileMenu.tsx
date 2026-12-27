@@ -23,6 +23,7 @@ import {
   ariaCurrentPage,
   CURRENT_PAGE_LINK_CLASS,
   currentNavDestination,
+  PRIMARY_LINKS,
 } from "@/components/layout/primary-nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -75,38 +76,17 @@ export function HeaderMobileMenu({
         aria-label={t("nav.myDecks")}
         className="flex flex-col gap-1 p-4"
       >
-        <Link
-          href="/decks"
-          aria-current={ariaCurrentPage(current, "decks")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.myDecks")}
-        </Link>
-        <Link
-          href="/collection"
-          aria-current={ariaCurrentPage(current, "collection")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.collection")}
-        </Link>
-        <Link
-          href="/precons"
-          aria-current={ariaCurrentPage(current, "precons")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.precons")}
-        </Link>
-        <Link
-          href="/rules/game-changers"
-          aria-current={ariaCurrentPage(current, "rules")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.rules")}
-        </Link>
+        {PRIMARY_LINKS.map(({ destination, href, label }) => (
+          <Link
+            key={destination}
+            href={href}
+            aria-current={ariaCurrentPage(current, destination)}
+            onClick={onClose}
+            className={MENU_LINK_CLASS}
+          >
+            {t(label)}
+          </Link>
+        ))}
         <hr className="my-2 border-[var(--line)]" />
         <HeaderDeckActionsSlot
           deckId={deckId}
