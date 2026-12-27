@@ -76,6 +76,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/community/reports/prisma-reported-items.ts":
     "moderators read a hidden item to restore it",
   "lib/deck/bracket-shift-read.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-deck-build-store.ts": "the caller's own decks",
   "lib/deck/change-set/prisma-change-set-store.ts":
     "behind the deck's ownership check",
   "lib/deck/completion-read.ts": "behind the deck's ownership check",
