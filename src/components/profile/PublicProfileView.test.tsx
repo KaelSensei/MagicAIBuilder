@@ -21,6 +21,7 @@ function makeProfile() {
     followerCount: 0,
     followingCount: 0,
     isFollowing: false,
+    isHidden: false,
     badges: [],
   };
 }

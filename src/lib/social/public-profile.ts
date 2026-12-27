@@ -52,6 +52,8 @@ export interface PublicProfile {
    */
   readonly isFollowing: boolean;
   readonly badges: readonly PlayerBadge[];
+  /** A moderator hid the profile; true for its owner alone, who still reads it. */
+  readonly isHidden: boolean;
 }
 
 /**

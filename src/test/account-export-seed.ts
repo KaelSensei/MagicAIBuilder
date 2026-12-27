@@ -378,6 +378,30 @@ function seedCommunity(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  const decision = {
+    targetType: "comment",
+    targetId: "comment-1",
+    action: "hide",
+    origin: "report",
+    ground: "rules",
+    decidedAt: dates.createdAt,
+  };
+  tables.set("decision", [
+    {
+      ...decision,
+      id: "decision-player",
+      authorId: PLAYER,
+      moderatorId: RIVAL,
+      facts: "It is an advert.",
+    },
+    {
+      ...decision,
+      id: "decision-rival",
+      authorId: RIVAL,
+      moderatorId: PLAYER,
+      facts: "Rival decision facts",
+    },
+  ]);
   tables.set("bugReport", [
     aBugReportRow({ id: "K7QF2-9XMPT", userId: PLAYER }),
     aBugReportRow({

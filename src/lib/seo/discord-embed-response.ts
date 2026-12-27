@@ -14,6 +14,10 @@
  */
 import type { Metadata } from "next";
 import type { SupportedLocale } from "@/i18n/routing";
+import {
+  isShownToOwnerAlone,
+  PUBLIC_NAME_SELECT,
+} from "@/lib/community/moderation/public-content";
 import { displayNameOf } from "@/lib/social/display-name";
 import { localePath, servedLocaleFor, siteUrl } from "./alternates";
 import { deckComponentEmbed } from "./deck-component-embed";
@@ -33,7 +37,7 @@ export const DISCORD_EMBED_DECK_SELECT = {
   format: true,
   targetBracket: true,
   updatedAt: true,
-  user: { select: { name: true, username: true } },
+  user: { select: PUBLIC_NAME_SELECT },
   cards: {
     select: {
       name: true,
@@ -93,10 +97,9 @@ export function discordEmbedLocale(url: URL): SupportedLocale {
 /**
  * The deck page's `icons`: the site's own, plus the link to the deck's
  * component embed in the page's language unless the owner keeps the deck
- * private.
+ * private or a moderator hid it.
  *
- * @param deck - the deck as the page read it; only the owner's view carries
- *   `isPublic`
+ * @param deck - the deck as the page read it (`isShownToOwnerAlone`)
  * @param id - the deck's id, from the page's address
  * @param locale - the page's served locale (`servedLocaleFor`)
  */
@@ -105,7 +108,7 @@ export function discordEmbedIcons(
   id: string,
   locale: SupportedLocale
 ): Metadata["icons"] {
-  if ("isPublic" in deck && deck.isPublic === false) return SITE_ICONS;
+  if (isShownToOwnerAlone(deck)) return SITE_ICONS;
   return {
     ...SITE_ICONS,
     other: [

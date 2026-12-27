@@ -234,6 +234,20 @@ const reportFiled = z.strictObject({
   updatedAt: instant,
 });
 
+/** A moderator's decision about the account's own content (I-38 slice 9). */
+const moderationDecision = z.strictObject({
+  targetType: z.string(),
+  targetId: z.string(),
+  /** "hide" or "restore". */
+  action: z.string(),
+  /** "report" when a report led to it, "ownReview" when none did. */
+  origin: z.string(),
+  /** "illegal" or "rules"; null for a restore. */
+  ground: z.string().nullable(),
+  facts: z.string(),
+  decidedAt: instant,
+});
+
 /** A problem report the account sent to the team (I-52). */
 const problemReport = z.strictObject({
   reference: z.string(),
@@ -294,6 +308,7 @@ export const accountArchiveSchema = z.strictObject({
   notificationPreferences: notificationPreferences.nullable(),
   apiKeys: z.array(apiKey),
   reportsFiled: z.array(reportFiled),
+  moderationDecisions: z.array(moderationDecision),
   problemReports: z.array(problemReport),
   aiUsage,
 });

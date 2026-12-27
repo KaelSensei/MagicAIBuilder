@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/Header";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { HiddenItems } from "@/components/moderation/HiddenItems";
 import { ReportQueue } from "@/components/moderation/ReportQueue";
 import { auth } from "@/lib/auth/config";
 import { isModerator } from "@/lib/auth/is-moderator";
@@ -7,7 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 /**
- * Private moderation workspace for reports submitted against public content.
+ * Private moderation workspace: the reports of public content, then what is
+ * hidden now.
  * Anyone without moderation access gets 404, not 403, so the page's existence
  * is not disclosed.
  */
@@ -39,6 +41,7 @@ export default async function ModerationReportsPage() {
           {problemReports("title")}
         </ButtonLink>
         <ReportQueue />
+        <HiddenItems />
       </main>
     </div>
   );

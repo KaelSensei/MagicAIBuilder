@@ -8,6 +8,7 @@ import type { unstable_cache } from "next/cache";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 
 const { mockDeckFindUnique, mockUnstableCache } = vi.hoisted(() => ({
@@ -159,7 +160,7 @@ it("reads the deck under its token's cache tag, so revoking the link purges the 
     expect.any(Array),
     {
       revalidate: SHARE_LINK_REVALIDATE_SECONDS,
-      tags: [shareLinkCacheTag("tagged-token")],
+      tags: [shareLinkCacheTag("tagged-token"), PUBLIC_CONTENT_TAG],
     }
   );
 });

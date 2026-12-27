@@ -21,6 +21,11 @@ import type {
   CommanderDeckReader,
   DiscoveryDeckRecord,
 } from "@/lib/community/commander-discovery-port";
+import {
+  PUBLIC_AUTHOR_SELECT,
+  PUBLIC_DECK,
+  publicAuthorOf,
+} from "@/lib/community/moderation/public-content";
 import { isValidVoteValue, type DeckVote } from "@/lib/community/votes";
 import { countDeckCardCopies } from "@/lib/deck/prisma-deck-card-copies";
 import { toDeckRating } from "@/lib/ratings/mappers";
@@ -32,7 +37,7 @@ const DISCOVERY_DECK_SELECT = {
   format: true,
   commanderName: true,
   updatedAt: true,
-  user: { select: { name: true, username: true, image: true } },
+  user: { select: PUBLIC_AUTHOR_SELECT },
   cards: {
     where: { isCommander: true },
     select: { name: true, imageUri: true, artCropUri: true },
@@ -47,6 +52,7 @@ const DISCOVERY_DECK_SELECT = {
       rating: true,
       title: true,
       body: true,
+      moderationState: true,
       helpfulCount: true,
       createdAt: true,
     },
@@ -82,7 +88,7 @@ function toDiscoveryDeckRecord(
     updatedAt: deck.updatedAt,
     cardCount,
     commanderCard: deck.cards.at(0) ?? null,
-    author: deck.user,
+    author: deck.user && publicAuthorOf(deck.user),
     votes: deck.votes.filter(isDeckVote),
     ratings: deck.ratings.map(toDeckRating),
   };
@@ -114,6 +120,7 @@ export function prismaCommanderDeckReader(
     const rows = await client.$queryRaw<{ id: string }[]>`
     SELECT "id" FROM "Deck"
     WHERE "isPublic" = true
+      AND "moderationState" = 'visible'
       AND "commanderName" IS NOT NULL
       AND regexp_replace(
             btrim(regexp_replace(
@@ -134,7 +141,7 @@ export function prismaCommanderDeckReader(
       const matchingIds = await findPublicDeckIdsByCommanderSlug(slug);
       const [decks, cardCounts] = await Promise.all([
         client.deck.findMany({
-          where: { id: { in: matchingIds } },
+          where: { id: { in: matchingIds }, ...PUBLIC_DECK },
           select: DISCOVERY_DECK_SELECT,
         }),
         countDeckCardCopies(client, matchingIds),

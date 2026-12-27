@@ -83,6 +83,7 @@ const DECK_DEFAULTS: Row = {
   shareToken: null,
   shareEnabled: false,
   isPublic: false,
+  moderationState: "visible",
   seekingFeedback: false,
   feedbackQuestion: null,
   isAIGenerated: false,
@@ -302,6 +303,13 @@ describe("POST /api/decks/[id]/fork — who may fork", () => {
 
   it("404s a private deck without copying it", async () => {
     storeSource({ isPublic: false });
+
+    expect((await fork()).status).toBe(404);
+    expect(database.has("deck-fork")).toBe(false);
+  });
+
+  it("404s a deck a moderator hid without copying it", async () => {
+    storeSource({ moderationState: "hidden" });
 
     expect((await fork()).status).toBe(404);
     expect(database.has("deck-fork")).toBe(false);

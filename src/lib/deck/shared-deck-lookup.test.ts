@@ -7,6 +7,7 @@
  */
 import type { unstable_cache } from "next/cache";
 import { afterEach, expect, it, vi } from "vitest";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import type { ApiSharedDeck } from "@/lib/deck/share-types";
 
 const { mockDeckFindUnique, mockUnstableCache } = vi.hoisted(() => ({
@@ -127,7 +128,7 @@ it("caches the read for the share-link window under the token's tag", async () =
     ["shared-deck"],
     {
       revalidate: SHARE_LINK_REVALIDATE_SECONDS,
-      tags: [shareLinkCacheTag(TOKEN)],
+      tags: [shareLinkCacheTag(TOKEN), PUBLIC_CONTENT_TAG],
     }
   );
 });

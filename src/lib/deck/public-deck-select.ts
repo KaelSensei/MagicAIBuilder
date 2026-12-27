@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { PUBLIC_AUTHOR_SELECT } from "@/lib/community/moderation/public-content";
 
 /**
  * The columns of a deck that anyone may read once its owner makes it public.
@@ -18,12 +19,13 @@ import type { Prisma } from "@prisma/client";
  * {@link FORK_SOURCE_SELECT}, by a fork.
  */
 
-/** The author byline on a public deck: never the email or any account field. */
+/**
+ * The author byline on a public deck: never the email or any account field. A
+ * reader masks a hidden profile with it (`publicAuthorOf`).
+ */
 export const PUBLIC_DECK_AUTHOR_SELECT = {
   id: true,
-  name: true,
-  username: true,
-  image: true,
+  ...PUBLIC_AUTHOR_SELECT,
 } as const satisfies Prisma.UserSelect;
 
 /**

@@ -8,6 +8,7 @@
  */
 
 import type { CommentAuthor, DeckComment } from "./comments";
+import { isHidden } from "./moderation/public-content";
 
 /** The comment row as the route selects it, author joined. */
 export interface DeckCommentRow {
@@ -16,6 +17,8 @@ export interface DeckCommentRow {
   readonly userId: string;
   readonly parentId: string | null;
   readonly body: string;
+  /** See `Deck.moderationState` in the schema. */
+  readonly moderationState: string;
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly user: CommentAuthor;
@@ -48,5 +51,6 @@ export function toDeckComment(
     author: row.user,
     isDeckOwner: deckOwnerId !== null && row.userId === deckOwnerId,
     isAuthor: viewerId !== null && row.userId === viewerId,
+    isHidden: isHidden(row),
   };
 }

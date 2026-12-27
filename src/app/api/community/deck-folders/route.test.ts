@@ -64,7 +64,7 @@ describe("/api/community/deck-folders", () => {
         id: true,
         name: true,
         savedDecks: {
-          where: { deck: { isPublic: true } },
+          where: { deck: { isPublic: true, moderationState: "visible" } },
           orderBy: { createdAt: "desc" },
           select: {
             createdAt: true,
@@ -74,7 +74,9 @@ describe("/api/community/deck-folders", () => {
                 name: true,
                 format: true,
                 commanderName: true,
-                user: { select: { username: true, name: true } },
+                user: {
+                  select: { name: true, username: true, moderationState: true },
+                },
               },
             },
           },
@@ -82,7 +84,11 @@ describe("/api/community/deck-folders", () => {
       },
     });
     expect(mockSavedFindMany).toHaveBeenCalledWith({
-      where: { userId: "user-1", folderId: null, deck: { isPublic: true } },
+      where: {
+        userId: "user-1",
+        folderId: null,
+        deck: { isPublic: true, moderationState: "visible" },
+      },
       orderBy: { createdAt: "desc" },
       select: {
         createdAt: true,
@@ -92,7 +98,9 @@ describe("/api/community/deck-folders", () => {
             name: true,
             format: true,
             commanderName: true,
-            user: { select: { username: true, name: true } },
+            user: {
+              select: { name: true, username: true, moderationState: true },
+            },
           },
         },
       },

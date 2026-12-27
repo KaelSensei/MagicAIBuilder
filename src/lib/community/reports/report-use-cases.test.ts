@@ -25,6 +25,7 @@ const ITEM: ReportedItem = {
   author: "ana",
   path: "/deck/deck-1#comment-comment-1",
   isPublic: true,
+  isHidden: false,
 };
 const PUBLIC_COMMENT: FakeTarget = {
   named: COMMENT,
@@ -135,12 +136,13 @@ describe("readReportQueue", () => {
       ports
     );
 
-    const queue = await readReportQueue(ports);
+    const queue = await readReportQueue("mod", ports);
 
     expect(queue).toEqual([
       {
         target: COMMENT,
         item: ITEM,
+        isOwn: false,
         reportCount: 2,
         reports: [
           {
@@ -161,7 +163,7 @@ describe("readReportQueue", () => {
     const ports = portsWith({ named: COMMENT, facts: PUBLIC_COMMENT.facts });
     await fileReport(report(), ports);
 
-    const [reported] = await readReportQueue(ports);
+    const [reported] = await readReportQueue("mod", ports);
 
     expect(reported).toMatchObject({ target: COMMENT, item: null });
   });
@@ -170,7 +172,7 @@ describe("readReportQueue", () => {
 it("leaves in the queue a report that came after the moderator read the case", async () => {
   const ports = portsWith(PUBLIC_COMMENT);
   await fileReport(report(), ports);
-  const [read] = await readReportQueue(ports);
+  const [read] = await readReportQueue("mod", ports);
   await fileReport(report({ reporterId: "reporter-2" }), ports);
 
   const closed = await closeReports(
@@ -182,7 +184,31 @@ it("leaves in the queue a report that came after the moderator read the case", a
     ports
   );
 
-  expect(closed).toBe(1);
-  const [left] = await readReportQueue(ports);
+  expect(closed).toEqual({ kind: "closed", count: 1 });
+  const [left] = await readReportQueue("mod", ports);
   expect(left?.reports.map(({ id }) => id)).toEqual(["report-2"]);
+});
+
+describe("a report about the moderator's own content", () => {
+  it("is marked as theirs in the queue, and only for them", async () => {
+    const ports = portsWith(PUBLIC_COMMENT);
+    await fileReport(report(), ports);
+
+    expect((await readReportQueue(AUTHOR, ports))[0]?.isOwn).toBe(true);
+    expect((await readReportQueue("mod", ports))[0]?.isOwn).toBe(false);
+  });
+
+  it("cannot be closed by them, and stays for another moderator", async () => {
+    const ports = portsWith(PUBLIC_COMMENT);
+    await fileReport(report(), ports);
+    const closing = { reportIds: ["report-1"], decision: "dismissed" } as const;
+
+    expect(
+      await closeReports({ ...closing, moderatorId: AUTHOR }, ports)
+    ).toEqual({ kind: "own-content" });
+    expect(ports.reports.rows.get("report-1")?.status).toBe("pending");
+    expect(
+      await closeReports({ ...closing, moderatorId: "mod" }, ports)
+    ).toEqual({ kind: "closed", count: 1 });
+  });
 });

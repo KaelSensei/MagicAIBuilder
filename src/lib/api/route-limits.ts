@@ -202,6 +202,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "import/url": { POST: limited("import") },
   "meta/[commanderSlug]": { GET: limited("meta") },
   "meta/[commanderSlug]/history": { GET: limited("meta-history") },
+  "moderation/decisions": { GET: OPEN_READ, POST: openWrite(MODERATOR) },
   "moderation/reports": { GET: OPEN_READ, PATCH: openWrite(MODERATOR) },
   "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
   "proxy-card-image": { GET: limited("proxy-card-image") },
@@ -213,6 +214,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "user/api-keys/[id]": { DELETE: openWrite(REVOKING) },
   "user/export": { GET: limited("account-export") },
   "user/init": { GET: OPEN_READ },
+  "user/moderation-decisions": { GET: OPEN_READ },
   "user/notification-preferences": {
     GET: OPEN_READ,
     PATCH: openWrite(ONE_OWN_ROW),

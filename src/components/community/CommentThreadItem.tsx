@@ -8,6 +8,7 @@ import type { DeckCommentThread } from "@/lib/community/comments";
 import { commentAnchorOf } from "@/lib/community/reports/item-anchor";
 import type { WriteFailure } from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
+import { HiddenNotice } from "./HiddenNotice";
 import { DeleteCommentButton } from "./DeleteCommentButton";
 import { ReportButton } from "./ReportButton";
 import { UserChip } from "./UserChip";
@@ -80,6 +81,10 @@ export function CommentThreadItem({
         </span>
       </div>
 
+      {comment.isHidden && (
+        <HiddenNotice target={{ type: "comment", id: comment.id }} />
+      )}
+
       {mode === "edit" ? (
         <CommentForm
           initialValue={comment.body}
@@ -96,7 +101,7 @@ export function CommentThreadItem({
 
       {mode === "read" && (
         <div className="flex flex-wrap items-center gap-3">
-          {isSignedIn && (
+          {isSignedIn && !comment.isHidden && (
             <button
               type="button"
               onClick={() => setMode("reply")}

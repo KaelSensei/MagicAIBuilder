@@ -37,6 +37,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `notificationPreferences`         | The four event switches, or `null` before the account ever set them                                                      |
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
 | `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |
+| `moderationDecisions`             | Moderators' decisions about the account's content: the item, the action, the ground, the facts and the date              |
 | `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
@@ -51,19 +52,21 @@ No credential leaves in the archive. The reader names its columns in a `select` 
 - `User.password`: the password hash.
 - `ApiKey.tokenHash` and `ApiKey.displayPrefix`: the key's hash and the first characters of the key.
 - `Deck.shareToken`: the share link's secret. `shareEnabled` says whether a link is live.
+- Who decided or reported: a moderation decision names neither the moderator nor the players who sent reports.
 - Another player's email or any private field: a follow carries only their public username.
 - The cost of AI calls and their token counts: what a call cost the service, not the player's data.
 
 Some models are excluded on purpose, each with its reason in `src/lib/account-export/archive-coverage.ts`:
 
-| Excluded            | Why                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| `Account`           | OAuth links; the rows hold the provider's access, refresh and id tokens                          |
-| `Session`           | Session tokens; sessions are JWTs today, so the table is empty in practice                       |
-| `VerificationToken` | One-time sign-in tokens keyed by email                                                           |
-| `RateLimitCounter`  | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days |
-| `Report.reviewedBy` | A moderator's review of another player's report; decisions get their own model in I-38 slice 10  |
-| `DeckReport`        | Retired by `Report`, which holds its rows; a later release drops it                              |
+| Excluded             | Why                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `Account`            | OAuth links; the rows hold the provider's access, refresh and id tokens                          |
+| `Session`            | Session tokens; sessions are JWTs today, so the table is empty in practice                       |
+| `VerificationToken`  | One-time sign-in tokens keyed by email                                                           |
+| `RateLimitCounter`   | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days |
+| `Report.reviewedBy`  | A moderator's review of another player's report                                                  |
+| `Decision.moderator` | A decision about another player's content, whose archive holds it                                |
+| `DeckReport`         | Retired by `Report`, which holds its rows; a later release drops it                              |
 
 ## The guard
 

@@ -1,3 +1,5 @@
+import { PUBLIC_AUTHOR_SELECT } from "@/lib/community/moderation/public-content";
+
 /**
  * Fields a comment exposes to the client.
  *
@@ -13,7 +15,8 @@ export const COMMENT_SELECT = {
   userId: true,
   parentId: true,
   body: true,
+  moderationState: true,
   createdAt: true,
   updatedAt: true,
-  user: { select: { name: true, username: true, image: true } },
+  user: { select: PUBLIC_AUTHOR_SELECT },
 } as const;
