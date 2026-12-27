@@ -202,6 +202,31 @@ test.describe("a deck embedded in another site", () => {
     );
   });
 
+  test("an article shows the deck's image, and the browser still refuses the site's other images", async ({
+    page,
+    request,
+    seededDeck,
+    otherSite,
+    baseURL,
+  }, testInfo) => {
+    const deckId = await seededDeck.create(DECK);
+    await publishDeckThroughApi(request, deckId);
+
+    await otherSite.openArticle(
+      `<img src="${baseURL}/og/deck/${deckId}" alt="Mon deck" style="max-width:100%"><img src="${baseURL}/og-image.png" alt="Le site">`
+    );
+
+    await expect(page.getByAltText("Mon deck")).toHaveJSProperty(
+      "naturalWidth",
+      1200
+    );
+    // A refused file ends its load with no picture: a width of 0.
+    const siteImage = page.getByAltText("Le site");
+    await expect(siteImage).toHaveJSProperty("complete", true);
+    await expect(siteImage).toHaveJSProperty("naturalWidth", 0);
+    await saveShot(page, testInfo, "deck-image-in-an-article");
+  });
+
   test("a deck turned private gives the answer of a deck that never was", async ({
     request,
     seededDeck,
