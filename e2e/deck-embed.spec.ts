@@ -216,17 +216,14 @@ test.describe("a deck embedded in another site", () => {
       `<img src="${baseURL}/og/deck/${deckId}" alt="Mon deck" style="max-width:100%"><img src="${baseURL}/og-image.png" alt="Le site">`
     );
 
-    /** The width of the picture the browser holds: 0 when it refused the file. */
-    const loadedWidth = (alt: string) =>
-      page
-        .getByAltText(alt)
-        .evaluate((image) =>
-          image instanceof HTMLImageElement && image.complete
-            ? image.naturalWidth
-            : null
-        );
-    await expect.poll(() => loadedWidth("Mon deck")).toBe(1200);
-    await expect.poll(() => loadedWidth("Le site")).toBe(0);
+    await expect(page.getByAltText("Mon deck")).toHaveJSProperty(
+      "naturalWidth",
+      1200
+    );
+    // A refused file ends its load with no picture: a width of 0.
+    const siteImage = page.getByAltText("Le site");
+    await expect(siteImage).toHaveJSProperty("complete", true);
+    await expect(siteImage).toHaveJSProperty("naturalWidth", 0);
     await saveShot(page, testInfo, "deck-image-in-an-article");
   });
 
