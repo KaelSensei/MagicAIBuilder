@@ -45,5 +45,6 @@ test("a player reports a comment and gets a reference", async ({
   await dialog.getByRole("button", { name: "Envoyer le signalement" }).click();
 
   await expect(dialog.getByText("Signalement envoyé")).toBeVisible();
-  await expect(dialog.getByText(/Votre référence : R-\w+/)).toBeVisible();
+  // The colon follows a no-break space in French, so only the code is matched.
+  await expect(dialog.getByText(/R-\w{8}/)).toBeVisible();
 });
