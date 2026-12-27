@@ -217,7 +217,12 @@ describe("adding the whole proposal", () => {
       // The deck holds 4 Plains: its row takes the 8 more, with no second row.
       quantityChanges: [{ cardId: "plains-row", quantity: 12 }],
       addCards: [
-        expect.objectContaining({ ...STONE, quantity: 1, zone: "main" }),
+        expect.objectContaining({
+          ...STONE,
+          quantity: 1,
+          zone: "main",
+          printingSource: "owned",
+        }),
         expect.objectContaining({ ...OPT, quantity: 1, zone: "main" }),
         expect.objectContaining({
           scryfallId: ISLAND_ID,

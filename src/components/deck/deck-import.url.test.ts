@@ -71,7 +71,7 @@ describe("planUrlImport", () => {
     expect(plan.commandZone).toEqual([]);
   });
 
-  // I-62 requirement 6.3: `explicit`, so that an owned printing never replaces the source's.
+  // I-62 requirement 6.3: `source`, so that an owned printing never replaces the source's.
   it("takes the printing the site names, in the deck and in the command zone, and the name's card for the rest", () => {
     const byName = found("Sol Ring", "Atraxa, Praetors' Voice", "Negate");
     const inPrinting = [
@@ -97,11 +97,13 @@ describe("planUrlImport", () => {
       indexPrintings(inPrinting)
     );
 
-    expect(plan.commandZone.map(({ card }) => card.id)).toEqual(["atraxa-2x2"]);
+    expect(
+      plan.commandZone.map(({ card, printing }) => [card.id, printing])
+    ).toEqual([["atraxa-2x2", "source"]]);
     expect(plan.lines).toEqual([
       {
         card: inPrinting[0],
-        printing: "explicit",
+        printing: "source",
         quantity: 1,
         zone: "main",
       },

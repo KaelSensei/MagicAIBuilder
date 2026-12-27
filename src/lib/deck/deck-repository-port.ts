@@ -59,6 +59,8 @@ export interface NewDeckCard {
   readonly isCommander: boolean;
   readonly isPartner: boolean;
   readonly zone: string;
+  /** Why the row holds its printing: a `PrintingSource`, as the request parser checked it. */
+  readonly printingSource: string;
   /** The private note of a row that comes back after a removal; absent or `null` for none. */
   readonly notes?: string | null;
 }
@@ -85,6 +87,7 @@ export type DeckCardEdit = Partial<
     | "imageUri"
     | "artCropUri"
     | "price"
+    | "printingSource"
     | "notes"
   >
 >;
@@ -128,7 +131,7 @@ export interface DeckCardResize {
 /** One row's new printing: every column its printing decides, written together. */
 export interface DeckCardReprint extends Pick<
   StoredDeckCard,
-  "scryfallId" | "imageUri" | "artCropUri" | "price"
+  "scryfallId" | "imageUri" | "artCropUri" | "price" | "printingSource"
 > {
   readonly cardId: string;
 }

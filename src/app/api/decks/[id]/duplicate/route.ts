@@ -110,6 +110,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
             isCommander: card.isCommander,
             isPartner: card.isPartner,
             zone: card.zone,
+            printingSource: card.printingSource,
           })),
         },
       },

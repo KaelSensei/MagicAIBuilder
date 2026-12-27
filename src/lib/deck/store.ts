@@ -9,6 +9,7 @@ import type {
   DeckZone,
   CardCategory,
   PrintingChoice,
+  PrintingNamedBy,
 } from "./types";
 import type { DeckFormat } from "./formats";
 import { loadSortPreference, saveSortPreference } from "./sort";
@@ -99,6 +100,7 @@ import {
   DroppedDeckWriteError,
 } from "./deck-write-queue";
 import type { BulkEdit } from "./bulk-edit";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import {
   changedCardId,
   moveOf,
@@ -288,46 +290,60 @@ function setsContainSameValues(
   return true;
 }
 
+/** What the collection says of a card's printing (I-57 requirement 2.4). */
+interface OwnedPrinting {
+  /** The owned printing that takes the requested one's place, or null to keep that one. */
+  readonly other: ScryfallCard | null;
+  /** `owned` when the printing kept is an owned one; else `legacy`: no rule chose it. */
+  readonly printingSource: PrintingSource;
+}
+
+const NOT_OWNED: OwnedPrinting = { other: null, printingSource: "legacy" };
+
 /**
  * Uses an owned printing of the requested card when the local collection can
  * identify one. The collection itself is read-only during deck construction.
  */
 async function getOwnedPrinting(
   card: Pick<ScryfallCard, "id" | "name">
-): Promise<ScryfallCard | null> {
+): Promise<OwnedPrinting> {
   const { collectionCards, collectionCardsFoil } = useCollectionStore.getState();
   const ownedCards = [
     ...Object.values(collectionCards),
     ...Object.values(collectionCardsFoil),
   ];
-  const ownedPrinting = ownedCards.find(
-    (owned) =>
-      owned.name === card.name &&
-      owned.quantity > 0 &&
-      owned.scryfallId !== card.id
+  const owned = ownedCards.filter(
+    ({ name, quantity }) => name === card.name && quantity > 0
   );
-  if (!ownedPrinting) return null;
+  const isOwned = owned.some(({ scryfallId }) => scryfallId === card.id);
+  const asGiven = isOwned ? { ...NOT_OWNED, printingSource: "owned" as const } : NOT_OWNED;
+  const other = owned.find(({ scryfallId }) => scryfallId !== card.id);
+  if (!other) return asGiven;
 
   try {
-    return await getCardById(ownedPrinting.scryfallId);
+    return {
+      other: await getCardById(other.scryfallId),
+      printingSource: "owned",
+    };
   } catch {
-    return null;
+    return asGiven;
   }
 }
 
-/** The printing `addCard` adds: the one the player chose, or an owned printing first. */
-async function printingToAdd(
+/**
+ * The row `addCard` adds, flagged from the open deck's lists: in the printing
+ * the player or their decklist names, or in an owned one first.
+ */
+async function rowToAdd(
+  lists: OpenDeckLists,
   card: ScryfallCard,
   choice: PrintingChoice
-): Promise<ScryfallCard> {
-  switch (choice) {
-    case "explicit":
-      return card;
-    case "owned-first":
-      return (await getOwnedPrinting(card)) ?? card;
-  }
-  const unknownChoice: never = choice;
-  return unknownChoice;
+): Promise<DeckCard> {
+  const { other, printingSource } =
+    choice === "owned-first"
+      ? await getOwnedPrinting(card)
+      : { other: null, printingSource: choice };
+  return { ...withListedStatus(makeDeckCard(other ?? card), lists), printingSource };
 }
 
 /**
@@ -344,7 +360,7 @@ function rowTakingCopy(
     (row) =>
       row.name === card.name &&
       row.zone === zone &&
-      (printing !== "explicit" || (row.scryfallId ?? row.id) === card.id)
+      (printing === "owned-first" || (row.scryfallId ?? row.id) === card.id)
   );
 }
 
@@ -869,9 +885,9 @@ export interface CardAddition {
   /** The zone the card goes to; the main deck when omitted. */
   readonly zone?: DeckZone;
   /**
-   * Whether the player chose this printing; `owned-first` when omitted. The printing selector
-   * passes `explicit`, and so does an import for a printing its decklist names, so that printing
-   * is never replaced (I-57 defect 1) and has a row of its own beside the card's other printings.
+   * Who names this printing; `owned-first` when nobody does. The printing selector passes
+   * `explicit`, an import `source` for a printing its decklist names: that printing is never
+   * replaced (I-57 defect 1), and has a row of its own beside the card's other printings.
    */
   readonly printing?: PrintingChoice;
 }
@@ -1046,10 +1062,11 @@ export interface DeckStore {
   removeTag: (deckId: string, tag: string) => Promise<void>;
 
   // Card management
-  setCommander: (card: ScryfallCard) => Promise<void>;
+  /** `namedBy` is given only when the card is in a printing someone named, here and below. */
+  setCommander: (card: ScryfallCard, namedBy?: PrintingNamedBy) => Promise<void>;
   clearCommander: () => Promise<void>;
-  setPartner: (card: ScryfallCard | null) => Promise<void>;
-  setCompanion: (card: ScryfallCard | null) => Promise<void>;
+  setPartner: (card: ScryfallCard | null, namedBy?: PrintingNamedBy) => Promise<void>;
+  setCompanion: (card: ScryfallCard | null, namedBy?: PrintingNamedBy) => Promise<void>;
   /**
    * Adds `card` to the active deck, or its copies to the row when its zone already holds the card.
    *
@@ -1083,7 +1100,11 @@ export interface DeckStore {
    * @returns Whether the server holds the row's new number; false when the row was not found, the
    *   step changed nothing, or the save failed (the store rolls it back and says so itself)
    */
-  updateCardQuantity: (cardId: string, delta: number) => Promise<boolean>;
+  updateCardQuantity: (
+    cardId: string,
+    delta: number,
+    options?: Pick<CopiesStep, "isPicked">
+  ) => Promise<boolean>;
   promoteToCommander: (cardId: string) => Promise<void>;
 
   // Maybeboard management
@@ -1813,7 +1834,12 @@ interface CopiesStep {
   readonly delta: number;
   /** False when the caller keeps the undo history itself, or leaves none. */
   readonly recordUndo: boolean;
+  /** True when the player picked the row's own printing for these copies: the row records it. */
+  readonly isPicked?: boolean;
 }
+
+/** The column a step writes beside the copies when the player picked the row's printing. */
+const PICKED_PRINTING = { printingSource: "explicit" } as const;
 
 /** The row of a deck the store holds, or undefined when either is gone. */
 function heldRow(
@@ -1838,6 +1864,20 @@ function withRowCopies(
   };
 }
 
+/** The decks once a row records that the player picked its printing; its copies stay as they are. */
+function withPickedPrinting(
+  { decks }: Pick<DeckStore, "decks">,
+  { deckId, cardId }: Pick<CopiesStep, "deckId" | "cardId">
+): Partial<Pick<DeckStore, "decks">> {
+  const deck = decks[deckId];
+  if (!deck) return {};
+  const pick = (cards: DeckCard[]) =>
+    cards.map((card) =>
+      card.id === cardId ? { ...card, ...PICKED_PRINTING } : card
+    );
+  return { decks: { ...decks, [deckId]: updateDeckCards(deck, pick) } };
+}
+
 /**
  * Runs {@link DeckStore.updateCardQuantity} on any deck held: shows the new
  * number at once, then saves it after the row's steps still being saved. Only
@@ -1851,7 +1891,7 @@ async function stepCopies(
   step: CopiesStep
 ): Promise<boolean> {
   const { set, get } = store;
-  const { deckId, cardId, delta, recordUndo } = step;
+  const { deckId, cardId, delta, recordUndo, isPicked } = step;
   const card = heldRow(store, deckId, cardId);
   if (!card) return false;
   const room = copyRoom(get().decks[deckId], card, card.zone);
@@ -1885,9 +1925,10 @@ async function stepCopies(
     try {
       await sendChangedRow(deckId, {
         cardId,
-        columns: { quantity: newQty },
+        columns: { quantity: newQty, ...(isPicked && PICKED_PRINTING) },
       });
       write.confirmedQuantity = newQty;
+      if (isPicked) set((state) => withPickedPrinting(state, step));
     } catch (err) {
       logger.error("Unexpected error", "updateCardQuantity", err);
       if (pendingQuantityWrites.get(writeKey) === write) {
@@ -2465,7 +2506,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     try {
       const { bulkEditRequest } = await import("./bulk-edit-request");
       const request = await bulkEditRequest(edit, {
-        printingToAdd,
+        rowToAdd: (card, choice) => rowToAdd(lists, card, choice),
         toRow: flagged,
       });
       if (!(await saveCardChanges({ set, get }, activeDeckId, request))) return;
@@ -2681,11 +2722,14 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     await saveDeckTags(set, get, current, tags, "removeTag");
   },
 
-  setCommander: async (card: ScryfallCard) => {
+  setCommander: async (card, namedBy) => {
     const state = get();
     if (!state.activeDeckId) return;
     if (refusedAsCommander(state, state.activeDeckId, card)) return;
-    const commander = commanderCardOf(makeDeckCard(card), state);
+    const commander = commanderCardOf(
+      { ...makeDeckCard(card), printingSource: namedBy },
+      state
+    );
     await seatCommander({ set, get }, state.activeDeckId, { commander });
   },
 
@@ -2727,7 +2771,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  setPartner: async (card: ScryfallCard | null) => {
+  setPartner: async (card, namedBy) => {
     const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
     if (card && refusedAsCommander(get(), activeDeckId, card)) return;
@@ -2739,6 +2783,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
           ...withListedStatus(makeDeckCard(card), get()),
           scryfallId: card.id,
           category: "commander",
+          printingSource: namedBy,
         }
       : null;
 
@@ -2800,7 +2845,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  setCompanion: async (card: ScryfallCard | null) => {
+  setCompanion: async (card, namedBy) => {
     const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
     const deck = decks[activeDeckId];
@@ -2860,6 +2905,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const deckCard: DeckCard = {
       ...withListedStatus(makeDeckCard(card), get()),
       category: "companion",
+      printingSource: namedBy,
     };
 
     // The companion appears once saved (B2-36 covers making it optimistic).
@@ -2920,7 +2966,9 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     });
     if (plan.kind !== "write") return plan;
     if (exists) {
-      const saved = await get().updateCardQuantity(exists.id, plan.copies);
+      const saved = await get().updateCardQuantity(exists.id, plan.copies, {
+        isPicked: printing === "explicit",
+      });
       return saved ? plan.result : { kind: "not-saved" };
     }
 
@@ -2930,8 +2978,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     pendingCardAdditionsAndRemovals += 1;
     set({ isSyncing: true });
     try {
-      const selectedCard = await printingToAdd(card, printing);
-      const deckCard = withListedStatus(makeDeckCard(selectedCard), lists);
+      const deckCard = await rowToAdd(lists, card, printing);
       // The first add clamps to the copy limit, as an edit does (CR 100.2a, CR 903.5b).
       deckCard.quantity = plan.copies;
       // Apply target zone (sideboard / maybeboard / main)
@@ -3030,11 +3077,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     // wizard starts its next card as the last one settles.
     const settleWrite = beginWrite(set);
     try {
-      const ownedPrinting = card.scryfallId
+      const { other, printingSource } = card.scryfallId
         ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
-        : null;
+        : NOT_OWNED;
       const enriched = {
-        ...withListedStatus(ownedPrinting ? makeDeckCard(ownedPrinting) : card, lists),
+        ...withListedStatus(other ? makeDeckCard(other) : card, lists),
+        printingSource,
         category: card.category,
         quantity: copiesWithinLimit(card.quantity, room),
         zone: card.zone,
@@ -3160,12 +3208,12 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     await setCategoryTogether({ set, get }, [cardId], category);
   },
 
-  updateCardQuantity: async (cardId, delta) => {
+  updateCardQuantity: async (cardId, delta, options) => {
     const { activeDeckId: deckId } = get();
     if (!deckId) return false;
     return stepCopies(
       { set, get },
-      { deckId, cardId, delta, recordUndo: true }
+      { deckId, cardId, delta, recordUndo: true, ...options }
     );
   },
 
@@ -3190,7 +3238,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     );
     if (!previousCard) return;
     // The printing, its images and its price change together (I-57 defect 2).
-    const swapped = printingColumns(printing);
+    const swapped = printingColumns(printing, "explicit");
     set((state) => ({
       decks: {
         ...state.decks,
@@ -3224,6 +3272,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
                       imageUri: previousCard.imageUri,
                       artCropUri: previousCard.artCropUri,
                       price: previousCard.price,
+                      printingSource: previousCard.printingSource,
                     }
                   : card
               )

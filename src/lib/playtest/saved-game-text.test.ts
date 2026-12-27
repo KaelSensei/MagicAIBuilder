@@ -193,12 +193,12 @@ describe("the written form of a saved game", () => {
     expect(writtenAndRead(saved)).toEqual(saved);
   });
 
-  it("names every property of the types it writes down, but the private note", () => {
+  it("names every property of the types it writes down, but the private note and the printing's reason", () => {
     expectTypeOf<keyof z.infer<typeof savedCardSchema>>().toEqualTypeOf<
-      Exclude<keyof DeckCard, "notes">
+      Exclude<keyof DeckCard, "notes" | "printingSource">
     >();
     expectTypeOf<keyof z.infer<typeof savedPermanentSchema>>().toEqualTypeOf<
-      Exclude<keyof BattlefieldCard, "notes">
+      Exclude<keyof BattlefieldCard, "notes" | "printingSource">
     >();
     expectTypeOf<keyof z.infer<typeof savedLogEntrySchema>>().toEqualTypeOf<
       keyof PlaytestActionLogEntry

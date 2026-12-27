@@ -16,11 +16,11 @@ import { cardsFromZoneSource } from "./zone-source";
 
 /** What the store knows and an edit does not. */
 export interface CardAdditionRules {
-  /** The printing a card enters the deck in. */
-  readonly printingToAdd: (
+  /** The row of a card in the printing it enters the deck in, flagged as `toRow` does. */
+  readonly rowToAdd: (
     card: ScryfallCard,
     choice: PrintingChoice
-  ) => Promise<ScryfallCard>;
+  ) => Promise<DeckCard>;
   /** The deck row of a card, flagged from the lists the store holds. */
   readonly toRow: (card: ScryfallCard) => DeckCard;
 }
@@ -35,14 +35,12 @@ export interface CardAdditionRules {
  */
 export async function bulkEditRequest(
   edit: BulkEdit,
-  { printingToAdd, toRow }: CardAdditionRules
+  { rowToAdd, toRow }: CardAdditionRules
 ): Promise<DeckCardChanges> {
   const zone = edit.commandZone;
   const additions = await Promise.all(
     edit.additions.map(async (addition) => ({
-      ...toRow(
-        await printingToAdd(addition.card, addition.printing ?? "owned-first")
-      ),
+      ...(await rowToAdd(addition.card, addition.printing ?? "owned-first")),
       quantity: addition.quantity,
       zone: addition.zone,
     }))

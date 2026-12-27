@@ -88,7 +88,9 @@ export type PublicDeckRecord = Prisma.DeckGetPayload<{
 /**
  * Card columns a fork copies: the public ones, plus what the copy needs to
  * work as a deck of its own — the Scryfall card text the builder reads. None
- * of it belongs to the owner. The owner's notes stay out.
+ * of it belongs to the owner. The owner's notes stay out. `printingSource` can
+ * tell what the owner owns, so the fork reads it to translate it
+ * (`forkedPrintingSource`) and no public surface selects it.
  */
 const FORK_SOURCE_CARD_SELECT = {
   ...PUBLIC_DECK_CARD_SELECT,
@@ -97,6 +99,7 @@ const FORK_SOURCE_CARD_SELECT = {
   power: true,
   toughness: true,
   isBanned: true,
+  printingSource: true,
 } as const satisfies Prisma.DeckCardSelect;
 
 /**

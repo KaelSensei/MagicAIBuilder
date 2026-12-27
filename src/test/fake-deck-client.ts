@@ -34,6 +34,7 @@ import { http, HttpResponse, type HttpHandler } from "msw";
 import { z } from "zod";
 import { ALL_FORMATS } from "@/lib/deck/formats";
 import { CARD_CATEGORIES } from "@/lib/deck/types";
+import { PRINTING_SOURCES } from "@/lib/printing/printing-source";
 import { VALID_ZONES } from "@/lib/validation/card";
 import { pairingTypeSchema } from "@/lib/validation/deck";
 import type { DeckWriteTarget } from "@/lib/db/deck-api";
@@ -76,6 +77,7 @@ const addCardPayloadSchema = z.looseObject({
   isCommander: z.boolean().optional(),
   isPartner: z.boolean().optional(),
   zone: z.enum(VALID_ZONES).optional(),
+  printingSource: z.enum(PRINTING_SOURCES).optional(),
   notes: z.string().nullable().optional(),
 });
 
@@ -157,6 +159,7 @@ const cardChangesSchema = z.object({
         imageUri: z.string(),
         artCropUri: z.string(),
         price: z.number().nullable(),
+        printingSource: z.enum(PRINTING_SOURCES),
       })
     )
     .optional(),
@@ -199,6 +202,7 @@ const cardPatchSchema = z.object({
   imageUri: z.string().optional(),
   artCropUri: z.string().optional(),
   price: z.number().nullable().optional(),
+  printingSource: z.enum(PRINTING_SOURCES).optional(),
   ...expectedVersionField,
 });
 
@@ -244,7 +248,13 @@ function patchCard(
   if (patch.zone !== undefined)
     return client.updateCardZone(deck, cardId, patch.zone);
   if (patch.quantity !== undefined)
-    return client.updateCardQuantity(deck, cardId, patch.quantity);
+    return client.updateCardQuantity(
+      deck,
+      cardId,
+      patch.quantity,
+      // Sent only when the player picked the row's own printing again.
+      ...(patch.printingSource ? [patch.printingSource] : [])
+    );
   if (patch.scryfallId !== undefined)
     return client.updateCardPrinting(deck, cardId, {
       scryfallId: patch.scryfallId,
@@ -252,6 +262,7 @@ function patchCard(
       artCropUri: patch.artCropUri,
       // As the route does: an absent price keeps the stored one.
       ...(patch.price === undefined ? {} : { price: patch.price }),
+      ...(patch.printingSource && { printingSource: patch.printingSource }),
     });
   throw new DeckApiRefusal(400, "fake deck client: empty card patch");
 }
