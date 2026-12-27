@@ -626,6 +626,9 @@ and what to do when something goes wrong. Open it from the footer of the home pa
 from the menu on a small screen; you do not need an account. Each article says which day it was compared
 with the site. Help also leads to the glossary and to our methods.
 
+Type in **Search the help** to find an article or a word of the glossary, with or without accents. Short
+names work too, such as GC or mull. The list of articles stays below the results.
+
 ---
 
 ## Glossary
