@@ -60,16 +60,16 @@ export function DeckPrintingRuleDialog({
       className={MODAL_PHONE_SHEET}
     >
       <div className="space-y-4 px-5 pt-4 text-sm text-[var(--text-secondary)]">
-        {rules ? (
-          <RuleForm deckId={deckId} rules={rules} />
-        ) : isError ? (
+        {rules && <RuleForm deckId={deckId} rules={rules} />}
+        {!rules && isError && (
           <div className="space-y-3 pb-5">
             <ErrorLine className="text-sm">{t("notRead")}</ErrorLine>
             <Button variant="secondary" onClick={() => void refetch()}>
               {t("retry")}
             </Button>
           </div>
-        ) : (
+        )}
+        {!rules && !isError && (
           <output className="block pb-5">{t("inForce.loading")}</output>
         )}
       </div>

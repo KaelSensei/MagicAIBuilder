@@ -17,7 +17,10 @@ import { useDeckPrintingRules } from "@/hooks/useDeckPrintingRules";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import { isGuestDeckId } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
-import { ruleInForce } from "@/lib/printing/deck-printing-rule";
+import {
+  ruleInForce,
+  type DeckPrintingRules,
+} from "@/lib/printing/deck-printing-rule";
 
 const dialogCode = onDemandPart("DeckPrintingRuleDialog", () =>
   import("./DeckPrintingRuleDialog").then(
@@ -33,12 +36,18 @@ export function DeckPrintingRuleSlot() {
   );
 }
 
+/** What the line says: the rule in force, or why it is not known. */
+function inForceOf(rules: DeckPrintingRules | undefined, isError: boolean) {
+  if (rules) return ruleInForce(rules);
+  return isError ? "unknown" : "loading";
+}
+
 function DeckRule({ deckId }: { readonly deckId: string }) {
   const t = useTranslations("deck.ownPrintingRule");
   const { data, isError } = useDeckPrintingRules(deckId);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const inForce = data ? ruleInForce(data) : isError ? "unknown" : "loading";
+  const inForce = inForceOf(data, isError);
   return (
     <div className="space-y-2">
       <p className="flex justify-between gap-2 text-xs whitespace-nowrap text-[var(--text-secondary)]">

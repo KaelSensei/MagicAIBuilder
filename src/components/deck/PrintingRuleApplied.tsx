@@ -78,6 +78,7 @@ function UndoStep({
   const t = useTranslations("deck.printingRule.undo");
   const isOver = failure === "gone" || preview?.moves.length === 0;
   const kept = (preview?.kept ?? []).map(({ name }) => name);
+  const nextPress = preview ? "confirm" : "button";
   return (
     <>
       {preview && (
@@ -100,7 +101,7 @@ function UndoStep({
             if (!isPending && detail < 2) undo(changeSet);
           }}
         >
-          {isPending ? t("pending") : t(preview ? "confirm" : "button")}
+          {t(isPending ? "pending" : nextPress)}
         </Button>
       )}
     </>
