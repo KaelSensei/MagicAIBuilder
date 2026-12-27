@@ -254,7 +254,7 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 | Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                          |
 | Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                                |
 | Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow` |
-| Identity      | `User`, `Account`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`                                                                |
+| Identity      | `User`, `Account`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`, `PrintingPreference`                                          |
 | Shared kernel | `RateLimitCounter`                                                                                                                                   |
 
 ---

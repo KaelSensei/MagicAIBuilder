@@ -431,6 +431,20 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  tables.set("printingPreference", [
+    {
+      id: "printings-1",
+      userId: PLAYER,
+      order: "frame",
+      frame: "classic",
+      excludeUniversesBeyond: true,
+      excludeSecretLair: false,
+      excludeTheList: false,
+      excludePromo: true,
+      ownedFirst: true,
+      ...dates,
+    },
+  ]);
   tables.set("apiKey", [
     {
       id: "key-1",

@@ -188,7 +188,8 @@ function comparatorOf(order: PrintingOrder): Comparator {
   }
 }
 
-function isExcludedBy(
+/** Whether a printing belongs to a group a rule can leave out. */
+export function isExcludedBy(
   printing: PrintingFacts,
   exclusion: PrintingExclusion
 ): boolean {
