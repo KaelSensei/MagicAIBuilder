@@ -117,6 +117,7 @@ const ROUTE_POLICIES: Readonly<
     PATCH: "deck-owner",
     DELETE: "deck-owner",
   },
+  "decks/[id]/builds/[buildId]/cards": { PATCH: "deck-owner" },
   "decks/[id]/cards": {
     POST: "deck-owner",
     PATCH: "deck-owner",
@@ -694,6 +695,7 @@ const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
   "GET /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
   "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
   "DELETE /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "PATCH /api/decks/[id]/builds/[buildId]/cards (deck-owner)": 404,
   "PATCH /api/decks/[id]/folder (deck-owner)": 404,
   "GET /api/decks/[id]/playtest-sessions (deck-owner)": 404,
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": 404,
@@ -711,6 +713,10 @@ const VALID_BODIES: Readonly<Record<string, unknown>> = {
     mainFingerprint: "0".repeat(64),
   },
   "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": { name: "Table B2" },
+  "PATCH /api/decks/[id]/builds/[buildId]/cards (deck-owner)": {
+    edits: [{ kind: "followMainSlot", slot: "commander" }],
+    mainFingerprint: "0".repeat(64),
+  },
   "PATCH /api/decks/[id]/folder (deck-owner)": { folderId: null },
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": {
     result: "win",

@@ -111,8 +111,15 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
       }
     },
 
-    editCards: (build, edit) =>
-      client.$transaction((tx) => editCardsIn(tx, build, edit)),
+    editCards: async (build, edit) => {
+      // Another player's request opens no transaction and locks nothing.
+      const { buildId: id, ...deck } = build;
+      const where = { id, deck: owned(deck) };
+      if ((await client.deckBuild.count({ where })) === 0) {
+        return { kind: "not-found" };
+      }
+      return client.$transaction((tx) => editCardsIn(tx, build, edit));
+    },
 
     remove: async ({ buildId, ...deck }) => {
       const { count } = await client.deckBuild.deleteMany({
