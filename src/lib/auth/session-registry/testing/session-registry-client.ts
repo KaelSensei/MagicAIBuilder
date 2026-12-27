@@ -100,6 +100,23 @@ export function sessionRegistryClient(
       }: {
         readonly data: Omit<StoredEvent, "at"> & { readonly createdAt: Date };
       }) => answer(() => eventLog.record(userId, { ...event, at: createdAt })),
+      findMany: ({
+        where: { userId, createdAt },
+        take,
+      }: {
+        readonly where: {
+          readonly userId: string;
+          readonly createdAt: { readonly gte: Date };
+        };
+        readonly take: number;
+      }) =>
+        answer(async () => {
+          const events = await eventLog.latest(userId, createdAt.gte, take);
+          return (events ?? []).map(({ at, ...event }) => ({
+            ...event,
+            createdAt: at,
+          }));
+        }),
       deleteMany: ({
         where,
       }: {

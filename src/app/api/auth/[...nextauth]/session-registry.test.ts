@@ -27,6 +27,8 @@ const ORIGIN = "http://localhost:3000";
 const SECRET = "test-secret-with-at-least-32-characters";
 const SESSION_COOKIE = "authjs.session-token";
 const PASSWORD = "a-long-test-password";
+/** In the list the site carries, which decides while Pwned Passwords is silent. */
+const LEAKED = "qwerty123456";
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const START = Date.parse("2026-12-27T10:00:00.000Z");
@@ -82,6 +84,7 @@ vi.mock(import("next/headers"), async (importOriginal) => ({
 let route: typeof import("./route");
 let reauth: typeof import("@/app/api/user/reauth/route");
 let requireAuth: typeof import("@/lib/auth/helpers").requireAuth;
+let requireAuthToChangePassword: typeof import("@/lib/auth/helpers").requireAuthToChangePassword;
 let readViewerId: typeof import("@/lib/auth/session-registry/current-session").readViewerId;
 let edgeAuthConfig: typeof import("@/lib/auth/edge-config").edgeAuthConfig;
 
@@ -171,10 +174,10 @@ class Browser {
     return this.send(path, { ...form, csrfToken });
   }
 
-  async signIn(userId: string): Promise<this> {
+  async signIn(userId: string, password = PASSWORD): Promise<this> {
     await this.post("/api/auth/callback/credentials", {
       email: `${userId}@test.com`,
-      password: PASSWORD,
+      password,
     });
     return this;
   }
@@ -193,6 +196,12 @@ class Browser {
     requestHeaders.current = this.headers();
     const { error } = await requireAuth();
     return error?.status ?? 200;
+  }
+
+  /** @returns 200 when this browser may change the password, or the refusing status */
+  async mayChangePassword(): Promise<number> {
+    requestHeaders.current = this.headers();
+    return (await requireAuthToChangePassword()).error?.status ?? 200;
   }
 
   /** @returns when the server last had a proof that the owner is there */
@@ -242,7 +251,8 @@ beforeAll(async () => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   route = await import("./route");
   reauth = await import("@/app/api/user/reauth/route");
-  ({ requireAuth } = await import("@/lib/auth/helpers"));
+  ({ requireAuth, requireAuthToChangePassword } =
+    await import("@/lib/auth/helpers"));
   ({ readViewerId } =
     await import("@/lib/auth/session-registry/current-session"));
   ({ edgeAuthConfig } = await import("@/lib/auth/edge-config"));
@@ -557,6 +567,115 @@ describe("the limits of a session", () => {
         .sessions()
         .map(({ userId }) => userId)
     ).toEqual(["grace", "grace"]);
+  });
+});
+
+// I-61 requirement 5.4.
+describe("a sign-in with a leaked password", () => {
+  const setPassword = async (userId: string, password: string) =>
+    db.users.set(userId, {
+      ...aSessionAccount(userId),
+      password: await passwordHasher.hash(password),
+    });
+
+  beforeEach(() => setPassword("ada", LEAKED));
+  afterEach(() => setPassword("ada", PASSWORD));
+
+  it("opens the change of password and nothing else", async () => {
+    const browser = await new Browser().signIn("ada", LEAKED);
+
+    expect(await browser.callApi()).toBe(403);
+    expect(await browser.viewerId()).toBeNull();
+    expect(await browser.reauthenticate(LEAKED)).toBe(403);
+    expect(await browser.mayChangePassword()).toBe(200);
+  });
+
+  it("tells the browser that a change is due, and nothing of the hash", async () => {
+    const browser = await new Browser().signIn("ada", LEAKED);
+    const mark = (await read(browser.sessionCookie))?.leakedHashMark;
+    const told = await browser.openPage();
+
+    expect(mark).toMatch(/^[0-9a-f]{64}$/);
+    expect(told).toMatchObject({
+      user: { id: "ada" },
+      passwordChangeDue: true,
+    });
+    expect(JSON.stringify(told)).not.toContain(mark);
+  });
+
+  it("opens everything once the password is another one, on every device", async () => {
+    const browser = await new Browser().signIn("ada", LEAKED);
+    const phone = await new Browser().signIn("ada", LEAKED);
+
+    await setPassword("ada", PASSWORD);
+
+    expect(await browser.callApi()).toBe(200);
+    expect(await phone.callApi()).toBe(200);
+    // The next page opened takes the limit out of the cookie, for the middleware.
+    const told = await browser.openPage();
+    expect(told).toMatchObject({ user: { id: "ada" } });
+    expect(told).not.toHaveProperty("passwordChangeDue");
+    expect(await read(browser.sessionCookie)).not.toHaveProperty(
+      "leakedHashMark"
+    );
+  });
+
+  it("stays limited when the middleware issues its token again", async () => {
+    const browser = await new Browser().signIn("ada", LEAKED);
+    const token = await read(browser.sessionCookie);
+    const again = { token: { ...token }, user: undefined } as unknown;
+    const kept = edgeAuthConfig.callbacks.jwt(
+      again as Parameters<typeof edgeAuthConfig.callbacks.jwt>[0]
+    );
+    browser.holdToken(
+      await encode({ token: kept, secret: SECRET, salt: SESSION_COOKIE })
+    );
+
+    expect(await browser.callApi()).toBe(403);
+  });
+
+  it("does not limit the sessions opened before it, nor another account", async () => {
+    await setPassword("ada", PASSWORD);
+    const before = await new Browser().signIn("ada");
+    const grace = await new Browser().signIn("grace");
+    await setPassword("ada", LEAKED);
+    await new Browser().signIn("ada", LEAKED);
+
+    expect(await before.callApi()).toBe(200);
+    expect(await grace.callApi()).toBe(200);
+  });
+
+  it("limits nothing where the password could not be changed", async () => {
+    vi.spyOn(registry().eventLog, "latest").mockRejectedValueOnce(
+      new Error("no table")
+    );
+    const browser = await new Browser().signIn("ada", LEAKED);
+
+    expect(await browser.callApi()).toBe(200);
+  });
+
+  it("neither opens nor ends when the database does not answer", async () => {
+    const browser = await new Browser().signIn("ada", LEAKED);
+    db.outage.isDown = true;
+
+    await expect(browser.callApi()).rejects.toThrow("The database is down");
+    expect(await browser.openPage()).toMatchObject({ passwordChangeDue: true });
+
+    db.outage.isDown = false;
+    expect(await browser.callApi()).toBe(403);
+  });
+
+  it("is refused like any other wrong password for an account that has another, and asks nobody", async () => {
+    const warn = vi.mocked(console.warn);
+    warn.mockClear();
+    const browser = await new Browser().signIn("grace", LEAKED);
+
+    expect(browser.sessionCookie).toBeUndefined();
+    expect(warn).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining("Leaked passwords"),
+      expect.anything()
+    );
   });
 });
 

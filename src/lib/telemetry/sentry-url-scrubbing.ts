@@ -44,6 +44,7 @@ const URL_ATTRIBUTES: ReadonlySet<string> = new Set([
   "http.target",
   "url.full",
   "url.path",
+  "next.span_name",
 ]);
 
 /** Data keys whose value is a query string or a fragment: never sent. */
@@ -64,6 +65,9 @@ const REFERER_HEADER = "referer";
  * query and is left alone.
  */
 const URL_DESCRIBED_OPERATIONS = /^(?:http\.|navigation|pageload|resource\.)/;
+
+/** How Next.js names its span around a `fetch`, whatever operation Sentry gives it. */
+const FETCH_DESCRIPTION = /^fetch [A-Z]+ /;
 
 /** The part of a span this module reads, shared by spans and replay frames. */
 interface SpanLike {
@@ -165,7 +169,9 @@ function scrubBreadcrumb<B extends { readonly data?: object }>(
 /** Scrubs a span's data and, for a request or a page, its description. */
 function scrubSpan<S extends SpanLike>(span: S): S {
   const { op, description, data } = span;
-  const describesUrl = op !== undefined && URL_DESCRIBED_OPERATIONS.test(op);
+  const describesUrl =
+    (op !== undefined && URL_DESCRIBED_OPERATIONS.test(op)) ||
+    (description !== undefined && FETCH_DESCRIPTION.test(description));
   return {
     ...span,
     description:

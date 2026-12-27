@@ -56,6 +56,43 @@ describe("Sentry URL scrubbing", () => {
     ]);
   });
 
+  // I-61: five characters of a password's hash are in the address the server
+  // asks. Next.js 15 names its own span of a `fetch` after it, twice.
+  it("a question to Pwned Passwords reaches Sentry without its hash prefix", () => {
+    const asked = "https://api.pwnedpasswords.com/range/21BD1";
+    const event: TransactionEvent = {
+      type: "transaction",
+      transaction: "POST /api/auth/signup",
+      breadcrumbs: [{ category: "http", data: { url: asked } }],
+      spans: [
+        {
+          span_id: "a",
+          trace_id: "t",
+          start_timestamp: 0,
+          op: "http.client",
+          description: `GET ${asked}`,
+          data: { "http.url": asked, "url.full": asked },
+        },
+        {
+          span_id: "b",
+          trace_id: "t",
+          start_timestamp: 0,
+          description: `fetch GET ${asked}`,
+          data: { "next.span_name": `fetch GET ${asked}` },
+        },
+      ],
+    };
+
+    const sent = JSON.stringify(
+      SENTRY_URL_SCRUBBING.beforeSendTransaction(event)
+    );
+
+    expect(sent).not.toContain("21BD1");
+    expect(sent).toContain(
+      "fetch GET https://api.pwnedpasswords.com/range/[prefix]"
+    );
+  });
+
   it("a transaction on a share page reaches Sentry with its name, spans and trace data scrubbed", () => {
     const event: TransactionEvent = {
       type: "transaction",

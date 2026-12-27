@@ -20,25 +20,34 @@ import "server-only";
 import { cache } from "react";
 import type { Session } from "next-auth";
 import { auth } from "@/lib/auth/config";
+import { isPasswordChangeDue } from "@/lib/auth/leaked-passwords/leaked-hash";
+import { credentialsStore } from "@/lib/auth/reauthentication/prisma-credentials-store";
 import { prisma } from "@/lib/db/prisma";
 import { checkSession } from "./check-session";
 import { SESSION_ACCOUNT_SELECT } from "./prisma-session-store";
 import { sessionRegistry } from "./registry";
 import type { SessionAccount } from "./session-store";
 
+/** A session that stands. */
+interface LiveSession {
+  readonly user: SessionAccount;
+  /** The session's name in the registry; undefined when nothing names it. */
+  readonly sid: string | undefined;
+  /**
+   * When the owner last proved to be there, in milliseconds since 1970:
+   * at the sign-in, or with their password since. Undefined when unknown.
+   */
+  readonly provenAt: number | undefined;
+}
+
 /** Who makes the request. */
 export type CurrentSession =
-  | {
-      readonly kind: "signed-in";
-      readonly user: SessionAccount;
-      /** The session's name in the registry; undefined when nothing names it. */
-      readonly sid: string | undefined;
-      /**
-       * When the owner last proved to be there, in milliseconds since 1970:
-       * at the sign-in, or with their password since. Undefined when unknown.
-       */
-      readonly provenAt: number | undefined;
-    }
+  | (LiveSession & { readonly kind: "signed-in" })
+  /**
+   * They signed in with a leaked password, which is still the account's: this
+   * session may change it and do nothing else (I-61 requirement 5.4).
+   */
+  | (LiveSession & { readonly kind: "password-change-due" })
   /** The browser holds no session. */
   | { readonly kind: "guest" }
   /** It holds one that no longer stands: ended, run out, or of a deleted account. */
@@ -59,15 +68,23 @@ export const readCurrentSession = cache(async (): Promise<CurrentSession> => {
   if (!session?.user) return { kind: "guest" };
 
   try {
-    return (await findLiveSession(session)) ?? { kind: "ended" };
+    const live = await findLiveSession(session);
+    if (live === null) return { kind: "ended" };
+    const isDue = await isPasswordChangeDue(
+      credentialsStore,
+      live.user.id,
+      session.leakedHashMark
+    );
+    return { ...live, kind: isDue ? "password-change-due" : "signed-in" };
   } catch (cause) {
     return { kind: "unknown", cause };
   }
 });
 
 /**
- * The signed-in player's id, or null for a visitor and for a session that has
- * ended: a public page serves both alike.
+ * The signed-in player's id, or null for a visitor, for a session that has
+ * ended and for one that waits for a change of password: a public page serves
+ * them alike.
  *
  * @throws when the database does not answer
  */
@@ -82,7 +99,7 @@ async function findLiveSession({
   user,
   registration,
   signedInAt,
-}: Session): Promise<Extract<CurrentSession, { kind: "signed-in" }> | null> {
+}: Session): Promise<LiveSession | null> {
   if (!user.id) return null;
 
   // A token that names no session is not one Auth.js issued.
@@ -96,7 +113,6 @@ async function findLiveSession({
     });
     return (
       account && {
-        kind: "signed-in",
         user: account,
         sid: undefined,
         provenAt: signedInAt,
@@ -109,7 +125,6 @@ async function findLiveSession({
   });
   if (standing.kind === "over") return null;
   return {
-    kind: "signed-in",
     user: standing.account,
     sid: registration.sid,
     // The row knows of a password given since; without one, the token says when

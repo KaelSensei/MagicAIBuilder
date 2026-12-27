@@ -8,6 +8,7 @@
  *
  * @module auth/password-change/change-password
  */
+import type { LeakedPasswords } from "@/lib/auth/leaked-passwords/leaked-passwords";
 import type { PasswordHasher } from "@/lib/auth/password-hasher";
 import type { CredentialsStore } from "@/lib/auth/reauthentication/credentials-store";
 import {
@@ -22,6 +23,7 @@ import type { ChangePlace, PasswordChangeStore } from "./password-change-store";
 export interface PasswordChangePorts extends OwnershipPorts {
   readonly credentials: CredentialsStore;
   readonly hash: PasswordHasher["hash"];
+  readonly leakedPasswords: LeakedPasswords;
   readonly changes: PasswordChangeStore;
 }
 
@@ -39,6 +41,8 @@ export type PasswordChangeOutcome =
   | { readonly status: "changed"; readonly ended: number }
   /** The account signs in with Google only. */
   | { readonly status: "no-password" }
+  /** The new password is known from a public leak (requirement 5.3). */
+  | { readonly status: "leaked-password" }
   /**
    * The stored hash is not the one the current password was checked against:
    * another request changed the password, or a sign-in renewed its hash.
@@ -47,8 +51,8 @@ export type PasswordChangeOutcome =
   | OwnershipRefusal;
 
 /**
- * Checks the current password, with sign-in's counters, then stores the new
- * one.
+ * Checks the current password, with sign-in's counters, then the new one, and
+ * stores it.
  *
  * @throws when a store fails; the old password then still stands
  */
@@ -68,6 +72,11 @@ export async function changePassword(
     password: currentPassword,
   });
   if (refusal) return refusal;
+  // Only now: whoever holds a session but not its password learns nothing, and
+  // cannot make the site ask about password after password.
+  if (await ports.leakedPasswords.includes(newPassword)) {
+    return { status: "leaked-password" };
+  }
 
   const { endOtherSessions, place } = request;
   const stored = await ports.changes.store({

@@ -3,6 +3,10 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import type { NextAuthRequest } from "next-auth";
 import { edgeAuthConfig } from "@/lib/auth/edge-config";
+import {
+  isOpenWhilePasswordChangeDue,
+  PASSWORD_CHANGE_PATH,
+} from "@/lib/auth/leaked-passwords/password-change-due";
 import { isPublicPagePath, stripLocalePrefix } from "@/lib/auth/public-paths";
 import { routing, SUPPORTED_LOCALES } from "@/i18n/routing";
 
@@ -36,22 +40,23 @@ function getRequestLocale(pathname: string) {
 }
 
 /**
- * Builds the sign-in redirect expected for protected pages.
+ * Sends the request to an auth page, which leads back to the page asked for.
  *
- * @param req Incoming protected request.
- * @returns Redirect response to the localized sign-in page.
+ * @param req Incoming request for another page.
+ * @param page The auth page, without its locale.
+ * @returns Redirect response to that page in the request's language.
  */
-function redirectToSignIn(req: NextRequest) {
-  const signInUrl = req.nextUrl.clone();
-  signInUrl.pathname = `/${getRequestLocale(req.nextUrl.pathname)}/auth/signin`;
-  // A path, not `href`: the sign-in form follows only same-origin paths
+function redirectToAuthPage(req: NextRequest, page: string) {
+  const authUrl = req.nextUrl.clone();
+  authUrl.pathname = `/${getRequestLocale(req.nextUrl.pathname)}${page}`;
+  // A path, not `href`: the auth forms follow only same-origin paths
   // (`sanitizeCallbackUrl`), so an absolute URL would land on /decks instead.
-  signInUrl.searchParams.set(
+  authUrl.searchParams.set(
     "callbackUrl",
     `${req.nextUrl.pathname}${req.nextUrl.search}`
   );
 
-  return NextResponse.redirect(signInUrl);
+  return NextResponse.redirect(authUrl);
 }
 
 /**
@@ -67,7 +72,7 @@ function getAuthorizationResponse(req: NextAuthRequest) {
     request: req,
   });
 
-  return authorization ? undefined : redirectToSignIn(req);
+  return authorization ? undefined : redirectToAuthPage(req, "/auth/signin");
 }
 
 /**
@@ -78,6 +83,15 @@ function getAuthorizationResponse(req: NextAuthRequest) {
  * @returns Middleware response for auth and locale handling.
  */
 export default auth((req) => {
+  // Public pages too: they would show the player as signed in while every call
+  // of theirs is refused (I-61 requirement 5.4).
+  if (
+    req.auth?.passwordChangeDue &&
+    !isOpenWhilePasswordChangeDue(stripLocalePrefix(req.nextUrl.pathname))
+  ) {
+    return redirectToAuthPage(req, PASSWORD_CHANGE_PATH);
+  }
+
   if (isPublicPage(req.nextUrl.pathname)) return intlMiddleware(req);
 
   const authorizationResponse = getAuthorizationResponse(req);

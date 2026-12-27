@@ -21,12 +21,21 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
 import { admitPasswordAttempt, rememberSignInPlace } from "./password-attempt";
+import { leakedPasswords } from "./leaked-passwords/check";
+import {
+  leakedHashMark,
+  liftPasswordChange,
+  type LeakedSignInPorts,
+} from "./leaked-passwords/leaked-hash";
+import { leakedHashMarkOf } from "./leaked-passwords/password-change-due";
 import { passwordHasher } from "./password-hash";
 import {
   upgradePasswordHash,
   type PasswordUpgradePorts,
 } from "./password-upgrade";
 import { passwordHashStore } from "./prisma-password-hash-store";
+import { credentialsStore } from "./reauthentication/prisma-credentials-store";
+import { securityLog } from "./security-log/prisma-security-log";
 import {
   endSession,
   registerSignIn,
@@ -47,6 +56,12 @@ const passwordUpgrade: PasswordUpgradePorts = {
     logger.warn("A password hash could not be upgraded", "auth/sign-in", {
       error: error instanceof Error ? error.name : "unknown",
     }),
+};
+
+const leakedSignIn: LeakedSignInPorts = {
+  leakedPasswords,
+  log: securityLog,
+  now: () => new Date(),
 };
 
 const { jwt: issueToken, session: describeSession } = edgeAuthConfig.callbacks;
@@ -76,6 +91,7 @@ export const { auth } = NextAuth({
       return {
         ...session,
         registration: sessionOfToken(params.token),
+        leakedHashMark: leakedHashMarkOf(params.token),
       };
     },
   },
@@ -85,14 +101,20 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
   ...edgeAuthConfig,
   callbacks: {
     ...edgeAuthConfig.callbacks,
-    jwt: (params) => {
+    jwt: async (params) => {
       const token = issueToken(params);
-      return params.user
-        ? registerSignIn(sessionRegistry, token, {
-            method: signInMethodOf(params.account?.provider),
-            placeFor: placeOf(request),
-          })
-        : renewSession(sessionRegistry, token, placeOf(request));
+      if (params.user) {
+        return registerSignIn(sessionRegistry, token, {
+          method: signInMethodOf(params.account?.provider),
+          placeFor: placeOf(request),
+        });
+      }
+      const renewed = await renewSession(
+        sessionRegistry,
+        token,
+        placeOf(request)
+      );
+      return renewed && liftPasswordChange(credentialsStore, renewed);
     },
   },
   events: {
@@ -142,21 +164,23 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
         if (!user || storedHash === null || !isValid) {
           return null;
         }
-        await Promise.all([
+        const proven = { userId: user.id, password, storedHash };
+        const [leakedMark] = await Promise.all([
+          leakedHashMark(leakedSignIn, proven),
           attempt.passed(),
           rememberSignInPlace(email, request),
-          upgradePasswordHash(passwordUpgrade, {
-            userId: user.id,
-            password,
-            storedHash,
-          }),
         ]);
+        // A hash that has to go is not renewed: the limit would end with it.
+        if (leakedMark === undefined) {
+          await upgradePasswordHash(passwordUpgrade, proven);
+        }
 
         return {
           id: user.id,
           email: user.email,
           name: user.name,
           image: user.image,
+          leakedHashMark: leakedMark,
         };
       },
     }),

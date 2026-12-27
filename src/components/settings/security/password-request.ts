@@ -22,6 +22,8 @@ export interface PasswordChangeForm {
 /** Why the change did not go through. */
 export type PasswordChangeFailure =
   | Exclude<ProofFailure, { readonly kind: "signInAgain" }>
+  /** The new password is known from a public leak. */
+  | { readonly kind: "leakedPassword" }
   /** The password is no longer the one the server checked. */
   | { readonly kind: "changedMeanwhile" }
   | { readonly kind: "signedOut" }
@@ -52,6 +54,7 @@ export async function requestPasswordChange(
   }
   if (response.status === 401) return { kind: "signedOut" };
   if (response.status === 409) return { kind: "changedMeanwhile" };
+  if (response.status === 422) return { kind: "leakedPassword" };
   const failure = await proofFailureIn(response);
   // Here it means that the account or this session is gone.
   if (failure?.kind === "signInAgain") return { kind: "signedOut" };

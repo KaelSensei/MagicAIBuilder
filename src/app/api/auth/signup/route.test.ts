@@ -156,7 +156,7 @@ describe("POST /api/auth/signup", () => {
   // though a JavaScript string holds it as two units.
   it.each([
     ["11 characters", "a".repeat(11), 400],
-    ["12 characters", "a".repeat(12), 201],
+    ["12 characters", "sideboarding", 201],
     ["128 characters", "a".repeat(128), 201],
     ["129 characters", "a".repeat(129), 400],
     ["11 emoji", "🂡".repeat(11), 400],
@@ -169,6 +169,48 @@ describe("POST /api/auth/signup", () => {
 
     expect(res.status).toBe(status);
     expect(mockUserCreate).toHaveBeenCalledTimes(status === 201 ? 1 : 0);
+  });
+
+  // I-61 requirement 5.3. Pwned Passwords does not answer here, so the list the
+  // site carries decides.
+  describe("a password known from a public leak", () => {
+    const LEAKED = "qwerty123456";
+
+    it("is refused with a status of its own, and no account is made", async () => {
+      const res = await POST(makeRequest({ name: "T", email: "t@t.com", password: LEAKED }));
+
+      expect(res.status).toBe(422);
+      expect(await res.json()).toMatchObject({ reason: "leaked-password" });
+      expect(mockUserCreate).not.toHaveBeenCalled();
+    });
+
+    it("is refused alike whether or not the address has an account", async () => {
+      mockUserFindUnique.mockResolvedValue({ id: "existing-user", email: "taken@example.com" });
+      const taken = await POST(makeRequest({ name: "T", email: "taken@example.com", password: LEAKED }));
+      mockUserFindUnique.mockResolvedValue(null);
+      const free = await POST(makeRequest({ name: "T", email: "free@example.com", password: LEAKED }));
+
+      expect([taken.status, await taken.text()]).toEqual([free.status, await free.text()]);
+      // Nor by the time taken: the account is not looked up.
+      expect(mockUserFindUnique).not.toHaveBeenCalled();
+    });
+
+    it("leaves neither the password nor the address in the log", async () => {
+      const lines: string[] = [];
+      const keep = (...parts: readonly unknown[]) => void lines.push(JSON.stringify(parts));
+      const spies = (["log", "info", "warn", "error"] as const).map((level) =>
+        vi.spyOn(console, level).mockImplementation(keep)
+      );
+
+      await POST(makeRequest({ name: "T", email: "quiet@example.com", password: LEAKED }));
+      for (const spy of spies) spy.mockRestore();
+
+      const log = lines.join("\n");
+      expect(log).toContain("Leaked passwords could not be asked");
+      expect(log).not.toContain(LEAKED);
+      expect(log).not.toContain("quiet@example.com");
+      expect(log).not.toContain("/range/");
+    });
   });
 
   it("returns 400 for name exceeding 100 characters", async () => {

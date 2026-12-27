@@ -8,12 +8,9 @@
  *
  * @module components/settings/security/ChangePasswordForm
  */
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import {
-  PasswordField,
-  type PasswordFieldProps,
-} from "@/components/auth/PasswordField";
+import { RefusablePasswordField } from "@/components/auth/RefusablePasswordField";
 import { minutesFrom } from "@/components/settings/retry-after";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -25,6 +22,7 @@ import {
   MIN_PASSWORD_CHARACTERS,
 } from "@/lib/auth/password-policy";
 import {
+  refusedField,
   usePasswordChange,
   type PasswordChangeOptions,
   type Refusal,
@@ -40,11 +38,14 @@ const PASSWORD_LENGTHS = {
 export interface ChangePasswordFormProps extends PasswordChangeOptions {
   /** Tells password managers which account the password is for. */
   readonly email: string;
+  /** Whether no other page is open to the player yet: the text then has no link. */
+  readonly isOnlyPage?: boolean;
 }
 
 /** The form. It starts empty each time it is mounted. */
 export function ChangePasswordForm({
   email,
+  isOnlyPage = false,
   ...state
 }: ChangePasswordFormProps) {
   const { busy } = state;
@@ -52,8 +53,8 @@ export function ChangePasswordForm({
   const tAuth = useTranslations("auth.signUp");
   const { form, edit, refusal, submit, currentRef, newRef } =
     usePasswordChange(state);
-  const isFieldRefused =
-    refusal?.kind === "wrongPassword" || refusal?.kind === "length";
+  const refused = refusal && refusedField(refusal);
+  const why = refusal && <RefusalText refusal={refusal} />;
 
   return (
     <form onSubmit={submit} className="max-w-md space-y-4">
@@ -66,24 +67,22 @@ export function ChangePasswordForm({
         readOnly
         hidden
       />
-      <RefusableField
+      <RefusablePasswordField
         label={t("currentLabel")}
         autoComplete="current-password"
         value={form.currentPassword}
-        onChange={(currentPassword) =>
-          edit({ currentPassword }, "wrongPassword")
-        }
-        refusal={refusal?.kind === "wrongPassword" ? refusal : null}
+        onChange={(currentPassword) => edit({ currentPassword }, "current")}
+        refusal={refused === "current" ? why : null}
         inputRef={currentRef}
         busy={busy}
       />
-      <RefusableField
+      <RefusablePasswordField
         label={t("newLabel")}
         autoComplete="new-password"
         hint={tAuth("passwordHint", PASSWORD_LENGTHS)}
         value={form.newPassword}
-        onChange={(newPassword) => edit({ newPassword }, "length")}
-        refusal={refusal?.kind === "length" ? refusal : null}
+        onChange={(newPassword) => edit({ newPassword }, "new")}
+        refusal={refused === "new" ? why : null}
         inputRef={newRef}
         busy={busy}
       />
@@ -101,8 +100,10 @@ export function ChangePasswordForm({
         />
         <span>{t("endOthers")}</span>
       </label>
-      <p>{t.rich("apiKeys", { link: apiKeysLink })}</p>
-      {refusal && !isFieldRefused && <RefusalLine refusal={refusal} />}
+      <p>{t.rich("apiKeys", { link: isOnlyPage ? plainText : apiKeysLink })}</p>
+      {why && refused === null && (
+        <ErrorLine className="text-sm">{why}</ErrorLine>
+      )}
       <Button
         type="submit"
         size="md"
@@ -119,6 +120,10 @@ export function ChangePasswordForm({
   );
 }
 
+function plainText(chunks: ReactNode) {
+  return chunks;
+}
+
 function apiKeysLink(chunks: ReactNode) {
   return (
     <Link
@@ -130,42 +135,6 @@ function apiKeysLink(chunks: ReactNode) {
   );
 }
 
-/** A password field, and under it why the form refused what it holds. */
-function RefusableField({
-  refusal,
-  ...field
-}: Omit<PasswordFieldProps, "id" | "invalid" | "errorId"> & {
-  readonly refusal: Refusal | null;
-}) {
-  const id = useId();
-  const refusalId = `${id}-refusal`;
-  return (
-    <div className="space-y-1">
-      <PasswordField
-        {...field}
-        id={id}
-        invalid={refusal !== null}
-        errorId={refusal ? refusalId : undefined}
-      />
-      {refusal && <RefusalLine id={refusalId} refusal={refusal} />}
-    </div>
-  );
-}
-
-function RefusalLine({
-  id,
-  refusal,
-}: {
-  readonly id?: string;
-  readonly refusal: Refusal;
-}) {
-  return (
-    <ErrorLine id={id} className="text-sm">
-      <RefusalText refusal={refusal} />
-    </ErrorLine>
-  );
-}
-
 /** Why the password is still the old one, in words. */
 function RefusalText({ refusal }: { readonly refusal: Refusal }) {
   const t = useTranslations("settings.security.password.failure");
@@ -174,6 +143,8 @@ function RefusalText({ refusal }: { readonly refusal: Refusal }) {
   switch (refusal.kind) {
     case "length":
       return tAuth("passwordLength", PASSWORD_LENGTHS);
+    case "leakedPassword":
+      return tAuth("passwordLeaked");
     case "wrongPassword":
     case "signedOut":
       return tProof(refusal.kind);

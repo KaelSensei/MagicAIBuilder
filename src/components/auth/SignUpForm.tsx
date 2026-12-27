@@ -18,7 +18,7 @@ import { minutesFrom } from "@/components/settings/retry-after";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
-import { PasswordField } from "./PasswordField";
+import { RefusablePasswordField } from "./RefusablePasswordField";
 import { requestSignUp, type SignUpFailure } from "./sign-up-request";
 
 /** The numbers in the sentences about a new password. */
@@ -37,6 +37,8 @@ function failureMessage(
       return t("signUp.emailTaken");
     case "invalid-input":
       return t("signUp.invalidInput", PASSWORD_LENGTHS);
+    case "leaked-password":
+      return t("signUp.passwordLeaked");
     case "too-many-attempts":
       return failure.retryAfterSeconds === null
         ? t("signUp.tooManyAttemptsLater")
@@ -61,33 +63,40 @@ export function SignUpForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordRefused, setPasswordRefused] = useState(false);
+  /** Why the password was refused, shown under its field. */
+  const [passwordRefusal, setPasswordRefusal] = useState<string | null>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const changePassword = useCallback((typed: string) => {
     setPassword(typed);
-    setPasswordRefused(false);
+    setPasswordRefusal(null);
+  }, []);
+
+  const refusePassword = useCallback((why: string) => {
+    setPasswordRefusal(why);
+    passwordRef.current?.focus();
   }, []);
 
   const handleSubmit = useCallback(
     async (e: React.SyntheticEvent<HTMLFormElement>) => {
       e.preventDefault();
       setError("");
+      setPasswordRefusal(null);
       // Not `minLength`: it counts an emoji twice, and speaks the browser's
       // language instead of the page's.
       if (!hasNewPasswordLength(password)) {
-        setError(t("signUp.passwordLength", PASSWORD_LENGTHS));
-        setPasswordRefused(true);
-        passwordRef.current?.focus();
+        refusePassword(t("signUp.passwordLength", PASSWORD_LENGTHS));
         return;
       }
       setLoading(true);
 
       const answer = await requestSignUp({ name, email, password });
       if (answer.kind !== "created") {
-        setError(failureMessage(answer, t));
+        const message = failureMessage(answer, t);
+        if (answer.kind === "leaked-password") refusePassword(message);
+        else setError(message);
         setLoading(false);
         return;
       }
@@ -111,7 +120,7 @@ export function SignUpForm() {
 
       globalThis.location.href = callbackUrl;
     },
-    [name, email, password, callbackUrl, t]
+    [name, email, password, callbackUrl, refusePassword, t]
   );
 
   const handleGoogle = useCallback(() => {
@@ -172,14 +181,14 @@ export function SignUpForm() {
           />
         </div>
 
-        <PasswordField
+        <RefusablePasswordField
           id="password"
           label={t("signUp.authInputLabel")}
           autoComplete="new-password"
           hint={t("signUp.passwordHint", PASSWORD_LENGTHS)}
           value={password}
           onChange={changePassword}
-          invalid={passwordRefused}
+          refusal={passwordRefusal}
           inputRef={passwordRef}
           busy={loading}
         />

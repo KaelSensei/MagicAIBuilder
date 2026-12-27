@@ -142,6 +142,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 
 **Built with slice 6 (2026-12-27):** 5.6 with the current password, 1.8 for a change of password (the box is ticked at first), the event `password-changed` of 9.1, and 5.2 on this form. The current password is asked each time, a stricter rule than 2.1. API keys stay valid, since nothing here asks to end them, and the form says so. A new password equal to the current one is not refused: no requirement asks for it.
 
+**Built with slice 7 (2026-12-27):** 5.3 at sign-up and at a change, and 5.4. No column and no migration: the limit of 5.4 is a mark of the leaked hash in the session's cookie, and ends when the account has another hash. The list holds 40,990 passwords, since only 118 of the 10,000 most common have the 12 characters of 5.1: those of at least 12 characters among the million most common were added. A sign-in with Google and the sessions already open are not limited: 5.4 speaks of the session that a password opens. Where the change could not be stored, before the migration of slice 4, no session is limited, so nobody is locked out. **Still open:** the check at the reset (slice 12); 10.4, the privacy policy.
+
 ### 6. Email verification
 
 6.1 Uses I-38's sender (slice 13). Until it exists, nothing here sends mail.
@@ -239,7 +241,7 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 | 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log _(done 2026-12-27, #2410)_                                                                             | 2, 3            |
 | 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                                                    | —               |
 | 6   | Change password with the current one, and the offer to end other sessions _(built 2026-12-27)_                                                                                                 | 3, 5            |
-| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list                                                                                      | 5, 6            |
+| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list _(built 2026-12-27)_                                                                 | 5, 6            |
 | 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication                                                                              | 3, 4            |
 | 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                                                        | 3, 4            |
 | 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                                                     | 3               |

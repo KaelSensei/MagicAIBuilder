@@ -27,6 +27,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:production-schema": "tsx scripts/production-schema.ts",
     "printing:set-codes": "tsx scripts/printing-set-codes.ts",
+    "passwords:common": "tsx scripts/common-passwords.ts",
     "git:prune": "bash scripts/utils/git-prune.sh",
     "db:seed": "tsx prisma/seed.ts",
     "prepare": "husky",
