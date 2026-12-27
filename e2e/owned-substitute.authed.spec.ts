@@ -95,6 +95,9 @@ test("swaps a card for an owned one from its row, and puts the row back", async 
     "Does the same job: Removal and counterspells"
   );
   await expect(dialog).toContainText("Mana value 2, against 3 for Cancel");
+  // The row's hover preview does not cover the dialog it opened.
+  await dialog.getByRole("heading").first().hover();
+  await expect(page.getByRole("img", { name: "Cancel" })).toHaveCount(0);
   await page.screenshot({
     path: testInfo.outputPath("owned-substitute-1280.png"),
   });
