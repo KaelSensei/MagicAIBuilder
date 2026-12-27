@@ -15,6 +15,8 @@ export interface DeckRatingRow {
   readonly rating: number;
   readonly title: string | null;
   readonly body: string | null;
+  /** The written review's state: "hidden" by a moderator; its stars still count. */
+  readonly moderationState: string;
   readonly helpfulCount: number;
   readonly createdAt: Date;
 }

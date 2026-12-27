@@ -9,6 +9,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { isShownToOwnerAlone } from "@/lib/community/moderation/public-content";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import {
   fetchDeckForViewer,
@@ -37,13 +38,11 @@ export interface PublicDeckParams {
 }
 
 /**
- * The page's link to its oEmbed; nothing for a private deck, which `/oembed`
- * answers 404. Only the owner's view carries `isPublic`: anyone else is served
- * a public deck or none.
+ * The page's link to its oEmbed; nothing for a private or a hidden deck, which
+ * `/oembed` answers 404.
  */
 function oembedAlternate(deck: DeckForViewer, url: string) {
-  const isPrivate = "isPublic" in deck && !deck.isPublic;
-  return isPrivate ? {} : { types: oembedLink(url) };
+  return isShownToOwnerAlone(deck) ? {} : { types: oembedLink(url) };
 }
 
 /**

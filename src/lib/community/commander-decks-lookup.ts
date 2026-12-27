@@ -27,6 +27,7 @@ import {
   type CommanderDiscoveryPorts,
 } from "@/lib/community/commander-discovery-use-case";
 import type { CommanderDecksResponse } from "@/lib/community/discovery-types";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import { prismaCommanderDeckReader } from "@/lib/community/prisma-commander-deck-reader";
 import { prisma } from "@/lib/db/prisma";
 
@@ -49,7 +50,10 @@ function readAnonymousCommanderDecksCached(
   return unstable_cache(
     (commanderSlug: string) => readCommanderDecks(commanderSlug, null),
     ["commander-decks"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   )(slug);
 }
 

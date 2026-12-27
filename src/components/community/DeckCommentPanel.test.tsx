@@ -42,6 +42,7 @@ function thread(overrides: Partial<DeckCommentThread> = {}): DeckCommentThread {
     author: { name: "Ana", username: "ana", image: null },
     isDeckOwner: false,
     isAuthor: false,
+    isHidden: false,
     replies: [],
     ...overrides,
   };
@@ -108,6 +109,7 @@ function savedComment(
     author: VIEWER,
     isDeckOwner: false,
     isAuthor: true,
+    isHidden: false,
   };
 }
 

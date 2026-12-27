@@ -33,6 +33,8 @@ export interface DeckComment {
   readonly isDeckOwner: boolean;
   /** True when the viewer wrote this comment — gates edit/delete affordances */
   readonly isAuthor: boolean;
+  /** A moderator hid it; true for its author alone, who still reads it. */
+  readonly isHidden: boolean;
 }
 
 /** A comment with its replies resolved into a tree. */
@@ -74,7 +76,7 @@ interface MutableThread extends DeckComment {
  *
  * Top-level comments come newest first (the stream reads like a feed);
  * replies come oldest first (a conversation reads downward). A reply whose
- * parent is missing from the list — deleted between query and build — is
+ * parent is missing from the list — hidden, or deleted between query and build — is
  * promoted to top level rather than dropped: a comment someone wrote must
  * never silently vanish.
  *

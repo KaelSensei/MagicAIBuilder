@@ -57,7 +57,7 @@ describe("POST /api/community/card-packages/[packageId]/preview", () => {
       where: { id: "deck-1", userId: "user-1" },
     }));
     expect(mockPackageFindFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "package-1", OR: [{ isPublic: true }, { authorId: "user-1" }] },
+      where: { id: "package-1", OR: [{ isPublic: true, moderationState: "visible" }, { authorId: "user-1" }] },
     }));
   });
 

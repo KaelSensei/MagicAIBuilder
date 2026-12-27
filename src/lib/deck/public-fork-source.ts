@@ -13,11 +13,13 @@
  */
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db/prisma";
 import {
-  PUBLIC_DECK_AUTHOR_SELECT,
-  PUBLIC_DECK_SELECT,
-} from "@/lib/deck/public-deck-select";
+  PUBLIC_DECK,
+  PUBLIC_NAME_SELECT,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
+import { prisma } from "@/lib/db/prisma";
+import { PUBLIC_DECK_SELECT } from "@/lib/deck/public-deck-select";
 import { logger } from "@/lib/logger";
 import { displayNameOf } from "@/lib/social/display-name";
 
@@ -31,12 +33,7 @@ export interface PublicForkSource {
 /** The original's columns, each taken from the public deck allowlist. */
 const FORK_SOURCE_CREDIT_SELECT = {
   name: PUBLIC_DECK_SELECT.name,
-  user: {
-    select: {
-      name: PUBLIC_DECK_AUTHOR_SELECT.name,
-      username: PUBLIC_DECK_AUTHOR_SELECT.username,
-    },
-  },
+  user: { select: PUBLIC_NAME_SELECT },
 } as const satisfies Prisma.DeckSelect;
 
 /**
@@ -55,10 +52,15 @@ export async function findPublicForkSource(
   if (sourceDeckId === null) return null;
   try {
     const source = await prisma.deck.findFirst({
-      where: { id: sourceDeckId, isPublic: true },
+      where: { id: sourceDeckId, ...PUBLIC_DECK },
       select: FORK_SOURCE_CREDIT_SELECT,
     });
-    return source && { name: source.name, author: displayNameOf(source.user) };
+    return (
+      source && {
+        name: source.name,
+        author: displayNameOf(source.user && publicNameOf(source.user)),
+      }
+    );
   } catch (error) {
     logger.error(
       "Could not read the original of a forked deck",

@@ -38,6 +38,8 @@ export interface VisibleDeckReader {
 export interface CommentOwnership {
   readonly deckId: string;
   readonly authorId: string;
+  /** A moderator hid it from everyone but its author. */
+  readonly isHidden: boolean;
 }
 
 /** A comment to store; the body is already trimmed and within length. */
@@ -60,8 +62,8 @@ export interface AuthoredCommentRef {
  * The stored comments of the decks.
  *
  * An implementation guarantees:
- * - `listByDeck` answers every comment of the deck, oldest first, with its
- *   author joined;
+ * - `listByDeck` answers every comment of the deck, hidden ones included,
+ *   oldest first, with its author joined;
  * - `findOwnership` and `findById` answer null when no comment has that id;
  * - `create` stores the comment and answers the stored row, author joined;
  * - `updateBodyOfAuthored` writes only when the row still belongs to that

@@ -9,6 +9,7 @@ import {
   canDeleteComment,
   canEditComment,
   canPostOn,
+  canReadComment,
   isReplyToSameDeck,
 } from "./comment-policy";
 
@@ -56,11 +57,27 @@ describe("canPostOn: a signed-in viewer who may see the deck may post", () => {
 
 describe("isReplyToSameDeck: the parent must exist on the reply's deck", () => {
   it.each([
-    ["a parent on the same deck", { deckId: "deck-1" }, true],
-    ["a parent on another deck", { deckId: "deck-2" }, false],
+    ["a parent on the same deck", { deckId: "deck-1", isHidden: false }, true],
+    ["a parent on another deck", { deckId: "deck-2", isHidden: false }, false],
+    ["a hidden parent", { deckId: "deck-1", isHidden: true }, false],
     ["no parent with that id", null, false],
   ] as const)("%s: %s", (_case, parent, expected) => {
     expect(isReplyToSameDeck(parent, "deck-1")).toBe(expected);
+  });
+});
+
+describe("canReadComment: a hidden comment is its author's alone", () => {
+  it.each([
+    ["the author", AUTHOR, true],
+    ["the deck owner", OWNER, false],
+    ["a stranger", STRANGER, false],
+    ["an anonymous viewer", null, false],
+  ] as const)("%s reads a hidden one: %s", (_viewer, viewerId, expected) => {
+    const comment = { authorId: AUTHOR, isHidden: true };
+    expect(canReadComment(comment, viewerId)).toBe(expected);
+    expect(canReadComment({ ...comment, isHidden: false }, viewerId)).toBe(
+      true
+    );
   });
 });
 

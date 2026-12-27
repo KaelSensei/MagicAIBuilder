@@ -12,6 +12,10 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import {
+  PUBLIC_AUTHOR_SELECT,
+  publicAuthorOf,
+} from "@/lib/community/moderation/public-content";
 import type {
   RatingStore,
   StoredRating,
@@ -25,10 +29,18 @@ const RATING_SELECT = {
   rating: true,
   title: true,
   body: true,
+  moderationState: true,
   helpfulCount: true,
   createdAt: true,
-  user: { select: { name: true, username: true, image: true } },
+  user: { select: PUBLIC_AUTHOR_SELECT },
 } as const satisfies Prisma.DeckRatingSelect;
+
+/** The stored rating, its author named as the public reads them. */
+function toStoredRating(
+  row: Prisma.DeckRatingGetPayload<{ select: typeof RATING_SELECT }>
+): StoredRating {
+  return { ...row, user: publicAuthorOf(row.user) };
+}
 
 /**
  * The rating store over `client`.
@@ -38,22 +50,30 @@ const RATING_SELECT = {
  */
 export function prismaRatingStore(client: PrismaClient): RatingStore {
   return {
-    listRatings(deckId): Promise<readonly StoredRating[]> {
-      return client.deckRating.findMany({
+    async listRatings(deckId): Promise<readonly StoredRating[]> {
+      const rows = await client.deckRating.findMany({
         where: { deckId },
         orderBy: { createdAt: "desc" },
         select: RATING_SELECT,
       });
+      return rows.map(toStoredRating);
     },
 
-    saveRating({ userId, deckId, rating, title, body }): Promise<StoredRating> {
+    async saveRating({
+      userId,
+      deckId,
+      rating,
+      title,
+      body,
+    }): Promise<StoredRating> {
       const values = { rating, title, body };
-      return client.deckRating.upsert({
+      const row = await client.deckRating.upsert({
         where: { userId_deckId: { userId, deckId } },
         update: values,
         create: { ...values, userId, deckId },
         select: RATING_SELECT,
       });
+      return toStoredRating(row);
     },
 
     async removeRating({ userId, deckId }) {
