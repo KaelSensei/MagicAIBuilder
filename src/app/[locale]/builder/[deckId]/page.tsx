@@ -119,7 +119,6 @@ import { SavingPauseSlot } from "@/components/builder/SavingPauseSlot";
 import { BuildScreenSlot } from "@/components/builder/builds/BuildScreenSlot";
 import { BuildSwitcher } from "@/components/builder/builds/BuildSwitcher";
 import { useShownBuild } from "@/components/builder/builds/use-shown-build";
-import { useIsSignedIn } from "@/hooks/useIsSignedIn";
 import { DeckDepartureGate } from "@/components/builder/DeckDepartureGate";
 import { useBuilderPanels } from "@/components/builder/useBuilderPanels";
 import { useDeckDeparture } from "@/components/builder/useDeckDeparture";
@@ -350,8 +349,9 @@ function UnavailableBuilderPage({
 export default function BuilderPage() {
   const { deckId } = useParams<{ deckId: string }>();
   const slug = useShownBuild();
-  // A guest deck has one list: builds need an account.
-  const canHaveBuilds = useIsSignedIn() && deckId !== GUEST_DECK_ID;
+  // A guest deck has one list: builds need an account, as every other deck of this page does. The
+  // address says so from the first paint; the session, known later, would move the page.
+  const canHaveBuilds = deckId !== GUEST_DECK_ID;
   return slug !== null && canHaveBuilds ? (
     <BuildScreenSlot deckId={deckId} slug={slug} />
   ) : (
@@ -1013,7 +1013,7 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
       <BuilderFrame deckId={deckId} showInDeck={showInDeck}>
         <SavingPauseSlot />
         {/* Deck title bar */}
-        <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 max-xl:flex-wrap sm:py-2 md:gap-3 md:px-6">
+        <div className="flex items-center gap-2 border-b border-[var(--line)] px-3 py-1 sm:py-2 md:gap-3 md:px-6">
           {/* Icon-only, so it needs its own accessible name: a screen reader
               announced this as "link" with no name at all. It also left the
               e2e suite unable to target it — `a[href$="/decks"]` matches the
@@ -1083,9 +1083,7 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
           ) : (
             // The page's title holds the button, not the other way round: a
             // button's content is one label, with no heading in it to jump to.
-            // Below `xl` it takes the room left on its line, or a long name would push the
-            // buttons to the next one.
-            <h1 className="flex min-w-0 max-xl:flex-1 max-xl:basis-0">
+            <h1 className="flex min-w-0">
               <button
                 ref={nameButtonRef}
                 type="button"
@@ -1171,11 +1169,6 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
               {secondaryToolbarActions(quickAddButton)}
             </BuilderToolbarOverflow>
           </div>
-          {canHaveBuilds && (
-            <div className="flex max-xl:basis-full">
-              <BuildSwitcher deckId={deckId} />
-            </div>
-          )}
         </div>
 
         {/* 3-panel layout — desktop: side by side; tablet: two of them; phone: one, over its toolbar */}
@@ -1345,6 +1338,14 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
+            {/* Over the cards it is about, not in the title bar, which has no room left in French.
+                First, so that nothing that loads later moves it. */}
+            {canHaveBuilds && (
+              <div className="flex shrink-0 border-b border-[var(--line)] px-1 md:px-2">
+                <BuildSwitcher deckId={deckId} />
+              </div>
+            )}
+
             {stats && (
               <DeckProblemsSlot
                 key={deckId}

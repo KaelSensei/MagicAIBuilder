@@ -9,8 +9,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { Session } from "next-auth";
+import { SessionContext } from "next-auth/react";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import type { ReactElement } from "react";
 import {
   beforeAll,
   beforeEach,
@@ -187,7 +189,10 @@ beforeEach(() => {
   });
 });
 
-function openPage(session: Session | null = PLAYER) {
+const openPage = (session: Session | null = PLAYER) =>
+  renderPage(<BuilderPage />, session);
+
+function renderPage(page: ReactElement, session: Session | null = PLAYER) {
   const router = {
     back: vi.fn(),
     forward: vi.fn(),
@@ -200,7 +205,7 @@ function openPage(session: Session | null = PLAYER) {
   return renderWithProviders(
     <AppRouterContext.Provider value={router}>
       <PathParamsContext.Provider value={{ locale: "en", deckId }}>
-        <BuilderPage />
+        {page}
       </PathParamsContext.Provider>
     </AppRouterContext.Provider>,
     { session }
@@ -547,6 +552,45 @@ describe("the list of builds", () => {
     expect(
       screen.queryByRole("button", { name: "Create the build" })
     ).toBeNull();
+  });
+});
+
+describe("where the button is", () => {
+  it("leaves the title bar to the deck's name and its actions", async () => {
+    openPage();
+    const title = await screen.findByRole("heading", {
+      level: 1,
+      name: "Atraxa counters",
+    });
+
+    expect(title.parentElement).not.toContainElement(await switcher());
+  });
+
+  it("is there before the session is known, so that nothing moves once it is", async () => {
+    renderPage(
+      <SessionContext.Provider
+        value={{ data: null, status: "loading", update: async () => null }}
+      >
+        <BuilderPage />
+      </SessionContext.Provider>
+    );
+
+    expect(await switcher()).toBeInTheDocument();
+  });
+});
+
+describe("a session that ended", () => {
+  it("is named in the list of builds", async () => {
+    server.use(
+      http.get("/api/decks/:id/builds", () =>
+        HttpResponse.json({ error: "Unauthorized" }, { status: 401 })
+      )
+    );
+    const user = userEvent.setup();
+    openPage();
+    await user.click(await switcher());
+
+    expect(await screen.findByText(/^You are signed out/)).toBeInTheDocument();
   });
 });
 

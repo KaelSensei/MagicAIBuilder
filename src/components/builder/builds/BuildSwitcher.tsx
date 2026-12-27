@@ -2,7 +2,7 @@
 /**
  * The button that names the build on screen and opens the deck's builds (I-55 3.1).
  *
- * Deck building (ui). In the builder's title bar, so in its first load: the dialog arrives in a
+ * Deck building (ui). Over the main build's cards, so in the builder's first load: the dialog arrives in a
  * chunk of its own.
  *
  * @module builder/builds/BuildSwitcher
@@ -51,7 +51,7 @@ export function BuildSwitcher({ deckId, shown }: BuildSwitcherProps) {
         aria-label={isMain ? t("openList", { name: label }) : undefined}
         className={cn(
           TITLE_ACTION_CLASS,
-          "shrink-0 border border-[var(--line)]"
+          !isMain && "border border-[var(--line)]"
         )}
       >
         {label}

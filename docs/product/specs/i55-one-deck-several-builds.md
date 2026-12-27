@@ -186,6 +186,7 @@ DeckSnapshot     + buildId?   -- null: the main build
 
 - `PATCH /api/decks/[id]/builds/[buildId]/cards` takes 1 to 50 edits and the main fingerprint, and answers every change of the build. An edit names the state a line should have (`setLine`), or lets a line or a slot follow the main build again (`followMainLine`, `followMainSlot`), so sending it twice changes nothing more. All the edits are stored, or none.
 - 4.4 refuses every edit while the build has a held change. Here an edit touches its own line only and never drops a held change, so only the held line itself refuses edits. The player reads what each side holds and may keep the main build's; keeping their own is the review of slice 6.
+- The switcher stands over the main build's cards, in a row every deck but the guest's has from its first paint. The title bar has no room for it in French.
 - The switcher shows each build's name and number of differences. The bracket and the legality mark wait for slice 5. Main's statistics, legality, bracket, price, export, sharing and playtest are not on the build's screen, which says so.
 - Editing covers the cards outside the command zone: copies, cards added, cards left out. A pasted list sets another commander.
 - A card new to the deck takes the printing the player's saved rule gives; without a rule, one they own, else the one found (I-57, D-46); a pasted list follows the rule too.

@@ -79,6 +79,7 @@ test("a build is edited beside the main build, which stays as it was", async ({
     for (const [width, height] of [
       [1280, 900],
       [390, 844],
+      [360, 740],
     ] as const) {
       await page.setViewportSize({ width, height });
       await expectNoHorizontalScroll(page);
