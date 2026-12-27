@@ -13,6 +13,7 @@
 import { forEachSequential } from "@/lib/async/sequential";
 import { getCardByNameFuzzy, getCardCollection } from "@/lib/scryfall/client";
 import { logger } from "@/lib/logger";
+import type { PrintingsByRule } from "@/components/deck/deck-import";
 import type { BuildCard } from "@/hooks/useAIDeckBuild";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { DeckCardAddOptions, DeckCardAddOutcome } from "@/lib/deck/store";
@@ -131,6 +132,8 @@ export interface ImportTarget {
     card: DeckCard,
     options: DeckCardAddOptions
   ) => Promise<DeckCardAddOutcome>;
+  /** The printings the player's saved rule gives, asked for each batch at once (I-57 slice 5). */
+  readonly printingsByRule: PrintingsByRule;
   /** Told the copies written so far, after each card. */
   readonly onProgress: (imported: number) => void;
   /**
@@ -150,7 +153,7 @@ export interface ImportTarget {
  */
 export async function importCardsInBatches(
   entries: readonly ImportEntry[],
-  { addDeckCard, onProgress, mayWrite }: ImportTarget
+  { addDeckCard, printingsByRule, onProgress, mayWrite }: ImportTarget
 ): Promise<CardImportReport> {
   const byName = new Map(entries.map((e) => [e.name, e]));
   // A card Scryfall renamed (a double-faced card's full name) is not in `byName`: one copy.
@@ -177,6 +180,7 @@ export async function importCardsInBatches(
         batch.map((entry) => ({ name: entry.name }))
       );
       copiesLeft = result.data.reduce((sum, sc) => sum + copiesAskedFor(sc), 0);
+      const ruled = await printingsByRule(result.data.map(({ name }) => name));
       await forEachSequential(result.data, async (sc) => {
         if (!mayWrite()) return;
         const entry = byName.get(sc.name);
@@ -188,7 +192,10 @@ export async function importCardsInBatches(
             : row.category,
           quantity: copiesAskedFor(sc),
         };
-        const outcome = await addDeckCard(deckCard, QUIET_ADD);
+        const outcome = await addDeckCard(deckCard, {
+          ...QUIET_ADD,
+          printing: ruled.get(sc.name),
+        });
         // The server refused it, so its copies stay among those left to add.
         if (outcome === "refused") return;
         copiesLeft -= deckCard.quantity;

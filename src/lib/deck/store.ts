@@ -349,6 +349,22 @@ async function rowToAdd(
   return { ...withListedStatus(makeDeckCard(other ?? card), lists), printingSource };
 }
 
+/** The row `addDeckCard` adds: in the printing the player's rule gives, else in an owned one first. */
+async function builtRow(
+  lists: OpenDeckLists,
+  card: DeckCard,
+  ruled: PrintingColumns | undefined
+): Promise<DeckCard> {
+  if (ruled) return inPrinting(withListedStatus(card, lists), ruled);
+  const { other, printingSource } = card.scryfallId
+    ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
+    : NOT_OWNED;
+  return {
+    ...withListedStatus(other ? makeDeckCard(other) : card, lists),
+    printingSource,
+  };
+}
+
 /**
  * The row of `deck` that takes one more copy when `card` is added to `zone`, if there is one. A
  * printing the player or their decklist names raises only its own row, so the deck keeps both
@@ -917,6 +933,11 @@ export interface DeckCardAddOptions {
    * card. A write refused as stale still reloads the deck and says so.
    */
   readonly quiet?: boolean;
+  /**
+   * The printing the player's rule gives the card, when the caller asked for its whole list. An
+   * owned printing first when omitted, as before the rule.
+   */
+  readonly printing?: PrintingColumns;
 }
 
 /** How {@link DeckStore.moveCardToZone} moves a card when it is part of a larger change. */
@@ -2601,6 +2622,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     try {
       const { bulkEditRequest } = await import("./bulk-edit-request");
       const request = await bulkEditRequest(edit, {
+        deckId: activeDeckId,
         rowToAdd: (card, choice) => rowToAdd(lists, card, choice),
         toRow: flagged,
       });
@@ -3174,12 +3196,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     // wizard starts its next card as the last one settles.
     const settleWrite = beginWrite(set);
     try {
-      const { other, printingSource } = card.scryfallId
-        ? await getOwnedPrinting({ id: card.scryfallId, name: card.name })
-        : NOT_OWNED;
       const enriched = {
-        ...withListedStatus(other ? makeDeckCard(other) : card, lists),
-        printingSource,
+        ...(await builtRow(lists, card, options?.printing)),
         category: card.category,
         quantity: copiesWithinLimit(card.quantity, room),
         zone: card.zone,
