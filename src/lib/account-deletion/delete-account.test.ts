@@ -5,10 +5,8 @@
  */
 import { hash } from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  admitPasswordAttempt,
-  passwordMatches,
-} from "@/lib/auth/password-attempt";
+import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
+import { passwordHasher } from "@/lib/auth/password-hash";
 import { RECENT_SIGN_IN_MS } from "@/lib/auth/recent-sign-in";
 import type { AccountStoreHarness } from "./testing/account-store-contract";
 import { inMemoryAccountStore } from "./testing/in-memory-account-store";
@@ -50,7 +48,7 @@ function attempt(
     {
       store: accounts.store,
       admitAttempt: (email) => admitPasswordAttempt(email, request),
-      passwordMatches,
+      passwordMatches: passwordHasher.matches,
       now: () => NOW,
     },
     { userId, ...claim }

@@ -132,6 +132,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 5.6 Changing the password needs the current one (ASVS 6.2.3), or re-authentication by passkey, and offers to end other sessions (1.8).
 5.7 No password hints or security questions (ASVS 6.4.2).
 
+**Built with slice 5 (2026-12-27):** 5.1 and 5.5, and 5.2 on the sign-in and sign-up forms. A bcrypt hash is not replaced when the password typed has 72 bytes or more: bcrypt never checked what comes after them, and no reset exists to repair a slip ([ADR 0014](../../adr/0014-argon2id-password-hashes.md)). **Still open:** the suggestion of a longer password in Settings (5.1), which needs the change of password of slice 6; D-09, 12 or 15 characters.
+
 ### 6. Email verification
 
 6.1 Uses I-38's sender (slice 13). Until it exists, nothing here sends mail.

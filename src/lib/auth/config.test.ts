@@ -2,15 +2,19 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ─── Hoist mocks ─────────────────────────────────────────────────────────────
 
-const { mockFindUnique, mockCompare } = vi.hoisted(() => ({
+const { mockFindUnique, mockExecuteRaw, mockCompare, mockVerify, mockHash } = vi.hoisted(() => ({
   mockFindUnique: vi.fn(),
+  mockExecuteRaw: vi.fn(),
   mockCompare: vi.fn(),
+  mockVerify: vi.fn(),
+  mockHash: vi.fn(),
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
     user: { findUnique: mockFindUnique },
+    $executeRaw: mockExecuteRaw,
   });
 });
 
@@ -19,6 +23,11 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 vi.mock(import("bcryptjs"), async (importOriginal) => ({
   ...(await importOriginal()),
   compare: mockCompare,
+}));
+vi.mock(import("@node-rs/argon2"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  verify: mockVerify,
+  hash: mockHash,
 }));
 
 vi.mock("@/lib/auth/edge-config", () => ({
@@ -77,7 +86,11 @@ vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-secret");
 import "./config";
 import { getRounds } from "bcryptjs";
 import Google from "next-auth/providers/google";
-import { PASSWORD_HASH_COST } from "./password-hash";
+import { DUMMY_ARGON2_HASH, DUMMY_BCRYPT_HASH, LEGACY_BCRYPT_COST } from "./password-hash";
+
+/** What an account from before Argon2id holds. The comparison is a mock, so it fits any password. */
+const BCRYPT_HASH = `$2b$12$${"x".repeat(53)}`;
+const ARGON2_HASH = DUMMY_ARGON2_HASH.replace(/[^$]+$/, "a".repeat(43));
 
 /** The options `config.ts` handed to the Google provider when it loaded. */
 const googleOptions = vi.mocked(Google).mock.calls[0]?.[0];
@@ -161,14 +174,14 @@ describe("Credentials authorize", () => {
   });
 
   it("returns null when password does not match", async () => {
-    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "test@test.com", password: "hashed", name: "Test", image: null });
+    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "test@test.com", password: BCRYPT_HASH, name: "Test", image: null });
     mockCompare.mockResolvedValueOnce(false);
     const result = await authorize({ email: "test@test.com", password: "wrong" });
     expect(result).toBeNull();
   });
 
   it("returns user object when credentials are valid", async () => {
-    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "test@test.com", password: "hashed", name: "Test User", image: "https://example.com/photo.jpg" });
+    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "test@test.com", password: BCRYPT_HASH, name: "Test User", image: "https://example.com/photo.jpg" });
     mockCompare.mockResolvedValueOnce(true);
     const result = await authorize({ email: "test@test.com", password: "correct" });
     expect(result).toEqual({
@@ -179,11 +192,43 @@ describe("Credentials authorize", () => {
     });
   });
 
-  it("checks a known address once, against its own stored password", async () => {
-    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "known@test.com", password: "hashed", name: null, image: null });
-    mockCompare.mockResolvedValueOnce(true);
-    await authorize({ email: "known@test.com", password: "correct" });
-    expect(mockCompare.mock.calls).toEqual([["correct", "hashed"]]);
+  // Both algorithms run each time, so an account that still has a bcrypt hash
+  // takes as long as one that has moved, and as an unknown address.
+  it.each([
+    { stored: "a bcrypt hash", hash: BCRYPT_HASH, bcryptAgainst: BCRYPT_HASH, argon2Against: DUMMY_ARGON2_HASH },
+    { stored: "an Argon2id hash", hash: ARGON2_HASH, bcryptAgainst: DUMMY_BCRYPT_HASH, argon2Against: ARGON2_HASH },
+  ])("checks an account with $stored once per algorithm", async ({ hash, bcryptAgainst, argon2Against }) => {
+    mockFindUnique.mockResolvedValueOnce({ id: "u1", email: "known@test.com", password: hash, name: null, image: null });
+    await authorize({ email: "known@test.com", password: "typed" });
+    expect(mockCompare.mock.calls).toEqual([["typed", bcryptAgainst]]);
+    expect(mockVerify.mock.calls).toEqual([[argon2Against, "typed"]]);
+  });
+
+  // I-61 requirement 5.5.
+  describe("an account that still has a bcrypt hash", () => {
+    const account = { id: "u5", email: "old@test.com", name: "Old", image: null };
+
+    beforeEach(() => {
+      mockFindUnique.mockResolvedValueOnce({ ...account, password: BCRYPT_HASH });
+      mockCompare.mockResolvedValueOnce(true);
+      mockHash.mockResolvedValueOnce(ARGON2_HASH);
+    });
+
+    it("gets an Argon2id hash of the password it signed in with", async () => {
+      mockExecuteRaw.mockResolvedValueOnce(1);
+
+      expect(await authorize({ email: account.email, password: "old pass" })).toEqual(account);
+
+      expect(mockHash).toHaveBeenCalledWith("old pass", expect.anything());
+      expect(mockExecuteRaw).toHaveBeenCalledTimes(1);
+      expect(mockExecuteRaw.mock.calls[0]?.slice(1)).toEqual([ARGON2_HASH, account.id, BCRYPT_HASH]);
+    });
+
+    it("still signs in when the new hash cannot be stored", async () => {
+      mockExecuteRaw.mockRejectedValueOnce(new Error("no database"));
+
+      expect(await authorize({ email: account.email, password: "old pass" })).toEqual(account);
+    });
   });
 
   // I-61 requirement 8.6: the response time must not tell which addresses have
@@ -196,7 +241,7 @@ describe("Credentials authorize", () => {
       account: { id: "u2", email: "google-only@test.com", password: null, name: "G", image: null },
     },
   ])("for $who", ({ email, account }) => {
-    it("refuses after one password check at the cost sign-up uses", async () => {
+    it("refuses after the same hash work as for an account with a password", async () => {
       mockFindUnique.mockResolvedValueOnce(account);
       mockCompare.mockResolvedValueOnce(false);
 
@@ -205,12 +250,14 @@ describe("Credentials authorize", () => {
       const typedPasswords = mockCompare.mock.calls.map(([typed]) => typed);
       const costs = mockCompare.mock.calls.map(([, storedHash]) => getRounds(storedHash));
       expect(typedPasswords).toEqual(["secret"]);
-      expect(costs).toEqual([PASSWORD_HASH_COST]);
+      expect(costs).toEqual([LEGACY_BCRYPT_COST]);
+      expect(mockVerify.mock.calls).toEqual([[DUMMY_ARGON2_HASH, "secret"]]);
     });
 
     it("refuses even when the password happens to match the dummy hash", async () => {
       mockFindUnique.mockResolvedValueOnce(account);
       mockCompare.mockResolvedValueOnce(true);
+      mockVerify.mockResolvedValueOnce(true);
 
       expect(await authorize({ email, password: "the dummy's own password" })).toBeNull();
     });
@@ -236,7 +283,7 @@ describe("Credentials authorize", () => {
 
     /** One attempt with the account's own password. */
     async function signInAs(email: string, request?: Request): Promise<boolean> {
-      mockFindUnique.mockResolvedValueOnce({ id: "u4", email, password: "hashed", name: null, image: null });
+      mockFindUnique.mockResolvedValueOnce({ id: "u4", email, password: BCRYPT_HASH, name: null, image: null });
       mockCompare.mockResolvedValueOnce(true);
       const user = await authorize({ email, password: "correct" }, request);
       mockFindUnique.mockReset();
@@ -325,7 +372,7 @@ describe("Credentials authorize", () => {
       const shop = requestFrom("203.0.113.5");
       for (let player = 0; player < 60; player += 1) {
         const email = `shop-${player}@test.com`;
-        mockFindUnique.mockResolvedValueOnce({ id: email, email, password: "hashed", name: null, image: null });
+        mockFindUnique.mockResolvedValueOnce({ id: email, email, password: BCRYPT_HASH, name: null, image: null });
         mockCompare.mockResolvedValueOnce(true);
         expect(await authorize({ email, password: "correct" }, shop)).not.toBeNull();
       }
@@ -334,7 +381,7 @@ describe("Credentials authorize", () => {
     it("still signs a player in from another IP while one IP is refused", async () => {
       await spray(51, requestFrom("203.0.113.2"), "other-ip");
       const account = { id: "u3", email: "player@test.com", name: "Player", image: null };
-      mockFindUnique.mockResolvedValueOnce({ ...account, password: "hashed" });
+      mockFindUnique.mockResolvedValueOnce({ ...account, password: BCRYPT_HASH });
       mockCompare.mockResolvedValueOnce(true);
 
       const signedIn = await authorize(
