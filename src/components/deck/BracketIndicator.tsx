@@ -21,6 +21,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence } from "framer-motion";
+import { StatTip } from "@/components/help/StatTip";
 import { motion } from "@/components/ui/motion";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
@@ -243,6 +244,10 @@ export function BracketIndicator({
               bracket: comboFloor,
             })}
           </span>
+          <StatTip
+            stat="two-card-combos"
+            term={t("ruleWhy.about.twoCardCombos")}
+          />
         </div>
       )}
 
@@ -254,6 +259,10 @@ export function BracketIndicator({
             {t("bracket.gameChangers", { count: score.gameChangers })}
             {t("bracket.gcForces", { bracket: gameChangerFloor })}
           </span>
+          <StatTip
+            stat="game-changers"
+            term={t("ruleWhy.about.gameChangers")}
+          />
         </div>
       )}
 

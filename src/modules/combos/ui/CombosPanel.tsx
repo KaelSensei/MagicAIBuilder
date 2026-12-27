@@ -13,6 +13,7 @@
  */
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { FigureTitle } from "@/components/help/FigureTitle";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { cn } from "@/components/ui/utils";
 import type { Combo, ComboPrerequisites } from "@/modules/combos/domain/combo";
@@ -184,9 +185,7 @@ export function CombosPanel({
       )}
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-xs text-[var(--text-secondary)]">
-          {t("combos.title")}
-        </h2>
+        <FigureTitle as="h2" stat="combos" title={t("combos.title")} />
         {isLoading && (
           <Loader2 className="w-3.5 h-3.5 text-[var(--text-secondary)] animate-spin" />
         )}

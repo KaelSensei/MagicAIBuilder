@@ -14,6 +14,7 @@
 import { useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
+import { StatTip } from "@/components/help/StatTip";
 import { cn } from "@/components/ui/utils";
 import { CURVE_COLOURS, type CurveColour } from "@/lib/deck/curve-breakdown";
 import { ChartOrTable } from "./ChartOrTable";
@@ -79,12 +80,18 @@ export function ColorDistribution({
         className
       )}
     >
-      <Title
-        id={titleId}
-        className="mb-3 text-xs font-medium text-[var(--text-primary)]"
-      >
-        {t("stats.colorDistribution")}
-      </Title>
+      <div className="mb-3 flex items-center gap-0.5">
+        <Title
+          id={titleId}
+          className="text-xs font-medium text-[var(--text-primary)]"
+        >
+          {t("stats.colorDistribution")}
+        </Title>
+        <StatTip
+          stat="color-distribution"
+          term={t("stats.colorDistribution")}
+        />
+      </div>
 
       <ChartOrTable
         titleId={titleId}
