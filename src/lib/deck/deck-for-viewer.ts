@@ -19,6 +19,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { logger } from "@/lib/logger";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import {
   HIDDEN,
@@ -94,17 +95,32 @@ type StoredAuthor = Prisma.UserGetPayload<{
  * Whether the copied name of a fork's original must go: the original, or its
  * author's profile, is hidden. A copy keeps the names as they were when it was
  * made, so it would go on printing what a moderator hid.
+ *
+ * Never rejects: the credit is one line of the page, so a failed read is logged
+ * and leaves the copied name, as `forkCreditOf` does for an unreadable original.
  */
 async function isForkSourceHidden(sourceId: string | null): Promise<boolean> {
   if (sourceId === null) return false;
-  const hidden = await prisma.deck.findFirst({
-    where: {
-      id: sourceId,
-      OR: [{ moderationState: HIDDEN }, { user: { moderationState: HIDDEN } }],
-    },
-    select: { id: true },
-  });
-  return hidden !== null;
+  try {
+    const hidden = await prisma.deck.findFirst({
+      where: {
+        id: sourceId,
+        OR: [
+          { moderationState: HIDDEN },
+          { user: { moderationState: HIDDEN } },
+        ],
+      },
+      select: { id: true },
+    });
+    return hidden !== null;
+  } catch (error) {
+    logger.error(
+      "Could not read whether the original of a forked deck is hidden",
+      "isForkSourceHidden",
+      error
+    );
+    return false;
+  }
 }
 
 /** The public deck a reader receives, or null when it is no longer one. */
