@@ -424,7 +424,7 @@ describe("creating a build from a swap list", () => {
     await created({
       source: pasted("MOVE 1 Rhystic Study > Sideboard\nIN 1 Mystic Remora"),
     });
-    expect(ruleAskedFor).toEqual([REMORA.name]);
+    expect(ruleAskedFor).toEqual({ deckId: DECK_ID, names: [REMORA.name] });
   });
 
   it.each([
