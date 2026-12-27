@@ -396,6 +396,10 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "components/deck/DeckCompletionBasicsButton.tsx":
     "follows it: DeckCompletionChoices.test.tsx",
   "lib/deck/add-to-other-deck-write.ts": "follows it: above",
+  "lib/deck/builds/add-to-build.ts":
+    "a card new to the deck follows it: add-to-build.test.ts",
+  "lib/deck/builds/wanted-list.ts":
+    "a card new to the deck follows it: wanted-list.test.ts",
   "lib/deck/bulk-edit-request.ts": "follows it: above",
   "lib/deck/completion-change-set.ts":
     "basic lands follow it, owned cards keep their printing: completion-change-set.test.ts",
@@ -412,8 +416,6 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
     "the forked deck's, or the rule's when the player asks: copied-printings.test.ts",
   "lib/deck/guest-claim.ts": "the guest's own deck",
   "lib/deck/prisma-snapshot-store.ts": "a saved version of the deck",
-  "lib/deck/builds/wanted-list.ts":
-    "the main build's printing; a card new to the deck comes as found, until slice 3 of I-55 opens it to players",
   "lib/precon/open-working-copy.ts": "the precon",
   // Carry rows another module of this list made.
   "app/api/decks/[id]/cards/route.ts": "carries rows",
