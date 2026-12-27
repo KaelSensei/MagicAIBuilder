@@ -37,6 +37,8 @@ Three findings:
 
 Verified on `dev` on 2026-11-09 (commit `61792c1`).
 
+> **Updated 2026-12-26** for slice 8: the first four points below are history. `Report` holds the reports of decks, comments, reviews, profiles, card packages and share links, sent through `POST /api/reports` with an explanation and a good-faith statement; `/moderation/reports` lists them by item. `DeckReport` keeps its rows, copied to `Report`, until a later release drops it. A deck's primer is reported with the deck, and a card's note is never public. Left of slice 8: the signed-out notice form (2.2).
+
 - **Reports, deck only.** `DeckReport` in `prisma/schema.prisma` holds one report per user per deck with a reason from `spam`, `harassment`, `illegal_content` or `other`, and no free text. `POST /api/community/decks/[id]/reports` requires a session, returns 404 for non-public decks and 403 for one's own deck, and upserts, so a repeat report resets the status to `pending`. The UI is `src/components/community/DeckReportButton.tsx`.
 - **A queue with no action.** `GET /api/moderation/deck-reports` returns the 50 oldest pending reports to users with `User.isModerator`, checked by `src/lib/auth/require-moderator.ts`. `PATCH /api/moderation/deck-reports/[reportId]` accepts only `reviewed` or `dismissed`; it neither hides the deck nor tells the owner or the reporter anything. The page is `src/app/[locale]/moderation/reports/page.tsx`. `isModerator` can only be set in the database.
 - **The audit trail is not durable.** `DeckReport` cascades when the reporter's account or the deck is deleted, so deleting either erases the report and its decision.

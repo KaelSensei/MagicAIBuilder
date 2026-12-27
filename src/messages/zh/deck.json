@@ -48,39 +48,77 @@
   },
   "moderation": {
     "eyebrow": "Community safety",
-    "title": "Deck report queue",
+    "title": "Report queue",
     "description": "Review reports from oldest to newest. Decisions are private and retained in the moderation audit trail.",
     "loading": "Loading reports…",
     "forbidden": "Moderation access is required to view this queue.",
     "failed": "The report queue could not be updated.",
     "retry": "Retry",
     "emptyTitle": "Queue cleared",
-    "emptyDescription": "There are no pending deck reports.",
-    "context": "Deck by {owner}, reported by {reporter}",
+    "emptyDescription": "There are no pending reports.",
     "unknown": "unknown user",
     "dismiss": "Dismiss",
     "review": "Mark reviewed",
-    "reasons": {
-      "spam": "Spam",
-      "harassment": "Harassment",
-      "illegal_content": "Illegal content",
-      "other": "Other"
-    }
+    "kinds": {
+      "deck": "Deck",
+      "comment": "Comment",
+      "review": "Review",
+      "profile": "Player",
+      "package": "Card package",
+      "shareLink": "Share link"
+    },
+    "deleted": "This content was deleted.",
+    "notPublic": "No longer public",
+    "noPage": "No page shows this package: look for it under Card packages, in the builder’s Stats.",
+    "author": "By {author}",
+    "reportCount": "{count, plural, one {1 report} other {{count} reports}}",
+    "moreReports": "{count, plural, one {1 more report is} other {{count} more reports are}} not listed here. Close these to see the rest.",
+    "reportedBy": "{reference}, from {reporter}",
+    "noExplanation": "No explanation was given."
   },
   "report": {
-    "action": "Report deck",
-    "title": "Report this deck",
-    "close": "Close report dialog",
+    "action": {
+      "deck": "Report deck",
+      "comment": "Report comment",
+      "review": "Report review",
+      "profile": "Report player",
+      "package": "Report package",
+      "shareLink": "Report deck"
+    },
+    "title": {
+      "deck": "Report this deck",
+      "comment": "Report this comment",
+      "review": "Report this review",
+      "profile": "Report this player",
+      "package": "Report this card package",
+      "shareLink": "Report this deck"
+    },
+    "accountRequired": "You need an account to send a report. You will come back to this page afterwards.",
+    "intro": "Your report goes to the moderators. The author does not see who sent it.",
     "reason": "Reason",
+    "chooseReason": "Choose a reason",
+    "categories": {
+      "illegal": "Against the law",
+      "rules": "Against the site’s rules"
+    },
     "reasons": {
       "spam": "Spam",
       "harassment": "Harassment",
       "illegal_content": "Illegal content",
       "other": "Other"
     },
+    "explanation": "What is wrong?",
+    "explanationHint": "Say what you saw and where. If it is against the law, name the law if you know it.",
+    "explanationMissing": "Write what is wrong before you send the report.",
+    "goodFaith": "I believe in good faith that what I say here is accurate and complete.",
     "submit": "Submit report",
     "submitting": "Submitting…",
     "submitted": "Report submitted",
+    "reference": "Your reference: {reference}",
+    "alreadyClosed": "A moderator has already closed your earlier report about this. This one was not added.",
+    "close": "Close",
+    "missing": "This is no longer public, or it was deleted. The report was not sent.",
+    "own": "You cannot report what you wrote yourself.",
     "failed": "Could not submit the report. Please try again."
   },
   "home": {

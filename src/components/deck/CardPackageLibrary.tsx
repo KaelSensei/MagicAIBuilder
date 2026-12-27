@@ -17,6 +17,7 @@ import {
 } from "@/lib/community/card-package-answers";
 import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
+import { ReportButton } from "@/components/community/ReportButton";
 import { CardPackagePreviewRow } from "./CardPackagePreviewRow";
 
 interface PackageSummary {
@@ -157,6 +158,8 @@ export function CardPackageLibrary({ deckId, refreshKey, scope, onApplied }: Car
               {status === "previewing" ? t("previewing") : t("preview")}
             </button>
           </div>
+          {/* The library lists other players' packages; "mine" lists the player's own. */}
+          {scope === "library" && <ReportButton target={{ type: "package", id: cardPackage.id }} className="mt-1" />}
           {activeId === cardPackage.id && preview.length > 0 && (
             <div className="mt-2 space-y-1 border-t border-[var(--line)] pt-2">
               {preview.map((card) => (

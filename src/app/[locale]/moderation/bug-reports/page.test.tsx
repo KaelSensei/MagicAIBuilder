@@ -143,6 +143,14 @@ describe("/moderation/bug-reports", () => {
     ).toHaveAttribute("href", "/moderation/bug-reports");
   });
 
+  it("leads to the queue of reported content, of every kind", async () => {
+    await open();
+
+    expect(
+      screen.getByRole("link", { name: "Content reports" })
+    ).toHaveAttribute("href", "/moderation/reports");
+  });
+
   it("says there is none", async () => {
     await open();
 

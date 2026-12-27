@@ -27,7 +27,6 @@ import {
   rateDeck,
   removeRating,
   renameSavedDeckFolder,
-  reportDeck,
   savePublicDeck,
   unfollowUser,
 } from "@/lib/community/community-client";
@@ -545,31 +544,6 @@ const ENDPOINTS: readonly Endpoint[] = [
       FOLDER_NOT_FOUND,
     ],
     malformed: [],
-  },
-  {
-    name: "reportDeck",
-    call: () => reportDeck(DECK_ID, "spam"),
-    method: "POST",
-    path: `${DECK}/reports`,
-    body: { reason: "spam" },
-    okStatus: 201,
-    answer: { status: "pending" },
-    expected: { status: "pending" },
-    refusals: [
-      {
-        status: 400,
-        error: "Invalid report reason",
-        detail: "Invalid report reason",
-      },
-      UNAUTHORIZED,
-      {
-        status: 403,
-        error: "You cannot report your own deck",
-        detail: "You cannot report your own deck",
-      },
-      DECK_NOT_FOUND,
-    ],
-    malformed: [{}, { status: "reviewed" }],
   },
 ];
 

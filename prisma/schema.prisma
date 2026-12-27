@@ -29,6 +29,8 @@ model User {
   comments          DeckComment[]
   deckReports       DeckReport[]       @relation("DeckReportReporter")
   moderatedReports  DeckReport[]       @relation("DeckReportModerator")
+  reportsFiled      Report[]           @relation("ReportReporter")
+  reportsReviewed   Report[]           @relation("ReportModerator")
   publicDeckFolders PublicDeckFolder[]
   savedPublicDecks  SavedPublicDeck[]
   cardPackages      CardPackage[]
@@ -206,7 +208,8 @@ model DeckFolder {
   @@index([userId])
 }
 
-/// A private moderation signal submitted by one authenticated user.
+/// Retired by `Report` (I-38 slice 8), which holds a copy of every row. Nothing
+/// reads or writes this table any more; a later release drops it.
 model DeckReport {
   id           String    @id @default(cuid())
   userId       String
@@ -252,6 +255,30 @@ model BugReport {
   @@index([createdAt])
   @@index([userId])
   @@index([deckId])
+}
+
+/// One player's private report of one public item to the moderators (I-38
+/// slice 8). It outlives its reporter, whose id becomes null, and the item:
+/// `targetId` is no foreign key on purpose (requirement 3.5).
+model Report {
+  id           String    @id @default(cuid())
+  reporterId   String? // null once the reporter deleted their account
+  reporter     User?     @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  targetType   String // REPORT_TARGET_TYPES in src/lib/community/reports/report-contract.ts
+  targetId     String // the item's own id; for a share link, the id of the deck it opens
+  reason       String // REPORT_REASONS, same file; `illegal_content` is the legal category
+  explanation  String    @default("") // 1-2000 chars, validated at the route; empty on rows copied from DeckReport
+  goodFaith    Boolean   @default(false) // the reporter's statement; false on rows copied from DeckReport, which never asked
+  status       String    @default("pending") // "pending" | "reviewed" | "dismissed"
+  reviewedById String?
+  reviewedBy   User?     @relation("ReportModerator", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([reporterId, targetType, targetId]) // one report per player and item; rows with no reporter never clash
+  @@index([targetType, targetId, status])
+  @@index([status, createdAt])
 }
 
 /// A private organizational container owned by one user.

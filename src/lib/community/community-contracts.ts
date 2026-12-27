@@ -1,7 +1,8 @@
 /**
  * The wire contracts of the community API routes under `/api/community`, as
  * the browser sends and reads them: the request bodies and the answers of the
- * vote, follow, rating, comment, save, report and saved-deck-folder routes.
+ * vote, follow, rating, comment, save and saved-deck-folder routes. Reports have
+ * their own (`reports/report-contract.ts`).
  *
  * Community context (client side). `community-client.ts` sends the requests
  * and checks every answer with the guards below before a component sees it,
@@ -314,52 +315,3 @@ export function isSavedDeckLibraryBody(
 }
 
 export type { SavedDeckFoldersResponse } from "@/lib/community/deck-folders";
-
-// ─── Reports ──────────────────────────────────────────────────────────────────
-
-/** The reasons a player may report a public deck for; the route's enum. */
-export const REPORT_REASONS = [
-  "spam",
-  "harassment",
-  "illegal_content",
-  "other",
-] as const;
-
-/** One of {@link REPORT_REASONS}. */
-export type ReportReason = (typeof REPORT_REASONS)[number];
-
-/**
- * {@link REPORT_REASONS} widened for lookup: a tuple of literals only accepts
- * one of its own members in `.includes`, and the guard below tests `unknown`.
- */
-const REPORT_REASON_VALUES: readonly unknown[] = REPORT_REASONS;
-
-/**
- * Whether a value is one of {@link REPORT_REASONS}. The report dialog reads
- * its `<select>` through this, so a reason outside the catalog never reaches
- * the route.
- */
-export function isReportReason(value: unknown): value is ReportReason {
-  return REPORT_REASON_VALUES.includes(value);
-}
-
-/** Body of `POST /api/community/decks/[id]/reports`. */
-export interface ReportRequest {
-  readonly reason: ReportReason;
-}
-
-/**
- * Where the caller's report stands: `pending` while it waits for a moderator,
- * `closed` when a moderator already ruled on an earlier report of theirs, which
- * a new report does not reopen.
- */
-export interface ReportResponse {
-  readonly status: "pending" | "closed";
-}
-
-/** Whether a body is a {@link ReportResponse}. */
-export function isReportResponse(value: unknown): value is ReportResponse {
-  return (
-    isRecord(value) && (value.status === "pending" || value.status === "closed")
-  );
-}

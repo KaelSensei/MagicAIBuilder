@@ -31,12 +31,12 @@ export type PublicDeckReader = "visitor" | "owner" | "player";
 /** The quiet links each reader has. */
 const QUIET_LINKS = {
   "": {
-    visitor: ["Copy link"],
+    visitor: ["Copy link", "Report deck"],
     owner: ["Edit", "Copy link"],
     player: ["Copy link", "Save to a folder", "Report deck"],
   },
   "/fr": {
-    visitor: ["Copier le lien"],
+    visitor: ["Copier le lien", "Signaler le deck"],
     owner: ["Modifier", "Copier le lien"],
     player: [
       "Copier le lien",

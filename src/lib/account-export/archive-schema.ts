@@ -10,13 +10,15 @@
  *
  * Versioning: `schemaVersion` moves by one whenever a field is removed or
  * changes meaning. Adding a section or an optional field does not move it.
+ * Version 2 (I-38 slice 8): a report filed names any public item by `targetType`
+ * and `targetId`, where version 1 had a `deckId`.
  *
  * @module account-export/archive-schema
  */
 import { z } from "zod";
 
 /** The version of the archive this code writes. */
-export const ACCOUNT_ARCHIVE_SCHEMA_VERSION = 1;
+export const ACCOUNT_ARCHIVE_SCHEMA_VERSION = 2;
 
 const instant = z.iso.datetime();
 
@@ -217,8 +219,15 @@ const apiKey = z.strictObject({
 });
 
 const reportFiled = z.strictObject({
-  deckId: z.string(),
+  /** The number the reporter was given. */
+  reference: z.string(),
+  /** `deck`, `comment`, `review`, `profile`, `package` or `shareLink`. */
+  targetType: z.string(),
+  targetId: z.string(),
   reason: z.string(),
+  /** Empty for a report filed before an explanation was asked for. */
+  explanation: z.string(),
+  goodFaith: z.boolean(),
   status: z.string(),
   reviewedAt: instant.nullable(),
   createdAt: instant,

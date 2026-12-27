@@ -1,13 +1,13 @@
 import { Header } from "@/components/layout/Header";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { DeckReportQueue } from "@/components/moderation/DeckReportQueue";
+import { ReportQueue } from "@/components/moderation/ReportQueue";
 import { auth } from "@/lib/auth/config";
 import { isModerator } from "@/lib/auth/is-moderator";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 /**
- * Private moderation workspace for reports submitted against public decks.
+ * Private moderation workspace for reports submitted against public content.
  * Anyone without moderation access gets 404, not 403, so the page's existence
  * is not disclosed.
  */
@@ -38,7 +38,7 @@ export default async function ModerationReportsPage() {
         >
           {problemReports("title")}
         </ButtonLink>
-        <DeckReportQueue />
+        <ReportQueue />
       </main>
     </div>
   );
