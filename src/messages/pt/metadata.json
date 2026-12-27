@@ -100,6 +100,10 @@
     "accountDeleted": {
       "title": "Account deleted",
       "description": "Your MagicAIBuilder account has been deleted."
+    },
+    "printings": {
+      "title": "Printings",
+      "description": "Choose which printing of a card you want by default"
     }
   },
   "precons": {
