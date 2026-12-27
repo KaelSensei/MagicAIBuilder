@@ -134,6 +134,10 @@
     "title": "Glossary",
     "description": "Bracket, Game Changer, color identity, free mulligan, proxy: the words of Commander and of MagicAIBuilder, explained in one or two plain sentences."
   },
+  "help": {
+    "title": "Help",
+    "description": "Short answers for Commander players on MagicAIBuilder: import a deck, share it, understand brackets and Game Changers."
+  },
   "methods": {
     "title": "How our figures are computed",
     "description": "What each Commander figure on MagicAIBuilder counts, out of what, and what it does not tell: bracket estimate, draw odds, mana base, price, inclusion."

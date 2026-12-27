@@ -206,6 +206,7 @@ describe("Header deck actions and mobile menu (characterization)", () => {
       ["Collection", "/collection"],
       ["Precons", "/precons"],
       ["Rules", "/rules/game-changers"],
+      ["Help", "/help"],
       ["Report a problem", expect.stringMatching(/^\/report-problem\?page=/)],
     ]);
     expect(
@@ -444,6 +445,7 @@ describe("Header current page", () => {
       ["Collection", null],
       ["Precons", null],
       ["Rules", null],
+      ["Help", null],
       ["Report a problem", null],
     ]);
   });
@@ -542,7 +544,7 @@ describe("Header current page", () => {
     const links = screen
       .getAllByRole("navigation", { name: "My Decks" })
       .flatMap((navigation) => within(navigation).getAllByRole("link"));
-    expect(links).toHaveLength(9);
+    expect(links).toHaveLength(10);
     for (const link of links) {
       expect(link.className).not.toMatch(HIDES_FOCUS_OUTLINE);
     }

@@ -12,7 +12,8 @@
     "importedDeck": "Deck importé ({date})",
     "createFailed": "Impossible de créer le deck. Réessayez.",
     "createSignedOut": "Votre session a expiré. Reconnectez-vous pour créer un deck.",
-    "precons": "Precons"
+    "precons": "Precons",
+    "help": "Aide"
   },
   "deckDelete": {
     "failed": "Impossible de supprimer le deck. Réessayez.",

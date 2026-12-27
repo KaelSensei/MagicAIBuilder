@@ -1,0 +1,25 @@
+{
+  "title": "Aide",
+  "intro": "Des réponses courtes sur MagicAIBuilder et les mots du Commander.",
+  "areas": {
+    "import": "Importer",
+    "brackets": "Les brackets",
+    "sharing": "Partager"
+  },
+  "reference": {
+    "title": "Mots et chiffres",
+    "glossary": "Les mots que vous croisez sur le site, chacun en une ou deux phrases.",
+    "methods": "Ce que compte chaque chiffre, et ce qu’il ne vous dit pas."
+  },
+  "all": "Toute l’aide",
+  "checkedOn": "Comparé avec le site le {date}",
+  "terms": "Les mots de cet article",
+  "sources": "Sources",
+  "related": "À lire ensuite",
+  "englishOnly": {
+    "label": "Disponible en anglais",
+    "title": "Cet article n’existe qu’en anglais",
+    "text": "Nous ne l’avons pas encore écrit en français.",
+    "open": "Le lire en anglais"
+  }
+}

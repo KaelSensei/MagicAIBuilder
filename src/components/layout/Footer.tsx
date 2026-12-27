@@ -7,7 +7,7 @@ import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { useIsSignedIn } from "@/hooks/useIsSignedIn";
 import { Link } from "@/i18n/navigation";
-import { GLOSSARY_PATH } from "@/lib/glossary/term";
+import { HELP_PATH } from "@/lib/help/help-paths";
 import { METHODS_PATH } from "@/lib/methods/method";
 import { KeyboardShortcutsModalSlot } from "./KeyboardShortcutsModalSlot";
 import { KeyboardShortcutsTrigger } from "./KeyboardShortcutsTrigger";
@@ -37,12 +37,11 @@ const LINK_TAG = {
  * slice 3), to the report form (I-52 slice 3) and to the keyboard shortcuts. At
  * the end of a scroll it is the screen's bottom edge, so it pads by the bottom
  * safe-area inset and its last line stays above the home indicator (I-40
- * requirement 2.1).
+ * requirement 2.1). The glossary is reached from the help index (I-64 slice 3).
  */
 export function Footer() {
   const t = useTranslations("common");
   const whatsNew = useTranslations("whatsNew");
-  const glossary = useTranslations("glossary");
   const methods = useTranslations("methods");
   const problemReport = useTranslations("problemReport");
   const isSignedIn = useIsSignedIn();
@@ -62,10 +61,10 @@ export function Footer() {
             {isSignedIn ? <NewReleasesDot /> : null}
           </Link>
           <Link
-            href={GLOSSARY_PATH}
+            href={HELP_PATH}
             className={`inline-flex min-h-6 items-center underline hover:text-[var(--text-primary)] transition-colors ${TOUCH_MIN_HEIGHT}`}
           >
-            {glossary("title")}
+            {t("nav.help")}
           </Link>
           <Link
             href={METHODS_PATH}

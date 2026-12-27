@@ -101,8 +101,11 @@ export function HeaderMobileMenu({
           <UserMenu />
           <LocaleSwitcher />
         </div>
-        {/* Below the account: above it, the link would push the end of the
+        {/* Below the account: above it, the links would push the end of the
             account's list off a 640 px screen. */}
+        <Link href="/help" onClick={onClose} className={MENU_LINK_CLASS}>
+          {t("nav.help")}
+        </Link>
         <ReportProblemLink onClick={onClose} className={MENU_LINK_CLASS}>
           {problemReport("title")}
         </ReportProblemLink>
