@@ -95,6 +95,8 @@ const deck = z.strictObject({
   forkedFromDeckName: z.string().nullable(),
   forkedFromUserName: z.string().nullable(),
   folderId: z.string().nullable(),
+  /** The theme the owner named, exactly as stored (a JSON column); null for none. */
+  theme: z.unknown(),
   createdAt: instant,
   updatedAt: instant,
   cards: z.array(deckCard),
