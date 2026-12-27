@@ -1,11 +1,11 @@
 "use client";
 /**
  * A public deck's primer: the owner's Markdown description, reduced to headings, lists,
- * paragraphs and links, with a contents bar and copy and download actions.
+ * paragraphs, links and videos, with a contents bar and copy and download actions.
  *
  * Community context, mounted by `PublicDeckView`. The owner writes the text and every visitor
  * reads it, so it is never parsed as HTML: `lib/community/primer-markdown` parses it into a tree
- * whose links are already classified, and `PrimerBlocks` renders that tree, linking each
+ * whose links are already classified, and `PrimerBody` renders that tree, linking each
  * `[[Card Name]]` mention to the deck card it names.
  * Not responsible for: the Markdown subset or the link policy, which live in `lib/community`.
  *
@@ -24,7 +24,8 @@ import {
   primerCardIndex,
   type PrimerDeckCard,
 } from "@/lib/community/primer-card-links";
-import { PrimerBlockView } from "./PrimerBlocks";
+import { formatPrimerTimestamp } from "@/lib/community/primer-timestamp";
+import { PrimerBody } from "./PrimerBody";
 
 interface PrimerLabels {
   readonly contents: string;
@@ -53,15 +54,18 @@ const ACTION_CLASS =
   "rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]";
 
 /**
- * The contents bar: one anchor per heading, labelled with the heading as written. Shown only
+ * The contents bar: one anchor per heading, labelled with the heading as written, and with its
+ * time when the primer has a video to start there (I-36 requirement 4.4). Shown only
  * when there is something to navigate between, so a one-heading primer gets an empty slot that
  * keeps the actions on the right.
  */
 function PrimerContents({
   headings,
+  hasVideo,
   label,
 }: {
   readonly headings: readonly PrimerHeading[];
+  readonly hasVideo: boolean;
   readonly label: string;
 }): ReactNode {
   if (headings.length <= 1) return <span />;
@@ -74,6 +78,9 @@ function PrimerContents({
           className="text-xs wrap-anywhere text-[var(--text-secondary)] hover:text-[var(--accent-text)]"
         >
           {heading.text}
+          {hasVideo && heading.startSeconds !== null
+            ? ` ${formatPrimerTimestamp(heading.startSeconds)}`
+            : null}
         </a>
       ))}
     </nav>
@@ -144,16 +151,14 @@ export function PublicDeckPrimer({
   return (
     <section className="border-t border-[var(--line)] pt-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <PrimerContents headings={headings} label={labels.contents} />
+        <PrimerContents
+          headings={headings}
+          hasVideo={blocks.some(({ kind }) => kind === "video")}
+          label={labels.contents}
+        />
         <PrimerActions description={description} labels={labels} />
       </div>
-      {blocks.map((block, index) => (
-        <PrimerBlockView
-          key={`${block.kind}-${index}`}
-          block={block}
-          cards={cardIndex}
-        />
-      ))}
+      <PrimerBody blocks={blocks} cards={cardIndex} />
     </section>
   );
 }

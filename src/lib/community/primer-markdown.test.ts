@@ -269,6 +269,60 @@ describe("parsePrimer headings", () => {
   });
 });
 
+describe("parsePrimer videos", () => {
+  const video = (caption: string | null, startSeconds = 0): PrimerBlock => ({
+    kind: "video",
+    video: { host: "youtube", id: "dQw4w9WgXcQ", startSeconds },
+    caption,
+  });
+
+  it.each<[string, string, readonly PrimerBlock[]]>([
+    [
+      "an address alone on its line",
+      "https://youtu.be/dQw4w9WgXcQ",
+      [video(null)],
+    ],
+    [
+      "a link alone on its line, its label as the caption",
+      "[Piloting the deck](https://youtu.be/dQw4w9WgXcQ?t=30)",
+      [video("Piloting the deck", 30)],
+    ],
+    [
+      "a video between two lines of text",
+      "Before.\n  https://youtu.be/dQw4w9WgXcQ  \nAfter.",
+      [paragraph(text("Before.")), video(null), paragraph(text("After."))],
+    ],
+    [
+      "an address within a sentence as text",
+      "See https://youtu.be/dQw4w9WgXcQ",
+      [paragraph(text("See https://youtu.be/dQw4w9WgXcQ"))],
+    ],
+    [
+      "a link within a sentence as a link",
+      "[This](https://youtu.be/dQw4w9WgXcQ).",
+      [paragraph(external("This", "https://youtu.be/dQw4w9WgXcQ"), text("."))],
+    ],
+    [
+      "a video of another host as the link it is",
+      "[Piloting](https://vimeo.com/76979871)",
+      [paragraph(external("Piloting", "https://vimeo.com/76979871"))],
+    ],
+    [
+      "an iframe as literal text",
+      '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>',
+      [
+        paragraph(
+          text(
+            '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>'
+          )
+        ),
+      ],
+    ],
+  ])("parses %s", (_case, description, blocks) => {
+    expect(parsePrimer(description)).toEqual(blocks);
+  });
+});
+
 describe("parsePrimer links", () => {
   it.each<[string, string, readonly PrimerInline[]]>([
     [

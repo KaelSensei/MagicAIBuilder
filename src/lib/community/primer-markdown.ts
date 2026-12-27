@@ -14,6 +14,7 @@
  */
 import { uniquePrimerAnchors } from "./primer-anchors";
 import { splitPrimerTimestamp } from "./primer-timestamp";
+import { primerVideoFromAddress, type PrimerVideo } from "./primer-video";
 import { classifyUserLink, type UserLink } from "./user-link";
 
 /**
@@ -51,9 +52,18 @@ export interface PrimerHeading {
   readonly content: readonly PrimerInline[];
 }
 
+/** A line that holds nothing but the address of a video, or a link to one. */
+export interface PrimerVideoLine {
+  readonly kind: "video";
+  readonly video: PrimerVideo;
+  /** The link's label, or `null` when the line is a bare address. */
+  readonly caption: string | null;
+}
+
 /** One block of the primer, in document order. */
 export type PrimerBlock =
   | PrimerHeading
+  | PrimerVideoLine
   | { readonly kind: "paragraph"; readonly content: readonly PrimerInline[] }
   | {
       readonly kind: "list";
@@ -67,11 +77,13 @@ const HEADING_LINE = /^(#{1,3})\s(.+)$/;
 const LIST_ITEM_LINE = /^(?:([-*])|(\d+)\.)\s(.+)$/;
 
 /**
- * Parses a primer into blocks: headings, paragraphs and lists, each holding inline nodes.
+ * Parses a primer into blocks: headings, paragraphs and lists, each holding inline nodes, and
+ * videos.
  *
  * Lines are trimmed, then: a heading line ends the open paragraph or list; a list item ends the
  * open paragraph and, when its marker kind changes (bullet to number or back), the open list;
- * a blank line ends both; any other line ends the open list and joins the open paragraph, whose
+ * a blank line ends both; a line that is only a video's address, bare or as a link, ends both
+ * and is a video (I-36 requirement 4.2); any other line ends the open list and joins the open paragraph, whose
  * lines are rendered with a space between them. Inline, `[label](destination)` is a link and
  * `[[Card Name]]` a card mention. Nothing else is Markdown: emphasis, raw HTML and code stay
  * literal text.
@@ -105,6 +117,7 @@ export function parsePrimer(description: string): readonly PrimerBlock[] {
     const line = rawLine.trim();
     const heading = HEADING_LINE.exec(line);
     const listItem = LIST_ITEM_LINE.exec(line);
+    const video = parseVideoLine(line);
     if (heading) {
       flushParagraph();
       flushList();
@@ -115,9 +128,10 @@ export function parsePrimer(description: string): readonly PrimerBlock[] {
       if (listItems.length > 0 && ordered !== nextOrdered) flushList();
       ordered = nextOrdered;
       listItems.push(listItem[3].trimStart());
-    } else if (line === "") {
+    } else if (video !== null || line === "") {
       flushParagraph();
       flushList();
+      if (video !== null) blocks.push(video);
     } else {
       flushList();
       paragraph.push(line);
@@ -126,6 +140,24 @@ export function parsePrimer(description: string): readonly PrimerBlock[] {
   flushParagraph();
   flushList();
   return withUniqueHeadingIds(blocks);
+}
+
+/** The video a whole line points at, or `null`: an address inside a sentence stays there. */
+function parseVideoLine(line: string): PrimerVideoLine | null {
+  const [node, ...others] = parseInline(line);
+  if (node === undefined || others.length > 0) return null;
+  if (node.kind === "text") return videoLine(node.text, null);
+  return node.kind === "link" && node.link.kind === "external"
+    ? videoLine(node.link.href, node.label)
+    : null;
+}
+
+function videoLine(
+  address: string,
+  caption: string | null
+): PrimerVideoLine | null {
+  const video = primerVideoFromAddress(address);
+  return video && { kind: "video", video, caption };
 }
 
 /** A heading with the id its words give, which {@link withUniqueHeadingIds} makes its own. */
@@ -216,6 +248,8 @@ function blockContent(block: PrimerBlock): string {
       return `paragraph:${primerInlineText(block.content)}`;
     case "list":
       return `list:${block.items.map(primerInlineText).join("\n")}`;
+    case "video":
+      return `video:${block.video.host}:${block.video.id}`;
     default: {
       const unhandled: never = block;
       return unhandled;
@@ -262,6 +296,8 @@ function blockInlineRuns(
       return [block.content];
     case "list":
       return block.items;
+    case "video":
+      return [];
     default: {
       const unhandled: never = block;
       return unhandled;
