@@ -619,8 +619,9 @@ A permanent that an undo sends back to your hand takes its own counters with it,
 
 ## Help
 
-The **Help** page has short articles, in English and French: how to import a deck, how to share one,
-and what brackets and Game Changers are. Open it from the footer of the home page or of **My Decks**, or
+The **Help** page has short articles, in English and French: building a first deck, brackets and Game
+Changers, the cards you own, printings, the free mulligan, importing, exporting, sharing, your account,
+and what to do when something goes wrong. Open it from the footer of the home page or of **My Decks**, or
 from the menu on a small screen; you do not need an account. Each article says which day it was compared
 with the site. Help also leads to the glossary and to our methods.
 

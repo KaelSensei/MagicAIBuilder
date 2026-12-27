@@ -1,0 +1,95 @@
+/**
+ * The cards a player owns, in English. How to change it: `../articles.ts`.
+ *
+ * @module content/help/cards-you-own/en
+ */
+import type { ArticleText } from "@/lib/help/article";
+import { term, text, ui } from "@/lib/help/rich-text";
+
+export const en: ArticleText = {
+  title: "The cards you own",
+  summary:
+    "List your cards once, then see in each deck which ones you have and which ones are missing.",
+  checkedOn: "2026-12-27",
+  sections: [
+    {
+      id: "add-your-cards",
+      title: "Add your cards",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`The collection is part of your account, so sign in first.`,
+        },
+        {
+          kind: "steps",
+          items: [
+            text`Open ${ui("common.nav.collection")} and press ${ui("collection.dialog.trigger")}.`,
+            text`Search for the card and choose it.`,
+            text`Set the number of copies, their condition and whether they are foil, then press ${ui("collection.dialog.submit")}.`,
+          ],
+        },
+        {
+          kind: "paragraph",
+          text: text`In the builder, when the search results are pictures, ${ui("collection.quickAdd.own")} on a card adds one copy that is not foil.`,
+        },
+      ],
+    },
+    {
+      id: "import-your-collection",
+      title: "Import your collection",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            text`In the app that holds your collection, export it as a CSV file. We recognize the files of ManaBox, Moxfield, Archidekt and Deckbox.`,
+            text`Open ${ui("common.nav.collection")}, press ${ui("collection.import.trigger")} and choose the file.`,
+            text`Check what each column holds. A file from another app works too, once you have said what its columns are.`,
+            text`Read the preview, choose ${ui("collection.import.preview.mode.replace")} or ${ui("collection.import.preview.mode.add")}, then confirm. Nothing is saved before that.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "what-counts-as-owned",
+      title: "What counts as owned",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            text`In a deck, only the same ${term("printing", "printing")} counts, foil or not. If you own the card from another set, the deck still says that this one is ${term("missing", "missing")}.`,
+            text`A copy counts even when another of your decks uses it. The deck then says how many of your copies are free.`,
+            text`In the search filters, ${ui("search.filters.collectionOnly")} takes a card in any printing you own.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "read-your-deck",
+      title: "Read it in your deck",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`In the list view of a deck, a card says ${ui("collection.ownership.owned")} when you have every copy it needs, or ${ui("collection.ownership.buy")} when you do not. Basic lands say nothing. ${ui("builder.collectionToggle.label")}, in the display options of the deck, hides these words or shows them again.`,
+        },
+      ],
+    },
+    {
+      id: "find-what-is-missing",
+      title: "Find what is missing",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Beside the deck, ${ui("collection.deckPanel.title")} counts the copies you own and the ones you miss. On a phone, press ${ui("builder.phoneToolbar.more")}, then ${ui("builder.phoneToolbar.statistics")}. The commander and the main deck count. Basic lands, the sideboard and the cards you are considering do not.`,
+        },
+        {
+          kind: "list",
+          items: [
+            text`The shopping list there names each missing card. ${ui("deck.buyList.proxyNow")} and ${ui("deck.buyList.buyLater")} set a card aside without adding it to your collection.`,
+            text`${ui("collection.deckPanel.markAllOwned")} adds every missing copy to your collection.`,
+            text`For all your decks at once, open ${ui("common.nav.collection")} and read ${ui("collection.acquisitionPlan.title")}.`,
+          ],
+        },
+      ],
+    },
+  ],
+};

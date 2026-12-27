@@ -17,8 +17,15 @@ export const HELP_PATH = "/help";
  */
 export const HELP_SLUGS = [
   "brackets-and-game-changers",
+  "cards-you-own",
+  "choose-a-printing",
+  "export-a-deck",
+  "free-mulligan",
+  "getting-started",
   "import-a-deck",
   "share-a-deck",
+  "troubleshooting",
+  "your-account",
 ] as const;
 
 /** The last part of an article's address. */
