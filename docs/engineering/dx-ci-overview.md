@@ -98,16 +98,29 @@ It fails loudly when `SONAR_TOKEN` is missing, and only warns on fork and Depend
 ### `lighthouse.yml` — Performance, accessibility and SEO audit
 
 ```
+PostgreSQL 16 (a service container, thrown away with the job)
 pnpm install --frozen-lockfile
+→ prisma migrate deploy
+→ scripts/seed-performance-fixture.ts    (the decks the audit opens)
 → pnpm build
 → bash scripts/lighthouse-ci.sh
     pnpm lighthouse    (lhci autorun; URLs and thresholds in lighthouserc.yml)
     on a failure: a warning, .lighthouseci/ moved to .lighthouseci-first-attempt/,
                   and pnpm lighthouse once more
+→ bash scripts/lighthouse-summary.sh    (every run's scores, in the log and on the summary page)
 → upload .lighthouseci/ and .lighthouseci-first-attempt/ as an artifact
+→ vitest run .prisma.test.ts            (query budgets and database contracts)
 ```
 
 Each URL runs three times and is judged by its median run (`aggregationMethod: median-run`). The URL fails when that run scores below a category threshold, paints its largest content after 2,500 ms, or shifts its layout by more than 0.1 (I-71 spec 2.4). A failed Lighthouse run is re-run once, and only a second failure fails the workflow (I-71 spec 2.5). `src/test/lighthouse-budgets.test.ts` runs `lighthouserc.yml` through LHCI's own assertion code, and `scripts/lighthouse-ci.test.ts` covers the re-run. It is not a required check.
+
+Two of the five URLs read the database: `/deck/audit-deck-1`, a 100-card public deck, and `/commanders/atraxa-praetors-voice/decks`, ten decks led by one commander. `src/test/performance-fixture.ts` makes their rows: invented players, real card names, fixed ids and dates. Their card images are the app's own card back, so the audit does not time Scryfall's image host. On these two pages the LCP and CLS limits fail the job, and the category scores only warn until a first run has given a baseline (I-71 slice 8).
+
+**Query budgets and database contracts.** The same job runs every `*.prisma.test.ts` file on its database, whatever the audit's verdict. No other job runs them: without `CONTRACT_TEST_DATABASE_URL` they are skipped. `src/test/query-budgets.prisma.test.ts` counts the SQL statements of the main reads on a small and on a full fixture, and fails when the count grows with the data or passes the read's budget (I-71 spec 2.3). To run them here, start a throwaway PostgreSQL, apply the migrations and name it:
+
+```sh
+CONTRACT_TEST_DATABASE_URL=postgresql://… pnpm exec vitest run .prisma.test.ts --no-file-parallelism
+```
 
 ### `e2e.yml` — Playwright suite in Docker
 
