@@ -232,9 +232,9 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 | #   | Slice                                                                                                                                                               | Depends on      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | 1   | Login throttling of group 8 on the shared store: per-IP bucket, per-address backoff, 100-failure disable, same answers, dummy hash, `docs/security` page            | I-05 M2; 2      |
-| 2   | Session registry: `UserSession`, `sid` in the JWT, one resolver for `requireAuth` and the ten `auth()` sites, sign-out and deletion revoke, timeouts, device cookie | —               |
-| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion                                                                | 2               |
-| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log                                                                             | 2, 3            |
+| 2   | Session registry: `UserSession`, `sid` in the JWT, one resolver for `requireAuth` and the ten `auth()` sites, sign-out and deletion revoke, timeouts, device cookie _(done 2026-12-27, #2405)_ | —               |
+| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion _(done 2026-12-27, #2410; the deletion asks for the password each time)_ | 2               |
+| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log _(done 2026-12-27, #2410)_                                                  | 2, 3            |
 | 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                         | —               |
 | 6   | Change password with the current one, and the offer to end other sessions                                                                                           | 3, 5            |
 | 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list                                                           | 5, 6            |

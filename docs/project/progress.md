@@ -35,6 +35,12 @@
 
 ### Latest delivery
 
+- 2026-12-27, #2402 to #2413, on `dev`, with six more migrations that production does not have:
+  - #2402, #2404 and #2413: the player's printing rule, saved, followed and applied to a deck (I-57 slices 3, 4 and 9, 5 partly).
+  - #2403 and #2406: a completion applied and taken back in one press, and an owned card in place of a missing one (I-58, I-76).
+  - #2405 and #2410: sessions, a recent proof and Settings → Security (I-61 slices 2 to 4).
+  - #2407 and #2412: a deck's theme is kept (I-102), and a player follows their reports (I-52).
+  - #2408, #2409 and #2411: a preview over a dialog, source maps for Sentry, and one browser test.
 - 2026-12-26 and 27, night, #2387 to #2400, on `dev`, with five migrations that production does not have:
   - #2389, #2391, #2397 and #2398: reports of problems and of content, and the moderators' decisions (I-52, I-38).
   - #2393 and #2395: shared rate limits and Argon2id (I-05, I-61).
