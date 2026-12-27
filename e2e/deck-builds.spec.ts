@@ -90,15 +90,16 @@ test("a build is edited beside the main build, which stays as it was", async ({
       },
     })
   );
-  // The one name the saved list brings back; its card takes the printing the deck has.
+  // The names the saved list brings back to the main deck; each card takes the printing the deck has.
   await page.route("https://api.scryfall.com/cards/collection", (route) =>
     route.fulfill({
       json: {
         object: "list",
         not_found: [],
-        data: [
-          { ...GRIZZLY_BEARS_PRINTINGS_RECORDED[0], name: "Llanowar Elves" },
-        ],
+        data: ["Llanowar Elves", "Forest"].map((name) => ({
+          ...GRIZZLY_BEARS_PRINTINGS_RECORDED[0],
+          name,
+        })),
       },
     })
   );
