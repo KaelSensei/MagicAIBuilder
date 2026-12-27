@@ -1,13 +1,13 @@
 /**
  * HTTP client for the community API routes, as the public deck and profile
  * pages call them: votes, follows, ratings and reviews, comments, saved decks
- * and their folders, and reports.
+ * and their folders. Reports have their own (`reports/report-client.ts`).
  *
  * Community context (client side). One function per route and method. Each
  * sends the request the component used to send by hand, then either answers
  * the data the route's contract promises (`community-contracts.ts`), checked
  * by that contract's guard, or throws: a {@link CommunityApiError} for a
- * refusal (429 for a comment, rating, report, vote or follow sent too fast,
+ * refusal (429 for a comment, rating, vote or follow sent too fast,
  * I-38 requirement 5.3), a {@link MalformedCommunityAnswerError} for a 2xx whose body the
  * guard refuses (`community-request.ts` does the sending and the checking).
  * A network failure or a timeout rejects with the browser's own error, as
@@ -22,7 +22,6 @@ import {
   isDeckRatingsResponse,
   isFollowResponse,
   isFolderResponse,
-  isReportResponse,
   isSaveDeckResponse,
   isSavedDeckLibraryBody,
   isSavedRatingResponse,
@@ -35,9 +34,6 @@ import {
   type FolderRequest,
   type FolderResponse,
   type RatingRequest,
-  type ReportReason,
-  type ReportRequest,
-  type ReportResponse,
   type SaveDeckRequest,
   type SaveDeckResponse,
   type SavedDeckFoldersResponse,
@@ -374,28 +370,5 @@ export function renameSavedDeckFolder(
 export function deleteSavedDeckFolder(folderId: string): Promise<void> {
   return sendForStatus("deleteSavedDeckFolder", folderRoute(folderId), {
     method: "DELETE",
-  });
-}
-
-// ─── Reports ──────────────────────────────────────────────────────────────────
-
-/**
- * Reports a public deck to the moderators, or changes the reason of the
- * viewer's pending report. A report a moderator already closed stays closed.
- *
- * @returns where the viewer's report stands
- * @throws CommunityApiError 400 for an unknown reason, 401 signed out, 403 on
- *   the viewer's own deck, 404 for a deck that is not public
- */
-export function reportDeck(
-  deckId: string,
-  reason: ReportReason
-): Promise<ReportResponse> {
-  const body: ReportRequest = { reason };
-  return send({
-    operation: "reportDeck",
-    url: deckRoute(deckId, "reports"),
-    init: jsonInit("POST", body),
-    guard: isReportResponse,
   });
 }

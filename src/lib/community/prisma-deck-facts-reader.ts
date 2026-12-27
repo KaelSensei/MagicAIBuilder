@@ -3,7 +3,7 @@
  * the visibility columns.
  *
  * Community context, deck actions. Implements `deck-action-ports.ts` for the
- * report and saved-deck use cases; wired by `deck-action-server.ts`. It reads
+ * saved-deck use cases; wired by `deck-action-server.ts`. It reads
  * the same columns as `visible-deck.ts` (COM-11), minus the id the callers
  * already hold, and maps the row to `DeckVisibilityFacts` so the rules never
  * see a Prisma row.

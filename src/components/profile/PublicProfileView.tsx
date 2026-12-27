@@ -12,6 +12,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FollowButton } from "@/components/community/FollowButton";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
+import { ReportButton } from "@/components/community/ReportButton";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
 import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
@@ -91,6 +92,9 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
             initialFollowerCount={profile.followerCount}
             viewer={viewer}
           />
+          {viewer === "owner" ? null : (
+            <ReportButton target={{ type: "profile", id: profile.id }} />
+          )}
         </div>
       </div>
 

@@ -211,13 +211,17 @@ export const API_KEY = {
 
 /** A report the account filed; the reviewing moderator's id stays out. */
 export const REPORT = {
-  deckId: true,
+  id: true,
+  targetType: true,
+  targetId: true,
   reason: true,
+  explanation: true,
+  goodFaith: true,
   status: true,
   reviewedAt: true,
   createdAt: true,
   updatedAt: true,
-} as const satisfies Prisma.DeckReportSelect;
+} as const satisfies Prisma.ReportSelect;
 
 /** A problem report the account sent to the team (I-52), whole. */
 export const BUG_REPORT = {
@@ -315,7 +319,7 @@ export interface AccountRows {
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];
-  readonly reportsFiled: readonly Prisma.DeckReportGetPayload<{
+  readonly reportsFiled: readonly Prisma.ReportGetPayload<{
     select: typeof REPORT;
   }>[];
   readonly bugReports: readonly Prisma.BugReportGetPayload<{

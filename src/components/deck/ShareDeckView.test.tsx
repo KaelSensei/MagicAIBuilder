@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 /** Where the share link's table view lives. */
-const TABLE_HREF = "/share/abc123XYZ-_0/table";
+const TOKEN = "abc123XYZ-_0";
 
 const ATRAXA = "d0d33d52-3d28-4635-b985-51e126289259";
 const SOL_RING = "fc817e07-c1f3-469f-9cf7-0945dea7400f";
@@ -94,7 +94,7 @@ describe("ShareDeckView images", () => {
   // Scryfall retires its JPEGs, which older decks still store.
   it("draws the commander whole from Scryfall's WebP version of its stored JPEG, and no art crop", () => {
     const { container } = renderWithIntl(
-      <ShareDeckView tableHref={TABLE_HREF} deck={deck} />
+      <ShareDeckView token={TOKEN} deck={deck} />
     );
 
     expect(screen.getByRole("img", { name: "Atraxa" })).toHaveAttribute(
@@ -108,7 +108,7 @@ describe("ShareDeckView images", () => {
   it("lists the other cards as text, and draws them whole in the card view", async () => {
     const user = userEvent.setup();
     const { container } = renderWithIntl(
-      <ShareDeckView tableHref={TABLE_HREF} deck={deck} />
+      <ShareDeckView token={TOKEN} deck={deck} />
     );
     expect(screen.getByText("Sol Ring")).toBeInTheDocument();
     expect(container.innerHTML).not.toContain(SOL_RING);
@@ -305,7 +305,7 @@ const TWO_DROP_DECK = aDeck({
 
 function renderSharedPage(deck: Deck): RenderResult {
   return renderWithProviders(
-    <ShareDeckView tableHref={TABLE_HREF} deck={sharedDeckOf(deck)} />
+    <ShareDeckView token={TOKEN} deck={sharedDeckOf(deck)} />
   );
 }
 
@@ -493,7 +493,7 @@ describe("ShareDeckView against computeDeckStats", () => {
 
   it("writes both averages with a decimal comma for a French reader (I-37)", () => {
     renderWithProviders(
-      <ShareDeckView tableHref={TABLE_HREF} deck={sharedDeckOf(DECK)} />,
+      <ShareDeckView token={TOKEN} deck={sharedDeckOf(DECK)} />,
       {
         locale: "fr",
       }
@@ -509,10 +509,9 @@ describe("ShareDeckView against computeDeckStats", () => {
 
   it("names every line of the Stats panel in French, the price per card included", () => {
     const shared = { ...sharedDeckOf(DECK), budget: 5 };
-    renderWithProviders(
-      <ShareDeckView tableHref={TABLE_HREF} deck={shared} />,
-      { locale: "fr" }
-    );
+    renderWithProviders(<ShareDeckView token={TOKEN} deck={shared} />, {
+      locale: "fr",
+    });
 
     const panel = screen.getByRole("heading", { name: "Stats" }).parentElement;
     const labels = [...(panel?.children ?? [])]
@@ -600,7 +599,7 @@ describe("ShareDeckView against computeDeckStats", () => {
 describe("ShareDeckView export (I-50 requirement 5.2)", () => {
   it("copies the shared list for a link holder without an account", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<ShareDeckView tableHref={TABLE_HREF} deck={deck} />, {
+    renderWithProviders(<ShareDeckView token={TOKEN} deck={deck} />, {
       session: null,
     });
 
@@ -621,13 +620,13 @@ describe("ShareDeckView table view (I-50 requirement 6.1)", () => {
     ["en", "Table view"],
     ["fr", "Vue de table"],
   ] as const)("links it under %s, behind the same token", (locale, name) => {
-    renderWithIntl(<ShareDeckView tableHref={TABLE_HREF} deck={deck} />, {
+    renderWithIntl(<ShareDeckView token={TOKEN} deck={deck} />, {
       locale,
     });
 
     expect(screen.getByRole("link", { name })).toHaveAttribute(
       "href",
-      TABLE_HREF
+      `/share/${TOKEN}/table`
     );
   });
 });
@@ -645,7 +644,7 @@ describe("ShareDeckView of a deck without brackets", () => {
 
   it("gives the target and the Game Changers of a Commander deck", () => {
     renderWithIntl(
-      <ShareDeckView tableHref={TABLE_HREF} deck={sharedIn("commander")} />
+      <ShareDeckView token={TOKEN} deck={sharedIn("commander")} />
     );
 
     const header = screen.getByTestId("share-header");
@@ -657,9 +656,7 @@ describe("ShareDeckView of a deck without brackets", () => {
   it.each(["modern", "oathbreaker"])(
     "says nothing of either on a %s deck",
     (format) => {
-      renderWithIntl(
-        <ShareDeckView tableHref={TABLE_HREF} deck={sharedIn(format)} />
-      );
+      renderWithIntl(<ShareDeckView token={TOKEN} deck={sharedIn(format)} />);
 
       expect(screen.queryByText(/bracket/i)).toBeNull();
       expect(screen.queryByText(/game changers?$/i)).toBeNull();

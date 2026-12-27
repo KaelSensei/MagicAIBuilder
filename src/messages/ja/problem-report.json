@@ -63,7 +63,7 @@
     "eyebrow": "For the team",
     "title": "Problem reports",
     "description": "What players reported about the site, newest first. Reports are only read here: nothing on this page changes them.",
-    "deckReports": "Deck reports",
+    "contentReports": "Content reports",
     "loading": "Loading the problem reports…",
     "empty": "No problem report here.",
     "unreadable": "The problem reports cannot be read right now. Try again in a moment.",

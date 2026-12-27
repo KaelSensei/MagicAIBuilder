@@ -37,6 +37,8 @@ export interface AccountStore {
    * - Another player's copy of one of its decks stays, without the account's
    *   name.
    * - Neither change marks the other player's row as edited.
+   * - A report it filed stays with the moderators, without its reporter (I-38
+   *   requirement 3.5): the foreign key does it.
    *
    * @returns null when no account has that id: it was deleted already
    * @throws when the store fails; the account is then still whole

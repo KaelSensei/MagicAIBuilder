@@ -53,7 +53,7 @@ test("report modal contains keyboard focus and restores it after dismissal", asy
   await trigger.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  expect(await dialog.evaluate((element) => element.tagName === "DIALOG" && element.matches(":modal"))).toBe(true);
+  await expect(dialog).toHaveAccessibleName("Report this deck");
   await dialog.getByRole("button", { name: /close/i }).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(dialog.getByRole("button", { name: /submit report/i })).toBeFocused();

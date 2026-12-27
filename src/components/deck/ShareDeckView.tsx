@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
+import { ReportButton } from "@/components/community/ReportButton";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
@@ -244,16 +245,16 @@ function ShareStats({
 
 interface ShareDeckViewProps {
   readonly deck: ApiSharedDeck;
-  /** The link's table view, without its locale. */
-  readonly tableHref: string;
+  /** The link's token: its table view's address, and what a report names. */
+  readonly token: string;
 }
 
 /**
  * The shared deck page.
  *
- * @param props - the deck as the share link serves it, and its table view
+ * @param props - the deck as the share link serves it, and the link's token
  */
-export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
+export function ShareDeckView({ deck, token }: ShareDeckViewProps) {
   const commandZone = useMemo(
     () => commandZoneRowsOf(deck.cards),
     [deck.cards]
@@ -289,8 +290,15 @@ export function ShareDeckView({ deck, tableHref }: ShareDeckViewProps) {
             <>
               <ForkButton deckId={deck.id} />
               <CopyLinkButton />
-              <TableViewLink href={tableHref} className="mt-2 w-full" />
+              <TableViewLink
+                href={`/share/${token}/table`}
+                className="mt-2 w-full"
+              />
               <ViewerExportButton deck={deck} className="mt-2 w-full" />
+              <ReportButton
+                target={{ type: "shareLink", id: token }}
+                className="mt-3"
+              />
             </>
           }
         >
