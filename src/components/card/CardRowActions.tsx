@@ -26,13 +26,13 @@ import {
   ROW_ICON_BUTTON_CLASS,
 } from "@/components/card/row-icon-button";
 import { cn } from "@/components/ui/utils";
+import { asCatalogCard } from "@/lib/deck/catalog-card";
 import { isCommanderEligible } from "@/lib/deck/commander-eligibility";
 import { commandZoneExceptions } from "@/lib/deck/color-identity";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { deckCopyLimit } from "@/lib/deck/multiples";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
-import type { ScryfallCard } from "@/lib/scryfall/types";
 
 /**
  * A dimmed row icon button in the accent colour under the pointer: "Change
@@ -65,35 +65,6 @@ const SET_AS_COMMANDER_CLASS = cn(
   DIMMED_ROW_ICON_BUTTON_CLASS,
   "hover:text-[var(--text-primary)]"
 );
-
-/**
- * The row's card in the Scryfall shape that the catalogue rules and the
- * printing selector read. It carries only what the row stored; nothing is
- * invented to fill the type. The id is the row's printing, so the selector
- * opens on the printing the deck holds.
- */
-function asCatalogCard(card: DeckCard): ScryfallCard {
-  return {
-    id: card.scryfallId ?? card.id,
-    name: card.name,
-    mana_cost: card.manaCost,
-    cmc: card.cmc,
-    type_line: card.typeLine,
-    oracle_text: card.oracleText,
-    color_identity: card.colorIdentity,
-    power: card.power ?? undefined,
-    toughness: card.toughness ?? undefined,
-    layout: card.layout,
-    image_uris: card.imageUri ? { grid: card.imageUri } : undefined,
-    prices: card.price === null ? undefined : { usd: String(card.price) },
-    card_faces: card.cardFaces?.map((face) => ({
-      name: face.name,
-      mana_cost: face.manaCost,
-      type_line: face.typeLine,
-      oracle_text: face.oracleText,
-    })),
-  };
-}
 
 /**
  * The row's copy count, with − and + around it when the count can change.
