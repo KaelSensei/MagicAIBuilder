@@ -152,7 +152,7 @@ export function CommanderDecksView({
           {t("commanderDecksSubtitle")}
         </p>
         {decks.length > 0 && (
-          <p className="mt-1 text-xs text-[var(--text-secondary)] opacity-70">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {t("deckCount", { count: decks.length })}
           </p>
         )}
