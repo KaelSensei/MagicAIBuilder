@@ -48,6 +48,17 @@ async function answerCardSearch(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Waits for the code that pauses saving. It loads once the builder is idle, which
+ * can be after the network has gone quiet: an outage before it arrives is told as
+ * a failed save. Its empty status region is the sign that it is there.
+ */
+async function waitForSavingPause(page: Page): Promise<void> {
+  await expect(
+    page.locator('main section[tabindex="-1"] > div > output')
+  ).toBeAttached({ timeout: 15_000 });
+}
+
 /** Takes the deck's routes down; the returned call brings them back. */
 async function takeSavingDown(
   page: Page,
@@ -103,8 +114,7 @@ test("an outage pauses saving, keeps the added card and saves it once when the s
     cards: fixtureCards(2),
   });
   await openDeckInListView(page, deckId);
-  // The notice's code arrives once the builder is idle, before any outage.
-  await page.waitForLoadState("networkidle");
+  await waitForSavingPause(page);
   const bringBack = await takeSavingDown(page, deckId, {
     savesTheFirstAdd: true,
   });
@@ -184,7 +194,7 @@ test("in French, the notice, the recovery and the copilot out of service fit a d
   });
   await page.goto(`/fr/builder/${deckId}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await waitForSavingPause(page);
   const bringBack = await takeSavingDown(page, deckId, {
     savesTheFirstAdd: false,
   });
