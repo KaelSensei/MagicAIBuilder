@@ -14,7 +14,11 @@ import { printingSourceOf } from "@/lib/printing/printing-source";
 import { printingTreatments } from "@/lib/printing/printing-treatments";
 import type { PrintingResolution } from "@/lib/printing/resolve-printings";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import { commandSlotOf, type CommandSlot } from "./bulk-edit-command-zone";
+import {
+  commandSlotOf,
+  type CommandSlot,
+  type CommandSlotFlags,
+} from "./bulk-edit-command-zone";
 import type { StoredDeckCard } from "./deck-repository-port";
 import {
   startsChecked,
@@ -32,19 +36,26 @@ export type ChosenPrinting = Extract<
   { readonly kind: "chosen" }
 >;
 
+/** What the review reads of a row about to be saved: which card, in which printing, and where. */
+export type NewPrintingRow = CommandSlotFlags &
+  Pick<StoredDeckCard, "name" | "scryfallId" | "zone" | "printingSource">;
+
+/** The same of a row that has an id. */
+export type PrintingRow = NewPrintingRow & Pick<StoredDeckCard, "id">;
+
 /** A row, and the other printing the rule gives it. */
-export interface PrintingChange {
-  readonly row: StoredDeckCard;
+export interface PrintingChange<Row = StoredDeckCard> {
+  readonly row: Row;
   readonly decision: ChosenPrinting;
 }
 
 /** Every row of a deck, by what the rule does to it. */
-export interface ReviewedPrintings {
-  readonly changes: readonly PrintingChange[];
+export interface ReviewedPrintings<Row = StoredDeckCard> {
+  readonly changes: readonly PrintingChange<Row>[];
   readonly undecided: readonly UndecidedCard[];
   readonly followingCount: number;
   /** The rows that keep their printing whatever the player checks. */
-  readonly keptRows: readonly StoredDeckCard[];
+  readonly keptRows: readonly Row[];
 }
 
 /** Where a row is: its seat in the command zone, or its zone. */
@@ -60,33 +71,53 @@ const PLACES: readonly Place[] = [
   "maybeboard",
 ];
 
-const placeOf = (row: StoredDeckCard): string => commandSlotOf(row) ?? row.zone;
+const placeOf = (row: NewPrintingRow): string => commandSlotOf(row) ?? row.zone;
 
-const rankOf = (row: StoredDeckCard): number => {
+const rankOf = (row: NewPrintingRow): number => {
   const rank = PLACES.findIndex((place) => place === placeOf(row));
   return rank === -1 ? PLACES.length : rank;
 };
 
 /** The rows as the player reads them: the command zone, the main deck, then the other zones. */
-export const inReadingOrder = (
-  cards: readonly StoredDeckCard[]
-): readonly StoredDeckCard[] => cards.toSorted((a, b) => rankOf(a) - rankOf(b));
+export const inReadingOrder = <Row extends NewPrintingRow>(
+  cards: readonly Row[]
+): readonly Row[] => cards.toSorted((a, b) => rankOf(a) - rankOf(b));
+
+/**
+ * Most different cards one request asks the rule about: three times a Commander deck, for a deck
+ * with a long Considering list. The rest of the deck is said to be left out.
+ */
+const MAX_REVIEWED_NAMES = 300;
+
+/** The names to ask the rule about, each once, the deck itself before its other zones. */
+export const namesToReview = (
+  cards: readonly NewPrintingRow[]
+): readonly string[] =>
+  [...new Set(inReadingOrder(cards).map(({ name }) => name))].slice(
+    0,
+    MAX_REVIEWED_NAMES
+  );
 
 /** One printing in one place: a deck holds it in one row. */
-const spotOf = (row: StoredDeckCard, scryfallId: string) =>
+const spotOf = (row: NewPrintingRow, scryfallId: string) =>
   `${placeOf(row)} ${scryfallId}`;
 
 /**
  * @param cards - rows of one deck; all the rows of a card are given together, or none
  * @param decisions - what the rule came to, by card name; a card absent was not asked about
+ * @param held - rows of the same deck that are not reviewed: none of `cards` takes a printing one of
+ *   them holds in the same place
  * @returns the rows by what the rule does to them, in reading order
  */
-export function reviewPrintings(
-  cards: readonly StoredDeckCard[],
-  decisions: ReadonlyMap<string, PrintingResolution>
-): ReviewedPrintings {
+export function reviewPrintings<Row extends PrintingRow>(
+  cards: readonly Row[],
+  decisions: ReadonlyMap<string, PrintingResolution>,
+  held: readonly NewPrintingRow[] = []
+): ReviewedPrintings<Row> {
   const rows = inReadingOrder(cards);
-  const takenSpots = new Set(rows.map((row) => spotOf(row, row.scryfallId)));
+  const takenSpots = new Set(
+    [...rows, ...held].map((row) => spotOf(row, row.scryfallId))
+  );
   const changed = new Map<string, ChosenPrinting>();
   // Two rows of a card may meet in one printing. The row that starts checked takes it: the other is
   // a printing the player chose.
@@ -102,9 +133,9 @@ export function reviewPrintings(
     changed.set(row.id, decision);
   }
 
-  const changes: PrintingChange[] = [];
+  const changes: PrintingChange<Row>[] = [];
   const undecided: UndecidedCard[] = [];
-  const keptRows: StoredDeckCard[] = [];
+  const keptRows: Row[] = [];
   for (const row of rows) {
     const { id, name, scryfallId } = row;
     const decision = changed.get(id);
@@ -128,7 +159,7 @@ export function reviewPrintings(
   };
 }
 
-const isPick = ({ printingSource }: StoredDeckCard) =>
+const isPick = ({ printingSource }: PrintingRow) =>
   !startsChecked(printingSourceOf(printingSource));
 
 /** The commanders and the main deck, which the Deck Price panel counts (CR 903.5a, CR 100.4). */

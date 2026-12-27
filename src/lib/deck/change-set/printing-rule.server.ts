@@ -10,14 +10,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
-import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
 import {
   planPrintingRule,
   type PrintingRuleRefusal,
 } from "@/lib/deck/printing-change-set";
 import {
   answerOfReview,
-  inReadingOrder,
+  namesToReview,
   reviewPrintings,
   type PrintingChange,
 } from "@/lib/deck/printing-review";
@@ -35,20 +34,7 @@ import { prismaChangeSetStore } from "./prisma-change-set-store";
 /** The version of the review's rules, kept with each change set. */
 const PRINTING_REVIEW_VERSION = 1;
 
-/**
- * Most different cards one review looks at: three times a Commander deck, for a deck with a long
- * Considering list. The rest of the deck is said to be left out.
- */
-const MAX_REVIEWED_NAMES = 300;
-
 const store = prismaChangeSetStore(prisma);
-
-/** The deck's card names, each once, the deck itself before its other zones. */
-const namesToReview = (cards: readonly StoredDeckCard[]) =>
-  [...new Set(inReadingOrder(cards).map(({ name }) => name))].slice(
-    0,
-    MAX_REVIEWED_NAMES
-  );
 
 /** The printings the changed rows hold now, by id: nothing for one Scryfall did not describe. */
 async function printingsHeld(
