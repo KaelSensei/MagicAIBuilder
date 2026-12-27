@@ -150,6 +150,9 @@ export function DeckPrimerEditorDialog({
             bodyClassName={PANE_BODY_CLASS}
           />
         </div>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {t("description.videoHelp")}
+        </p>
         <div className="flex items-center justify-between">
           <span className="text-[0.6875rem] text-[var(--text-secondary)]/50">
             {t("description.editorHelp", {
