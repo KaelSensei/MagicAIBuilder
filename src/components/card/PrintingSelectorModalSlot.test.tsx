@@ -19,7 +19,11 @@ import {
   PrintingSelectorModalSlot,
 } from "./PrintingSelectorModalSlot";
 
-const RING = aScryfallCard({ id: "ring-1", name: "Sol Ring" });
+const RING = aScryfallCard({
+  id: "ring-1",
+  name: "Sol Ring",
+  set_name: "Commander Masters",
+});
 
 setupMsw(
   http.get("*/cards/search", () =>

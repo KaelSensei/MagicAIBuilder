@@ -29,6 +29,7 @@ import { deckApiHandlers } from "@/test/fake-deck-client";
 import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
 import type { TestLocale } from "@/test/intl-catalogs";
 import { setupMsw } from "@/test/msw";
+import { noSavedPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import { ImportDialog } from "./ImportDialog";
 
@@ -116,6 +117,7 @@ function namedAnswer(url: string): Response {
 
 const api = createInMemoryDeckApi();
 const server = setupMsw(
+  noSavedPrintingRule,
   ...deckApiHandlers(api),
   http.get("*/cards/named", ({ request }) => namedAnswer(request.url)),
   // No name here is printed on a French card: that reading has its own suite.

@@ -483,6 +483,10 @@
     "importFailed": "Échec de l’import des cartes.",
     "nothingAdded": "Aucune carte n’a été ajoutée au deck.",
     "printingNotFound": "Édition introuvable pour ces cartes, reprises par leur nom ({count}) :",
+    "ruleForAll": {
+      "label": "Suivre ma règle d’édition pour chaque carte",
+      "hint": "Elle remplace les éditions que la liste précise. Une carte sans réponse de votre règle garde celle de la liste."
+    },
     "addedPrintings": {
       "title": "Comment les éditions ont été choisies",
       "source": "{count, plural, one {# carte} other {# cartes}} : l’édition que votre liste précise.",

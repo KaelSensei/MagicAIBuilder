@@ -142,7 +142,7 @@
       "title": "Les cartes que vous ajoutez suivent cette règle",
       "follows": "Une fois votre règle enregistrée, elle choisit l’édition de chaque carte ajoutée par son seul nom : une carte à la fois (recherche, ajout rapide, glisser-déposer, suggestion, « À considérer »), un commandant, un partenaire ou un compagnon, une liste collée ou importée par un lien, « Modifier en texte », un deck construit par l’assistant IA et les terrains de base qui complètent un deck. Elle choisit aussi pour une carte ajoutée à un autre deck, si personne n’a choisi son édition.",
       "notYet": "Elle ne choisit pas pour les cartes de votre collection qui complètent un deck ou en remplacent une : elles gardent l’édition que vous possédez. Un deck que vous copiez garde ses éditions et un paquet de cartes suit votre règle, sauf si vous choisissez autrement au moment de copier le deck ou d’ajouter le paquet. Les préconstruits et les copies de vos propres decks gardent leurs éditions.",
-      "kept": "Une édition que vous ou une liste précisez n’est pas remplacée à l’ajout d’une carte. Les cartes déjà dans un deck ne changent que si vous le demandez : ouvrez le deck, puis appuyez sur « Appliquer ma règle d’édition » sous son prix. Vous voyez d’abord chaque changement."
+      "kept": "Une édition que vous ou une liste précisez n’est pas remplacée à l’ajout d’une carte, sauf si vous demandez à l’import de suivre votre règle pour chaque carte. Les cartes déjà dans un deck ne changent que si vous le demandez : ouvrez le deck, puis appuyez sur « Appliquer ma règle d’édition » sous son prix. Vous voyez d’abord chaque changement."
     },
     "heading": "Ma règle",
     "says": {

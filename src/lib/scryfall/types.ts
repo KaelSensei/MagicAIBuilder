@@ -39,7 +39,7 @@ export interface ScryfallCard {
   image_uris?: ScryfallImageUris; card_faces?: ScryfallCardFace[];
   /** `missing`, `placeholder`, `lowres` or `highres_scan` (https://scryfall.com/docs/api/images, read 2026-11-10) */
   image_status?: string;
-  prices?: { usd?: string|null; usd_foil?: string|null; eur?: string|null };
+  prices?: { usd?: string|null; usd_foil?: string|null; usd_etched?: string|null; eur?: string|null };
   legalities?: { commander?: string; brawl?: string; [key: string]: string|undefined };
   set?: string; set_name?: string; rarity?: string; artist?: string; flavor_text?: string; keywords?: string[];
   /**

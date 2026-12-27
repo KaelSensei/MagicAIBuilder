@@ -21,6 +21,17 @@
   "printingsAvailable": "{count, plural, one {# printing available} other {# printings available}}",
   "ownedPrintingsOnly": "Owned only",
   "noOwnedPrintings": "No owned printings for this card.",
+  "printing": {
+    "named": "{set}, no. {number}",
+    "code": "{code} no. {number}",
+    "noPrice": "No known price",
+    "foilPrice": "Foil: {price}",
+    "etchedPrice": "Etched foil: {price}",
+    "rulePick": "Your rule’s pick",
+    "rulePicks": "Your printing rule picks {printing}.",
+    "rulePicksFallback": "Your printing rule leaves out every printing of this card. The best one left is {printing}.",
+    "showRulePick": "Show it"
+  },
   "scryfallPrices": {
     "label": "Scryfall prices",
     "missing": "No {currency} from Scryfall"

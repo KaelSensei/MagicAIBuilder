@@ -20,6 +20,7 @@ import { deckApiHandlers } from "@/test/fake-deck-client";
 import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
 import type { TestLocale } from "@/test/intl-catalogs";
 import { setupMsw } from "@/test/msw";
+import { noSavedPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import { ImportDialog } from "./ImportDialog";
 
@@ -121,6 +122,7 @@ function searchAnswer(url: string): Response {
 
 const api = createInMemoryDeckApi();
 const server = setupMsw(
+  noSavedPrintingRule,
   ...deckApiHandlers(api),
   http.get("*/api/cache/search", () => HttpResponse.json({ hit: false })),
   http.get("https://api.scryfall.com/cards/search", ({ request }) =>
