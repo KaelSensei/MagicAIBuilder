@@ -22,6 +22,7 @@ import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { LibraryBracketTag } from "./LibraryBracketTag";
+import { DeckBuildsLine } from "./DeckBuildsLine";
 import { DeckCardActions } from "./DeckCardActions";
 import { DeckCardCount } from "./DeckCardCount";
 import { getDeckPresentationManaColors } from "./HomeDeckCard";
@@ -128,6 +129,7 @@ function DeckListRow({
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
             <CommanderLine deck={deck} />
           </div>
+          <DeckBuildsLine deck={deck} />
         </Link>
       </td>
 

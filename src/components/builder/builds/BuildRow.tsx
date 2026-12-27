@@ -6,7 +6,7 @@
  *
  * @module builder/builds/BuildRow
  */
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +20,8 @@ export interface BuildRowProps {
   readonly build: DeckBuildSummary;
   /** Whether it is the one on screen. */
   readonly isShown: boolean;
+  /** Its bracket and its legality. */
+  readonly figures: ReactNode;
   readonly onOpen: () => void;
   readonly onRenamed: (name: string) => void;
   readonly onDeleted: () => void;
@@ -30,6 +32,7 @@ export function BuildRow({
   deckId,
   build,
   isShown,
+  figures,
   onOpen,
   onRenamed,
   onDeleted,
@@ -75,6 +78,7 @@ export function BuildRow({
             onOpen={onOpen}
             onAsk={setAsks}
           />
+          {figures}
         </>
       )}
       <DeleteBuildDialog

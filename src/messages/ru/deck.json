@@ -360,7 +360,11 @@
     "manualBracket": "Manual bracket override",
     "gameChanger": "Game Changer",
     "aiBadge": "AI",
-    "complete": "Complete {name} from your collection"
+    "complete": "Complete {name} from your collection",
+    "builds": "{count, plural, one {# build} other {# builds}}",
+    "buildsOneBracket": "{count, plural, one {# build} other {# builds}}, estimated bracket {level}",
+    "buildsBrackets": "{count, plural, one {# build} other {# builds}}, estimated brackets {lowest} to {highest}",
+    "buildsHint": "The main build is counted. Combos are not checked for these estimates."
   },
   "table": {
     "deck": "Deck",

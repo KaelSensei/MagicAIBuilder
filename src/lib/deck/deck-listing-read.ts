@@ -14,7 +14,11 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { listedBuilds } from "@/lib/deck/builds/listed-builds";
+import { prismaDeckBuildStore } from "@/lib/deck/builds/prisma-deck-build-store";
 import { countDeckCardCopies } from "@/lib/deck/prisma-deck-card-copies";
+import type { ListedBuilds } from "@/lib/deck/types";
+import { logger } from "@/lib/logger";
 import {
   withCurrentCommanderStatus,
   type StoredCardStatus,
@@ -65,6 +69,7 @@ export const DECK_LISTING_INCLUDE = {
 /** What a page of the listing must carry to be answered. */
 interface ListingRow {
   readonly id: string;
+  readonly userId: string | null;
   readonly format: string;
   readonly cards: readonly StoredCardStatus[];
 }
@@ -77,19 +82,36 @@ interface ListingRow {
  * tells a listing stub by (`isDeckStub`); `cardCopyCount` is the count the
  * deck list shows. Each command-zone card carries its Game Changer and banned
  * status as the rules stand today, as the opened deck shows it (I-48 slice 2).
+ * A deck with a build besides its main one says how many and their brackets (I-55 6.5).
  *
  * @param decks - the page of decks, read with {@link DECK_LISTING_INCLUDE}
  * @returns the same decks, in the same order
  */
-export async function toDeckListing<D extends ListingRow>(
-  decks: readonly D[]
-) {
-  const copies = await countDeckCardCopies(
-    prisma,
-    decks.map((deck) => deck.id)
-  );
+export async function toDeckListing<D extends ListingRow>(decks: readonly D[]) {
+  const ids = decks.map((deck) => deck.id);
+  const [copies, builds] = await Promise.all([
+    countDeckCardCopies(prisma, ids),
+    buildsOf(decks[0]?.userId ?? null, ids),
+  ]);
   return decks.map((deck) => ({
     ...withCurrentCommanderStatus<D["cards"][number], D>(deck),
     cardCopyCount: copies.get(deck.id) ?? 0,
+    builds: builds.get(deck.id),
   }));
+}
+
+const buildStore = prismaDeckBuildStore(prisma);
+
+/** The builds of the page's decks. The list is worth more than they are: it stands without them. */
+async function buildsOf(
+  userId: string | null,
+  deckIds: readonly string[]
+): Promise<ReadonlyMap<string, ListedBuilds>> {
+  if (userId === null) return new Map();
+  try {
+    return await listedBuilds(userId, deckIds, buildStore);
+  } catch (error) {
+    logger.warn("The builds were left out of the deck list", "decks", error);
+    return new Map();
+  }
 }

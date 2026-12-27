@@ -608,7 +608,7 @@
       "notFound": "Ce deck n’a pas de configuration à cette adresse. Elle a peut-être été supprimée.",
       "cards": "{count, plural, one {# carte} other {# cartes}} (configuration principale : {main, number})",
       "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
-      "mainOnly": "Les statistiques, la légalité, le bracket, le prix, les notes, l’export, le partage et le test ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
+      "mainOnly": "Les statistiques, les notes, l’export, le partage et le test ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
       "add": "Ajouter une carte",
       "addTo": "Ajouter à",
       "added": "{name} est dans la configuration « {build} » ({zone}).",
@@ -742,6 +742,43 @@
       "gone": "« {name} » n’existe plus.",
       "loadFailed": "Impossible de charger les cartes de « {name} ».",
       "retry": "Réessayer"
+    },
+    "figures": {
+      "title": "Légalité, bracket et prix",
+      "estimate": {
+        "found": "Bracket estimé {level} : {name}",
+        "pending": "Bracket estimé {level} : {name} (combos pas encore vérifiés)",
+        "notChecked": "Bracket estimé {level} : {name} (combos non vérifiés)"
+      },
+      "setByYou": "Bracket {level}, choisi par vous",
+      "target": "Bracket cible {level}",
+      "noTarget": "Aucune cible",
+      "manual": "Bracket choisi à la main",
+      "noManual": "Aucun, garder l’estimation",
+      "saveFailed": "Le bracket n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
+      "notChecked": "Légalité non vérifiée",
+      "noCards": "Aucune carte à vérifier",
+      "price": "Prix estimé",
+      "more": "{amount} de plus que la configuration principale",
+      "less": "{amount} de moins que la configuration principale",
+      "same": "Même prix que la configuration principale",
+      "unknown": "La différence avec la configuration principale est inconnue : l’une des deux n’a aucun prix.",
+      "incomplete": "Les cartes sans prix ne sont pas comptées : la différence n’est donc pas exacte.",
+      "readAt": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}.",
+      "stored": "Le total de la configuration principale additionne les prix enregistrés avec chaque carte : il peut donc différer.",
+      "loadFailed": "Impossible de charger les brackets et la légalité des configurations.",
+      "compared": {
+        "title": "Bracket, légalité et prix avant et après",
+        "figure": "Mesure",
+        "bracket": "Bracket estimé",
+        "noBrackets": "Aucun dans ce format",
+        "legality": "Légalité",
+        "price": "Prix",
+        "more": "Le prix augmente de {amount}.",
+        "less": "Le prix baisse de {amount}.",
+        "same": "Le prix ne change pas.",
+        "unknown": "La différence de prix est inconnue : l’une des deux listes n’a aucun prix."
+      }
     }
   }
 }

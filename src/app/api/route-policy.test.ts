@@ -112,6 +112,7 @@ const ROUTE_POLICIES: Readonly<
     DELETE: "deck-owner",
   },
   "decks/[id]/acquisition-intent": { GET: "deck-owner", PUT: "deck-owner" },
+  "decks/[id]/build-cards": { GET: "deck-owner" },
   "decks/[id]/builds": { GET: "deck-owner", POST: "deck-owner" },
   "decks/[id]/builds/[buildId]": {
     GET: "deck-owner",
@@ -706,6 +707,7 @@ describe("a caller with no session", () => {
  * answer 404.
  */
 const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
+  "GET /api/decks/[id]/build-cards (deck-owner)": 404,
   "GET /api/decks/[id]/builds (deck-owner)": 404,
   "POST /api/decks/[id]/builds (deck-owner)": 404,
   "GET /api/decks/[id]/builds/[buildId] (deck-owner)": 404,

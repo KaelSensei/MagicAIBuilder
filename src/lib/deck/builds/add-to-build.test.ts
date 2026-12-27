@@ -50,7 +50,14 @@ beforeEach(async () => {
   ruleAskedFor = [];
   editor = createBuildEditor({
     read: async () => ({
-      build: { id: "b", slug: "table-b2", name: "Table B2", changeCount: 0 },
+      build: {
+        id: "b",
+        slug: "table-b2",
+        name: "Table B2",
+        changeCount: 0,
+        targetBracket: null,
+        manualBracket: null,
+      },
       deckName: "Atraxa",
       format: "commander",
       mainFingerprint: "f",

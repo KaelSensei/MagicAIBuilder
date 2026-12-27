@@ -1,6 +1,7 @@
 "use client";
 /**
- * A build being edited: the banner that names it, the saving state, and its cards (I-55 3.2, 3.3).
+ * A build being edited: the banner that names it, the saving state, its figures and its cards
+ * (I-55 3.2, 3.3, 6.1).
  *
  * Deck building (ui), loaded with `BuildScreen`. This module composes them; every edit goes through
  * `useBuildEdits`, to this build's address.
@@ -21,6 +22,7 @@ import { isDeckFormat } from "@/lib/deck/formats";
 import { BuildAddBar } from "./BuildAddBar";
 import { BuildBanner } from "./BuildBanner";
 import { BuildCommandZone } from "./BuildCommandZone";
+import { BuildFigures } from "./BuildFigures";
 import { BuildLines } from "./BuildLines";
 import { BuildSaving } from "./BuildSaving";
 import { HeldChanges } from "./HeldChanges";
@@ -68,6 +70,13 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
           cards={cards}
           view={view}
           edits={edits}
+        />
+        <BuildFigures
+          address={address}
+          build={build.build}
+          format={format}
+          main={cards.main}
+          view={view}
         />
         <HeldChanges held={view.held} onDrop={edits.dropHeld} />
         <SegmentedControl

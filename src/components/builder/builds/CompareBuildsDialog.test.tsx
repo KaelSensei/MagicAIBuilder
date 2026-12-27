@@ -88,6 +88,9 @@ const server = setupMsw(
     ({ request, params }) =>
       readBuild(ports)(request, { params: Promise.resolve(params) })
   ),
+  http.post("https://api.scryfall.com/cards/collection", () =>
+    HttpResponse.json({ data: [], not_found: [] })
+  ),
   http.get("/api/decks/:id/snapshots", () =>
     HttpResponse.json(
       versions.map((version) => ({

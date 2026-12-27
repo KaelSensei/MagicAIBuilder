@@ -115,6 +115,53 @@ export function describeDeckBuildStoreContract(
   const names = async () =>
     (await harness.store.list(harness.deck))?.builds.map(({ name }) => name);
 
+  describe("every build at once", () => {
+    const both = () => [harness.deck.deckId, "no-deck"];
+
+    it("names the decks that have a build besides the main one", async () => {
+      const { userId } = harness.deck;
+      expect(await harness.store.decksWithBuilds(userId, both())).toEqual([]);
+      await create("Table B2");
+      await create("Table B3");
+
+      expect(await harness.store.decksWithBuilds(userId, both())).toEqual([
+        harness.deck.deckId,
+      ]);
+    });
+
+    it("reads a deck with its cards, its brackets and each build's changes", async () => {
+      await create("Table B2");
+      await create("Same cards", { changes: [] });
+
+      const [read, ...others] = await harness.store.readWhole(
+        harness.deck.userId,
+        both()
+      );
+
+      expect(others).toEqual([]);
+      expect(read).toMatchObject({
+        deckId: harness.deck.deckId,
+        main: { format: "commander", targetBracket: 3, manualBracket: null },
+        builds: [
+          { summary: { name: "Table B2" }, changes: CHANGES },
+          { summary: { name: "Same cards" }, changes: [] },
+        ],
+      });
+      expect(read.main.cards).toHaveLength(MAIN.length);
+    });
+
+    it("answers another player nothing", async () => {
+      await create("Table B2");
+
+      expect(
+        await harness.store.decksWithBuilds("somebody-else", both())
+      ).toEqual([]);
+      expect(await harness.store.readWhole("somebody-else", both())).toEqual(
+        []
+      );
+    });
+  });
+
   describe("create", () => {
     it("stores a build that reads back with the same changes and cards", async () => {
       const result = await create("Table B2", {

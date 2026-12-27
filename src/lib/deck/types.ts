@@ -162,6 +162,18 @@ export const PAIRING_TYPES = [
 
 /** How a deck's second commander is allowed: one of {@link PAIRING_TYPES} (CR 702.124). */
 export type CommanderPairingType = (typeof PAIRING_TYPES)[number];
+
+/** A deck's builds as the deck list sums them up (I-55 6.5). */
+export interface ListedBuilds {
+  /** The main build included. */
+  readonly count: number;
+  /** The estimates, combos not looked up; null in a format without brackets. */
+  readonly brackets: {
+    readonly lowest: BracketLevel;
+    readonly highest: BracketLevel;
+  } | null;
+}
+
 export interface Deck {
   id: string;
   name: string;
@@ -188,6 +200,8 @@ export interface Deck {
    * `deckCardCount` counts them instead.
    */
   cardCopyCount?: number;
+  /** The deck's builds, on a deck read from the listing; absent without a build but the main one. */
+  builds?: ListedBuilds;
   targetBracket: BracketLevel;
   manualBracket: BracketLevel | null;
   budget: number | null;

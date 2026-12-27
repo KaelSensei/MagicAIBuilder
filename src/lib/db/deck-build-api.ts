@@ -14,6 +14,7 @@ import type {
   BuildChangeWithCard,
 } from "@/lib/deck/builds/build-rows";
 import type { BuildSummary } from "@/lib/deck/builds/deck-build-store";
+import type { DeckBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import type { BuildSource } from "@/lib/deck/builds/deck-build-use-cases";
 
 /** A pasted list waits for Scryfall, and the route may take a minute (`maxDuration`). */
@@ -22,12 +23,21 @@ const CREATE_DEADLINE_MS = 65_000;
 /** A build without its cards. */
 export type DeckBuildSummary = Pick<
   BuildSummary,
-  "id" | "slug" | "name" | "changeCount"
+  "id" | "slug" | "name" | "changeCount" | "targetBracket" | "manualBracket"
+>;
+
+/** The brackets the player gives a build; null is none. */
+export type BuildBrackets = Pick<
+  DeckBuildSummary,
+  "targetBracket" | "manualBracket"
 >;
 
 /** The builds of a deck, and the main build a creation has to name. */
 export interface DeckBuildsAnswer {
   readonly mainFingerprint: string;
+  readonly format: string;
+  /** The main build's own brackets. */
+  readonly main: BuildBrackets;
   readonly builds: readonly DeckBuildSummary[];
 }
 
@@ -165,6 +175,19 @@ export const renameDeckBuild = (
     }
   );
 
+/** @throws {DeckApiError} when the route refuses or fails */
+export const setDeckBuildBrackets = (
+  { deckId, buildId }: { readonly deckId: string; readonly buildId: string },
+  brackets: Partial<BuildBrackets>
+): Promise<void> =>
+  ask(
+    addressOf(deckId, buildId),
+    sending("PATCH", brackets),
+    async (response) => {
+      await answerOf("setDeckBuildBrackets")(response);
+    }
+  );
+
 /** A build already gone counts as deleted. @throws {DeckApiError} when the route refuses or fails */
 export const deleteDeckBuild = (
   deckId: string,
@@ -173,6 +196,14 @@ export const deleteDeckBuild = (
   ask(addressOf(deckId, buildId), { method: "DELETE" }, async (response) => {
     if (response.status !== 404) await answerOf("deleteDeckBuild")(response);
   });
+
+/** @throws {DeckApiError} when the route refuses or fails */
+export const fetchDeckBuildCards = (deckId: string): Promise<DeckBuildCards> =>
+  ask(
+    `/api/decks/${encodeURIComponent(deckId)}/build-cards`,
+    {},
+    answerOf("fetchDeckBuildCards")
+  );
 
 /** Edits of a build's cards, made against that main build. */
 export interface BuildCardEdits {

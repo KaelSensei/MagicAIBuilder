@@ -17,6 +17,7 @@ import type {
   BuildCardsEdit,
   BuildSummary,
   DeckBuildStore,
+  DeckWithBuilds,
   NewBuild,
   PlayerBuild,
   PlayerDeck,
@@ -27,6 +28,8 @@ import { changeColumns, storedChangeOf } from "./stored-change";
 const MAIN = {
   name: true,
   format: true,
+  targetBracket: true,
+  manualBracket: true,
   cards: true,
 } as const satisfies Prisma.DeckSelect;
 
@@ -94,6 +97,17 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
         changes: changes.map(storedChangeOf),
       };
     },
+
+    decksWithBuilds: async (userId, deckIds) => {
+      const rows = await client.deckBuild.findMany({
+        where: { deck: { userId, id: { in: [...deckIds] } } },
+        select: { deckId: true },
+        distinct: ["deckId"],
+      });
+      return rows.map(({ deckId }) => deckId);
+    },
+
+    readWhole: (userId, deckIds) => readWhole(client, userId, deckIds),
 
     create: (deck, build) =>
       client.$transaction((tx) => createIn(tx, deck, build)),
@@ -236,3 +250,29 @@ const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
 /** An empty column, not the JSON word `null`. */
 const jsonOrNull = (value: unknown) =>
   value === null ? Prisma.DbNull : toJsonPayload(value);
+
+async function readWhole(
+  client: PrismaClient,
+  userId: string,
+  deckIds: readonly string[]
+): Promise<readonly DeckWithBuilds[]> {
+  const rows = await client.deck.findMany({
+    where: { userId, id: { in: [...deckIds] } },
+    select: {
+      id: true,
+      ...MAIN,
+      builds: {
+        select: { ...SUMMARY, changes: { orderBy: { position: "asc" } } },
+        orderBy: { position: "asc" },
+      },
+    },
+  });
+  return rows.map(({ id: deckId, builds, ...main }) => ({
+    deckId,
+    main,
+    builds: builds.map(({ changes, ...summary }) => ({
+      summary: summaryOf(summary),
+      changes: changes.map(storedChangeOf),
+    })),
+  }));
+}

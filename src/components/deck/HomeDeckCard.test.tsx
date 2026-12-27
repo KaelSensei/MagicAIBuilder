@@ -422,3 +422,42 @@ describe("HomeDeckCard bracket tag", () => {
     }
   );
 });
+
+describe("HomeDeckCard builds (I-55 6.5)", () => {
+  const show = (builds: Deck["builds"]) =>
+    renderWithIntl(
+      <HomeDeckCard
+        deck={{ ...makeDeck(), builds }}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        deletingId={null}
+        duplicatingId={null}
+      />
+    );
+
+  it("says how many builds there are, from the lowest estimate to the highest", () => {
+    show({ count: 3, brackets: { lowest: 2, highest: 4 } });
+
+    expect(
+      screen.getByText("3 builds, estimated brackets 2 to 4")
+    ).toBeVisible();
+  });
+
+  it("names one bracket when every build has the same", () => {
+    show({ count: 2, brackets: { lowest: 3, highest: 3 } });
+
+    expect(screen.getByText("2 builds, estimated bracket 3")).toBeVisible();
+  });
+
+  it("counts them alone in a format without brackets", () => {
+    show({ count: 2, brackets: null });
+
+    expect(screen.getByText("2 builds")).toBeVisible();
+  });
+
+  it("says nothing of builds on a deck with its main build only", () => {
+    show(undefined);
+
+    expect(screen.queryByText(/build/)).toBeNull();
+  });
+});

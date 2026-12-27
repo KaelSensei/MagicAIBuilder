@@ -17,7 +17,10 @@
  * @module deck/builds/build-editor
  */
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { DeckBuildAnswer } from "@/lib/db/deck-build-api";
+import type {
+  DeckBuildAnswer,
+  DeckBuildSummary,
+} from "@/lib/db/deck-build-api";
 import { DeckApiError } from "@/lib/db/deck-api-answer";
 import type { BuildEdit, EditableBuild, RefusedEdit } from "./build-edit";
 import { editTakingBack } from "./build-edit-undo";
@@ -99,7 +102,13 @@ export interface BuildEditor {
   readonly retry: (address: BuildAddress) => void;
   /** Drops the edits that wait, and shows what is stored. */
   readonly dropWaiting: (address: BuildAddress) => void;
-  readonly rename: (address: BuildAddress, name: string) => void;
+  /** Shows a detail of the build that is stored already. */
+  readonly describe: (
+    address: BuildAddress,
+    details: Partial<
+      Pick<DeckBuildSummary, "name" | "targetBracket" | "manualBracket">
+    >
+  ) => void;
   /** Forgets a build the player deleted. */
   readonly forget: (address: BuildAddress) => void;
 }
@@ -276,9 +285,9 @@ class OpenBuilds implements BuildEditor {
     });
   };
 
-  readonly rename = (address: BuildAddress, name: string): void => {
+  readonly describe: BuildEditor["describe"] = (address, details) => {
     const build = this.buildAt(address)?.build;
-    if (build) this.update(address, { build: { ...build, name } });
+    if (build) this.update(address, { build: { ...build, ...details } });
   };
 
   readonly forget = (address: BuildAddress): void => {
