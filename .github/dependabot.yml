@@ -27,11 +27,10 @@ updates:
           - minor
           - patch
 
-  # The workflows pin actions/checkout, actions/setup-node, actions/upload-artifact,
-  # pnpm/action-setup and SonarSource/sonarqube-scan-action by major tag. Nothing
-  # was watching them, so a tag going stale — or an advisory against one — showed
-  # up only when a run started warning about it (the SonarCloud job already warns
-  # that its Node 20 runtime is deprecated).
+  # The workflows pin each action by commit, with its version in a comment:
+  # a tag can be moved to other code, a commit cannot. A pinned action never
+  # updates by itself, fixes included, so this entry is what keeps them current.
+  # Dependabot changes the commit and the comment together.
   #
   # Majors are NOT ignored here, unlike the npm config above: an action's breaking
   # changes are usually a runner-version bump, the PR is a one-line diff, and CI

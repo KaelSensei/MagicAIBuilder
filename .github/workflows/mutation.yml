@@ -42,7 +42,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Empty means the triggering ref (the PR merge commit, or the branch
           # picked for a manual run).
@@ -50,10 +50,10 @@ jobs:
 
       # No `version:` here on purpose — see the note in ci.yml.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -67,7 +67,7 @@ jobs:
       # earlier runs, the base branch's, or the weekly run's (saved under `main`,
       # the default branch, which every ref can restore).
       - name: Restore the incremental file
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
           key: mutation-incremental-${{ github.run_id }}
@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload the report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-report
           path: reports/mutation/
@@ -93,7 +93,7 @@ jobs:
 
       - name: Save the incremental file
         if: ${{ always() && hashFiles('reports/mutation/stryker-incremental.json') != '' }}
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
           key: mutation-incremental-${{ github.run_id }}

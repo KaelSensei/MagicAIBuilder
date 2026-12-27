@@ -1,0 +1,53 @@
+name: CodeQL
+
+# GitHub's own security analysis of the code and of the workflows. Alerts go to
+# the repository's Security tab, and a pull request shows the ones it adds. It
+# reports and does not block: it is not a required check.
+#
+# It runs on `dev` as well as `main`, so that a pull request is compared with
+# the branch it targets, and weekly, because new queries find old problems.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev, staging]
+  schedule:
+    - cron: "11 4 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Security analysis (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyse
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

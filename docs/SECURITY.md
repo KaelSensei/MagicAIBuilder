@@ -7,7 +7,8 @@ The rules for writing secure code are in [`.agents/rules/security.mdc`](../.agen
 (always on). The controls the application already has are in
 [`security/security.md`](security/security.md) and
 [`security/production-checklist.md`](security/production-checklist.md). This page says where they
-matter and why.
+matter and why. How someone outside the project reports a vulnerability is in
+[`.github/SECURITY.md`](../.github/SECURITY.md).
 
 ## Where things stand (2026-12-25)
 
