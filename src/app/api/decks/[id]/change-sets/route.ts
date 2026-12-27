@@ -1,8 +1,8 @@
 /**
  * A deck's reviewed change sets (I-58 slice 16).
  *
- * POST applies what the player kept of a proposal to the version they reviewed: a saved version of
- * the deck, every line and a record of them, or nothing. The same request sent twice is applied
+ * POST applies what the player kept of a proposal, or one swap for an owned card, to the version they
+ * reviewed: a saved version of the deck, every line and a record of them, or nothing. The same request sent twice is applied
  * once. GET answers the newest change set that can still be taken back.
  *
  * Deck building. The deck's owner only.
@@ -28,6 +28,7 @@ import type { NewestChangeSetAnswer } from "@/lib/deck/change-set/change-set-ans
 import type { ApplyResult } from "@/lib/deck/change-set/change-set-use-cases";
 import {
   applyCompletion,
+  applySubstitute,
   newestDeckChangeSet,
 } from "@/lib/deck/change-set/change-sets.server";
 import type { CompletionRefusal } from "@/lib/deck/completion-change-set";
@@ -88,7 +89,6 @@ export async function POST(
         details: z.flattenError(parsed.error),
       });
     }
-    const { cards, basics, expectedVersion, ruleVersion } = parsed.data;
     const snapshotName = sanitizeDisplayName(
       parsed.data.snapshotName,
       MAX_SNAPSHOT_NAME_LENGTH
@@ -96,18 +96,36 @@ export async function POST(
     if (!snapshotName) return jsonError(400, "Invalid request body");
 
     return applyResponse(
-      await applyCompletion({
-        userId,
-        deckId,
-        expectedVersion,
-        ruleVersion,
-        snapshotName,
-        order: { cards, basics },
-      })
+      await applyOrder({ userId, deckId, snapshotName }, parsed.data)
     );
   } catch (error) {
     logRouteFailure(error, "POST /api/decks/:id/change-sets");
     return jsonError(500, "Failed to apply the change set");
+  }
+}
+
+function applyOrder(
+  target: Pick<
+    Parameters<typeof applyCompletion>[0],
+    "userId" | "deckId" | "snapshotName"
+  >,
+  order: z.infer<typeof applyChangeSetSchema>
+): Promise<ApplyResult<CompletionRefusal>> {
+  const { expectedVersion, ruleVersion } = order;
+  const reviewed = { ...target, expectedVersion, ruleVersion };
+  switch (order.kind) {
+    case "completion": {
+      const { cards, basics } = order;
+      return applyCompletion({ ...reviewed, order: { cards, basics } });
+    }
+    case "substitute": {
+      const { cardId, scryfallId } = order;
+      return applySubstitute({ ...reviewed, order: { cardId, scryfallId } });
+    }
+    default: {
+      const unknown: never = order;
+      return unknown;
+    }
   }
 }
 

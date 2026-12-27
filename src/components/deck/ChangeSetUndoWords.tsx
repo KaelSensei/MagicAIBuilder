@@ -1,6 +1,6 @@
 "use client";
 /**
- * What an undo says beside its button: what it would do to a deck changed since the cards were added,
+ * What an undo says beside its button: what it would do to a deck changed since,
  * or why it did nothing (I-76 requirement 8.2).
  *
  * Deck building (ui).
@@ -47,9 +47,11 @@ function PreviewWords({
       <p>{t(moves.length === 0 ? "undoNothing" : "undoChanged")}</p>
       {(moves.length > 0 || kept.length > 0) && (
         <ul className="list-disc space-y-1 pl-5">
-          {moves.map((move) => (
-            <li key={`${move.name} ${move.from}`}>
-              {t("undoMove", { ...move })}
+          {moves.map(({ inConsidering, ...move }) => (
+            <li key={`${move.name} ${move.from} ${move.to} ${inConsidering}`}>
+              {t(inConsidering ? "undoMoveConsidering" : "undoMove", {
+                ...move,
+              })}
             </li>
           ))}
           {kept.map(({ name, why }) => (

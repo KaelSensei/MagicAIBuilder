@@ -539,7 +539,7 @@ describe("undoing the whole add (8.2)", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      /^The deck has changed since the cards were added, so nothing is undone yet\. Your other changes will stay\./
+      /^The deck has changed since, so nothing is undone yet\. Your other changes will stay\./
     );
     expect(
       within(alert)
@@ -599,7 +599,7 @@ describe("undoing the whole add (8.2)", () => {
     await press("Undo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The deck has changed since the cards were added, and nothing is left to take back."
+      "The deck has changed since, and nothing is left to take back."
     );
     expect(await button("Make a new proposal")).toHaveFocus();
   });
@@ -620,7 +620,7 @@ describe("undoing the whole add (8.2)", () => {
 
       expect(
         await screen.findByText(
-          /^We could not check whether the cards were taken back, so this page reads your deck again\./
+          /^We could not check whether the undo went through, so your deck is read again\./
         )
       ).toHaveFocus();
       expect(await button(ADD_ALL)).toBeEnabled();
@@ -635,15 +635,15 @@ describe("undoing the whole add (8.2)", () => {
       "Undo",
     ],
     [
-      "says that the addition is no longer on record",
+      "says that the change is no longer on record",
       404,
-      /^This addition is no longer on record, so nothing was undone\./,
+      /^This change is no longer on record, so nothing was undone\./,
       "Make a new proposal",
     ],
     [
       "says when it was refused, and can be tried again",
       429,
-      /^The cards could not be taken back\. Try again\./,
+      /^The undo did not go through\. Try again\./,
       "Undo",
     ],
   ])("%s", async (_case, status, words, next) => {
@@ -701,6 +701,33 @@ describe("the add of an earlier visit (8.2)", () => {
     await press("Take these cards back");
     await screen.findByText(/^Undone/);
     expect(sent.at(-1)?.body).toEqual({ expectedVersion: 7 });
+  });
+
+  it("shows the last swap for an owned card too, and takes it back (9.3)", async () => {
+    const lastSwap: RevertibleAnswer = {
+      ...LAST_ADD,
+      changeSet: {
+        ...LAST_ADD.changeSet,
+        kind: "substitute",
+        lines: [
+          { name: "Rhystic Study", from: 1, to: 0 },
+          { name: "Rhystic Study", from: 0, to: 1, inConsidering: true },
+          { name: "Insight", from: 0, to: 1 },
+        ],
+      },
+    };
+    const sent = serves({ newest: [lastSwap, null] });
+    open();
+
+    expect(
+      await screen.findByRole("region", {
+        name: /^Last swap for a card you own, Dec 20, 2026/,
+      })
+    ).toHaveTextContent("Insight in place of Rhystic Study");
+    await press("Take back this swap");
+
+    expect(await screen.findByText(/^Undone/)).toHaveFocus();
+    expect(sent).toEqual([{ to: "undo set-0", body: { expectedVersion: 6 } }]);
   });
 
   it("gives way to the page's own add", async () => {

@@ -68,7 +68,7 @@ export interface CompletionRefusal {
   readonly items: readonly string[];
 }
 
-const refused = (items: readonly string[] = []): CompletionRefusal => ({
+export const refused = (items: readonly string[] = []): CompletionRefusal => ({
   kind: "refused",
   items,
 });
@@ -84,14 +84,8 @@ export async function planCompletion(
   order: CompletionOrder,
   sources: CompletionSources
 ): Promise<PlannedEdit<CompletionRefusal>> {
-  const deck = currentDeckOf(
-    stored,
-    stored.cards.map((row) => ({
-      ...row,
-      printingSource: printingSourceOf(row.printingSource),
-    }))
-  );
-  if (deck?.format !== "commander" || deck.commander === null) return refused();
+  const deck = commanderDeckOf(stored);
+  if (deck === null) return refused();
   if (!hasRoomFor(order, deck)) return refused();
 
   const owned = await sources.ownedPrintings(order.cards);
@@ -123,6 +117,18 @@ export async function planCompletion(
     );
   }
   return { kind: "ready", edit: editOf(read, deck) };
+}
+
+/** The deck as the builder holds it; null for one a completion does not serve (2.1). */
+export function commanderDeckOf(stored: ReviewedDeck): Deck | null {
+  const deck = currentDeckOf(
+    stored,
+    stored.cards.map((row) => ({
+      ...row,
+      printingSource: printingSourceOf(row.printingSource),
+    }))
+  );
+  return deck?.format === "commander" && deck.commander !== null ? deck : null;
 }
 
 /** CR 903.5a: a Commander deck holds exactly 100 cards, unless its commander lifts the maximum. */
@@ -193,7 +199,7 @@ function editOf({ cards, basics }: ReadOrder, deck: Deck): ChangeSetEdit {
  * The row the editor would send for the card, through the same checks as the cards routes. A proposed
  * card is a printing the player owns; a basic land is found by its name, which gives no reason.
  */
-const newRow = (
+export const newRow = (
   card: ScryfallCard,
   quantity: number,
   printingSource: Extract<PrintingSource, "owned" | "legacy">
