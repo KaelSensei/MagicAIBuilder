@@ -61,6 +61,7 @@ export const en: ArticleText = {
             text`Once saved, it chooses the printing of a card you add by its name alone.`,
             text`It does not replace a printing that you chose, or that a list names, unless you ask the import to use your rule for every card.`,
             text`When you choose a printing for a deck, ${ui("card.printing.rulePick")} marks the one it would take.`,
+            text`One deck can follow a rule of its own instead: open it and press ${ui("deck.ownPrintingRule.title")}, under its price in the statistics.`,
             text`It does not touch the cards already in your decks.`,
           ],
         },

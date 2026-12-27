@@ -112,7 +112,7 @@ Verified on `dev` at `72fbfc1` on 2026-11-10 by reading the code; nothing was ru
 ```
 PrintingPreference  userId (unique, cascade), order (newest|oldest|cheapest|frame|bling), frame?, excludeUniversesBeyond,
                     excludeSecretLair, excludeTheList, excludePromo, ownedFirst, updatedAt
-Deck              + printingRule Json?        -- null: the player's rule; same fields as PrintingPreference
+DeckPrintingRule    deckId (key, cascade), same fields as PrintingPreference   -- no row: the player's rule
 PrintingPin         userId, oracleId, cardName, scryfallId, setCode, collectorNumber, createdAt   @@unique([userId, oracleId])
 DeckCard          + printingSource (explicit|source|pin|owned|rule|fallback|legacy, default legacy)
 ScryfallCard      + released_at, set_type, collector_number, frame, frame_effects, border_color, full_art, promo, finishes, digital
@@ -120,6 +120,7 @@ ScryfallCard      + released_at, set_type, collector_number, frame, frame_effect
 
 - `src/lib/printing/choose-printing.ts` holds the pure precedence function; `rule-query.ts` compiles a rule into its Scryfall query.
 - `GET` and `PUT /api/user/printing-preference`; `GET /api/user/printing-pins`; `PUT` and `DELETE /api/user/printing-pins/[scryfallId]`.
+- `GET`, `PUT` and `DELETE /api/decks/[id]/printing-rule`: the deck's own rule and its player's (slice 10).
 - `POST /api/printings/preview` takes a rule and answers three fixed cards under it, for the settings page (slice 4).
 - `POST /api/printings/resolve` takes names or parsed lines and an optional deck ID, and returns per line `{ scryfallId, source, notice? }` with the query used. It is read-only and runs on the server.
 - `POST /api/decks/[id]/printings/preview` returns the diff; `POST /api/decks/[id]/printings/apply` takes `{ baseUpdatedAt, lines[] }` and answers 409 when the deck has moved.
@@ -156,7 +157,7 @@ ScryfallCard      + released_at, set_type, collector_number, frame, frame_effect
 | 7   | AI wizard and copilot: the rule picks printings and budget checks price them                                                                                                                                                                                                                                                                                                                                      | 5                                 |
 | 8   | Fork and package dialogs: keep source printings or use my rule _(2026-12-27: done; see [As built, slice 8](#as-built-slice-8-2026-12-27))_                                                                                                                                                                                                                                                                        | 5                                 |
 | 9   | Apply the rule to a deck: preview, uncheck, one transaction, 409, one undo _(2026-12-27: done for the whole deck, from the Deck Price panel; the multi-select of 4.5 is left)_                                                                                                                                                                                                                                    | 3                                 |
-| 10  | Per-deck override                                                                                                                                                                                                                                                                                                                                                                                                 | 4, 9                              |
+| 10  | Per-deck override _(2026-12-27: done; see [As built, slice 10](#as-built-slice-10-2026-12-27))_                                                                                                                                                                                                                                                                                                                   | 4, 9                              |
 | 11  | Per-card pins _(2026-12-27: done; see [As built, slice 11](#as-built-slice-11-2026-12-27))_                                                                                                                                                                                                                                                                                                                       | 2, 4                              |
 | 12  | Selector shows collector number, price in market and the rule's pick _(2026-12-27: done; see [As built, slice 12](#as-built-slice-12-2026-12-27))_                                                                                                                                                                                                                                                                | 3                                 |
 | 13  | Cheapest in the EUR market                                                                                                                                                                                                                                                                                                                                                                                        | 4; I-32 slice 3                   |
@@ -176,6 +177,19 @@ ScryfallCard      + released_at, set_type, collector_number, frame, frame_effect
 - **What changes.** The printing, its images, price and `printingSource`, and for a fork the deck's `commanderId`, `partnerId` and `companionId`. Zones, copies, categories and the credit do not.
 - **Cards that keep the source's printing under a rule,** each named with the reason: no paper printing, past the 300 names, or another line of the same zone already in the rule's printing (as in slice 9). So a second line of Island in a fork, or a package's Island in a deck that has the rule's Island, keeps its printing.
 - **Summary.** A fork shows it before the copy opens; a package shows it under the packages.
+
+### As built, slice 10 (2026-12-27)
+
+- **Whose rule.** A deck follows its own rule when it has one, and its player's saved rule otherwise. With neither, cards keep the printings of today (D-46). A deck with its own rule follows it even when its player saved none. There is no "no rule for this deck" choice: 5.1 names an override, not an exemption. Pins still go first, in every deck.
+- **Where it is set.** In the Deck Price panel: one line says whose rule the deck follows, and "This deck's printing rule" opens the choice. The deck header 5.1 names has no room left at 360 px or in French. The dialog says the player's rule in words, links to it, and shows the settings page's own form for a rule of the deck. A first rule starts from the player's. A guest sees none of it.
+- **The deck that counts is the one the card goes to.** The server reads the rule of the deck the request names and checks that the player owns it; another player's deck is answered 404, as a missing one. This covers a card added by its name, by search, drag, quick add, import and the AI, a card sent to another deck, a card package, a deck build, the lands of a completion, the mark in the printing selector, and "Apply my printing rule", whose review says when the rule is the deck's own. A deck about to be created has no rule of its own yet and follows the player's.
+- **Another deck without a rule.** A card sent there keeps the row's printing, as before. An owned copy goes as that copy (slice 5), whatever the target's rule.
+- **Copies.** Duplicating one's own deck copies its rule, as its budget and theme are copied. A fork never does: the new deck follows its new owner's rule, and nothing tells them that the source has one. Restoring a snapshot leaves the rule alone.
+- **Changing it (5.3).** Saving or removing a deck's rule writes that one row. No card, no `Deck.version` and no `updatedAt` moves, so no other tab meets a conflict, and the dialog says so.
+- **Data.** A table of its own, `DeckPrintingRule`, keyed by the deck, in place of the `Deck.printingRule` JSON column planned above. Prisma reads every column of `Deck` in most queries, so a column missing before the migration would stop decks from opening, and any public read of a deck could have carried the rule to other people. The row goes with its deck.
+- **Before the migration.** A missing table reads as "no rule of its own": adding, opening, saving, duplicating and exporting work as today. Only saving a deck's rule fails, and the dialog says it was not saved.
+- **Account.** The download gives each deck's `printingRule`, null for none. Public decks, share links, deck exports and the API never carry it.
+- **Requests.** One to our server when the panel shows, one more when the dialog opens. The browser remembers "no rule" per deck, and forgets it when any rule or pin is saved.
 
 ### As built, slice 11 (2026-12-27)
 

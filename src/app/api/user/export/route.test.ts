@@ -102,6 +102,37 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain(RIVAL);
   });
 
+  it("carries the printing rule of a deck that has its own (I-57 slice 10)", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.decks.map(({ printingRule }) => printingRule)).toEqual([
+      {
+        order: "bling",
+        frame: null,
+        exclusions: ["secretLair"],
+        ownedFirst: false,
+        updatedAt: "2026-10-01T09:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("is whole while the table of the decks' rules does not exist", async () => {
+    signInAs(PLAYER);
+    const missing = () => {
+      throw Object.assign(new Error("no table"), { code: "P2021" });
+    };
+    fake.tables.set("deckPrintingRule", Object.assign([], { filter: missing }));
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.decks.map(({ printingRule }) => printingRule)).toEqual([
+      null,
+    ]);
+    expect(archive.printingPreference).not.toBeNull();
+  });
+
   it("carries each deck's theme as it is stored", async () => {
     signInAs(PLAYER);
 

@@ -15,6 +15,8 @@ import { useCollectionStore } from "@/lib/collection/store";
 import type { UrlImportCard, UrlImportResult } from "@/lib/import/url-import";
 import { useDeckStore } from "@/lib/deck/store";
 import type { PrintingSource } from "@/lib/printing/printing-source";
+import { preferenceOf } from "@/lib/printing/printing-preference";
+import { DEFAULT_PRINTING_RULE } from "@/lib/printing/printing-rule";
 import type {
   RuledPrinting,
   RuledPrintingsAnswer,
@@ -75,8 +77,14 @@ let isRuleSaved: boolean;
 let asked: readonly string[][];
 const Names = z.object({ names: z.array(z.string()) });
 const server = setupMsw(
-  http.get("/api/user/printing-preference", () =>
-    HttpResponse.json({ isSaved: isRuleSaved })
+  http.get("/api/decks/:id/printing-rule", ({ params }) =>
+    HttpResponse.json({
+      deck:
+        params.id === DECK_ID && isRuleSaved
+          ? preferenceOf(DEFAULT_PRINTING_RULE)
+          : null,
+      account: null,
+    })
   ),
   http.post("/api/printings/resolve", async ({ request }) => {
     asked = [...asked, Names.parse(await request.json()).names];

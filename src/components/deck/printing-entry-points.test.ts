@@ -56,15 +56,18 @@ const RULED = {
 } as const;
 
 const api = createInMemoryDeckApi();
-const Names = z.object({ names: z.array(z.string()) });
+const Names = z.object({ deckId: z.string(), names: z.array(z.string()) });
 const NO_RULE: RuledPrintingsAnswer = { hasRule: false, printings: [] };
 /** What the rule route answers for the cards named; null when it fails. */
 let answer: (names: readonly string[]) => RuledPrintingsAnswer | null;
 let asked: string[][] = [];
+/** The deck each request named: the one whose rule decides (slice 10). */
+let askedFor: string[] = [];
 setupMsw(
   http.post("/api/printings/resolve", async ({ request }) => {
-    const { names } = Names.parse(await request.json());
+    const { deckId, names } = Names.parse(await request.json());
     asked.push(names);
+    askedFor.push(deckId);
     const given = answer(names);
     return given
       ? HttpResponse.json(given)
@@ -96,6 +99,8 @@ type StoreAction = {
 interface EntryPoint {
   readonly add: () => Promise<unknown>;
   readonly today: "found: legacy" | "owned: owned";
+  /** The deck the card goes to, when it is not the open one. */
+  readonly deckId?: string;
 }
 
 /** The store's actions that add a card nobody chose the printing of. */
@@ -264,6 +269,7 @@ const OTHER_WAYS_IN: Readonly<Record<string, EntryPoint>> = {
         zone: "main",
       }),
     today: "found: legacy",
+    deckId: OTHER_DECK_ID,
   },
 };
 
@@ -306,14 +312,16 @@ beforeEach(async () => {
   // A partner needs a commander (CR 702.124), and so does a companion here (CR 702.139b).
   await store().setCommander(LEADER, "explicit");
   asked = [];
+  askedFor = [];
 });
 
-describe.each(ENTRY_POINTS)("%s", (_, { add, today }) => {
-  it("gives the printing of the player's saved rule", async () => {
+describe.each(ENTRY_POINTS)("%s", (_, { add, today, deckId = DECK_ID }) => {
+  it("gives the printing of the rule in force in the deck the card goes to", async () => {
     await add();
 
     await vi.waitFor(() => expect(savedRows()).toEqual(["ruled: rule"]));
     expect(asked).toEqual([[CAT.name]]);
+    expect(askedFor).toEqual([deckId]);
   });
 
   // Slice 11: the pin goes before the rule, and does not need one.

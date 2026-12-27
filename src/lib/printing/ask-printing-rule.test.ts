@@ -8,11 +8,14 @@ import { z } from "zod";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { setupMsw } from "@/test/msw";
 
-const Names = z.object({ names: z.array(z.string()) });
+const Names = z.object({ deckId: z.string(), names: z.array(z.string()) });
 const DECK = "deck-1";
 
 let asked: string[][] = [];
-let respond: (names: readonly string[]) => Response | Promise<Response>;
+let respond: (
+  names: readonly string[],
+  deckId: string
+) => Response | Promise<Response>;
 
 const columnsOf = (name: string) => ({
   scryfallId: `${name} by rule`,
@@ -30,9 +33,9 @@ const noRule = () => HttpResponse.json({ hasRule: false, printings: [] });
 
 setupMsw(
   http.post("/api/printings/resolve", async ({ request }) => {
-    const { names } = Names.parse(await request.json());
+    const { deckId, names } = Names.parse(await request.json());
     asked.push(names);
-    return respond(names);
+    return respond(names, deckId);
   })
 );
 
@@ -161,6 +164,63 @@ describe("a list", () => {
 
     expect(await arrived(printingsByRule(DECK, ["Sol Ring"]))).toEqual(NOTHING);
   });
+});
+
+// Slice 10: a deck may follow a rule of its own.
+describe("two decks", () => {
+  const OTHER = "deck-2";
+
+  it("never share a request: each card gets the answer of its own deck", async () => {
+    respond = (names, deckId) =>
+      HttpResponse.json({
+        hasRule: true,
+        printings: names.map((name) => ({
+          name,
+          columns: { ...columnsOf(name), scryfallId: `${name} of ${deckId}` },
+        })),
+      });
+    const { printingByRule } = await freshClient();
+
+    const [here, there] = await arrived(
+      Promise.all([
+        printingByRule(DECK, "Sol Ring"),
+        printingByRule(OTHER, "Sol Ring"),
+      ])
+    );
+
+    expect(here?.scryfallId).toBe("Sol Ring of deck-1");
+    expect(there?.scryfallId).toBe("Sol Ring of deck-2");
+  });
+
+  it("never share the memory that there is no rule", async () => {
+    respond = (names, deckId) => (deckId === DECK ? noRule() : ruled(names));
+    const { printingsByRule, printingByRule } = await freshClient();
+    await arrived(printingsByRule(DECK, ["Sol Ring"]));
+
+    expect(await arrived(printingByRule(OTHER, "Sol Ring"))).toBeDefined();
+    expect(await printingByRule(DECK, "Sol Ring")).toBeUndefined();
+    expect(asked).toHaveLength(2);
+  });
+});
+
+it("a rule saved while a request runs is not hidden by its answer", async () => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  respond = async () => {
+    await held;
+    return noRule();
+  };
+  const { printingsByRule, printingByRule, printingRuleWasSaved } =
+    await freshClient();
+  const before = printingsByRule(DECK, ["Sol Ring"]);
+  await vi.waitFor(() => expect(asked).toHaveLength(1));
+
+  printingRuleWasSaved();
+  release();
+  await arrived(before);
+  respond = ruled;
+
+  expect(await arrived(printingByRule(DECK, "Lotus Petal"))).toBeDefined();
 });
 
 describe("a player without a rule", () => {

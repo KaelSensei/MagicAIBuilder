@@ -10,6 +10,9 @@
  * A player who saved no rule gets an answer for their pinned cards only. The
  * others keep the printings of today: the owner's decision of 2026-12-27 (D-46).
  *
+ * A deck with a rule of its own follows it in place of its owner's (slice 10): the deck meant is
+ * always the one the cards go to.
+ *
  * @module printing/printings-for-player
  */
 import "server-only";
@@ -20,6 +23,7 @@ import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { choosePrinting, type PrintingDecision } from "./choose-printing";
+import { readDeckPrintingRule } from "./deck-printing-rule-store";
 import { readPinnedCards } from "./pinned-cards";
 import { pinFinder, type PinnedCard } from "./printing-pin";
 import { readPins } from "./printing-pin-store";
@@ -84,19 +88,36 @@ async function decideByCollection(
   return { decided, unknown };
 }
 
-/** What a player set to choose printings: their rule, or null, and their pins. */
+/** The deck cards go to, and the signed-in player who owns it. */
+export interface PrintingsTarget {
+  readonly userId: string;
+  /** Null for a deck about to be created: it has no rule of its own yet. */
+  readonly deckId: string | null;
+}
+
+/** What a player set to choose printings: the rule in force, or null, and their pins. */
 export interface OwnPrintings {
+  /** The deck's own rule, else the one its owner saved for every deck. */
   readonly rule: PrintingRule | null;
+  readonly isDeckRule: boolean;
   readonly pins: readonly PinnedCard[];
 }
 
-/** @throws when the rule or the pins cannot be read */
-export async function readOwnPrintings(userId: string): Promise<OwnPrintings> {
-  const [rule, pins] = await Promise.all([
+/** @throws when a rule or the pins cannot be read */
+export async function readOwnPrintings({
+  userId,
+  deckId,
+}: PrintingsTarget): Promise<OwnPrintings> {
+  const [deckRule, accountRule, pins] = await Promise.all([
+    deckId === null ? null : readDeckPrintingRule({ userId, deckId }),
     readPrintingRule(userId),
     readPins(userId),
   ]);
-  return { rule, pins };
+  return {
+    rule: deckRule ?? accountRule,
+    isDeckRule: deckRule !== null,
+    pins,
+  };
 }
 
 /** What the pins decide. */
@@ -225,35 +246,35 @@ export async function decideOwnPrintings(
 }
 
 /**
- * What the player's rule gives to the cards of a deck, their pins first.
+ * What the rule in force gives to the cards of a deck, the player's pins first.
  *
- * @param userId - the signed-in player
+ * @param target - the deck, and its owner
  * @param names - Scryfall's English card names, each once
- * @returns what each card came to, by name; null when the player saved no rule
+ * @returns what each card came to, by name; null when neither the deck nor the player has a rule
  * @throws when the rule, the pins or the collection cannot be read
  */
 export async function printingDecisions(
-  userId: string,
+  target: PrintingsTarget,
   names: readonly string[]
 ): Promise<ReadonlyMap<string, PrintingResolution> | null> {
-  const own = await readOwnPrintings(userId);
-  return own.rule && decideOwnPrintings(userId, names, own);
+  const own = await readOwnPrintings(target);
+  return own.rule && decideOwnPrintings(target.userId, names, own);
 }
 
 /**
- * @param userId - the signed-in player
+ * @param target - the deck the cards go to, and its owner
  * @param names - Scryfall's English card names, at most `MAX_RULED_NAMES`
  * @returns the printing of each card the pins or the rule could decide
  * @throws when the rule, the pins or the collection cannot be read
  */
 export async function printingsForPlayer(
-  userId: string,
+  target: PrintingsTarget,
   names: readonly string[]
 ): Promise<RuledPrintingsAnswer> {
-  const { rule, pins } = await readOwnPrintings(userId);
+  const { rule, pins } = await readOwnPrintings(target);
   const { decided, lost } = await decideByPins(names, pins);
   const left = names.filter((name) => !decided.has(name));
-  const byRule = rule ? await decideUnder(userId, left, rule) : [];
+  const byRule = rule ? await decideUnder(target.userId, left, rule) : [];
   return {
     hasRule: rule !== null,
     ...(pins.length > 0 && { pins: { lost } }),

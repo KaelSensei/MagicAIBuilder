@@ -26,6 +26,8 @@ import { PrintingReviewRow } from "./PrintingReviewRow";
 
 interface PrintingReviewFormProps {
   readonly review: PrintingReview;
+  /** True when the deck follows a rule of its own. */
+  readonly isDeckRule: boolean;
   readonly isApplying: boolean;
   /** How the last press ended; undefined before the first one. */
   readonly outcome: ApplyOutcome | undefined;
@@ -59,6 +61,7 @@ function useCheckedLines({ lines }: PrintingReview) {
 /** The words above the list, the list, what is left alone, then the total and the button. */
 export function PrintingReviewForm({
   review,
+  isDeckRule,
   isApplying,
   outcome,
   onApply,
@@ -91,6 +94,7 @@ export function PrintingReviewForm({
     <>
       <div className="space-y-2">
         <p>{t("intro")}</p>
+        {isDeckRule && <p>{t("deckRule")}</p>}
         {lines.some(({ current }) => current.source === "legacy") && (
           <p>{t("legacyNote")}</p>
         )}

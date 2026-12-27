@@ -20,6 +20,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
 
@@ -32,6 +33,7 @@ const SNAPSHOT_NAME =
   /^Before my printing rule · \d{4}-\d\d-\d\d \d\d:\d\d UTC$/;
 
 const server = setupMsw(
+  noDeckPrintingRule,
   http.get(DECK, () =>
     HttpResponse.json({
       ...emptyApiDeck("deck-1"),
@@ -95,6 +97,7 @@ const aLine = (
 type Ready = Extract<PrintingReviewAnswer, { readonly kind: "ready" }>;
 const aReview = (overrides: Partial<Ready> = {}): Ready => ({
   kind: "ready",
+  isDeckRule: false,
   deckVersion: 7,
   lines: [aLine("Opt"), aLine("Ring", { current: { source: "explicit" } })],
   followingCount: 0,
@@ -138,7 +141,10 @@ async function openDialog(locale: TestLocale = "en"): Promise<HTMLElement> {
   renderWithProviders(<DeckPriceDisplay />, { locale });
   await user.click(
     screen.getByRole("button", {
-      name: locale === "en" ? "Apply my printing rule" : /règle d’édition/,
+      name:
+        locale === "en"
+          ? "Apply my printing rule"
+          : /^Appliquer ma règle d’édition/,
     })
   );
   return screen.findByRole("dialog");
@@ -172,6 +178,18 @@ describe("the review", () => {
     expect(await box("Ring")).toHaveAccessibleDescription(
       /Now Limited Edition Alpha \(LEA\) no\. 270 Ordinary version USD\s9\.00 You picked this printing\. With your rule Foundations \(FDN\) no\. 12 Borderless USD\s0\.50 Chosen by your rule\./
     );
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("says when the rule is the deck's own (%s)", async (isDeckRule, count) => {
+    answers(PREVIEW, [200, aReview({ isDeckRule })]);
+    const dialog = await openDialog();
+    await box("Opt");
+    expect(
+      within(dialog).queryAllByText(/follows a printing rule of its own/)
+    ).toHaveLength(count);
   });
 
   it("says that a printing without a recorded reason may be the player's pick, and only then", async () => {

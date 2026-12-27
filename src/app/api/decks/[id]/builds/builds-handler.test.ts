@@ -12,6 +12,7 @@ import {
   MAX_BUILDS_PER_DECK,
   MAX_CHANGES_PER_BUILD,
 } from "@/lib/deck/builds/build-limits";
+import type { PlayerDeck } from "@/lib/deck/builds/deck-build-store";
 import type { DeckBuildPorts } from "@/lib/deck/builds/deck-build-use-cases";
 import {
   inMemoryDeckBuildStore,
@@ -105,7 +106,10 @@ let isAllowed: boolean;
 let isListAllowed: boolean;
 /** The printings the player's saved rule gives, by card, and the cards it was asked for. */
 let ruled: ReadonlyMap<string, PrintingColumns>;
-let ruleAskedFor: readonly string[] | null;
+let ruleAskedFor: {
+  readonly deckId: string;
+  readonly names: readonly string[];
+} | null;
 
 beforeEach(() => {
   deck = inMemoryDeckBuildStore({
@@ -133,8 +137,11 @@ const budget = (allowed: boolean) =>
 const ports = () => ({
   store: deck.store,
   lookUpList,
-  printingsByRule: async (_userId: string, names: readonly string[]) => {
-    ruleAskedFor = names;
+  printingsByRule: async (
+    { deckId }: PlayerDeck,
+    names: readonly string[]
+  ) => {
+    ruleAskedFor = { deckId, names };
     return ruled;
   },
   requireAuth: async () => ({
@@ -336,7 +343,7 @@ describe("creating a build", () => {
       source: pasted("6 Forest\n1 Mystic Remora\n\nSideboard\n1 Rhystic Study"),
     });
 
-    expect(ruleAskedFor).toEqual([REMORA.name]);
+    expect(ruleAskedFor).toEqual({ deckId: DECK_ID, names: [REMORA.name] });
     const { changes } = await (await read(id)).json();
     expect(changes[1]).toMatchObject({
       change: { value: { printing: "remora-ice" } },

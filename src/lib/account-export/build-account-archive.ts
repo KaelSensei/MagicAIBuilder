@@ -13,7 +13,6 @@
  */
 import { issueAddress } from "@/lib/bug-report/github-issue";
 import { reportReferenceOf } from "@/lib/community/reports/report-contract";
-import { exclusionsOf } from "@/lib/printing/printing-preference";
 import {
   ACCOUNT_ARCHIVE_SCHEMA_VERSION,
   type AccountArchive,
@@ -21,6 +20,7 @@ import {
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
 import { securityEventOf, sessionOf } from "./archive-sessions";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
+import { printingRuleOf } from "./archive-printing-rule";
 
 /** @returns the instant as ISO 8601, or null for no instant */
 function isoOrNull(instant: Date | null): string | null {
@@ -58,7 +58,8 @@ export function buildAccountArchive(
     notificationPreferences: notificationPreferencesOf(
       rows.notificationPreferences
     ),
-    printingPreference: printingPreferenceOf(rows.printingPreference),
+    printingPreference:
+      rows.printingPreference && printingRuleOf(rows.printingPreference),
     printingPins: rows.printingPins.map(({ createdAt, ...pin }) => ({
       ...pin,
       pinnedAt: createdAt.toISOString(),
@@ -232,19 +233,6 @@ function releaseNotesSeenOf([
   seen,
 ]: AccountRows["releaseNotesSeen"]): AccountArchive["releaseNotesSeen"] {
   return seen === undefined ? null : { version: seen.version };
-}
-
-function printingPreferenceOf(
-  preference: AccountRows["printingPreference"]
-): AccountArchive["printingPreference"] {
-  if (preference === null) return null;
-  return {
-    order: preference.order,
-    frame: preference.frame,
-    exclusions: [...exclusionsOf(preference)],
-    ownedFirst: preference.ownedFirst,
-    updatedAt: preference.updatedAt.toISOString(),
-  };
 }
 
 function apiKeyOf(key: RowOf<"apiKeys">): AccountArchive["apiKeys"][number] {

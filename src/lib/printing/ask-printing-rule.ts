@@ -1,6 +1,7 @@
 /**
- * Asks the server which printing the player's pins and saved rule give to cards
- * that enter a deck by their name alone (I-57 slices 5 and 11).
+ * Asks the server which printing the player's pins, and the rule in force in a deck, give to cards
+ * that enter that deck by their name alone (I-57 slices 5, 10 and 11). Every answer is for one deck:
+ * two decks never share a request, nor the memory that there is no rule.
  *
  * Deck building, browser only, and loaded on demand: the builder's first load
  * has no room for it. It never throws and never blocks an addition: a card
@@ -9,7 +10,8 @@
  * Two uses:
  *
  * - `one`: a card just added. Cards added while a request runs, or within
- *   {@link ASK_SPACING_MS} of the last one, share the next request.
+ *   {@link ASK_SPACING_MS} of the last one, share the next request of
+ *   their deck.
  * - `many`: a list about to be added, asked in as few requests as it fits in.
  *
  * @module printing/ask-printing-rule
@@ -25,7 +27,7 @@ import { MAX_RULED_NAMES, type RuledPrintingsAnswer } from "./ruled-printing";
 export const ASK_SPACING_MS = 3_000;
 
 /**
- * How long "this player saved no rule and pinned nothing" is believed. It spares
+ * How long "this deck follows no rule and its player pinned nothing" is believed. It spares
  * such a player a request per card; a rule saved or a printing pinned in another
  * tab is followed within the minute.
  */
@@ -34,8 +36,8 @@ const NO_RULE_TTL_MS = 60_000;
 /** What the player's rule gives to a list of cards. */
 export interface RuledPrintings {
   /**
-   * True once the server said that the player saved a rule: a card without a
-   * printing is then one the rule could not decide. False when they saved none,
+   * True once the server said that the deck follows a rule, its own or the player's: a card
+   * without a printing is then one the rule could not decide. False when it follows none,
    * and when no answer tells.
    */
   readonly hasRule: boolean;
@@ -53,10 +55,14 @@ interface OpenBatch {
   readonly answer: Promise<RuledPrintings>;
 }
 
-let noRuleUntil = 0;
+/** Until when each deck is believed to follow no rule. */
+let noRuleUntil = new Map<string, number>();
 let lastAskedAt = Number.NEGATIVE_INFINITY;
 let running: Promise<unknown> = Promise.resolve();
-let openBatch: OpenBatch | null = null;
+const openBatches = new Map<string, OpenBatch>();
+
+const isKnownWithoutRule = (deckId: string) =>
+  Date.now() < (noRuleUntil.get(deckId) ?? 0);
 
 /** The route and the page are deployed together: the shape is checked, not each column. */
 function isAnswer(body: unknown): body is RuledPrintingsAnswer {
@@ -74,6 +80,7 @@ function isAnswer(body: unknown): body is RuledPrintingsAnswer {
 
 /** One request, or null when it gave no answer. */
 async function request(
+  deckId: string,
   names: readonly string[]
 ): Promise<RuledPrintingsAnswer | null> {
   try {
@@ -81,7 +88,7 @@ async function request(
       const response = await fetch("/api/printings/resolve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ names }),
+        body: JSON.stringify({ deckId, names }),
         signal,
       });
       const body: unknown = response.ok ? await response.json() : null;
@@ -92,12 +99,17 @@ async function request(
   }
 }
 
-/** Whether the player saved no rule and pinned nothing. */
+/** Whether the deck follows no rule and its player pinned nothing. */
 const hasNothing = (answer: RuledPrintingsAnswer) =>
   !answer.hasRule && !answer.pins;
 
 /** Asks for every name, and stops at the first request without an answer. */
-async function ask(names: readonly string[]): Promise<RuledPrintings> {
+async function ask(
+  deckId: string,
+  names: readonly string[]
+): Promise<RuledPrintings> {
+  // A rule saved while a request runs starts another memory: that answer must not hide it.
+  const memory = noRuleUntil;
   const byName = new Map<string, PrintingColumns>();
   const lostPins = new Set<string>();
   let hasRule = false;
@@ -107,10 +119,13 @@ async function ask(names: readonly string[]): Promise<RuledPrintings> {
     (_, index) => index * MAX_RULED_NAMES
   );
   await forEachSequential(starts, async (start) => {
-    if (isStopped || Date.now() < noRuleUntil) return;
-    const answer = await request(names.slice(start, start + MAX_RULED_NAMES));
+    if (isStopped || isKnownWithoutRule(deckId)) return;
+    const answer = await request(
+      deckId,
+      names.slice(start, start + MAX_RULED_NAMES)
+    );
     if (!answer || hasNothing(answer)) {
-      if (answer) noRuleUntil = Date.now() + NO_RULE_TTL_MS;
+      if (answer) memory.set(deckId, Date.now() + NO_RULE_TTL_MS);
       isStopped = true;
       return;
     }
@@ -124,24 +139,26 @@ async function ask(names: readonly string[]): Promise<RuledPrintings> {
 const pause = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Opens the next request: it leaves after the one running, and not too soon after it. */
-function openNextBatch(): OpenBatch {
+/** Opens a deck's next request: it leaves after the one running, and not too soon after it. */
+function openNextBatch(deckId: string): OpenBatch {
   const names = new Set<string>();
   const send = async (): Promise<RuledPrintings> => {
     const wait = lastAskedAt + ASK_SPACING_MS - Date.now();
     if (wait > 0) await pause(wait);
-    openBatch = null;
+    openBatches.delete(deckId);
     lastAskedAt = Date.now();
-    return ask([...names]);
+    return ask(deckId, [...names]);
   };
   const answer = running.then(send);
   running = answer;
-  return { names, answer };
+  const batch = { names, answer };
+  openBatches.set(deckId, batch);
+  return batch;
 }
 
-/** Whether nothing is to be asked: a guest has no rule, and this player may have none. */
+/** Whether nothing is to be asked: a guest has no rule, and this deck may follow none. */
 const isWithoutRule = (deckId: string) =>
-  isGuestDeckId(deckId) || Date.now() < noRuleUntil;
+  isGuestDeckId(deckId) || isKnownWithoutRule(deckId);
 
 /** What one card came to. */
 export interface PickedPrinting {
@@ -162,8 +179,7 @@ export async function pickOf(
   name: string
 ): Promise<PickedPrinting> {
   if (isWithoutRule(deckId)) return { isPinLost: false };
-  openBatch ??= openNextBatch();
-  const { names, answer } = openBatch;
+  const { names, answer } = openBatches.get(deckId) ?? openNextBatch(deckId);
   names.add(name);
   const { byName, lostPins } = await answer;
   return {
@@ -197,10 +213,13 @@ export async function printingsByRule(
   names: readonly string[]
 ): Promise<RuledPrintings> {
   if (deckId === null || isWithoutRule(deckId)) return NONE;
-  return ask([...new Set(names)]);
+  return ask(deckId, [...new Set(names)]);
 }
 
-/** Forgets that the player had neither rule nor pin. Called once they save one, so that the next card follows it. */
+/**
+ * Forgets which decks followed no rule. Called once the player saves a rule, for one deck or for
+ * all, or pins a printing, so that the next card follows it.
+ */
 export function printingRuleWasSaved(): void {
-  noRuleUntil = 0;
+  noRuleUntil = new Map();
 }

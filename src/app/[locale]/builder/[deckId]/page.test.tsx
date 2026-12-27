@@ -56,6 +56,7 @@ import { useUIStore } from "@/lib/ui/store";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
@@ -372,6 +373,7 @@ afterEach(() => {
 
 describe("characterization: builder page shell", () => {
   const server = setupMsw(
+    noDeckPrintingRule,
     http.get("/api/decks/:id/legality", () =>
       HttpResponse.json(aLegalityVerdict())
     ),

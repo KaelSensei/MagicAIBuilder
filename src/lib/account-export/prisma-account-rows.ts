@@ -53,6 +53,7 @@ type OwnedRows = Omit<
   | "deckCards"
   | "snapshots"
   | "changeSets"
+  | "deckPrintingRules"
   | "deckBuilds"
   | "deckBuildChanges"
   | "packageCards"
@@ -76,36 +77,50 @@ export async function readAccountRows(
   ];
   const deckIds = { in: owned.decks.map((deck) => deck.id) };
   const packageIds = { in: owned.cardPackages.map((pack) => pack.id) };
-  const [deckCards, snapshots, changeSets, builds, packageCards, handles] =
-    await Promise.all([
-      prisma.deckCard.findMany({
+  const [
+    deckCards,
+    snapshots,
+    changeSets,
+    deckPrintingRules,
+    builds,
+    packageCards,
+    handles,
+  ] = await Promise.all([
+    prisma.deckCard.findMany({
+      where: { deckId: deckIds },
+      select: DECK_CARD,
+    }),
+    prisma.deckSnapshot.findMany({
+      where: { deckId: deckIds },
+      select: SNAPSHOT,
+    }),
+    prisma.deckChangeSetApply.findMany({
+      where: { deckId: deckIds },
+      select: CHANGE_SET,
+      orderBy: { appliedAt: "asc" },
+    }),
+    noneBeforeTheTable(
+      prisma.deckPrintingRule.findMany({
         where: { deckId: deckIds },
-        select: DECK_CARD,
-      }),
-      prisma.deckSnapshot.findMany({
-        where: { deckId: deckIds },
-        select: SNAPSHOT,
-      }),
-      prisma.deckChangeSetApply.findMany({
-        where: { deckId: deckIds },
-        select: CHANGE_SET,
-        orderBy: { appliedAt: "asc" },
-      }),
-      readBuildRows(deckIds),
-      prisma.cardPackageCard.findMany({
-        where: { packageId: packageIds },
-        select: PACKAGE_CARD,
-      }),
-      prisma.user.findMany({
-        where: { id: { in: otherPlayers } },
-        select: HANDLE,
-      }),
-    ]);
+        select: { deckId: true, ...PRINTING_PREFERENCE_ROW },
+      })
+    ),
+    readBuildRows(deckIds),
+    prisma.cardPackageCard.findMany({
+      where: { packageId: packageIds },
+      select: PACKAGE_CARD,
+    }),
+    prisma.user.findMany({
+      where: { id: { in: otherPlayers } },
+      select: HANDLE,
+    }),
+  ]);
   return {
     ...owned,
     deckCards,
     snapshots,
     changeSets,
+    deckPrintingRules,
     ...builds,
     packageCards,
     handles,

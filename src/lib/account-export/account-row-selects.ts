@@ -262,6 +262,9 @@ export interface AccountRows {
   readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
     select: typeof CHANGE_SET;
   }>[];
+  readonly deckPrintingRules: readonly (PrintingPreferenceRow & {
+    readonly deckId: string;
+  })[];
   readonly deckBuilds: readonly DeckBuildRow[];
   readonly deckBuildChanges: readonly DeckBuildChangeRow[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{

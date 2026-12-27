@@ -2,7 +2,8 @@
 /**
  * The box of the import preview that puts the player's printing rule before the printings the list
  * names (I-57 requirement 3.2). A list that names none does not show it, since the rule already
- * chooses; nor does a player who saved no rule see it (D-46).
+ * chooses; nor does anybody see it for a deck that follows
+ * no rule, its own or its player's (D-46).
  *
  * Deck building (ui), in the import dialog's chunk. Not responsible for applying the choice
  * (`deck-import.ts`).
@@ -20,7 +21,10 @@ import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { isGuestDeckId } from "@/lib/deck/guest-deck";
 import { useDeckStore } from "@/lib/deck/store";
-import { hasSavedPrintingRule } from "@/lib/printing/has-saved-rule";
+import {
+  deckFollowsPrintingRule,
+  hasSavedPrintingRule,
+} from "@/lib/printing/has-saved-rule";
 
 /** The player's choice, held by the tab that imports. */
 export interface RuleForAllChoice {
@@ -35,19 +39,28 @@ interface ImportRuleForAllProps extends RuleForAllChoice {
 
 /** The box, for a list that names a printing. A guest has no rule. */
 export function ImportRuleForAll({ plan, ...choice }: ImportRuleForAllProps) {
-  const isGuest = useDeckStore(
-    ({ activeDeckId }) => activeDeckId !== null && isGuestDeckId(activeDeckId)
-  );
-  return !isGuest && keepsNamedPrinting(plan) ? <RuleBox {...choice} /> : null;
+  const deckId = useDeckStore(({ activeDeckId }) => activeDeckId);
+  const isGuest = deckId !== null && isGuestDeckId(deckId);
+  return !isGuest && keepsNamedPrinting(plan) ? (
+    <RuleBox {...choice} deckId={deckId} />
+  ) : null;
 }
 
-/** The box and what it does; nothing until the server says that a rule is saved. */
-function RuleBox({ checked, disabled, onChange }: RuleForAllChoice) {
+/** The box and what it does; nothing until the server says that the deck follows a rule. */
+function RuleBox({
+  deckId,
+  checked,
+  disabled,
+  onChange,
+}: RuleForAllChoice & { readonly deckId: string | null }) {
   const t = useTranslations("deck.import.ruleForAll");
   const hintId = useId();
   const { data: hasRule } = useQuery({
-    queryKey: ["printing-rule-saved"],
-    queryFn: hasSavedPrintingRule,
+    queryKey: ["printing-rule-saved", deckId],
+    queryFn: () =>
+      deckId === null
+        ? hasSavedPrintingRule()
+        : deckFollowsPrintingRule(deckId),
     // Asked at each preview: the player may have saved a rule since.
     gcTime: 0,
     staleTime: Infinity,

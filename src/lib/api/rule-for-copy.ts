@@ -20,6 +20,7 @@ import {
 import {
   decideOwnPrintings,
   readOwnPrintings,
+  type PrintingsTarget,
 } from "@/lib/printing/printings-for-player";
 import type { PrintingResolution } from "@/lib/printing/resolve-printings";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -29,7 +30,7 @@ import { jsonError, rateLimitResponse } from "./route-kit";
 export interface CopyDecisions {
   /** By card name; null when the copy keeps the source's printings. */
   readonly decisions: ReadonlyMap<string, PrintingResolution> | null;
-  /** False for a player who saved no rule: `decisions` then holds pinned cards only. */
+  /** False when neither the deck nor the player has a rule: `decisions` then holds pinned cards only. */
   readonly hasRule: boolean;
 }
 
@@ -39,19 +40,20 @@ export type RuleForCopy =
   | { readonly ok: false; readonly response: NextResponse };
 
 /**
- * @param userId - the signed-in player
+ * @param target - the deck the copies go to, whose own rule goes first, and the signed-in player
  * @param choice - what they asked for
  * @param names - the cards' names, each once
  * @throws when the rule, the pins or the collection cannot be read
  */
 export async function ruleForCopy(
-  userId: string,
+  target: PrintingsTarget,
   choice: CopiedPrintingsChoice,
   names: readonly string[]
 ): Promise<RuleForCopy> {
   const keepsSource = { ok: true, decisions: null, hasRule: false } as const;
   if (choice === "source") return keepsSource;
-  const own = await readOwnPrintings(userId);
+  const { userId } = target;
+  const own = await readOwnPrintings(target);
   if (own.rule === null) {
     const decisions = await decideOwnPrintings(userId, names, own);
     return decisions.size > 0

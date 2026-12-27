@@ -92,7 +92,8 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     const forkData = buildForkData(forkSourceOf(source), userId);
 
     const rule = await ruleForCopy(
-      userId,
+      // The copy is a new deck: the source's own rule is its owner's affair, and stays unread.
+      { userId, deckId: null },
       options.data.printings,
       namesToReview(forkData.cards)
     );

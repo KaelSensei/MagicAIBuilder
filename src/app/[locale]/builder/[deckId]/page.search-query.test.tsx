@@ -40,6 +40,7 @@ import {
 import { useUIStore } from "@/lib/ui/store";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -299,6 +300,7 @@ afterEach(() => {
 
 // One server for the whole file: `setupMsw` is called once per file (its header says why).
 const server = setupMsw(
+  noDeckPrintingRule,
   http.get("/api/decks/:id/legality", () =>
     HttpResponse.json(aLegalityVerdict())
   ),

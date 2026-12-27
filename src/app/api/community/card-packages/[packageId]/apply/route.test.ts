@@ -20,6 +20,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     // A player who saved no printing rule.
     printingPin: { findMany: async () => [] },
     printingPreference: { findUnique: async () => null },
+    deckPrintingRule: { findFirst: async () => null },
     deckCard: { createMany: mockCreateMany },
     $transaction: vi.fn((operations: readonly Promise<unknown>[]) =>
       Promise.all(operations)

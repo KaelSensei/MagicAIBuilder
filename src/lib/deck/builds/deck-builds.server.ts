@@ -23,12 +23,12 @@ import { prismaDeckBuildStore } from "./prisma-deck-build-store";
 export const deckBuildPorts: DeckBuildPorts = {
   store: prismaDeckBuildStore(prisma),
   lookUpList: (list, locale) => lookUpPastedList(list, toScryfallLang(locale)),
-  printingsByRule: async (userId, names) => {
+  printingsByRule: async ({ userId, deckId }, names) => {
     try {
       const decisions = await decideOwnPrintings(
         userId,
         names,
-        await readOwnPrintings(userId)
+        await readOwnPrintings({ userId, deckId })
       );
       return new Map(
         [...decisions].flatMap(([name, decision]) =>

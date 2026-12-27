@@ -2,7 +2,8 @@
  * The printing selector says each printing's number and price, and marks the one the player's rule
  * picks; the player still chooses another by hand. Without a saved rule nothing is marked (I-57
  * slice 12, D-46). A printing the player pins there goes to their other decks, without a rule, until
- * they remove the pin in the settings (slice 11).
+ * they remove the pin in the settings (slice 11). A deck with a printing rule of its own follows that
+ * one, while their other decks follow theirs (slice 10).
  *
  * Each test has an account of its own, on the real routes and database. The Scryfall stand-in holds two
  * recorded printings of Grizzly Bears: The Zeta Set (2026), without a price, and Tenth Edition
@@ -11,12 +12,15 @@
  * @module e2e/printing-selector
  */
 import type { Locator, Page, TestInfo } from "@playwright/test";
+import { GRIZZLY_BEARS_PRINTINGS_RECORDED } from "@/lib/scryfall/fixtures/e2e-stand-in-v1";
 import { expect, forwardScryfallToStandIn, test } from "./fixtures";
 import {
   addCardsThroughApi,
   createDeckThroughApi,
+  deckCardRow,
   getThroughApi,
   openDeckInListView,
+  showPhoneStatistics,
 } from "./helpers";
 import { newPlayer } from "./new-player";
 import { expectNoHorizontalScroll } from "./phone/phone-gate";
@@ -24,6 +28,8 @@ import { expectNoHorizontalScroll } from "./phone/phone-gate";
 const CARD = "Grizzly Bears";
 const ZETA_SET = "6090e321-94c3-4755-b01e-121ea1828fbd";
 const TENTH_EDITION = "409f9b88-f03e-40b6-9883-68c14c37c0de";
+/** A card of no interest here, which Scryfall is not asked about. */
+const OTHER_CARD = "00000000-0000-4000-8000-000000000640";
 const BEARS = {
   scryfallId: TENTH_EDITION,
   name: CARD,
@@ -232,6 +238,130 @@ test("a pinned printing goes to the player's other decks, without a rule, until 
     expect(await savedPrintings(page, pinnedDeck)).toEqual([
       { scryfallId: ZETA_SET, printingSource: "pin" },
     ]);
+  });
+
+  await page.context().close();
+});
+
+/** Adds the card by its name with quick add, from the open deck. */
+async function quickAdd(page: Page): Promise<void> {
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Quick add" });
+  await palette.getByRole("combobox", { name: "Quick add" }).fill(CARD);
+  await expect(palette.getByRole("option", { selected: true })).toContainText(
+    CARD
+  );
+  await page.keyboard.press("Enter");
+  await expect(palette.getByRole("status")).toHaveText(
+    `Added ${CARD} to Main.`
+  );
+  await page.keyboard.press("Escape");
+  await expect(palette).toHaveCount(0);
+  await expect(deckCardRow(page, CARD)).toBeVisible();
+}
+
+test("a deck follows a printing rule of its own, and the player's other decks follow theirs", async ({
+  browser,
+}, testInfo) => {
+  const page = await newPlayer(browser, {
+    name: "Odile",
+    email: `printing-deck-rule-${Date.now()}@test.local`,
+    address: "203.0.113.78",
+  });
+  await forwardScryfallToStandIn(page.context());
+  await page.route("**/api/cache/search**", (route) =>
+    route.fulfill({
+      json: {
+        hit: true,
+        data: {
+          object: "list",
+          total_cards: 1,
+          has_more: false,
+          data: GRIZZLY_BEARS_PRINTINGS_RECORDED.slice(0, 1),
+        },
+      },
+    })
+  );
+  const showcase = await createDeckThroughApi(page.request, "Showcase");
+  const everyday = await createDeckThroughApi(page.request, "Everyday");
+  // The Deck Price panel is there once the deck holds a card.
+  await addCardsThroughApi(page.request, showcase, [
+    {
+      ...BEARS,
+      name: "Runeclaw Bear",
+      scryfallId: OTHER_CARD,
+    },
+  ]);
+  const title = "This deck’s printing rule";
+  const picture = (width: number) => ({
+    path: testInfo.outputPath(`deck-printing-rule-${width}.png`),
+    animations: "disabled" as const,
+  });
+
+  await test.step("they save the original printing as the rule of all their decks", async () => {
+    await page.goto("/settings/printings");
+    await page.getByRole("radio", { name: "The original" }).check();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Your rule is saved.")).toBeVisible();
+  });
+
+  await test.step("they give one deck the newest printing, and its card does not change", async () => {
+    await page.setViewportSize(DESKTOP);
+    await openDeckInListView(page, showcase);
+    await expect(
+      page.getByText("My rule in Settings", { exact: true })
+    ).toBeVisible();
+    await page.getByRole("button", { name: title }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await dialog
+      .getByRole("radio", { name: "A rule for this deck only" })
+      .check();
+    await dialog.getByRole("radio", { name: "The newest" }).check();
+    await expect(dialog).toHaveCSS("opacity", "1");
+    await page.screenshot(picture(1280));
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      dialog.getByText(/^Saved\. This deck follows its own rule/)
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(
+      page.getByText("This deck’s own", { exact: true })
+    ).toBeVisible();
+    expect(await savedPrintings(page, showcase)).toMatchObject([
+      { scryfallId: OTHER_CARD },
+    ]);
+  });
+
+  await test.step("the card added there is the newest printing", async () => {
+    await quickAdd(page);
+    await expect
+      .poll(() => savedPrintings(page, showcase))
+      .toContainEqual({ scryfallId: ZETA_SET, printingSource: "rule" });
+  });
+
+  await test.step("the same card added to another deck is the original", async () => {
+    await addToOtherDeck(page, "Everyday");
+    await expect
+      .poll(() => savedPrintings(page, everyday))
+      .toEqual([{ scryfallId: TENTH_EDITION, printingSource: "rule" }]);
+  });
+
+  await test.step("on a phone, the dialog fits the screen and shows the deck's rule", async () => {
+    await page.setViewportSize(PHONE);
+    await page.reload();
+    await showPhoneStatistics(page);
+    await page.getByRole("button", { name: title }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(
+      dialog.getByRole("radio", { name: "A rule for this deck only" })
+    ).toBeChecked();
+    await expect(
+      dialog.getByRole("button", { name: "Save", exact: true })
+    ).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalScroll(page);
+    await expect(dialog).toHaveCSS("opacity", "1");
+    await page.screenshot(picture(PHONE.width));
   });
 
   await page.context().close();

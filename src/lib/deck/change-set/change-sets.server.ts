@@ -22,7 +22,10 @@ import {
   type SubstituteOrder,
 } from "@/lib/deck/substitute-change-set";
 import { logger } from "@/lib/logger";
-import { printingsForPlayer } from "@/lib/printing/printings-for-player";
+import {
+  printingsForPlayer,
+  type PrintingsTarget,
+} from "@/lib/printing/printings-for-player";
 import { getCardCollection } from "@/lib/scryfall/client";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
@@ -72,7 +75,8 @@ export function applyCompletion({
       ruleVersion,
       inputsHash: hashOf(completionLines(order)),
       snapshotName,
-      plan: (deck) => planCompletion(deck, order, sourcesOf(userId)),
+      plan: (deck) =>
+        planCompletion(deck, order, sourcesOf({ userId, deckId })),
     },
     store
   );
@@ -100,7 +104,8 @@ export function applySubstitute({
       ruleVersion,
       inputsHash: hashOf([order.cardId, order.scryfallId]),
       snapshotName,
-      plan: (deck) => planSubstitute(deck, order, sourcesOf(userId)),
+      plan: (deck) =>
+        planSubstitute(deck, order, sourcesOf({ userId, deckId })),
     },
     store
   );
@@ -116,8 +121,8 @@ const completionLines = ({
 const hashOf = (order: readonly string[]): string =>
   createHash("sha256").update(JSON.stringify(order)).digest("hex");
 
-const sourcesOf = (userId: string): CompletionSources => ({
-  ownedPrintings: (ids) => ownedPrintings(userId, ids),
+const sourcesOf = (target: PrintingsTarget): CompletionSources => ({
+  ownedPrintings: (ids) => ownedPrintings(target.userId, ids),
   cardsById: async (ids) => {
     if (ids.length === 0) return [];
     const read = await platformCardsFromCache.read(ids);
@@ -135,7 +140,7 @@ const sourcesOf = (userId: string): CompletionSources => ({
   },
   printingsByRule: async (names) => {
     try {
-      const { printings } = await printingsForPlayer(userId, names);
+      const { printings } = await printingsForPlayer(target, names);
       return new Map(printings.map(({ name, columns }) => [name, columns]));
     } catch (error) {
       logger.error("Printing rule not followed", "applyCompletion", error);

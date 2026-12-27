@@ -30,7 +30,7 @@ import { createInMemoryDeckApi } from "@/test/in-memory-deck-api";
 import type { TestLocale } from "@/test/intl-catalogs";
 import { aTextFile } from "@/test/builders/text-file";
 import { setupMsw } from "@/test/msw";
-import { noSavedPrintingRule } from "@/test/no-printing-rule";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import { ImportDialog } from "./ImportDialog";
 
@@ -90,7 +90,7 @@ const COLLECTION_REQUEST = z.object({
 
 const api = createInMemoryDeckApi();
 const server = setupMsw(
-  noSavedPrintingRule,
+  noDeckPrintingRule,
   ...deckApiHandlers(api),
   http.post("*/cards/collection", async ({ request }) => {
     const { identifiers } = COLLECTION_REQUEST.parse(await request.json());

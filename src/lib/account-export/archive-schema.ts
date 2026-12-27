@@ -77,6 +77,18 @@ const deckChangeSet = z.strictObject({
   changeSet: z.unknown(),
 });
 
+/**
+ * A printing rule, the player's or one deck's own (I-57). Its words are those of
+ * `lib/printing/printing-rule.ts`, as stored: a later version may know others.
+ */
+const printingPreference = z.strictObject({
+  order: z.string(),
+  frame: z.string().nullable(),
+  exclusions: z.array(z.string()),
+  ownedFirst: z.boolean(),
+  updatedAt: instant,
+});
+
 const deck = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -98,6 +110,8 @@ const deck = z.strictObject({
   folderId: z.string().nullable(),
   /** The theme the owner named, exactly as stored (a JSON column); null for none. */
   theme: z.unknown(),
+  /** The deck's own printing rule; null while it follows the player's `printingPreference`. */
+  printingRule: printingPreference.nullable(),
   createdAt: instant,
   updatedAt: instant,
   cards: z.array(deckCard),
@@ -225,18 +239,6 @@ const notificationPreferences = z.strictObject({
   mentions: z.boolean(),
   follows: z.boolean(),
   watchedDecks: z.boolean(),
-  updatedAt: instant,
-});
-
-/**
- * The player's printing rule (I-57). Its words are those of
- * `lib/printing/printing-rule.ts`, as stored: a later version may know others.
- */
-const printingPreference = z.strictObject({
-  order: z.string(),
-  frame: z.string().nullable(),
-  exclusions: z.array(z.string()),
-  ownedFirst: z.boolean(),
   updatedAt: instant,
 });
 

@@ -9,10 +9,11 @@
  * the client, and the server reads the deck itself. An apply that adds no
  * card writes nothing and leaves the version alone.
  *
- * The cards take the printings of the player's saved rule, because the package's are its author's
- * choice, or keep the package's with `printings: "source"` (I-57 requirement 3.3). Under a rule the
- * answer says how they were chosen, in `printings`; a printing Scryfall did not give is a 424, and
- * nothing is written. A player who saved no rule gets the package's printings (D-46).
+ * The cards take the printings of the deck's own rule or the player's saved one, because the
+ * package's are its author's choice, or keep the package's with `printings: "source"` (I-57
+ * requirement 3.3). Under a rule the answer says how they were chosen, in `printings`; a printing
+ * Scryfall did not give is a 424, and nothing is written. A player who saved no rule gets the
+ * package's printings (D-46).
  */
 
 import { NextResponse } from "next/server";
@@ -114,7 +115,7 @@ export async function POST(request: Request, context: RouteContext) {
       cardPackage.cards.filter((card) => acceptedIds.has(card.scryfallId)),
       format.data
     );
-    const rule = await ruleForCopy(userId, body.data.printings, [
+    const rule = await ruleForCopy({ userId, deckId: ownDeck.id }, body.data.printings, [
       ...new Set(acceptedCards.map(({ name }) => name)),
     ]);
     if (!rule.ok) return rule.response;

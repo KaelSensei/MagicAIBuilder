@@ -11,6 +11,7 @@
 import type { AccountArchive } from "./archive-schema";
 import type { AccountRows, RowOf } from "./account-row-selects";
 import { buildOf } from "./archive-builds";
+import { printingRuleOf } from "./archive-printing-rule";
 import { deckPlainText } from "./deck-plain-text";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
 
@@ -42,8 +43,12 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
     rows.deckBuildChanges,
     (change) => change.buildId
   );
+  const ruleByDeck = new Map(
+    rows.deckPrintingRules.map((rule) => [rule.deckId, rule])
+  );
   return rows.decks.map((deck) => {
     const cards = cardsByDeck.get(deck.id) ?? [];
+    const ownRule = ruleByDeck.get(deck.id);
     return {
       id: deck.id,
       name: deck.name,
@@ -64,6 +69,7 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       forkedFromUserName: deck.forkedFromUserName,
       folderId: deck.folderId,
       theme: deck.theme,
+      printingRule: ownRule ? printingRuleOf(ownRule) : null,
       createdAt: deck.createdAt.toISOString(),
       updatedAt: deck.updatedAt.toISOString(),
       cards: cards.map(deckCardOf),
