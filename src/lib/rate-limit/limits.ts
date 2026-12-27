@@ -98,6 +98,12 @@ export const RATE_LIMITS = {
    * twelve hold the queue 30 s a minute at worst.
    */
   "printing-preview": shared(12, MINUTE),
+  /**
+   * The cards added to decks by name. A browser tab groups them and asks every
+   * three seconds at most (`ASK_SPACING_MS` in `ask-printing-rule.ts`), so one
+   * tab never goes past it.
+   */
+  "printing-resolve": shared(20, MINUTE),
   "bug-report-account": shared(5, QUARTER_HOUR),
   /** Stops a script that tries names to learn which are taken, or holds many in turn. */
   "username-change": shared(20, QUARTER_HOUR),
