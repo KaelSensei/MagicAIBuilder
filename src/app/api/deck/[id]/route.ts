@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { logger } from "@/lib/logger";
 import { findDeckForViewer } from "@/lib/deck/deck-for-viewer";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -37,8 +37,7 @@ export async function GET(request: Request, { params }: RouteParams<"id">) {
   }
 
   try {
-    const session = await auth();
-    const deck = await findDeckForViewer(id, session?.user?.id ?? null);
+    const deck = await findDeckForViewer(id, await readViewerId());
     if (!deck) {
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });
     }

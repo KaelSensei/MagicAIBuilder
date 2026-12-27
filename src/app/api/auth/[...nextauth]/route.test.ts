@@ -16,6 +16,10 @@ import {
   vi,
 } from "vitest";
 import { NextRequest } from "next/server";
+import {
+  aSessionAccount,
+  type InMemorySessionStore,
+} from "@/lib/auth/session-registry/testing/in-memory-session-store";
 import type { Adapter, AdapterAccount, AdapterUser } from "next-auth/adapters";
 
 const ORIGIN = "http://localhost:3000";
@@ -24,16 +28,31 @@ const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const GOOGLE_CLIENT_ID = "test-google-client";
 const SESSION_COOKIE = "authjs.session-token";
 
-const { db } = vi.hoisted(() => ({
+const { db, requestHeaders } = vi.hoisted(() => ({
   db: {
     users: new Map<string, AdapterUser>(),
     accounts: new Array<AdapterAccount>(),
+    /** The accounts and the sessions the registry reads. */
+    registry: new Array<InMemorySessionStore>(),
   },
+  /** What Next's `headers()` answers: the request's own. */
+  requestHeaders: { current: new Headers() },
+}));
+
+vi.mock(import("next/headers"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  headers: async () => requestHeaders.current,
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
-  return stubPrisma(await importOriginal(), {});
+  const { sessionRegistryClient } =
+    await import("@/lib/auth/session-registry/testing/session-registry-client");
+  const { inMemorySessionStore } =
+    await import("@/lib/auth/session-registry/testing/in-memory-session-store");
+  const registry = inMemorySessionStore();
+  db.registry.push(registry);
+  return stubPrisma(await importOriginal(), sessionRegistryClient(registry));
 });
 
 vi.mock(import("@auth/prisma-adapter"), () => ({
@@ -139,6 +158,12 @@ class CookieJar {
       .join("; ");
   }
 
+  copy(): CookieJar {
+    const copy = new CookieJar();
+    for (const [name, value] of this.cookies) copy.cookies.set(name, value);
+    return copy;
+  }
+
   has(name: string): boolean {
     return Boolean(this.cookies.get(name));
   }
@@ -163,10 +188,10 @@ function readCsrfToken(body: unknown): string {
  * @returns the callback's redirect target and the cookies it left behind
  */
 async function signInWithGoogle(
-  profile: GoogleProfile
+  profile: GoogleProfile,
+  jar = new CookieJar()
 ): Promise<{ readonly location: string | null; readonly jar: CookieJar }> {
   googleProfile = profile;
-  const jar = new CookieJar();
 
   const csrf = await GET(new NextRequest(`${ORIGIN}/api/auth/csrf`));
   jar.store(csrf);
@@ -187,6 +212,12 @@ async function signInWithGoogle(
     /^https:\/\/accounts\.google\.com\//
   );
 
+  requestHeaders.current = new Headers({
+    cookie: jar.header(),
+    host: "localhost:3000",
+    // Next.js always sets it; Auth.js names its cookie after it.
+    "x-forwarded-proto": "http",
+  });
   const callback = await GET(
     new NextRequest(`${ORIGIN}/api/auth/callback/google?code=google-code`, {
       headers: { Cookie: jar.header() },
@@ -282,5 +313,65 @@ describe("Google sign-in through /api/auth", () => {
         userId: created?.id,
       }),
     ]);
+  });
+
+  describe("in a browser that holds a session", () => {
+    const ADA = {
+      sub: "google-ada",
+      email: "ada@example.com",
+      name: "Ada",
+    };
+    const MALLORY = {
+      sub: "google-mallory",
+      email: "mallory@example.com",
+      name: "Mallory",
+    };
+
+    function registry(): InMemorySessionStore {
+      const [store] = db.registry;
+      if (store === undefined) throw new Error("The database is not set up");
+      return store;
+    }
+
+    /** Signs Ada in, and gives the registry the row Auth.js just made of her. */
+    async function signAdaIn(): Promise<{ jar: CookieJar; userId: string }> {
+      await signInWithGoogle(ADA);
+      const userId = db.accounts[0]?.userId ?? "";
+      registry().addAccount(aSessionAccount(userId));
+      const { jar } = await signInWithGoogle(ADA);
+      expect(registry().sessions()).toMatchObject([
+        { userId, method: "google" },
+      ]);
+      return { jar, userId };
+    }
+
+    it("links another Google identity while the session stands, as Auth.js does", async () => {
+      const { jar, userId } = await signAdaIn();
+
+      await signInWithGoogle(MALLORY, jar.copy());
+
+      expect(db.accounts.map((account) => account.userId)).toEqual([
+        userId,
+        userId,
+      ]);
+      registry().deleteAccount(userId);
+    });
+
+    // A copied cookie must not become a way in for good once it is ended.
+    it("never links to the account of a session that has ended", async () => {
+      const { jar, userId } = await signAdaIn();
+      const [session] = registry().sessions();
+      if (session === undefined) throw new Error("Ada has no session");
+      await registry().store.revoke(session, "signed-out", new Date());
+
+      await signInWithGoogle(MALLORY, jar.copy());
+
+      const mallory = db.accounts.find(
+        ({ providerAccountId }) => providerAccountId === MALLORY.sub
+      );
+      expect(mallory?.userId).toEqual(expect.any(String));
+      expect(mallory?.userId).not.toBe(userId);
+      registry().deleteAccount(userId);
+    });
   });
 });

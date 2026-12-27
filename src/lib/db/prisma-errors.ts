@@ -1,8 +1,8 @@
 /**
  * Recognising the Prisma errors that a caller handles instead of failing on.
  *
- * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers two
- * questions. Did a transaction lose to another writer (the collection import)?
+ * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers three
+ * questions. Is the table missing (the session registry)? Did a transaction lose to another writer (the collection import)?
  * And did a write lose a race to a concurrent insert? For that one, the
  * idempotent create (`lib/db/create-once.ts`), the collection add route and
  * the Playwright user provisioning (`lib/auth/helpers.ts`) each read the
@@ -44,6 +44,30 @@ const WRITE_CONFLICT = "P2034";
  */
 export function isWriteConflict(error: unknown): boolean {
   return hasCode(error, WRITE_CONFLICT);
+}
+
+/** P2021, "The table does not exist in the current database". */
+const MISSING_TABLE = "P2021";
+/** P2010, "Raw query failed"; `meta.code` then holds PostgreSQL's own code. */
+const RAW_QUERY_FAILED = "P2010";
+/** https://www.postgresql.org/docs/16/errcodes-appendix.html, read 2026-12-27. */
+const UNDEFINED_TABLE = "42P01";
+
+/**
+ * Whether a call failed because its table does not exist: the code runs before
+ * the migration that creates it.
+ *
+ * @param error - the reason a Prisma promise rejected with; any value
+ */
+export function isMissingTable(error: unknown): boolean {
+  if (hasCode(error, MISSING_TABLE)) return true;
+  return (
+    hasCode(error, RAW_QUERY_FAILED) &&
+    typeof error === "object" &&
+    error !== null &&
+    "meta" in error &&
+    hasCode(error.meta, UNDEFINED_TABLE)
+  );
 }
 
 function hasCode(error: unknown, code: string): boolean {

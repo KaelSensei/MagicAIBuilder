@@ -1,11 +1,5 @@
 import { test as setup, expect } from "@playwright/test";
-import { STORAGE_STATE } from "./storage-state";
-
-const ACCOUNT = {
-  name: "Playwright Session",
-  email: "playwright-session@test.local",
-  password: "playwright-session-password",
-} as const;
+import { SHARED_ACCOUNT as ACCOUNT, STORAGE_STATE } from "./storage-state";
 
 /**
  * Signs in for real, once, and saves the browser state.

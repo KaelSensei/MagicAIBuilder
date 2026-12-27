@@ -37,8 +37,7 @@ type HttpVerb = (typeof HTTP_VERBS)[number];
  * - `session`: any signed-in account (`requireAuth`); rows it reaches are the
  *   caller's own.
  * - `optional-viewer`: anyone; the session, when present, only changes the
- *   answer (most read raw `auth()`, deliberately without `requireAuth`'s
- *   database check).
+ *   answer (`readViewerId`; an ended session reads as none).
  * - `deck-owner`: only the owner of the deck named in the path.
  * - `moderator`: a signed-in account with `isModerator` (`requireModerator`).
  * - `api-key`: a bearer API key with a scope (`requireApiScope`); a session
@@ -388,6 +387,7 @@ function exportedVerbs(file: string): HttpVerb[] {
   const declared = [
     ...source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g),
     ...source.matchAll(/export\s+const\s+\{([^}]*)\}/g),
+    ...source.matchAll(/export\s+const\s+(\w+)\s*=/g),
   ].flatMap((match) => match[1].split(",").map((name) => name.trim()));
   return HTTP_VERBS.filter((verb) => declared.includes(verb));
 }

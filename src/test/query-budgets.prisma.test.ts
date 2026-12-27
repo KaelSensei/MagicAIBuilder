@@ -11,8 +11,8 @@
  *
  * A page is measured as one request: its metadata and its server render side
  * by side, sharing React's request cache, with Next's data cache empty. The
- * session is given, so a signed cookie costs nothing here; `requireAuth`'s own
- * look-up is counted. What the browser asks for afterwards is not part of the
+ * cookie is given, so decoding one costs nothing here; its session is a real
+ * row, and the statement that checks it is counted. What the browser asks for afterwards is not part of the
  * page's budget: the library and the collection pages read nothing on the
  * server, so their API reads are measured instead.
  *
@@ -93,8 +93,15 @@ interface BudgetedRead {
   readonly request: (fixture: SeededFixture) => Promise<number>;
 }
 
+/** The name of the one session a fixture's owner has. */
+const sidOf = (userId: string) => `query-budget-${userId}`;
+
 function signIn(userId: string | null): void {
-  mockAuth.mockResolvedValue(userId === null ? null : { user: { id: userId } });
+  mockAuth.mockResolvedValue(
+    userId === null
+      ? null
+      : { user: { id: userId }, registration: { sid: sidOf(userId) } }
+  );
 }
 
 /** The answer's JSON; throws on any status but 200. */
@@ -148,6 +155,9 @@ async function openCommanderPage(
  * The budgets are the counts measured on 2026-12-26, the day they were set. A
  * copied deck seen by the public costs one more since 2026-12-27: whether a
  * moderator hid its original, whose name the copy still holds (I-38 slice 9).
+ * A page opened by a signed-in player costs one more since then too: it used to
+ * believe the cookie, and now checks that its session stands (I-61 slice 2). The
+ * API routes check it in the statement that already read the account.
  */
 const READS: readonly BudgetedRead[] = [
   {
@@ -157,7 +167,7 @@ const READS: readonly BudgetedRead[] = [
   },
   {
     name: "/deck/[id], opened by its owner",
-    budget: 9,
+    budget: 10,
     request: (fixture) => openDeckPage(fixture, fixture.ownerId),
   },
   {
@@ -179,7 +189,7 @@ const READS: readonly BudgetedRead[] = [
   },
   {
     name: "/commanders/[slug]/decks, signed in",
-    budget: 7,
+    budget: 8,
     request: (fixture) => openCommanderPage(fixture, fixture.ownerId),
   },
   {
@@ -228,6 +238,14 @@ describe.skipIf(databaseUrl === "")("Query budgets on PostgreSQL", () => {
     vi.stubGlobal("prisma", counter.client);
     small = await seedPerformanceFixture(counter.client, SMALL);
     full = await seedPerformanceFixture(counter.client, FULL);
+    // Deleted with its account.
+    await counter.client.userSession.createMany({
+      data: [small, full].map(({ ownerId }) => ({
+        userId: ownerId,
+        sid: sidOf(ownerId),
+        absoluteExpiresAt: new Date(Date.now() + 86_400_000),
+      })),
+    });
   }, 120_000);
 
   afterAll(async () => {

@@ -72,14 +72,14 @@ beforeEach(() => {
     getTranslations({ locale: "en", namespace })
   );
   fake.auth.mockReset().mockResolvedValue({ user: { id: "mod" } });
-  fake.findUser.mockReset().mockResolvedValue({ isModerator: true });
+  fake.findUser.mockReset().mockResolvedValue({ id: "mod", isModerator: true });
   fake.findReports.mockReset().mockResolvedValue([]);
 });
 
 describe("/moderation/bug-reports", () => {
   it.each([
     ["a visitor", null, null],
-    ["a player", { user: { id: "ada" } }, { isModerator: false }],
+    ["a player", { user: { id: "ada" } }, { id: "ada", isModerator: false }],
   ])(
     "answers 404 to %s and reads no report",
     async (_who, session, account) => {

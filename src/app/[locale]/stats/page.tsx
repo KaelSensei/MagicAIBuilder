@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/Header";
 import { PlayerStatsView } from "@/components/stats/PlayerStatsView";
-import { auth } from "@/lib/auth/config";
+import { readCurrentSession } from "@/lib/auth/session-registry/current-session";
 import { redirectToSignIn } from "@/lib/auth/redirect-to-sign-in";
 import {
   readPlayerStatsReport,
@@ -32,12 +32,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StatsPage({ params }: Params) {
   const { locale } = await params;
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return redirectToSignIn("/stats", locale);
+  const viewer = await readCurrentSession();
+  if (viewer.kind === "guest" || viewer.kind === "ended") {
+    return redirectToSignIn("/stats", locale);
+  }
 
   const now = new Date();
-  const read = await readCurrentYear(userId, now);
+  // With no answer about the session, the view asks the API again itself.
+  const read =
+    viewer.kind === "unknown"
+      ? null
+      : await readCurrentYear(viewer.user.id, now);
   if (read?.kind === "no-account") return redirectToSignIn("/stats", locale);
 
   return (
