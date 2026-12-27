@@ -7,21 +7,14 @@
  * required check as passing, so a wrong `needs` or `if` here would let a red
  * pull request merge without anyone seeing it.
  *
- * The verdict step's own script is run, not only read. js-yaml is resolved from
- * `@eslint/eslintrc`, which depends on it, rather than added to package.json,
- * as `src/test/lighthouse-budgets.test.ts` does for LHCI's modules.
+ * The verdict step's own script is run, not only read.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import shardConfig from "../vitest.shard.config";
 import wholeSuiteConfig from "../vitest.config";
-
-/** The repository root, one level above this file. */
-const REPO_ROOT = join(__dirname, "..");
+import { workflowContent } from "./utils/workflow-files";
 
 /** The name that branch protection on `main` and the merge scripts wait for. */
 const REQUIRED_CHECK = "Lint, Typecheck, Test, Build";
@@ -49,18 +42,6 @@ const workflowSchema = z.object({ jobs: z.record(z.string(), jobSchema) });
 type Job = z.infer<typeof jobSchema>;
 type Step = z.infer<typeof stepSchema>;
 
-const requireHere = createRequire(import.meta.url);
-const requireFromEslintrc = createRequire(
-  requireHere.resolve("@eslint/eslintrc")
-);
-const { load } = z
-  .object({
-    load: z.custom<(text: string) => unknown>(
-      (value) => typeof value === "function"
-    ),
-  })
-  .parse(requireFromEslintrc("js-yaml"));
-
 /** A workflow and the one job of it that gives the verdict. */
 interface Gate {
   readonly file: string;
@@ -82,8 +63,7 @@ const E2E: Gate = {
 };
 
 function jobsOf({ file }: Gate): Readonly<Record<string, Job>> {
-  const path = join(REPO_ROOT, ".github", "workflows", file);
-  return workflowSchema.parse(load(readFileSync(path, "utf8"))).jobs;
+  return workflowSchema.parse(workflowContent(file)).jobs;
 }
 
 /** The one job that carries the check's name, with its id. */
