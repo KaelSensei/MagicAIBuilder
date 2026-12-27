@@ -350,12 +350,28 @@ function seedCommunity(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
-  tables.set("deckReport", [
+  tables.set("report", [
     {
-      id: "report-1",
-      userId: PLAYER,
-      deckId: "deck-theirs",
+      id: "cmreport0000000player1",
+      reporterId: PLAYER,
+      targetType: "comment",
+      targetId: "comment-theirs",
+      reason: "harassment",
+      explanation: "It insults another player.",
+      goodFaith: true,
+      status: "pending",
+      reviewedById: null,
+      reviewedAt: null,
+      ...dates,
+    },
+    {
+      id: "cmreport00000000rival1",
+      reporterId: RIVAL,
+      targetType: "profile",
+      targetId: PLAYER,
       reason: "spam",
+      explanation: "Rival report about you",
+      goodFaith: true,
       status: "pending",
       reviewedById: null,
       reviewedAt: null,

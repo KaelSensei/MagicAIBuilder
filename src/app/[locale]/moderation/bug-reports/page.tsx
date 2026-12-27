@@ -57,7 +57,7 @@ export default async function BugReportsPage({
             variant="secondary"
             className="[@media(pointer:coarse)]:min-h-11"
           >
-            {t("deckReports")}
+            {t("contentReports")}
           </ButtonLink>
           {after === null ? null : (
             <ButtonLink

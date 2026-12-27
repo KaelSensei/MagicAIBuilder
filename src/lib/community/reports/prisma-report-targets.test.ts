@@ -1,0 +1,178 @@
+// @vitest-environment node
+/**
+ * Which items a report finds, and where a moderator is sent, over in-memory
+ * tables that honour each query's `where` and `select`.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import { PrismaClient } from "@prisma/client";
+import {
+  inMemoryPrisma,
+  type InMemoryTables,
+} from "@/test/in-memory-prisma-tables";
+import type { ReportTarget } from "./report-contract";
+import { prismaReportTargets } from "./prisma-report-targets";
+
+const TOKEN = "live-token";
+
+const deck = {
+  id: "deck-1",
+  name: "Atraxa",
+  description: "  My primer.  ",
+  userId: "ana",
+  isPublic: true,
+  shareEnabled: true,
+  shareToken: TOKEN,
+};
+
+const tables: InMemoryTables = new Map();
+
+function targets() {
+  // Never connected: the client is only the Proxy's target.
+  const prisma = new PrismaClient({
+    datasourceUrl: "postgresql://none:none@127.0.0.1:1/none",
+  });
+  return prismaReportTargets(inMemoryPrisma({ prisma }, tables).prisma);
+}
+
+beforeAll(() => {
+  tables.set("deck", [
+    deck,
+    {
+      ...deck,
+      id: "deck-private",
+      name: "Secret brew",
+      isPublic: false,
+      shareEnabled: false,
+      shareToken: "dead-token",
+    },
+  ]);
+  const onDeck = { userId: "ben", deckId: "deck-1" };
+  tables.set("deckComment", [
+    { ...onDeck, id: "comment-1", body: "Rude words" },
+    {
+      ...onDeck,
+      id: "comment-2",
+      deckId: "deck-private",
+      body: "Hidden words",
+    },
+  ]);
+  tables.set("deckRating", [
+    { ...onDeck, id: "review-1", title: "Bad", body: "x".repeat(700) },
+    { ...onDeck, id: "stars-1", title: null, body: null },
+  ]);
+  tables.set("user", [
+    { id: "ana", username: "ana", name: "Ana" },
+    { id: "ben", username: "ben", name: null },
+    { id: "nameless", username: null, name: "No profile" },
+  ]);
+  const cardPackage = { authorId: "ben", name: "Ramp", description: "Fast" };
+  tables.set("cardPackage", [
+    { ...cardPackage, id: "package-1", isPublic: true },
+    { ...cardPackage, id: "package-2", isPublic: false },
+  ]);
+});
+
+describe("finding the item a reader named", () => {
+  it.each<[ReportTarget, string, boolean, string | null]>([
+    [{ type: "deck", id: "deck-1" }, "ana", true, null],
+    [{ type: "deck", id: "deck-private" }, "ana", false, null],
+    [{ type: "comment", id: "comment-1" }, "ben", true, "ana"],
+    [{ type: "comment", id: "comment-2" }, "ben", false, "ana"],
+    [{ type: "review", id: "review-1" }, "ben", true, "ana"],
+    [{ type: "profile", id: "ben" }, "ben", true, null],
+    [{ type: "profile", id: "nameless" }, "nameless", false, null],
+    [{ type: "package", id: "package-1" }, "ben", true, null],
+    [{ type: "package", id: "package-2" }, "ben", false, null],
+  ])("%o", async (target, authorId, isPublic, alsoSeenBy) => {
+    expect(await targets().find(target)).toEqual({
+      target,
+      facts: { authorId, isPublic, alsoSeenBy },
+    });
+  });
+
+  it("names a shared deck by its id, not by the link's token", async () => {
+    expect(await targets().find({ type: "shareLink", id: TOKEN })).toEqual({
+      target: { type: "shareLink", id: "deck-1" },
+      facts: { authorId: "ana", isPublic: true, alsoSeenBy: null },
+    });
+  });
+
+  it.each<[string, ReportTarget]>([
+    ["a share link turned off", { type: "shareLink", id: "dead-token" }],
+    ["a shared deck named by its id", { type: "shareLink", id: "deck-1" }],
+    ["stars with no written review", { type: "review", id: "stars-1" }],
+    ["an id of another kind", { type: "comment", id: "deck-1" }],
+    ["an unknown deck", { type: "deck", id: "nowhere" }],
+  ])("finds nothing for %s", async (_case, target) => {
+    expect(await targets().find(target)).toBeNull();
+  });
+});
+
+describe("describing an item to a moderator", () => {
+  async function describeOne(target: ReportTarget) {
+    const items = await targets().describe([target]);
+    return items.get(`${target.type}:${target.id}`);
+  }
+
+  it.each<[ReportTarget, string | null]>([
+    [{ type: "deck", id: "deck-1" }, "/deck/deck-1"],
+    [{ type: "comment", id: "comment-1" }, "/deck/deck-1#comment-comment-1"],
+    [{ type: "review", id: "review-1" }, "/deck/deck-1#review-review-1"],
+    [{ type: "profile", id: "ben" }, "/u/ben"],
+    [{ type: "shareLink", id: "deck-1" }, `/share/${TOKEN}`],
+    [{ type: "package", id: "package-1" }, null],
+  ])("links %o to its page", async (target, path) => {
+    expect(await describeOne(target)).toMatchObject({ path, isPublic: true });
+  });
+
+  it("shows what the item says and who wrote it", async () => {
+    expect(await describeOne({ type: "comment", id: "comment-1" })).toEqual({
+      name: "Atraxa",
+      text: "Rude words",
+      author: "ben",
+      path: "/deck/deck-1#comment-comment-1",
+      isPublic: true,
+    });
+    expect(await describeOne({ type: "deck", id: "deck-1" })).toMatchObject({
+      text: "My primer.",
+      author: "ana",
+    });
+  });
+
+  it("cuts a long text short", async () => {
+    const review = await describeOne({ type: "review", id: "review-1" });
+
+    expect(review?.text?.startsWith("Bad\nxxx")).toBe(true);
+    expect(review?.text).toHaveLength(601);
+  });
+
+  it("gives no address and no description of a deck that is private now", async () => {
+    expect(await describeOne({ type: "deck", id: "deck-private" })).toEqual({
+      name: "Secret brew",
+      text: null,
+      author: "ana",
+      path: null,
+      isPublic: false,
+    });
+  });
+
+  it("gives no address for a comment on a private deck, but keeps its words", async () => {
+    expect(await describeOne({ type: "comment", id: "comment-2" })).toEqual({
+      name: "Secret brew",
+      text: "Hidden words",
+      author: "ben",
+      path: null,
+      isPublic: false,
+    });
+  });
+
+  it("gives no address for a share link that was turned off", async () => {
+    expect(
+      await describeOne({ type: "shareLink", id: "deck-private" })
+    ).toMatchObject({ path: null, isPublic: false });
+  });
+
+  it("leaves out an item that was deleted", async () => {
+    expect(await describeOne({ type: "deck", id: "gone" })).toBeUndefined();
+  });
+});
