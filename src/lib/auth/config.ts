@@ -3,9 +3,9 @@
  * the `/api/auth/*` route `handlers`.
  *
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
- * runtime cannot load: the Prisma adapter and the bcryptjs password check of
- * the credentials provider (`password-attempt.ts`, which also limits the
- * attempts). It also holds the Google client secret.
+ * runtime cannot load: the Prisma adapter and the password check of the
+ * credentials provider (`password-hash.ts`, whose attempts
+ * `password-attempt.ts` limits). It also holds the Google client secret.
  *
  * @module auth/config
  */
@@ -18,10 +18,26 @@ import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
 import {
   admitPasswordAttempt,
-  passwordMatches,
   rememberSignInNetwork,
 } from "./password-attempt";
+import { passwordHasher } from "./password-hash";
+import {
+  upgradePasswordHash,
+  type PasswordUpgradePorts,
+} from "./password-upgrade";
+import { passwordHashStore } from "./prisma-password-hash-store";
 import { isNonEmptyString } from "@/lib/guards";
+import { logger } from "@/lib/logger";
+
+const passwordUpgrade: PasswordUpgradePorts = {
+  hasher: passwordHasher,
+  store: passwordHashStore,
+  // Only the error's class: its message could quote the query, so a hash.
+  onFailure: (error) =>
+    logger.warn("A password hash could not be upgraded", "auth/sign-in", {
+      error: error instanceof Error ? error.name : "unknown",
+    }),
+};
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...edgeAuthConfig,
@@ -60,14 +76,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         // Compare before looking at whether there is an account at all: see
-        // `passwordMatches`.
-        const isValid = await passwordMatches(password, user?.password ?? null);
-        if (!user || !isValid) {
+        // `PasswordHasher.matches`.
+        const storedHash = user?.password ?? null;
+        const isValid = await passwordHasher.matches(password, storedHash);
+        if (!user || storedHash === null || !isValid) {
           return null;
         }
         await Promise.all([
           attempt.passed(),
           rememberSignInNetwork(email, request),
+          upgradePasswordHash(passwordUpgrade, {
+            userId: user.id,
+            password,
+            storedHash,
+          }),
         ]);
 
         return {
