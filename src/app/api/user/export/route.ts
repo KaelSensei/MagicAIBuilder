@@ -24,10 +24,6 @@ import {
 
 const CONTEXT = "GET /api/user/export";
 
-/** One export per account per window (I-38 requirement 7.3: "for example once an hour"). */
-const EXPORTS_PER_WINDOW = 1;
-const EXPORT_WINDOW_MS = 60 * 60 * 1000;
-
 /** GET /api/user/export — download the caller's account archive. */
 export async function GET() {
   return withRequestLog(
@@ -41,11 +37,7 @@ async function answerExport(): Promise<NextResponse> {
   if (result.error) return result.error;
   const userId = result.session.user.id;
 
-  const budget = checkRateLimit(
-    `account-export:${userId}`,
-    EXPORTS_PER_WINDOW,
-    EXPORT_WINDOW_MS
-  );
+  const budget = await checkRateLimit("account-export", userId);
   if (!budget.allowed) {
     return rateLimitResponse(budget, "Too many exports. Try again later.");
   }

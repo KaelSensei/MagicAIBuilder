@@ -17,8 +17,10 @@ and paid AI calls. Treat every request as hostile until it is parsed and authori
    body or the URL. Never return another user's private data, not even in an error message.
 3. **Parse input with Zod**, with limits on string length, array size and quantities.
 4. **Return an allowlist of fields**, never a whole Prisma row.
-5. **Rate-limit** expensive or abusable endpoints (AI, import, provider proxies) with
-   `checkRateLimit` (`src/lib/rate-limit.ts`).
+5. **Rate-limit** expensive or abusable endpoints (AI, import, provider proxies) and writes that
+   others see. Add the limit to `src/lib/rate-limit/limits.ts`, `await checkRateLimit(name, subject)`
+   in the handler, and declare the verb in `src/lib/api/route-limits.ts`: a write with neither a
+   limit nor a reason fails the test ([ADR 0013](../../docs/adr/0013-shared-rate-limits-in-postgresql.md)).
 6. **Test** the signed-out case and the other-user case for every new or changed handler.
 
 ## Secrets

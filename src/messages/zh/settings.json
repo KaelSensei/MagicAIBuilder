@@ -69,6 +69,8 @@
       "saving": "Saving…",
       "saved": "Your username is {username}.",
       "viewPage": "See my public page",
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}. Your username has not changed.",
+      "tooManyAttemptsLater": "Too many attempts. Try again later. Your username has not changed.",
       "refused": {
         "length": "Use {min} to {max} characters.",
         "characters": "Use only letters without accents, digits, hyphens and underscores.",

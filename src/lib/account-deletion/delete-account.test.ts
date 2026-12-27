@@ -90,9 +90,9 @@ describe("an account with a password", () => {
     expect(await exists(userId)).toBe(true);
   });
 
-  it("is kept after ten attempts in a quarter of an hour, even with the right password", async () => {
+  it("is kept after five wrong passwords in a row, even with the right one next", async () => {
     const userId = await seedAccount(PASSWORD_HASH);
-    for (let count = 0; count < 10; count++) {
+    for (let count = 0; count < 5; count++) {
       await attempt(userId, { password: "wrong" });
     }
 
@@ -103,13 +103,25 @@ describe("an account with a password", () => {
     expect(await exists(userId)).toBe(true);
   });
 
+  it("counts wrong passwords only, and starts again after a right one", async () => {
+    const userId = await seedAccount(PASSWORD_HASH);
+    await accounts.failErasing(userId);
+    for (let count = 0; count < 6; count++) {
+      await expect(attempt(userId, { password: PASSWORD })).rejects.toThrow();
+    }
+
+    expect(await attempt(userId, { password: "wrong" })).toEqual({
+      status: "wrong-password",
+    });
+  });
+
   it("shares those attempts with sign-in, whatever the case of the address", async () => {
     const userId = await seedAccount(PASSWORD_HASH);
     const signIn = new Request(
       "http://localhost/api/auth/callback/credentials"
     );
-    for (let count = 0; count < 10; count++) {
-      admitPasswordAttempt(`player-${player}@delete.test`, signIn);
+    for (let count = 0; count < 5; count++) {
+      await admitPasswordAttempt(`player-${player}@delete.test`, signIn);
     }
 
     expect(await attempt(userId, { password: PASSWORD })).toMatchObject({

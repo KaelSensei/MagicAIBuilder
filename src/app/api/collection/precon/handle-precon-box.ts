@@ -27,9 +27,9 @@ import {
   jsonError,
   logRouteFailure,
   rateLimitResponse,
-  type RateLimitDenial,
 } from "@/lib/api/route-kit";
 import type { CollectionImportStore } from "@/lib/collection/import/import-store";
+import type { RateLimitDecision } from "@/lib/rate-limit";
 import { boxOf, type CopyCounts } from "@/lib/collection/precon-box/box-copies";
 import {
   addBox,
@@ -59,11 +59,7 @@ export interface PreconBoxPorts {
   /** Reads the cards new to the collection. */
   readonly cards: PlatformCardReader;
   /** Counts one request of a player, or refuses it for coming too soon. */
-  readonly admit: (
-    userId: string
-  ) =>
-    | { readonly allowed: true }
-    | ({ readonly allowed: false } & RateLimitDenial);
+  readonly admit: (userId: string) => Promise<RateLimitDecision>;
 }
 
 /** @returns the `POST` handler */
@@ -87,7 +83,7 @@ async function boxFor(
   request: Request,
   ports: PreconBoxPorts
 ): Promise<Response> {
-  const budget = ports.admit(userId);
+  const budget = await ports.admit(userId);
   if (!budget.allowed) return rateLimitResponse(budget, "Too many requests");
 
   const body = await readJsonBodyWithin(request, MAX_BODY_BYTES);

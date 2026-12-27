@@ -58,7 +58,7 @@ export type BudgetDecision =
  * (`application/lookup-deck-combos.test.ts`).
  */
 export interface ComboSourceBudget {
-  take(): BudgetDecision;
+  take(): Promise<BudgetDecision>;
 }
 
 /** What one call to the combo source came to. Never an exception: a failure is a value. */

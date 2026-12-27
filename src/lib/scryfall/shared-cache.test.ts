@@ -58,7 +58,7 @@ const ONE_DAY_MS = 24 * ONE_HOUR_MS;
 
 const table = scryfallCacheDb.cards;
 
-const unlimited: FillSource<ScryfallCard>["allowFill"] = () => ({
+const unlimited: FillSource<ScryfallCard>["allowFill"] = async () => ({
   allowed: true,
 });
 
@@ -231,7 +231,7 @@ describe("readThrough on the card cache", () => {
     const fetchOwnCopy = vi.fn(() => fetchCard(BOLT.id));
 
     const result = await read(CARD_CACHE, {
-      allowFill: () => ({ allowed: false, retryAfterMs: 1234 }),
+      allowFill: async () => ({ allowed: false, retryAfterMs: 1234 }),
       fetchOwnCopy,
     });
 

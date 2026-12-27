@@ -13,9 +13,6 @@ import { loadLineComparison } from "@/lib/precon/line-comparison-read";
 import { lineComparisonResponse } from "@/lib/precon/line-comparison-response";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
-const READS_PER_CLIENT = 6;
-const READ_WINDOW_MS = 60 * 1000;
-
 interface RouteContext {
   readonly params: Promise<{ readonly line: string }>;
 }
@@ -25,10 +22,9 @@ export async function GET(
   request: Request,
   { params }: RouteContext
 ): Promise<NextResponse> {
-  const budget = checkRateLimit(
-    `precon-comparison:${getClientIp(request)}`,
-    READS_PER_CLIENT,
-    READ_WINDOW_MS
+  const budget = await checkRateLimit(
+    "precon-comparison",
+    getClientIp(request)
   );
   if (!budget.allowed) return rateLimitResponse(budget, "Too many requests");
 

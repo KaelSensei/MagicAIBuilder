@@ -110,7 +110,7 @@ describe("authenticateApiKey", () => {
 
   it("meters per key rather than per address", async () => {
     await authenticateApiKey(request(`Bearer ${TOKEN}`));
-    expect(mockCheckRateLimit).toHaveBeenCalledWith("api-key:key-1", 120, 60_000);
+    expect(mockCheckRateLimit).toHaveBeenCalledWith("api-key", "key-1");
   });
 
   it("returns 429 with Retry-After once the quota is spent", async () => {
