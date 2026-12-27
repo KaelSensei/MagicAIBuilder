@@ -104,10 +104,11 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
     jwt: async (params) => {
       const token = issueToken(params);
       if (params.user) {
-        return registerSignIn(sessionRegistry, token, {
+        await registerSignIn(sessionRegistry, token, {
           method: signInMethodOf(params.account?.provider),
           placeFor: placeOf(request),
         });
+        return token;
       }
       const renewed = await renewSession(
         sessionRegistry,
