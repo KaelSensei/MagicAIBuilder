@@ -154,6 +154,10 @@ describe("buildSitemap", () => {
     );
     const paths = [
       "/",
+      "/help",
+      "/help/brackets-and-game-changers",
+      "/help/import-a-deck",
+      "/help/share-a-deck",
       "/help/glossary",
       "/methods",
       "/rules/game-changers",

@@ -1,0 +1,25 @@
+{
+  "title": "Help",
+  "intro": "Short answers about MagicAIBuilder and the words of Commander.",
+  "areas": {
+    "import": "Importing",
+    "brackets": "Brackets",
+    "sharing": "Sharing"
+  },
+  "reference": {
+    "title": "Words and figures",
+    "glossary": "The words you meet on the site, each in one or two sentences.",
+    "methods": "What each figure counts, and what it does not tell you."
+  },
+  "all": "All the help",
+  "checkedOn": "Compared with the site on {date}",
+  "terms": "Words in this article",
+  "sources": "Sources",
+  "related": "Read next",
+  "englishOnly": {
+    "label": "Available in English",
+    "title": "This article is in English only",
+    "text": "We have not written it in your language yet.",
+    "open": "Read it in English"
+  }
+}

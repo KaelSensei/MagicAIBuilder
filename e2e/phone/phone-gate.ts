@@ -178,6 +178,21 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     reach: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
   },
   {
+    name: "help index",
+    path: "/help",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "help article",
+    // The longest one, with a decklist and the address of a site.
+    path: "/help/import-a-deck",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
     name: "offline page with no saved deck in French",
     path: "/offline/fr",
     signedIn: false,

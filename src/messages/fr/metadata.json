@@ -134,6 +134,10 @@
     "title": "Glossaire",
     "description": "Bracket, Game Changer, identité couleur, mulligan gratuit, proxy : les mots du Commander et de MagicAIBuilder, expliqués en une ou deux phrases simples."
   },
+  "help": {
+    "title": "Aide",
+    "description": "Des réponses courtes pour les joueurs de Commander sur MagicAIBuilder : importer un deck, le partager, comprendre les brackets et les Game Changers."
+  },
   "methods": {
     "title": "Comment nos chiffres sont calculés",
     "description": "Ce que compte chaque chiffre Commander de MagicAIBuilder, sur quel total et avec quelles limites : bracket estimé, probabilités de pioche, base de mana, prix, inclusion."

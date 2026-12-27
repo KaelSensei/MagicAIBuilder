@@ -25,6 +25,7 @@ export interface LocaleMetadataProps {
 export const FIXED_PAGE_NAMESPACES = [
   "collection",
   "glossary",
+  "help",
   "rules.changes",
   "rules.comprehensive",
   "rules.gameChangers",
@@ -131,10 +132,25 @@ export function indexedPageMetadata(
 
   return async (props) => {
     const { locale } = await props.params;
-    const text = await fixedText(props);
-
-    return isOfferedIn(servedLocaleFor(locale), path)
-      ? { ...text, alternates: alternatesFor(locale, path) }
-      : { ...text, robots: { index: false } };
+    return indexedMetadata(locale, path, await fixedText(props));
   };
+}
+
+/**
+ * The metadata of a page offered to search engines whose title and description
+ * the caller already has, such as a help article's: `indexedPageMetadata`'s
+ * rule for the addresses and `noindex`.
+ *
+ * @param localeParam The `[locale]` segment as the route supplies it.
+ * @param path The page's locale-free path, one the sitemap lists.
+ * @param text The page's title and description, in the page's language.
+ */
+export function indexedMetadata(
+  localeParam: string,
+  path: IndexedFixedPagePath,
+  text: Pick<Metadata, "title" | "description">
+): Metadata {
+  return isOfferedIn(servedLocaleFor(localeParam), path)
+    ? { ...text, alternates: alternatesFor(localeParam, path) }
+    : { ...text, robots: { index: false } };
 }

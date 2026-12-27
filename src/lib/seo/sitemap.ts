@@ -115,7 +115,7 @@ export function buildSitemap(sources: SitemapSources): MetadataRoute.Sitemap {
     entryFor("/", sources.now, "weekly", 1),
     // A fixed page's text has no stored date, and the Game Changers page reads
     // its two lists live from Scryfall, so these entries state none, the
-    // release notes, the glossary and the methods included. Wizards changes those lists a
+    // release notes, the help, the glossary and the methods included. Wizards changes those lists a
     // few times a year (`GAME_CHANGERS_LIST_SOURCE`), hence "monthly"; 0.5 is
     // the protocol's default priority.
     ...INDEXED_FIXED_PAGE_PATHS.map((path) =>

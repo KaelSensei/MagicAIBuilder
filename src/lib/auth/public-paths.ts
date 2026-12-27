@@ -31,13 +31,13 @@ const PUBLIC_PAGE_PREFIXES: readonly string[] = [
   "/commanders", // public deck discovery by commander
   "/rules", // Game Changers, banlist and Comprehensive Rules reference pages
   "/precons", // dated official precon lists, read only (I-17)
+  "/help", // the help centre and the glossary, linked from both footers (I-64)
 ];
 
 /** Public at exactly this path and nowhere below it. */
 const PUBLIC_EXACT_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/builder/guest",
-  "/help/glossary", // the site's words, linked from both footers (I-64 slice 2)
   "/methods", // how the figures are computed, linked from both footers (I-34 7.1)
   "/api-changelog",
   "/account-deleted", // where a deleted account's browser lands, signed out (I-38)

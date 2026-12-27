@@ -14,22 +14,25 @@
 /** A primary navigation link, named after the section it opens. */
 export type NavDestination = "decks" | "collection" | "precons" | "rules";
 
-interface NavSection {
+interface NavLink {
+  /** Also the first segment of every page of the section, locale-free. */
   readonly destination: NavDestination;
-  /** The locale-free path every page of the section starts with. */
-  readonly path: string;
+  /** The page the link opens. */
+  readonly href: string;
+  /** The link's words, under `common`. */
+  readonly label: `nav.${"myDecks" | "collection" | "precons" | "rules"}`;
 }
 
 /**
- * The section each link stands for. A link may open one page of a wider
- * section: Rules opens `/rules/game-changers`, and `/rules/comprehensive` is
- * Rules too.
+ * The links of both bars, in order, and the section each one stands for. A
+ * link may open one page of a wider section: Rules opens
+ * `/rules/game-changers`, and `/rules/comprehensive` is Rules too.
  */
-const NAV_SECTIONS: readonly NavSection[] = [
-  { destination: "decks", path: "/decks" },
-  { destination: "collection", path: "/collection" },
-  { destination: "precons", path: "/precons" },
-  { destination: "rules", path: "/rules" },
+export const PRIMARY_LINKS: readonly NavLink[] = [
+  { destination: "decks", href: "/decks", label: "nav.myDecks" },
+  { destination: "collection", href: "/collection", label: "nav.collection" },
+  { destination: "precons", href: "/precons", label: "nav.precons" },
+  { destination: "rules", href: "/rules/game-changers", label: "nav.rules" },
 ];
 
 /**
@@ -58,9 +61,9 @@ export function currentNavDestination(
   if (pathname === null) return null;
 
   const path = withoutTrailingSlash(pathname);
-  const section = NAV_SECTIONS.find(
-    ({ path: sectionPath }) =>
-      path === sectionPath || path.startsWith(`${sectionPath}/`)
+  const section = PRIMARY_LINKS.find(
+    ({ destination }) =>
+      path === `/${destination}` || path.startsWith(`/${destination}/`)
   );
   return section?.destination ?? null;
 }

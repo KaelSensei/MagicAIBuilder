@@ -12,7 +12,8 @@
     "importedDeck": "Imported Deck ({date})",
     "createFailed": "Не удалось создать колоду.",
     "createSignedOut": "Your session has ended. Sign in again to create a deck.",
-    "precons": "Precons"
+    "precons": "Precons",
+    "help": "Help"
   },
   "deckDelete": {
     "failed": "Could not delete the deck. Please try again.",
