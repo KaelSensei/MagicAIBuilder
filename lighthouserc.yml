@@ -5,14 +5,18 @@ ci:
     startServerReadyPattern: Ready in
     startServerReadyTimeout: 120000
 
-    # Public, database-free pages only. The session strategy is JWT, so an
-    # anonymous request issues no query and `next start` needs no database.
-    # Everything else in the app either sits behind the auth middleware or
-    # reads Prisma on render.
+    # Public pages, opened signed out. The first three read no database. The
+    # last two read the fixture that scripts/seed-performance-fixture.ts writes
+    # before the audit (I-71 spec 2.4): a 100-card deck with its comments and
+    # copies, and ten decks led by one commander. Their ids come from
+    # AUDITED_FIXTURE in src/test/performance-fixture.ts, and
+    # src/test/lighthouse-budgets.test.ts fails when the two disagree.
     url:
       - http://localhost:3000/
       - http://localhost:3000/fr
       - http://localhost:3000/auth/signin
+      - http://localhost:3000/deck/audit-deck-1
+      - http://localhost:3000/commanders/atraxa-praetors-voice/decks
 
     # Three runs per URL, judged by their median run (`aggregationMethod`
     # below). A single run swings a few points on a shared runner.
@@ -39,55 +43,80 @@ ci:
         - redirects-http
         # Source maps are not emitted for the production bundle.
         - valid-source-maps
-        # Measures the harness, not the app: no database is started, so
-        # /api/auth/session answers 500, and `_vercel/speed-insights/script.js`
-        # 404s anywhere outside Vercel. Both are expected here and neither
-        # says anything about the code under review.
+        # Measures the harness, not the app: `_vercel/speed-insights/script.js`
+        # 404s anywhere outside Vercel, which says nothing about the code under
+        # review.
         - errors-in-console
 
+  # Two groups, so `assertMatrix`: LHCI refuses `assertions` or
+  # `aggregationMethod` beside it, and each group carries its own. A URL that
+  # matches no pattern would be judged by nothing;
+  # src/test/lighthouse-budgets.test.ts runs this file through LHCI's own code
+  # and fails on one.
   assert:
-    # Each URL is judged by one of its runs, the median: LHCI picks the run
-    # closest to the median First Contentful Paint and Time to Interactive,
-    # and every assertion reads that run. Left unset, each assertion takes the
-    # most favourable of the three runs ("optimistic"), so a slow run never
-    # counted. I-71 spec 2.4, after its source [8],
-    # https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md;
-    # the default, the median-run choice and the rule that this option cannot
-    # sit beside an `assertMatrix` were read in @lhci/utils 0.16.1,
-    # src/assertions.js and src/representative-runs.js, on 2026-12-10.
-    # src/test/lighthouse-budgets.test.ts runs this file through that code.
-    aggregationMethod: median-run
+    assertMatrix:
+      # The pages without a database.
+      - matchingUrlPattern: "^http://localhost:3000/(fr|auth/signin)?$"
 
-    assertions:
-      # Baseline, median of 3, desktop preset, measured 2026-08-21:
-      #
-      #   URL             PERF  A11Y  BP   SEO
-      #   /                 97   100  100  100
-      #   /fr               97   100  100  100
-      #   /auth/signin      98   100  100  100
-      #
-      # Performance is the only category asserted below its measured value. A
-      # GitHub runner scored 98/98/97 against this workstation's 97/97/98, and
-      # the spread across three runs on one URL was a single point — close
-      # enough to gate on, but it is still the one number that moves with load.
-      "categories:performance": ["error", { "minScore": 0.9 }]
+        # Each URL is judged by one of its runs, the median: LHCI picks the run
+        # closest to the median First Contentful Paint and Time to Interactive,
+        # and every assertion reads that run. Left unset, each assertion takes
+        # the most favourable of the three runs ("optimistic"), so a slow run
+        # never counted. I-71 spec 2.4, after its source [8],
+        # https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md;
+        # the default and the median-run choice were read in @lhci/utils 0.16.1,
+        # src/assertions.js and src/representative-runs.js, on 2026-12-10; the
+        # rule on `assertMatrix` in 0.18.0 on 2026-12-26.
+        aggregationMethod: median-run
 
-      # Raised from 0.9 to 0.95 on 2026-08-21, once the `--accent` split closed
-      # the last colour-contrast failure. Every audited page now scores 100 on
-      # accessibility, best practices and SEO, so 0.95 leaves headroom for a
-      # single minor audit regressing without pinning the gate to perfection.
-      # Performance stays at 0.9: it is the only category that moves with load.
-      "categories:accessibility": ["error", { "minScore": 0.95 }]
-      "categories:best-practices": ["error", { "minScore": 0.95 }]
-      "categories:seo": ["error", { "minScore": 0.95 }]
+        assertions:
+          # Baseline, median of 3, desktop preset, measured 2026-08-21:
+          #
+          #   URL             PERF  A11Y  BP   SEO
+          #   /                 97   100  100  100
+          #   /fr               97   100  100  100
+          #   /auth/signin      98   100  100  100
+          #
+          # Performance is the only category asserted below its measured value.
+          # A GitHub runner scored 98/98/97 against this workstation's 97/97/98,
+          # and the spread across three runs on one URL was a single point —
+          # close enough to gate on, but it is still the one number that moves
+          # with load.
+          "categories:performance": ["error", { "minScore": 0.9 }]
 
-      # Core Web Vitals, per URL (LHCI asserts each URL on its own), at the
-      # "good" thresholds of web.dev's Web Vitals page,
-      # https://web.dev/articles/vitals (I-71 spec 2.4 and its source [1],
-      # read 2026-11-10). On 2026-12-10 the median runs painted in 375 to
-      # 381 ms, and no run shifted its layout at all (0).
-      "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }]
-      "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
+          # Raised from 0.9 to 0.95 on 2026-08-21, once the `--accent` split
+          # closed the last colour-contrast failure. Every audited page now
+          # scores 100 on accessibility, best practices and SEO, so 0.95 leaves
+          # headroom for a single minor audit regressing without pinning the
+          # gate to perfection. Performance stays at 0.9: it is the only
+          # category that moves with load.
+          "categories:accessibility": ["error", { "minScore": 0.95 }]
+          "categories:best-practices": ["error", { "minScore": 0.95 }]
+          "categories:seo": ["error", { "minScore": 0.95 }]
+
+          # Core Web Vitals, per URL (LHCI asserts each URL on its own), at the
+          # "good" thresholds of web.dev's Web Vitals page,
+          # https://web.dev/articles/vitals (I-71 spec 2.4 and its source [1],
+          # read 2026-11-10). On 2026-12-10 the median runs painted in 375 to
+          # 381 ms, and no run shifted its layout at all (0).
+          "largest-contentful-paint":
+            &lcp ["error", { "maxNumericValue": 2500 }]
+          "cumulative-layout-shift": &cls ["error", { "maxNumericValue": 0.1 }]
+
+      # The seeded pages. The two Core Web Vitals limits are the spec's own and
+      # hold for every URL. No run had scored these pages when they were added
+      # (2026-12-26), so their categories only warn, at the limits above. Once
+      # the job has scored them, write the baseline here and turn each warning
+      # a page clears into an error.
+      - matchingUrlPattern: "^http://localhost:3000/(deck|commanders)/"
+        aggregationMethod: median-run
+        assertions:
+          "categories:performance": ["warn", { "minScore": 0.9 }]
+          "categories:accessibility": ["warn", { "minScore": 0.95 }]
+          "categories:best-practices": ["warn", { "minScore": 0.95 }]
+          "categories:seo": ["warn", { "minScore": 0.95 }]
+          "largest-contentful-paint": *lcp
+          "cumulative-layout-shift": *cls
 
   upload:
     # Deliberately not `temporary-public-storage`, which would publish every

@@ -21,6 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
+    # A throwaway PostgreSQL for the two pages that read decks (I-71 slice 8).
+    # Same image, and same probe over TCP, as docker-compose.e2e.yml, which
+    # says why the probe names 127.0.0.1.
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lighthouse
+          POSTGRES_USER: magic
+          POSTGRES_PASSWORD: throwaway
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U magic -d lighthouse"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+
+    env:
+      DATABASE_URL: postgresql://magic:throwaway@localhost:5432/lighthouse
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -38,18 +59,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Apply the migrations
+        id: migrate
+        run: pnpm exec prisma migrate deploy
+
+      # Before the build, which takes minutes: a broken fixture shows at once.
+      # Prints the two addresses it filled, which lighthouserc.yml audits.
+      - name: Seed the audited decks
+        run: pnpm exec tsx scripts/seed-performance-fixture.ts
+
       - name: Build
         run: pnpm build
         env:
-          DATABASE_URL: postgresql://user:pass@localhost:5432/test
           SKIP_ENV_VALIDATION: true
           # Inlined into the bundle at build time, so it has to be set here and
           # not only on the audit step.
           NEXT_PUBLIC_BASE_URL: http://localhost:3000
 
-      # No database is started. Every audited URL is a public page and the
-      # session strategy is JWT, so an anonymous visit issues no query — see
-      # the URL list in lighthouserc.yml.
+      # Every audited URL is a public page, opened signed out; the list is in
+      # lighthouserc.yml.
       #
       # The script runs `pnpm lighthouse` and re-runs it once if it fails;
       # only a second failure fails the job, and the first attempt's reports
@@ -57,8 +85,11 @@ jobs:
       - name: Run Lighthouse CI
         run: bash scripts/lighthouse-ci.sh
         env:
-          DATABASE_URL: postgresql://user:pass@localhost:5432/test
           AUTH_SECRET: lighthouse-ci-secret
+          # `next start` runs in production mode, where Auth.js refuses a host
+          # it was not told to trust and answers every session read with a 500.
+          # Vercel sets its own variable for this; localhost has none.
+          AUTH_TRUST_HOST: "true"
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           # Must match the origin the audit fetches from. Left unset, siteUrl()
           # falls back to the production domain while the page is served from
@@ -67,6 +98,12 @@ jobs:
           # 100, for a mismatch that cannot happen in production. Worse, that
           # standing failure would hide a real canonical defect behind it.
           NEXT_PUBLIC_BASE_URL: http://localhost:3000
+
+      # Every run's scores, on the job's summary page and in this step's log:
+      # LHCI prints only the assertions a page misses.
+      - name: Show the scores
+        if: ${{ !cancelled() }}
+        run: bash scripts/lighthouse-summary.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
       # `include-hidden-files` is not optional here: `.lighthouseci` is a
       # dot-directory and upload-artifact@v4 skips those by default, so the
@@ -86,3 +123,14 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+      # The tests that need a real PostgreSQL: the query budgets (I-71 spec
+      # 2.3) and the contract suites of the Prisma adapters. Every one is
+      # skipped without CONTRACT_TEST_DATABASE_URL, so this is the only place
+      # that runs them. They delete the rows they create, and run whatever the
+      # audit's verdict. One file at a time, because they share one database.
+      - name: Query budgets and database contracts
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: pnpm exec vitest run .prisma.test.ts --no-file-parallelism
+        env:
+          CONTRACT_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
