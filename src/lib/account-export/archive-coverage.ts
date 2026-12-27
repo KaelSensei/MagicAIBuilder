@@ -19,6 +19,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "AcquisitionIntent.user": "acquisitionIntents",
     "AiUsage.user": "aiUsage",
     "ApiKey.user": "apiKeys",
+    "BugReport.user": "problemReports",
     "CardPackage.author": "cardPackages",
     "CollectionCard.user": "collection",
     "Deck.user": "decks",

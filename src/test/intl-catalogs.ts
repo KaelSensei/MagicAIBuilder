@@ -30,6 +30,7 @@ import enPlaytestEvidence from "@/messages/en/playtest-evidence.json";
 import enPlaytest from "@/messages/en/playtest.json";
 import enProfile from "@/messages/en/profile.json";
 import enPrecon from "@/messages/en/precon.json";
+import enProblemReport from "@/messages/en/problem-report.json";
 import enRules from "@/messages/en/rules.json";
 import enRuleZero from "@/messages/en/rule-zero.json";
 import enSearch from "@/messages/en/search.json";
@@ -57,6 +58,7 @@ import frPlaytestEvidence from "@/messages/fr/playtest-evidence.json";
 import frPlaytest from "@/messages/fr/playtest.json";
 import frProfile from "@/messages/fr/profile.json";
 import frPrecon from "@/messages/fr/precon.json";
+import frProblemReport from "@/messages/fr/problem-report.json";
 import frRules from "@/messages/fr/rules.json";
 import frRuleZero from "@/messages/fr/rule-zero.json";
 import frSearch from "@/messages/fr/search.json";
@@ -87,6 +89,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     collection: enCollection,
     profile: enProfile,
     precon: enPrecon,
+    problemReport: enProblemReport,
     playtest: enPlaytest,
     playtestEvidence: enPlaytestEvidence,
     commanderRules: enCommanderRules,
@@ -116,6 +119,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     collection: frCollection,
     profile: frProfile,
     precon: frPrecon,
+    problemReport: frProblemReport,
     playtest: frPlaytest,
     playtestEvidence: frPlaytestEvidence,
     commanderRules: frCommanderRules,

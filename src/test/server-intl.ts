@@ -5,12 +5,14 @@ import enGlossary from "@/messages/en/glossary.json";
 import enMetadata from "@/messages/en/metadata.json";
 import enPlaytest from "@/messages/en/playtest.json";
 import enPrecon from "@/messages/en/precon.json";
+import enProblemReport from "@/messages/en/problem-report.json";
 import frBuilder from "@/messages/fr/builder.json";
 import frDeck from "@/messages/fr/deck.json";
 import frGlossary from "@/messages/fr/glossary.json";
 import frMetadata from "@/messages/fr/metadata.json";
 import frPlaytest from "@/messages/fr/playtest.json";
 import frPrecon from "@/messages/fr/precon.json";
+import frProblemReport from "@/messages/fr/problem-report.json";
 import { testMessages, type TestLocale } from "@/test/intl-catalogs";
 
 /**
@@ -34,7 +36,8 @@ import { testMessages, type TestLocale } from "@/test/intl-catalogs";
  * and descriptions, `deck` for the deck page's social image text and the deck
  * embed, `precon` for the precons' link images, `builder` for the names of the
  * categories the embed lists, `glossary` for the bracket limits the glossary
- * page words, `playtest` for the panels the methods page names.
+ * page words, `playtest` for the panels the methods page names, `problemReport` for
+ * the report form and the moderators' list.
  */
 const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
   [
@@ -44,6 +47,7 @@ const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
       deck: enDeck,
       builder: enBuilder,
       precon: enPrecon,
+      problemReport: enProblemReport,
       glossary: enGlossary,
       playtest: enPlaytest,
     },
@@ -55,6 +59,7 @@ const CATALOGS: ReadonlyMap<string, AbstractIntlMessages> = new Map([
       deck: frDeck,
       builder: frBuilder,
       precon: frPrecon,
+      problemReport: frProblemReport,
       glossary: frGlossary,
       playtest: frPlaytest,
     },

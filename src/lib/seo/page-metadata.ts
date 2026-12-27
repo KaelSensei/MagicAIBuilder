@@ -36,6 +36,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "precons",
   "installHelp",
   "methods",
+  "reportProblem",
   "whatsNew",
 ] as const;
 

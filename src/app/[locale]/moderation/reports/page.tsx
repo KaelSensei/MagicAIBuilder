@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DeckReportQueue } from "@/components/moderation/DeckReportQueue";
 import { auth } from "@/lib/auth/config";
 import { isModerator } from "@/lib/auth/is-moderator";
@@ -15,6 +16,7 @@ export default async function ModerationReportsPage() {
   if (!(await isModerator(session?.user?.id ?? null))) notFound();
 
   const t = await getTranslations("deck.moderation");
+  const problemReports = await getTranslations("problemReport.inbox");
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
@@ -29,6 +31,13 @@ export default async function ModerationReportsPage() {
         <p className="mb-8 mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
           {t("description")}
         </p>
+        <ButtonLink
+          href="/moderation/bug-reports"
+          variant="secondary"
+          className="mb-6 [@media(pointer:coarse)]:min-h-11"
+        >
+          {problemReports("title")}
+        </ButtonLink>
         <DeckReportQueue />
       </main>
     </div>

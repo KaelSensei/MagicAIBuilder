@@ -54,6 +54,20 @@ describe("the release notes page", () => {
   });
 });
 
+describe("the report form", () => {
+  it("is public in English and in French, and nowhere below that path (I-52 requirement 2.4)", () => {
+    expect(isPublicPagePath("/report-problem")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/report-problem"))).toBe(
+      true
+    );
+    expect(isPublicPagePath("/report-problem/deck-1")).toBe(false);
+  });
+
+  it("does not open the reports to anyone", () => {
+    expect(isPublicPagePath("/moderation/bug-reports")).toBe(false);
+  });
+});
+
 describe("the player statistics page", () => {
   it("needs a session in English and in French (I-60 requirement 2.1)", () => {
     expect(isPublicPagePath("/stats")).toBe(false);

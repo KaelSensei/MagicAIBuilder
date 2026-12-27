@@ -126,6 +126,10 @@
     "title": "Comment nos chiffres sont calculés",
     "description": "Ce que compte chaque chiffre Commander de MagicAIBuilder, sur quel total et avec quelles limites : bracket estimé, probabilités de pioche, base de mana, prix, inclusion."
   },
+  "reportProblem": {
+    "title": "Signaler un problème",
+    "description": "Signalez à l’équipe de MagicAIBuilder un bug, une carte ou une règle fausse, ou une idée, avec ou sans compte."
+  },
   "installHelp": {
     "title": "Installer l’application",
     "description": "Ajoutez MagicAIBuilder à votre écran d’accueil ou à votre ordinateur, étape par étape, avec Safari, Chrome ou Edge."

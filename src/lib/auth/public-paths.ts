@@ -41,6 +41,7 @@ const PUBLIC_EXACT_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/methods", // how the figures are computed, linked from both footers (I-34 7.1)
   "/api-changelog",
   "/account-deleted", // where a deleted account's browser lands, signed out (I-38)
+  "/report-problem", // open to anyone, linked from every page (I-52 requirement 2.4)
   "/install", // install help, linked from the landing page (I-40 slice 3)
   "/whats-new", // release notes, linked from both footers (I-52 slice 6)
 ]);
