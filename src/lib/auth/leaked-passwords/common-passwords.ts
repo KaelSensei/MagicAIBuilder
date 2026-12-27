@@ -23,7 +23,13 @@ async function load(): Promise<ReadonlySet<string>> {
   return new Set(file.passwords.split("\n"));
 }
 
+/** Reads the file once, however many ask for it. */
+function list(): Promise<ReadonlySet<string>> {
+  loaded ??= load();
+  return loaded;
+}
+
 /** The list. */
 export const commonPasswords: LeakedPasswords = {
-  includes: async (password) => (await (loaded ??= load())).has(password),
+  includes: async (password) => (await list()).has(password),
 };

@@ -26,6 +26,10 @@ export function buildSlug(name: string, taken: Iterable<string>): string {
       .join("-") || NAMELESS_SLUG;
   const used = new Set([...taken, MAIN_SLUG]);
   let slug = base;
-  for (let suffix = 2; used.has(slug); suffix++) slug = `${base}-${suffix}`;
+  let suffix = 2;
+  while (used.has(slug)) {
+    slug = `${base}-${suffix}`;
+    suffix += 1;
+  }
   return slug;
 }

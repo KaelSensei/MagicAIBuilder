@@ -43,7 +43,8 @@ function networkOf(address: string): string {
   const before = groupsOf(head);
   const after = groupsOf(tail ?? "");
   const skipped = Math.max(0, IPV6_GROUPS - before.length - after.length);
-  const groups = [...before, ...Array<string>(skipped).fill("0"), ...after];
+  const zeros = Array.from({ length: skipped }, () => "0");
+  const groups = [...before, ...zeros, ...after];
   return `${groups.slice(0, NETWORK_GROUPS).join(":")}::/64`;
 }
 

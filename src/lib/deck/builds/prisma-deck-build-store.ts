@@ -224,11 +224,14 @@ async function editCardsIn(
 }
 
 const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
-  changes.map(changeColumns).map((columns) => ({
-    ...columns,
-    expected: jsonOrNull(columns.expected),
-    value: jsonOrNull(columns.value),
-  }));
+  changes.map((change, position) => {
+    const columns = changeColumns(change, position);
+    return {
+      ...columns,
+      expected: jsonOrNull(columns.expected),
+      value: jsonOrNull(columns.value),
+    };
+  });
 
 /** An empty column, not the JSON word `null`. */
 const jsonOrNull = (value: unknown) =>

@@ -69,7 +69,10 @@ export function editBuild(
     if ("reason" in next) return { kind: "refused", ...next };
     ({ changes } = next);
   }
-  return { kind: "edited", changes: changes.map(atItsPlace) };
+  return {
+    kind: "edited",
+    changes: changes.map((made, position) => atItsPlace(made, position)),
+  };
 }
 
 /** Numbers a line's change as the store does, by its place among the changes. */
