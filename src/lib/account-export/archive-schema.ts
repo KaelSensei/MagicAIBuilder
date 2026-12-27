@@ -63,6 +63,18 @@ const deckSnapshot = z.strictObject({
   createdAt: instant,
 });
 
+/** Cards added to the deck in one press (I-58 slice 16), and whether they were taken back. */
+const deckChangeSet = z.strictObject({
+  id: z.string(),
+  kind: z.string(),
+  appliedAt: instant,
+  revertedAt: instant.nullable(),
+  /** The entry of `snapshots` that holds the deck before; null once it was deleted. */
+  beforeSnapshotId: z.string().nullable(),
+  /** The rule's version and the lines, exactly as stored (a JSON column). */
+  changeSet: z.unknown(),
+});
+
 const deck = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -86,6 +98,7 @@ const deck = z.strictObject({
   updatedAt: instant,
   cards: z.array(deckCard),
   snapshots: z.array(deckSnapshot),
+  changeSets: z.array(deckChangeSet),
   /** The deck as the builder's plain-text export writes it, for another deckbuilder. */
   plainText: z.string(),
 });

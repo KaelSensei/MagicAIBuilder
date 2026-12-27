@@ -20,6 +20,8 @@
  * transaction outside the version. Two whole-deck writes outside this
  * repository move the version too, unconditionally, through
  * {@link deckVersionStep}: the snapshot restore and the card package apply.
+ * A reviewed change set (`change-set/prisma-change-set-store.ts`) writes its
+ * rows through this module's own steps, beside its snapshot and its record.
  * The other deck writes (the metadata PATCH, deck creation, imports) do not
  * move it.
  * Port and contract: `deck-repository-port.ts`,
@@ -130,7 +132,7 @@ async function claimNextVersion(
  * Nothing is written when the claim fails. When `write` throws, Prisma rolls
  * the transaction back, the version step included, and the promise rejects.
  */
-function versionedWrite<Value>(
+export function versionedWrite<Value>(
   client: PrismaClient,
   target: DeckWriteTarget,
   write: (tx: Transaction) => Promise<Value>
@@ -148,7 +150,7 @@ function newRow(deckId: string, card: NewDeckCard) {
 }
 
 /** Removes the rows named by id. @throws MissingRowError when one is not in this deck */
-async function removeRows(
+export async function removeRows(
   tx: Transaction,
   deckId: string,
   cardIds: readonly string[]
@@ -178,7 +180,7 @@ function clearSlots(
 }
 
 /** Sets each row's copies. @throws MissingRowError when a row is not in this deck */
-function resizeRows(
+export function resizeRows(
   tx: Transaction,
   deckId: string,
   changes: readonly DeckCardResize[]
@@ -208,7 +210,7 @@ function reprintRows(
 }
 
 /** Adds the rows one by one, so the stored rows come back in the order given. */
-async function addRows(
+export async function addRows(
   tx: Transaction,
   deckId: string,
   cards: readonly NewDeckCard[]
@@ -269,11 +271,12 @@ async function applyBulkEdit(
 }
 
 /**
- * The bulk edit's answer to a row it names that the deck does not hold:
- * `stale`, since the edit was planned on an outdated copy (see the port).
+ * The answer of a write planned on the whole deck, such as the bulk edit, to a
+ * row it names that the deck does not hold: `stale`, since it was planned on
+ * an outdated copy (see the port).
  * Prisma has rolled the transaction back by the time the rejection arrives.
  */
-function missingRowIsStale(
+export function missingRowIsStale(
   error: unknown
 ): Promise<{ readonly kind: "stale" }> {
   if (error instanceof MissingRowError) {

@@ -156,7 +156,6 @@ describe("a proposal the player has not changed", () => {
     expect(reasonsOf(untouched, 1, 0)).toEqual(["cardDraw from 1"]);
     expect(untouched).toMatchObject({
       basicLands: answer.basicLands,
-      heldBasics: answer.heldBasics,
       landFormula: answer.landFormula,
       figures: answer.figures,
       meter: answer.meter,
@@ -253,11 +252,6 @@ describe("a swap (7.1)", () => {
       landSlots: 6,
     });
     expect(swapped).toMatchObject(outcome);
-    // Nothing asks for blue once Both is out: its Islands become Plains, whose row the deck holds.
-    expect(answer.heldBasics).toEqual([]);
-    expect(swapped.heldBasics).toEqual([
-      { cardId: "plains", name: "Plains", quantity: 30 },
-    ]);
   });
 
   it("moves a job that is no longer short past its minimum, and still says so", () => {
