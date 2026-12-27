@@ -88,7 +88,8 @@ export interface ReportedPage {
 
 /** Whether a value is one of the {@link PAGE_TEMPLATES}. */
 export function isPageTemplate(value: string | null): value is PageTemplate {
-  return PAGE_TEMPLATES.some((template) => template === value);
+  const templates: readonly (string | null)[] = PAGE_TEMPLATES;
+  return templates.includes(value);
 }
 
 /** Whether a deck may be attached to a report about this page. */
