@@ -22,6 +22,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "BugReport.user": "problemReports",
     "CardPackage.author": "cardPackages",
     "CollectionCard.user": "collection",
+    "Decision.author": "moderationDecisions",
     "Deck.user": "decks",
     "DeckComment.user": "comments",
     "DeckFolder.user": "deckFolders",
@@ -48,7 +49,9 @@ export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
   "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",
   "Report.reviewedBy":
-    "A moderator's review of another player's report: the row is that player's report, not the moderator's own content. Decisions get their own model in I-38 slice 10.",
+    "A moderator's review of another player's report: the row is that player's report, not the moderator's own content.",
+  "Decision.moderator":
+    "A decision the account took as a moderator is about another player's content, whose archive holds it.",
 };
 
 /**
