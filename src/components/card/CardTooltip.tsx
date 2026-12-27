@@ -1,6 +1,13 @@
 "use client";
 // Hover tooltip with card details — follows mouse cursor
-import { useState, useCallback, useRef, cloneElement, isValidElement, Children } from "react";
+import {
+  useState,
+  useCallback,
+  useRef,
+  cloneElement,
+  isValidElement,
+  Children,
+} from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useLocale } from "next-intl";
@@ -44,7 +51,12 @@ function CardPreview({
   return createPortal(
     <div
       className="pointer-events-none fixed z-9999 overflow-hidden rounded-[var(--lumen-radius-lg)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--lumen-shadow-lg)]"
-      style={{ left: pos.x, top: pos.y, width: TOOLTIP_WIDTH, height: TOOLTIP_HEIGHT }}
+      style={{
+        left: pos.x,
+        top: pos.y,
+        width: TOOLTIP_WIDTH,
+        height: TOOLTIP_HEIGHT,
+      }}
     >
       <Image
         src={normalizeScryfallImageUrl(localized?.imageUri ?? card.imageUri)}
@@ -65,13 +77,25 @@ function CardPreview({
   );
 }
 
+/**
+ * Whether the pointer is on something the row has opened and that is drawn
+ * elsewhere, such as a dialog. React counts a portal as inside the row, so it
+ * tells the row of the pointer's moves there too.
+ */
+function isOnPortal({ currentTarget, target }: React.MouseEvent): boolean {
+  return target instanceof Node && !currentTarget.contains(target);
+}
+
 /** Shows a card's image and price beside the pointer that rests on `children`. */
 export function CardTooltip({ card, children }: CardTooltipProps) {
   const [pos, setPos] = useState<Position | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const computePos = useCallback((e: React.MouseEvent) => {
-    const x = Math.min(e.clientX + OFFSET_X, globalThis.innerWidth - TOOLTIP_WIDTH - 8);
+    const x = Math.min(
+      e.clientX + OFFSET_X,
+      globalThis.innerWidth - TOOLTIP_WIDTH - 8
+    );
     const y = Math.min(
       Math.max(e.clientY - TOOLTIP_HEIGHT / 2, 8),
       globalThis.innerHeight - TOOLTIP_HEIGHT - 8
@@ -81,6 +105,7 @@ export function CardTooltip({ card, children }: CardTooltipProps) {
 
   const handleMouseEnter = useCallback(
     (e: React.MouseEvent) => {
+      if (isOnPortal(e)) return;
       const p = computePos(e);
       timerRef.current = setTimeout(() => setPos(p), 300);
     },
@@ -92,17 +117,30 @@ export function CardTooltip({ card, children }: CardTooltipProps) {
     setPos(null);
   }, []);
 
+  // A dialog that opens under a still pointer covers the row without a mouse
+  // leave: the first move over the dialog takes the preview away.
+  const handleMouseOver = useCallback(
+    (e: React.MouseEvent) => {
+      if (isOnPortal(e)) handleMouseLeave();
+    },
+    [handleMouseLeave]
+  );
+
   const child = Children.only(children);
   const trigger = isValidElement(child)
-    ? cloneElement(child as React.ReactElement<React.HTMLAttributes<HTMLElement>>, {
-        onMouseEnter: handleMouseEnter,
-        onMouseLeave: handleMouseLeave,
-        // A press opens something of the row's own, such as the printing
-        // selector. React counts a portalled dialog as inside the row, so
-        // moving onto it fires no mouse leave, and the preview, drawn above
-        // everything, would stay over the dialog.
-        onPointerDown: handleMouseLeave,
-      })
+    ? cloneElement(
+        child as React.ReactElement<React.HTMLAttributes<HTMLElement>>,
+        {
+          onMouseEnter: handleMouseEnter,
+          onMouseLeave: handleMouseLeave,
+          onMouseOver: handleMouseOver,
+          // A press opens something of the row's own, such as the printing
+          // selector. React counts a portalled dialog as inside the row, so
+          // moving onto it fires no mouse leave, and the preview, drawn above
+          // everything, would stay over the dialog.
+          onPointerDown: handleMouseLeave,
+        }
+      )
     : child;
 
   return (

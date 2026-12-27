@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import React from "react";
+import { createPortal } from "react-dom";
 import { CardTooltip } from "./CardTooltip";
 import { LocalizedDeckTextProvider } from "./LocalizedDeckTextContext";
 import * as scryfallClient from "@/lib/scryfall/client";
@@ -31,7 +32,14 @@ const frPrinting: ScryfallCard = {
   cmc: 1,
   type_line: "Artefact",
   color_identity: [],
-  image_uris: { small: "", normal: "https://img/fr.jpg", large: "", art_crop: "", border_crop: "", png: "" },
+  image_uris: {
+    small: "",
+    normal: "https://img/fr.jpg",
+    large: "",
+    art_crop: "",
+    border_crop: "",
+    png: "",
+  },
 };
 
 function renderTooltip(locale: TestLocale, withProvider: boolean) {
@@ -94,17 +102,18 @@ describe("CardTooltip", () => {
   });
 
   it("shows the translated printing's image for a French viewer", async () => {
-    vi.mocked(scryfallClient.fetchLocalizedPrintingsByNames).mockResolvedValueOnce([frPrinting]);
+    vi.mocked(
+      scryfallClient.fetchLocalizedPrintingsByNames
+    ).mockResolvedValueOnce([frPrinting]);
     renderTooltip("fr", true);
     await waitFor(() =>
       expect(scryfallClient.fetchLocalizedPrintingsByNames).toHaveBeenCalled()
     );
     await hover();
     await waitFor(() =>
-      expect(screen.getByRole("img", { name: "Anneau solaire" })).toHaveAttribute(
-        "src",
-        "https://img/fr.jpg"
-      )
+      expect(
+        screen.getByRole("img", { name: "Anneau solaire" })
+      ).toHaveAttribute("src", "https://img/fr.jpg")
     );
   });
 
@@ -113,5 +122,45 @@ describe("CardTooltip", () => {
     await hover();
 
     expect(screen.getByText(/1,50\s*USD/)).toBeInTheDocument();
+  });
+
+  describe("with a dialog the row has opened", () => {
+    function renderRowWithDialog() {
+      renderWithProviders(
+        <CardTooltip card={card}>
+          <div>
+            <span>row</span>
+            {createPortal(<p>dialog</p>, document.body)}
+          </div>
+        </CardTooltip>
+      );
+    }
+
+    /** Moves the pointer onto the dialog, and waits longer than the preview does. */
+    async function reachDialogFrom(relatedTarget: Element) {
+      vi.useFakeTimers();
+      fireEvent.mouseOver(screen.getByText("dialog"), { relatedTarget });
+      await act(async () => {
+        vi.advanceTimersByTime(400);
+      });
+    }
+
+    it("stays away when the pointer reaches the dialog from the page", async () => {
+      renderRowWithDialog();
+
+      await reachDialogFrom(document.body);
+
+      expect(screen.queryByRole("img", { name: "Sol Ring" })).toBeNull();
+    });
+
+    it("leaves when the dialog comes between the pointer and the row", async () => {
+      renderRowWithDialog();
+      await hover();
+      expect(screen.getByRole("img", { name: "Sol Ring" })).toBeInTheDocument();
+
+      await reachDialogFrom(screen.getByText("row"));
+
+      expect(screen.queryByRole("img", { name: "Sol Ring" })).toBeNull();
+    });
   });
 });
