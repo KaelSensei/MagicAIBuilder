@@ -12,7 +12,7 @@ const READERS = [
     language: "English",
     index: "/help",
     results: "Results",
-    count: /^\d+ results$/,
+    count: /^\d+ results?$/,
     none: /^No result\./,
     word: "GC",
     term: "Game Changer",
@@ -26,7 +26,7 @@ const READERS = [
     language: "French",
     index: "/fr/help",
     results: "Résultats",
-    count: /^\d+ résultats$/,
+    count: /^\d+ résultats?$/,
     none: /^Aucun résultat\./,
     word: "GC",
     term: "Carte à impact (Game Changer)",
@@ -117,7 +117,7 @@ test("on a phone, the search and its results fit 360 px and are 44 px high to th
   const page = await context.newPage();
   await suppressOnboarding(page);
   await page.goto("/fr/help");
-  await searchFor(page, "mulligan", /^\d+ résultats$/);
+  await searchFor(page, "mulligan", /^\d+ résultats?$/);
 
   const heights = await page
     .getByRole("search")
