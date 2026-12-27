@@ -426,6 +426,18 @@ For a Commander deck that has its commander, **Complete** in your deck list open
 
 A job can stay short: the page says whether the deck has no slot left, whether a rule keeps the cards out, whether nothing else you own does that job, or whether it comes from your own swaps and skips.
 
+### Replacing One Card with a Card You Own
+
+In a Commander deck, the **More actions** menu of a card in the main deck offers **Replace with a card I own…** when your collection does not hold that card, in any printing. It works on a full deck too. Nothing changes until you press a button.
+
+- **Up to three cards you own** that do the same job: ramp, card draw, removal, board wipes, protection or tutors. Each one shows the line of its own text that does it, its mana value beside the other's, and the jobs it does not do. Doing the same job does not make a card as strong: the choice stays yours.
+- **The order.** Cards that share the most jobs come first, then the order of the Complete page. A card more than one mana away is proposed only when no closer one fits.
+- **Swap in** puts the card in the deck and moves the one it replaces to **Considering**, with its printing and its note. The deck is first saved in its **History**, as "Before swap" with the date and time.
+- **Undo the swap** puts everything back, and keeps the changes you made since. Later, the Complete page of the deck still offers it for your last swap.
+- **When there is none**, the window says why: no card you own does the job, a rule keeps them out, or we do not recognise a job in the card's text.
+
+Lands are not compared. The commander, its partner and the companion have no such action, and neither does the guest deck, which has no collection.
+
 ### Turn 1 Playability
 
 A cheap curve and a healthy land count each look fine on their own. This panel asks the harder question: how often do they turn up **in the same opening hand**?

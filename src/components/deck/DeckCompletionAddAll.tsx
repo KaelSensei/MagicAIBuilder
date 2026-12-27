@@ -25,6 +25,7 @@ import {
   type CompletionBatch,
 } from "@/lib/deck/add-completion";
 import { useDeckStore } from "@/lib/deck/store";
+import { utcMinute } from "@/lib/deck/utc-minute";
 import { ChangeSetUndoWords } from "./ChangeSetUndoWords";
 import { CompletionWriteButton } from "./CompletionWriteButton";
 
@@ -40,10 +41,6 @@ interface DeckCompletionAddAllProps {
    */
   readonly onRenew: (news: string | null) => void;
 }
-
-/** `2026-12-20 18:05`: the minute in UTC, as the snapshot's name gives it (8.1). */
-const utcMinute = (date: Date) =>
-  date.toISOString().slice(0, 16).replace("T", " ");
 
 /** The add of the whole batch, and what it tells the page. */
 function useWholeAdd({

@@ -40,6 +40,8 @@ const changeSetLineSchema = z.discriminatedUnion("action", [
     scryfallId: z.string(),
     category: z.string(),
     zone: z.string(),
+    /** The note the row came with; absent without one. */
+    notes: z.string().optional(),
   }),
   z.object({
     action: z.literal("resize"),
@@ -120,7 +122,15 @@ export function linesOfEdit(
       return { action: "resize", cardId, name, from, to: quantity };
     }),
     ...added.map(
-      ({ id, name, quantity, scryfallId, category, zone }): ChangeSetLine => ({
+      ({
+        id,
+        name,
+        quantity,
+        scryfallId,
+        category,
+        zone,
+        notes,
+      }): ChangeSetLine => ({
         action: "add",
         cardId: id,
         name,
@@ -128,6 +138,7 @@ export function linesOfEdit(
         scryfallId,
         category,
         zone,
+        ...(notes && { notes }),
       })
     ),
   ];
@@ -138,14 +149,24 @@ export interface CopiesMove {
   readonly name: string;
   readonly from: number;
   readonly to: number;
+  /** Present when the copies are in Considering, so not in the deck that is played. */
+  readonly inConsidering?: true;
 }
+
+/** Marks the copies of a row in Considering. */
+export const inConsidering = ({
+  zone,
+}: {
+  readonly zone: string;
+}): Pick<CopiesMove, "inConsidering"> =>
+  zone === "maybeboard" ? { inConsidering: true } : {};
 
 /** A line as copies: what the player reads of it. */
 export function copiesMoveOf(line: ChangeSetLine): CopiesMove {
   const { name } = line;
   switch (line.action) {
     case "add":
-      return { name, from: 0, to: line.quantity };
+      return { name, from: 0, to: line.quantity, ...inConsidering(line) };
     case "resize":
       return { name, from: line.from, to: line.to };
     case "remove":

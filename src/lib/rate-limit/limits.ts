@@ -88,6 +88,8 @@ export const RATE_LIMITS = {
   "collection-precon": shared(10, MINUTE),
   /** A first read of a collection can cost ten Scryfall requests. */
   "deck-completion": shared(6, MINUTE),
+  /** Asked card by card, from cached data once the collection was read. */
+  "deck-substitute": shared(12, MINUTE),
   /** Applying a reviewed change set and taking it back; an apply reads Scryfall and Spellbook. */
   "deck-change-set": shared(20, MINUTE),
   /** I-38 requirement 7.3: "for example once an hour". */
