@@ -49,7 +49,7 @@ The `staging` checkpoint includes QA sign-off for the critical desktop and respo
 
 ## CI / GitHub Actions
 
-Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. It is the only place the full suite runs by default (see [quality-gate.md](quality-gate.md#e2e-gate) and [ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders every Sunday and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules.
+Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. It is the only place the full suite runs by default (see [quality-gate.md](quality-gate.md#e2e-gate) and [ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders every Sunday and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules. Two more look at security: `codeql.yml` analyses the code, and `scorecard.yml` scores the repository's practices; neither blocks a merge.
 
 ### `ci.yml` — Main pipeline (required on `main`)
 
@@ -159,6 +159,28 @@ node scripts/rules-freshness.mjs --open-issue    (the workflow: gh issue create,
 ```
 
 No workflow checks the Secret Lair and The List set codes of the printing rules yet (I-57 requirement 1.5). `pnpm printing:set-codes` checks them by hand: one request to Scryfall, and exit 1 with a line per code to review.
+
+### `codeql.yml` — Security analysis (report only)
+
+Runs CodeQL's default queries on the TypeScript code and on the workflows: on every PR targeting `dev`, `staging` or `main`, on every push to `dev` and `main`, and on Mondays (04:11 UTC). A PR shows the alerts it adds; all of them are in the repository's _Security_ tab. It is not a required check.
+
+### `scorecard.yml` — OpenSSF Scorecard (report only)
+
+Runs on `main` only, which is all Scorecard reads: after each release, when the branch's protection changes, and on Mondays (05:37 UTC). It publishes the score that the badge in `README.md` shows; the [public report](https://scorecard.dev/viewer/?uri=github.com/KaelSensei/MagicAIBuilder) says what each check found.
+
+To see the score of a change before it is released, run it on a checkout, without a token. The checks that read GitHub's API (reviews, branch protection, activity) are left out:
+
+```
+docker run --rm -v "$PWD":/src:ro ghcr.io/ossf/scorecard:v5.7.0 --local=/src --show-details
+```
+
+### Workflow security
+
+`scripts/workflow-security.test.ts` holds three rules for every workflow, a new one included:
+
+- **An action is pinned by commit**, with its version in a comment: `uses: actions/checkout@<commit> # v7.0.1`. A tag can be moved to other code, a commit cannot. Dependabot updates both.
+- **The workflow's token only reads.** A job that must write asks for that one permission itself, as `rules-freshness.yml` does to open its issue.
+- **`scorecard.yml` keeps [Scorecard's publishing rules](https://github.com/ossf/scorecard-action#workflow-restrictions).** Breaking one would only show after a release, as a badge that no longer moves.
 
 ---
 
