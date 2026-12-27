@@ -7,7 +7,7 @@
  *
  * @module components/bug-report/BugReportForm
  */
-import { useId, useRef, useState, type FormEvent, type Ref } from "react";
+import { useId, useRef, useState, type Ref, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -142,7 +142,7 @@ export function BugReportForm({ form }: { readonly form: BugReportFormState }) {
   const fieldId = useId();
   const sending = status.kind === "sending";
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     if (report.description === "") {
       setMissing(true);

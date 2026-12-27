@@ -10,7 +10,7 @@
  *
  * @module components/community/ReportForm
  */
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AccountRequired } from "@/components/deck/DeckActionRefusal";
 import { Button } from "@/components/ui/Button";
@@ -110,7 +110,7 @@ export function ReportForm({ target, onSent }: ReportFormProps) {
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const explanationId = useId();
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: SyntheticEvent) => {
     event.preventDefault();
     if (reason === null || sending) return;
     const written = explanation.trim();
