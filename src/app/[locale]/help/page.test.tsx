@@ -66,4 +66,25 @@ describe("the help index", () => {
       expect(setRequestLocale).toHaveBeenLastCalledWith(locale);
     }
   );
+
+  it.each([
+    ["en", "One of Wizards’ 5 levels"],
+    ["fr", "L’un des 5 niveaux de Wizards"],
+  ])(
+    "hands its search every article and the glossary, the facts filled in: %s",
+    async (locale, definition) => {
+      const props = propsHandedTo(
+        await HelpIndexPage(paramsFor(locale)),
+        HelpIndexView
+      );
+
+      expect(props?.searchIndex.articles.map(({ card }) => card)).toEqual(
+        props?.cards
+      );
+      expect(
+        props?.searchIndex.terms.find(({ term }) => term.id === "bracket")?.term
+          .definition
+      ).toContain(definition);
+    }
+  );
 });

@@ -6,8 +6,10 @@
  * address carries the locale a reader follows.
  */
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { ArticleCard, LocalizedArticle } from "@/lib/help/article";
+import type { HelpSearchIndex } from "@/lib/help/search";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { HelpArticleElsewhere, HelpArticleView } from "./HelpArticleView";
 import { HelpIndexView } from "./HelpIndexView";
@@ -26,6 +28,13 @@ const IMPORT_IN_ENGLISH: ArticleCard = {
   title: "Import a deck",
   summary: "Bring a list.",
   language: "en",
+};
+
+const INDEX: HelpSearchIndex = {
+  articles: [
+    { card: SHARE, title: "partager deck", headings: "", termIds: [] },
+  ],
+  terms: [],
 };
 
 const ARTICLE: LocalizedArticle = {
@@ -64,7 +73,9 @@ const ARTICLE: LocalizedArticle = {
 
 describe("the help index", () => {
   it("groups the articles by area, then leads to the glossary and the methods", () => {
-    renderWithIntl(<HelpIndexView cards={[SHARE]} />, { locale: "fr" });
+    renderWithIntl(<HelpIndexView cards={[SHARE]} searchIndex={INDEX} />, {
+      locale: "fr",
+    });
 
     expect(
       screen.getAllByRole("heading").map((heading) => heading.textContent)
@@ -80,10 +91,29 @@ describe("the help index", () => {
     ]);
   });
 
-  it("marks an article in English only, and opens it in English", () => {
-    renderWithIntl(<HelpIndexView cards={[SHARE, IMPORT_IN_ENGLISH]} />, {
+  it("keeps the whole list under the search and its results", async () => {
+    renderWithIntl(<HelpIndexView cards={[SHARE]} searchIndex={INDEX} />, {
       locale: "fr",
     });
+    await userEvent.type(screen.getByRole("searchbox"), "partager");
+
+    const results = screen.getByRole("list", { name: "Résultats" });
+    const area = screen.getByRole("region", { name: "Partager" });
+    expect(within(area).getByRole("link")).toHaveTextContent(
+      "Partager un deck"
+    );
+    expect(
+      results.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it("marks an article in English only, and opens it in English", () => {
+    renderWithIntl(
+      <HelpIndexView cards={[SHARE, IMPORT_IN_ENGLISH]} searchIndex={INDEX} />,
+      {
+        locale: "fr",
+      }
+    );
 
     const importing = within(
       screen.getByRole("region", { name: "Importer et exporter" })

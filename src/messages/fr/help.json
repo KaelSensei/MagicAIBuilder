@@ -1,6 +1,14 @@
 {
   "title": "Aide",
   "intro": "Des réponses courtes sur MagicAIBuilder et les mots du Commander.",
+  "search": {
+    "label": "Chercher dans l’aide",
+    "placeholder": "Par exemple : importer, GC, mulligan",
+    "results": "Résultats",
+    "count": "{count, plural, one {# résultat} other {# résultats}}",
+    "none": "Aucun résultat. Essayez un seul mot, ou parcourez la liste ci-dessous.",
+    "through": "Mot de l’article : {word}"
+  },
   "areas": {
     "start": "Bien commencer",
     "brackets": "Les brackets",
