@@ -7,6 +7,7 @@
  * @module auth/session-registry/registry
  */
 import "server-only";
+import { securityLog } from "@/lib/auth/security-log/prisma-security-log";
 import { logger } from "@/lib/logger";
 import type { SessionRegistryPorts } from "./check-session";
 import { sessionStore } from "./prisma-session-store";
@@ -14,6 +15,7 @@ import { sessionStore } from "./prisma-session-store";
 /** The ports every caller of the registry shares. */
 export const sessionRegistry: SessionRegistryPorts = {
   store: sessionStore,
+  log: securityLog,
   now: () => new Date(),
   // Only the error's class: a database error can quote the values of its query.
   onFailure: (action, error) =>

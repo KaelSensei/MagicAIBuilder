@@ -74,6 +74,8 @@ const OWN_ROWS =
 const ONE_OWN_ROW =
   "One small row of the player's own, written over at each call.";
 const REVOKING = "Taking a leaked key back must never have to wait.";
+const ENDING_A_SESSION =
+  "Ending a stranger's session must never have to wait. It ends each once, and first asks for a proof whose attempts are limited.";
 const DELETING_A_COMMENT = "Removes one's own words, once each.";
 const MODERATOR = "Behind the moderator role.";
 
@@ -246,6 +248,9 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: limited("sign-in-client"),
   },
   "user/reauth": { POST: limited("sign-in-client") },
+  "user/security": { GET: OPEN_READ },
+  "user/sessions/[id]": { DELETE: openWrite(ENDING_A_SESSION) },
+  "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },
   "user/stats": { GET: limited("player-stats") },
   "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
   "users/[username]": { GET: OPEN_READ },

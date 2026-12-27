@@ -435,6 +435,69 @@ describe("a password given again", () => {
   });
 });
 
+describe("signing in again in the same browser", () => {
+  it("ends the session it replaces, which no cookie of that browser names any more", async () => {
+    const browser = await new Browser().signIn("ada");
+    const copy = browser.copy();
+    const phone = await new Browser().signIn("ada");
+
+    vi.setSystemTime(START + HOUR);
+    await browser.signIn("ada");
+
+    expect(await browser.callApi()).toBe(200);
+    expect(await phone.callApi()).toBe(200);
+    expect(await copy.callApi()).toBe(401);
+    expect(
+      registry()
+        .sessions()
+        .map(({ revokedReason }) => revokedReason)
+    ).toEqual(["replaced", null, null]);
+  });
+
+  it("leaves another account's session on that browser alone", async () => {
+    const browser = await new Browser().signIn("ada");
+    const ada = browser.copy();
+
+    await browser.signIn("grace");
+
+    expect(await ada.callApi()).toBe(200);
+  });
+});
+
+describe("the security log", () => {
+  it("notes a sign-in: how and from what, and no address", async () => {
+    await new Browser().signIn("ada");
+
+    const [event, ...others] = registry().events();
+    expect(others).toEqual([]);
+    expect(event).toEqual({
+      userId: "ada",
+      type: "sign-in",
+      method: "password",
+      browser: "firefox",
+      os: "windows",
+      country: "FR",
+      at: new Date(START),
+    });
+  });
+
+  it("forgets what is older than 90 days at a later sign-in", async () => {
+    await new Browser().signIn("ada");
+    vi.setSystemTime(START + 90 * DAY + 1);
+    await new Browser().signIn("grace");
+
+    expect(registry().events()).toMatchObject([{ userId: "grace" }]);
+  });
+
+  it("never holds a sign-in back when it cannot be written", async () => {
+    vi.spyOn(registry().eventLog, "record").mockRejectedValueOnce(
+      new Error("no answer")
+    );
+
+    expect(await (await new Browser().signIn("ada")).callApi()).toBe(200);
+  });
+});
+
 describe("the limits of a session", () => {
   it("lasts while it is used, and 30 days at most", async () => {
     const browser = await new Browser().signIn("ada");

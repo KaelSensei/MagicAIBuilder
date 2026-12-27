@@ -99,13 +99,15 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 
 **Built with slice 2 (2026-12-27):** 1.1 to 1.4, 1.7, and 10.3 for session rows ([ADR 0015](../../adr/0015-session-registry.md)). The browser and the system are two columns, `browser` and `os`, instead of `deviceLabel`, so that slice 4 can name them in the player's language. There is no `DeviceCookie` table: the cookie is random, not signed, and the server keeps it as an HMAC. By then there were 15 direct `auth()` call sites, not ten. `reauthenticatedAt` is written at the sign-in; slice 3 moves it. Slice 9 adds `secondFactor`.
 
+**Built with slice 4 (2026-12-27):** 1.5, 1.6, and 9.1 for the two events the product has today: sign-ins, and sessions ended from the page. 10.3 for events: 90 days. `SecurityEvent` has `method`, `browser` and `os` instead of `deviceLabel`, and no `sessionId`, which nothing reads. A sign-in ends the session it replaces in the same browser, so a Google round trip does not leave a second line. The list and the log come from `GET /api/user/security`.
+
 ### 2. Re-authentication before sensitive actions
 
 2.1 These actions need a re-authentication within the last 10 minutes on the current session: changing the password, adding or removing a passkey, turning two-step on or off, creating recovery codes, changing the email, linking or unlinking Google, ending sessions, creating an API key, deleting the account ([I-38 6.1](i38-trust-safety-and-user-rights.md#6-account-deletion)), and later billing changes (I-30).
 2.2 Re-authentication uses a passkey, the password (with the second step when it is on), or a fresh Google sign-in for an account without either. It sets `reauthenticatedAt` on the session row.
 2.3 This also limits the H1 class of attack: a script injected through a sign-in link cannot delete the account or mint an API key without the factor.
 
-**Built with slice 3 (2026-12-27):** 2.1 for API keys and the deletion of the account, 2.2 with the password or a Google round trip. The deletion keeps the stricter rule it had: an account with a password gives it each time, however recent the last proof.
+**Built with slice 3 (2026-12-27):** 2.1 for API keys, the deletion of the account and, with slice 4, ending sessions; 2.2 with the password or a Google round trip. The deletion keeps the stricter rule it had: an account with a password gives it each time, however recent the last proof.
 
 ### 3. Passkeys
 

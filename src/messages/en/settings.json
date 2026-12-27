@@ -5,7 +5,7 @@
     "loading": "Loading your account…",
     "data": {
       "heading": "Download my data",
-      "contents": "One JSON file with everything tied to your account: your profile, your decks with their cards, notes, snapshots and folders, your collection, card packages, ratings and reviews, votes, comments, playtests, follows and followers, saved decks, acquisition plans, notification preferences, printing rule, the names and dates of your API keys (never the keys themselves), your sign-ins with their dates, browser, system and country, the reports you filed, the problems you reported and your AI usage.",
+      "contents": "One JSON file with everything tied to your account: your profile, your decks with their cards, notes, snapshots and folders, your collection, card packages, ratings and reviews, votes, comments, playtests, follows and followers, saved decks, acquisition plans, notification preferences, printing rule, the names and dates of your API keys (never the keys themselves), your sign-ins and your account’s security activity with their dates, browser, system and country, the reports you filed, the problems you reported and your AI usage.",
       "free": "It is free and ready straight away, with no request to anyone. You can download it once an hour.",
       "button": "Download my data",
       "busy": "Preparing your archive…",
@@ -246,6 +246,63 @@
       "notRecorded": "Your password is right, but we could not remember it for this session. Sign out, sign in again and come back here within 10 minutes.",
       "signedOut": "You are no longer signed in. Sign in again, then start again.",
       "failed": "Your password could not be checked. Try again in a moment."
+    }
+  },
+  "security": {
+    "title": "Security",
+    "intro": "See where your account is signed in, and sign out a device you no longer use or do not know.",
+    "open": "See my sessions",
+    "loading": "Loading your sessions…",
+    "failed": "Your sessions could not be loaded. Check your connection, then try again.",
+    "retry": "Retry",
+    "signedOut": "This device is no longer signed in.",
+    "signIn": "Sign in",
+    "place": {
+      "device": "{browser} on {system}",
+      "unknownBrowser": "Unknown browser",
+      "unknownSystem": "unknown system",
+      "unknownCountry": "Unknown country"
+    },
+    "sessions": {
+      "heading": "Where you are signed in",
+      "explain": "Each line is a browser where you signed in. We keep its name, the system and the country, never your IP address. The time of the last use is accurate to the hour.",
+      "unavailable": "The list of your sessions is not available yet. Come back later.",
+      "current": "This device",
+      "inUse": "in use now",
+      "lastUsed": "last used {date}",
+      "signedIn": {
+        "password": "signed in with a password on {date}",
+        "google": "signed in with Google on {date}",
+        "unknown": "signed in before {date}"
+      },
+      "nowhereElse": "You are not signed in anywhere else.",
+      "end": "Sign out",
+      "endNamed": "Sign out {device}",
+      "endedOne": "{device} is signed out.",
+      "alreadyEnded": "That session was already over.",
+      "endOthers": "Sign out everywhere else",
+      "endedOthers": "{count, plural, =0 {No other session was open.} one {# session was signed out. You stay signed in here.} other {# sessions were signed out. You stay signed in here.}}",
+      "failed": "The site did not confirm it. Look at the list, then try again.",
+      "signedOut": "This device is no longer signed in. Sign in again to manage your sessions.",
+      "confirm": {
+        "title": "Sign out everywhere else?",
+        "body": "{count, plural, one {The other device} other {The # other devices}} will have to sign in again. A page open there stays on screen, but it can no longer load or save anything. You stay signed in here.",
+        "button": "Sign out everywhere else"
+      }
+    },
+    "events": {
+      "heading": "Recent activity",
+      "explain": "Your sign-ins, and the sessions signed out from this page. We delete each line after 90 days.",
+      "unavailable": "The activity of your account is not recorded yet.",
+      "empty": "Nothing in the last 90 days.",
+      "signIn": {
+        "password": "Sign-in with a password",
+        "google": "Sign-in with Google",
+        "unknown": "Sign-in"
+      },
+      "sessionEnded": "Session signed out from this page",
+      "showAll": "Show all {count} lines",
+      "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all."
     }
   }
 }

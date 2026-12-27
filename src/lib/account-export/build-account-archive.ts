@@ -18,7 +18,7 @@ import {
   type AccountArchive,
 } from "./archive-schema";
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
-import { sessionOf } from "./archive-sessions";
+import { securityEventOf, sessionOf } from "./archive-sessions";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
 
 /** @returns the instant as ISO 8601, or null for no instant */
@@ -63,6 +63,7 @@ export function buildAccountArchive(
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),
     problemReports: rows.bugReports.map(problemReportOf),
     sessions: rows.userSessions.map(sessionOf),
+    securityEvents: rows.securityEvents.map(securityEventOf),
     aiUsage: aiUsageOf(rows),
   };
 }

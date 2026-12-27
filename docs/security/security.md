@@ -38,20 +38,31 @@ Each sign-in is a row of `UserSession`, and the Auth.js cookie only names it. Ev
 
 The numbers are in `session-lifetime.ts` (I-61 requirement 1.3; OWASP ASVS 5.0, 7.1.1). There is no scheduled job: each sign-in deletes up to 100 rows that are past their date, so a row can stay a little longer when nobody signs in.
 
-- **What ends a session.** Signing out ends its row, so a copy of the cookie is refused too. Deleting the account deletes its rows in the same transaction, on every device.
+- **What ends a session.** Signing out ends its row, so a copy of the cookie is refused too. The player can end one of their other sessions, or all of them, from Settings → Security ([below](#sessions-and-activity-a-player-can-see)). Signing in again in the same browser ends the session it replaces: no cookie of that browser names it any more. Deleting the account deletes its rows in the same transaction, on every device.
 - **What is stored.** How the player signed in, the browser and the system by name, the country in two letters as Vercel's edge gives it, and dates. Never an IP address, a user agent or the cookie. The browser's own cookie is stored as an HMAC that differs for each account. The account archive holds the rows, without the two identifiers.
 - **The middleware** reads the cookie only, to send a signed-out visitor to the sign-in page. No private data is rendered from that.
 - **When the database does not answer**, the session is neither accepted nor ended: the API answers 500 and the browser keeps its cookie. A sign-in goes on without its row, which the next page writes. A sign-out clears the cookie; if the row could not be ended, one log line says so ("The session registry failed", action `revoke`), and a copy of the cookie lasts until it runs out.
 - **The device cookie** `mab.device` is 128 random bits, `HttpOnly`, for 30 days after a sign-in, sent to `/api` only. It is not a proof of anything: it lets the password limits tell the owner's browser from a stranger's.
 
+### Sessions and activity a player can see
+
+Settings → Security (I-61 requirements 1.5, 1.6 and 9.1) lists the live sessions of the account and its log. Nothing is cached.
+
+- **What the page gets.** The row's id, the browser, the system, the country, the sign-in method and dates. Never `sid`, `deviceId` or an IP address; the answer's schema is strict (`security-contract.ts`). What is not known is null and shown as unknown.
+- **Ending sessions** needs a recent proof ([below](#a-proof-before-a-sensitive-action)) and never ends the session that asks. Another player's session, an unknown one and one already over get the same 404. The sessions end and their lines are written in one statement.
+- **The log** is the table `SecurityEvent`. It holds two events: a sign-in, and a session ended from the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
+- **When the log cannot be written**, a sign-in goes on and one log line says so (action `log`). Before its migration is applied, sessions still end, without a line, and the page says that activity is not recorded yet.
+- **A gap in the 7 days after the registry was released.** A session from before the registry that has opened no page since has no row: it is not in the list, and "Sign out everywhere else" cannot end it. It ends by itself in that time.
+
 ## A proof before a sensitive action
 
 A session alone proves too little: a browser left open or a stolen cookie has one. Some actions ask for a proof that the account's owner is there (I-61 requirements 2.1 and 2.2). The check is one module, `src/lib/auth/reauthentication/`.
 
-| Action               | What it asks                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| Creating an API key  | A proof of the last 10 minutes in this session                                       |
-| Deleting the account | The password, each time; without a password, a Google sign-in of the last 10 minutes |
+| Action                | What it asks                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| Creating an API key   | A proof of the last 10 minutes in this session                                       |
+| Ending other sessions | The same                                                                             |
+| Deleting the account  | The password, each time; without a password, a Google sign-in of the last 10 minutes |
 
 - **What counts.** A sign-in, or the password given again to `POST /api/user/reauth`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
 - **An account without a password** signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.

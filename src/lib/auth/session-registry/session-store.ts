@@ -23,7 +23,12 @@ export interface SessionAccount {
 export type SignInMethod = "password" | "google";
 
 /** Why a session ended before its time. */
-export type RevocationReason = "signed-out";
+export type RevocationReason =
+  | "signed-out"
+  /** From Settings → Security, on another device. */
+  | "ended-by-player"
+  /** The same browser signed in again: no cookie of it names the old one. */
+  | "replaced";
 
 /** Which session, of which account. */
 export interface SessionKey {
@@ -54,6 +59,17 @@ export interface NewSession extends SessionKey, SignInPlace {
 /** The row of a session, as a check reads it. */
 export interface CheckedSession extends SessionRecord {
   readonly reauthenticatedAt: Date | null;
+}
+
+/** A session as its owner sees it: neither its name nor the browser's. */
+export interface OwnSession extends Omit<SignInPlace, "deviceId"> {
+  /** The row's id, which opens nothing. */
+  readonly id: string;
+  /** The session that asked for the list. */
+  readonly isCurrent: boolean;
+  readonly method: SignInMethod | null;
+  readonly createdAt: Date;
+  readonly lastSeenAt: Date;
 }
 
 /** What one read says about a session. */
@@ -91,6 +107,35 @@ export interface SessionStore {
     reason: RevocationReason,
     now: Date
   ) => Promise<void>;
+  /** Ends the account's other sessions on one browser, which signed in again. */
+  readonly replace: (
+    key: SessionKey,
+    deviceId: string,
+    now: Date
+  ) => Promise<void>;
+  /**
+   * The account's sessions that stand at `now`: the one that asks first, then
+   * the last used first.
+   *
+   * @returns null when the table does not exist yet
+   */
+  readonly listLive: (
+    key: SessionKey,
+    now: Date
+  ) => Promise<readonly OwnSession[] | null>;
+  /**
+   * Ends the account's sessions that stand at `now`, but never the one that
+   * asks, and notes each in the security log, all in one statement. While the
+   * log's table does not exist, the sessions end without a line.
+   *
+   * @param only - the row's id of the one session to end; all without it
+   * @returns how many were ended
+   */
+  readonly endOthers: (
+    key: SessionKey,
+    now: Date,
+    only?: string
+  ) => Promise<number>;
   /** Deletes some rows whose session reached its absolute limit before `before`. */
   readonly forgetExpired: (before: Date) => Promise<void>;
 }
