@@ -13,6 +13,7 @@ import {
   MAX_EDITS_PER_WRITE,
   MAX_PASTED_LIST_LENGTH,
 } from "@/lib/deck/builds/build-limits";
+import { lineKey } from "@/lib/deck/bulk-edit";
 import { sanitizeDisplayName } from "@/lib/deck/display-name";
 import { MAX_DECKLIST_LINES } from "@/lib/deck/import";
 import { addCardSchema, commandSlotSchema, VALID_ZONES } from "./card";
@@ -93,14 +94,23 @@ const lineCard = z.strictObject({
   ),
 });
 
-const buildEdit = z.discriminatedUnion("kind", [
-  z.strictObject({
+const setLine = z
+  .strictObject({
     kind: z.literal("setLine"),
     name: lineName,
     zone: lineZone,
     quantity: z.number().int().min(0).max(99),
     card: lineCard.nullable(),
-  }),
+  })
+  // Else the copy limit (CR 903.5b) would be read on one name and the other stored.
+  .refine(
+    ({ name, zone, card }) =>
+      card === null || lineKey(card.name, zone) === lineKey(name, zone),
+    "The card is not the one the line names"
+  );
+
+const buildEdit = z.discriminatedUnion("kind", [
+  setLine,
   z.strictObject({
     kind: z.literal("followMainLine"),
     name: lineName,

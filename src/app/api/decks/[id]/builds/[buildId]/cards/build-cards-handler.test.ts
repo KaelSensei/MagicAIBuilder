@@ -220,12 +220,29 @@ describe("PATCH /api/decks/[id]/builds/[buildId]/cards", () => {
       },
     ],
     [
+      "a card sent under another card's name",
+      { edits: [line("Mystic Remora", 1, { ...REMORA, name: "Sol Ring" })] },
+    ],
+    [
+      "a two-faced card sent under one of its faces",
+      { edits: [line("Fire", 1, { ...REMORA, name: "Fire // Ice" })] },
+    ],
+    [
       "no fingerprint",
       { edits: [line("Forest", 4)], mainFingerprint: undefined },
     ],
   ])("refuses %s", async (_what, body) => {
     expect((await patch(body)).status).toBe(400);
     expect(await stand()).toEqual([]);
+  });
+
+  it("takes a two-faced card's name however it is spaced or capitalised", async () => {
+    const response = await patch({
+      edits: [line("fire //  ice", 1, { ...REMORA, name: "Fire // Ice" })],
+    });
+
+    expect(response.status).toBe(200);
+    expect(await stand()).toMatchObject([{ change: { name: "Fire // Ice" } }]);
   });
 
   it("refuses a body over 256 KiB", async () => {
