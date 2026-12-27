@@ -45,7 +45,7 @@ function provesOwnership({ user, account, profile }: SignIn): boolean {
 
 /**
  * Edge-compatible auth config, run by the middleware and extended by config.ts.
- * Does NOT import Prisma or bcryptjs (both are Node.js-only).
+ * Does NOT import Prisma or the password hashing (both are Node.js-only).
  * Credentials provider is omitted here; it runs server-side in config.ts.
  */
 export const edgeAuthConfig = {

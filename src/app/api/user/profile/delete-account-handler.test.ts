@@ -8,10 +8,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountStoreHarness } from "@/lib/account-deletion/testing/account-store-contract";
 import { inMemoryAccountStore } from "@/lib/account-deletion/testing/in-memory-account-store";
-import {
-  admitPasswordAttempt,
-  passwordMatches,
-} from "@/lib/auth/password-attempt";
+import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
+import { passwordHasher } from "@/lib/auth/password-hash";
 import {
   deleteAccountHandler,
   type DeleteAccountHandlerPorts,
@@ -43,7 +41,7 @@ function send(
     requireAuth: async () => ({ session: { user: { id: userId } } }),
     store: accounts.store,
     admitAttempt: admitPasswordAttempt,
-    passwordMatches,
+    passwordMatches: passwordHasher.matches,
     closeShareLink: (token) => closedLinks.push(token),
     now: Date.now,
     ...ports,
