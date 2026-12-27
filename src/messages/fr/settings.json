@@ -5,7 +5,7 @@
     "loading": "Chargement de votre compte…",
     "data": {
       "heading": "Télécharger mes données",
-      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), les signalements et les rapports de problème que vous avez envoyés et votre usage de l’IA.",
+      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), les signalements et les rapports de problème que vous avez envoyés et votre usage de l’IA.",
       "free": "C’est gratuit et immédiat, sans demande à qui que ce soit. Vous pouvez le télécharger une fois par heure.",
       "button": "Télécharger mes données",
       "busy": "Préparation de votre archive…",
@@ -131,6 +131,94 @@
       "copy": "Copier",
       "copied": "Copié",
       "dismiss": "Je l'ai enregistrée"
+    }
+  },
+  "printings": {
+    "title": "Éditions des cartes",
+    "intro": "Une même carte existe en plusieurs éditions. Choisissez celle que vous voulez quand personne n’en a précisé une.",
+    "open": "Choisir ma règle d’édition",
+    "loading": "Chargement de votre règle d’édition…",
+    "notYet": {
+      "title": "Vos decks ne suivent pas encore cette règle",
+      "body": "Pour l’instant, cette page enregistre votre règle et montre ce qu’elle choisit. Les cartes que vous ajoutez ou importez gardent la même édition qu’aujourd’hui. Quand les decks suivront la règle, elle ne s’appliquera qu’aux cartes ajoutées à partir de là : aucune carte déjà dans un deck ne changera."
+    },
+    "heading": "Ma règle",
+    "says": {
+      "sentence": "{order}{count, plural, =0 {} other {, sans {groups}}}{ownedFirst, select, true {, mes exemplaires d’abord} other {}}.",
+      "order": {
+        "newest": "L’édition la plus récente",
+        "oldest": "L’édition d’origine",
+        "cheapest": "L’édition la moins chère en dollars américains",
+        "bling": "Une version spéciale s’il en existe une, sinon l’édition la plus récente"
+      },
+      "frame": {
+        "default": "L’édition la plus récente au cadre ordinaire",
+        "classic": "Un ancien cadre s’il en existe un, sinon l’édition la plus récente",
+        "borderless": "Une édition sans bordure s’il en existe une, sinon la plus récente",
+        "fullArt": "Une édition pleine illustration s’il en existe une, sinon la plus récente"
+      },
+      "fallback": "Une carte qui n’existe que dans ce que vous écartez reçoit quand même une édition, et nous le disons."
+    },
+    "checkOnScryfall": "Vérifier cette règle sur Scryfall",
+    "isDefault": "Vous n’avez pas enregistré de règle : voici celle du site par défaut.",
+    "groups": {
+      "universesBeyond": "Universes Beyond",
+      "secretLair": "Secret Lair",
+      "theList": "The List",
+      "promo": "cartes promotionnelles"
+    },
+    "fields": {
+      "order": "Quelle édition d’abord ?",
+      "orders": {
+        "newest": "La plus récente",
+        "oldest": "Celle d’origine",
+        "cheapest": "La moins chère, en dollars américains",
+        "bling": "Une version spéciale : sans bordure, pleine illustration, showcase…",
+        "frame": "Un cadre que je préfère"
+      },
+      "frame": "Quel cadre ?",
+      "frames": {
+        "default": "Ordinaire",
+        "classic": "Ancien (1993 et 1997)",
+        "borderless": "Sans bordure",
+        "fullArt": "Pleine illustration"
+      },
+      "exclusions": "Ce qu’il faut écarter",
+      "collection": "Ma collection",
+      "ownedFirst": "Si je possède une édition de la carte, la prendre d’abord"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Votre règle est enregistrée.",
+    "notSaved": {
+      "failed": "Votre règle n’a pas été enregistrée. Réessayez dans un instant.",
+      "signedOut": "Vous n’êtes plus connecté ici. Votre règle n’a pas été enregistrée."
+    },
+    "preview": {
+      "heading": "Aperçu",
+      "explain": "Ce que cette règle choisit pour trois cartes, sans tenir compte de votre collection.",
+      "loading": "Chargement…",
+      "unavailable": "Scryfall n’a pas répondu pour cette carte.",
+      "none": "Cette carte n’a pas d’édition papier.",
+      "set": "{set} ({code}) n° {number}",
+      "alt": "{name}, {set}, {treatments}",
+      "ordinary": "Version ordinaire",
+      "noPrice": "Prix inconnu",
+      "fallback": "N’existe que dans ce que vous écartez : {groups}.",
+      "treatments": {
+        "borderless": "Sans bordure",
+        "fullArt": "Pleine illustration",
+        "showcase": "Showcase",
+        "extendedArt": "Illustration étendue",
+        "classicFrame": "Ancien cadre",
+        "universesBeyond": "Universes Beyond",
+        "secretLair": "Secret Lair",
+        "theList": "The List",
+        "promo": "Promotionnelle"
+      },
+      "failed": "L’aperçu n’est pas complet. Vous pouvez quand même enregistrer votre règle.",
+      "tooMany": "Cela fait beaucoup d’aperçus. Attendez une minute, puis réessayez. Vous pouvez quand même enregistrer votre règle.",
+      "retry": "Réessayer"
     }
   }
 }

@@ -12,6 +12,7 @@
  * @module account-export/build-account-archive
  */
 import { reportReferenceOf } from "@/lib/community/reports/report-contract";
+import { exclusionsOf } from "@/lib/printing/printing-preference";
 import {
   ACCOUNT_ARCHIVE_SCHEMA_VERSION,
   type AccountArchive,
@@ -55,6 +56,7 @@ export function buildAccountArchive(
     notificationPreferences: notificationPreferencesOf(
       rows.notificationPreferences
     ),
+    printingPreference: printingPreferenceOf(rows.printingPreference),
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),
@@ -214,6 +216,19 @@ function notificationPreferencesOf(
     follows: preferences.follows,
     watchedDecks: preferences.watchedDecks,
     updatedAt: preferences.updatedAt.toISOString(),
+  };
+}
+
+function printingPreferenceOf(
+  preference: AccountRows["printingPreference"]
+): AccountArchive["printingPreference"] {
+  if (preference === null) return null;
+  return {
+    order: preference.order,
+    frame: preference.frame,
+    exclusions: [...exclusionsOf(preference)],
+    ownedFirst: preference.ownedFirst,
+    updatedAt: preference.updatedAt.toISOString(),
   };
 }
 

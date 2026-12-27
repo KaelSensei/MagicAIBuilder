@@ -16,7 +16,7 @@ export const SCRYFALL_SYNTAX_PASSAGES = {
   "Sets and Blocks":
     "more specialized types (st:alchemy, st:archenemy, st:masterpiece, st:memorabilia, st:planechase, st:promo, st:starter, st:token, st:treasure_chest, or st:vanguard.)",
   "Border, Frame, Foil & Resolution":
-    "Use the border: keyword to find cards with a black, white, silver, or borderless border. You can find cards with full art using is:full. You can search for or exclude Universes Beyond cards with is:universesbeyond or not:universesbeyond. is:old t:artifact Artifacts in either the 1993 or 1997 variant of the 'classic' frame",
+    "Use the border: keyword to find cards with a black, white, silver, or borderless border. You can find cards with full art using is:full. You can search for or exclude Universes Beyond cards with is:universesbeyond or not:universesbeyond. You can search for cards with the default Magic frame with is:default, or for atypical frame treatments with is:atypical. is:old t:artifact Artifacts in either the 1993 or 1997 variant of the 'classic' frame",
   "Games, Promos, & Spotlights":
     "You can find specific prints available in different Magic game environments with the game: keyword. The games paper, mtgo, and arena are supported. Find promotional cards (in any environment) with is:promo.",
   "Display Keywords":

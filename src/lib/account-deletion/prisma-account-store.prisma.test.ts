@@ -139,6 +139,28 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     }
   );
 
+  it("deletes the player's printing rule with the account", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    await client.printingPreference.create({
+      data: {
+        userId,
+        order: "newest",
+        excludeUniversesBeyond: true,
+        excludeSecretLair: true,
+        excludeTheList: true,
+        excludePromo: true,
+        ownedFirst: true,
+      },
+    });
+
+    await harness.store.erase(userId);
+
+    expect(await client.printingPreference.count({ where: { userId } })).toBe(
+      0
+    );
+  });
+
   it("keeps a reply that was being written when the deletion began", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
