@@ -11,7 +11,8 @@
 import { http, HttpResponse, type HttpHandler } from "msw";
 import type { RuledPrintingsAnswer } from "@/lib/printing/ruled-printing";
 
-const NO_RULE: RuledPrintingsAnswer = { hasRule: false, printings: [] };
+/** What the route answers a player who saved no rule. */
+export const NO_RULE: RuledPrintingsAnswer = { hasRule: false, printings: [] };
 
 /** Answers `POST /api/printings/resolve` as for a player without a rule. */
 export const noPrintingRule: HttpHandler = http.post(
