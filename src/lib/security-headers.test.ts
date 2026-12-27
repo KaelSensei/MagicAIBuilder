@@ -163,8 +163,7 @@ describe("which pages another site may frame", () => {
       const policy = headers.get("Content-Security-Policy") ?? "";
       const refused =
         directive(policy, "frame-ancestors") === "frame-ancestors 'none'" &&
-        headers.get("X-Frame-Options") === "DENY" &&
-        headers.get("Cross-Origin-Resource-Policy") === "same-origin";
+        headers.get("X-Frame-Options") === "DENY";
       if (!refused) framable.push(address);
     }
     expect(framable).toEqual([]);
@@ -186,5 +185,19 @@ describe("which pages another site may frame", () => {
     expect(headers.get("Content-Security-Policy")).toBe(
       buildContentSecurityPolicy({ isDev: false })
     );
+  });
+});
+
+describe("what another site's page may load", () => {
+  it("opens the deck embed, and no other page or route of the app", async () => {
+    const loadable: string[] = [];
+    for (const address of everyServedAddress()) {
+      const headers = await headersServedAt(address);
+      if (headers.get("Cross-Origin-Resource-Policy") !== "same-origin") {
+        loadable.push(address);
+      }
+    }
+
+    expect(loadable).toEqual([DECK_EMBED]);
   });
 });
