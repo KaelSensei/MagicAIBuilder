@@ -49,7 +49,7 @@
   "moderation": {
     "eyebrow": "Sécurité de la communauté",
     "title": "File des signalements",
-    "description": "Examinez les signalements du plus ancien au plus récent. Les décisions restent privées et sont conservées dans l’historique de modération.",
+    "description": "Examinez les signalements du plus ancien au plus récent. Chaque décision est conservée. Quand vous masquez un contenu, son auteur lit les raisons que vous donnez.",
     "loading": "Chargement des signalements…",
     "forbidden": "Un accès modérateur est nécessaire pour consulter cette file.",
     "failed": "La file des signalements n’a pas pu être mise à jour.",
@@ -74,7 +74,92 @@
     "reportCount": "{count, plural, one {1 signalement} other {{count} signalements}}",
     "moreReports": "{count, plural, one {1 autre signalement n’est pas affiché} other {{count} autres signalements ne sont pas affichés}} ici. Clôturez ceux-ci pour voir la suite.",
     "reportedBy": "{reference}, de {reporter}",
-    "noExplanation": "Aucune explication n’a été donnée."
+    "noExplanation": "Aucune explication n’a été donnée.",
+    "hide": "Masquer",
+    "restore": "Rétablir",
+    "hidden": "Masqué",
+    "ownContent": "Vous avez écrit ce contenu : un autre modérateur doit décider.",
+    "hiddenTitle": "Contenus masqués",
+    "hiddenDescription": "Seul leur auteur les voit encore. Rétablissez un contenu si la décision était une erreur.",
+    "hiddenLoading": "Chargement des contenus masqués…",
+    "hiddenFailed": "Les contenus masqués n’ont pas pu être chargés.",
+    "hiddenEmpty": "Rien n’est masqué.",
+    "noReasons": "Aucune raison n’a été enregistrée.",
+    "decision": {
+      "title": {
+        "hide": {
+          "deck": "Masquer ce deck",
+          "comment": "Masquer ce commentaire",
+          "review": "Masquer cet avis",
+          "profile": "Masquer le profil de ce joueur",
+          "package": "Masquer ce paquet de cartes"
+        },
+        "restore": {
+          "deck": "Rétablir ce deck",
+          "comment": "Rétablir ce commentaire",
+          "review": "Rétablir cet avis",
+          "profile": "Rétablir le profil de ce joueur",
+          "package": "Rétablir ce paquet de cartes"
+        }
+      },
+      "hideEffect": {
+        "deck": "Seul son propriétaire le verra encore. Sa page, son lien de partage et ses intégrations ne fonctionneront plus pour les autres, et personne ne pourra le copier.",
+        "comment": "Seul son auteur le verra encore. Les réponses restent.",
+        "review": "Seul son auteur verra encore le texte. Les étoiles comptent toujours.",
+        "profile": "Seul le joueur verra encore son profil. Son nom et son image disparaissent aussi de ses decks et de ses commentaires.",
+        "package": "Seul son auteur le verra encore. Il quitte la bibliothèque pour les autres."
+      },
+      "restoreEffect": "Tout le monde le reverra là où son auteur l’a publié.",
+      "ground": "Fondement",
+      "chooseGround": "Choisissez un fondement",
+      "facts": {
+        "hide": "Qu’avez-vous constaté ?",
+        "restore": "Pourquoi le rétablir ?"
+      },
+      "factsHint": "L’auteur lit ce texte. Dites ce que le contenu dit ou fait, et jamais qui l’a signalé.",
+      "cancel": "Annuler",
+      "sending": "Enregistrement…",
+      "confirm": {
+        "hide": "Confirmer le masquage",
+        "restore": "Confirmer le rétablissement"
+      },
+      "refusals": {
+        "blank": "Écrivez d’abord vos raisons.",
+        "own": "Vous ne pouvez pas décider ici. Si vous avez écrit ce contenu, un autre modérateur doit le faire.",
+        "missing": "Ce contenu a été supprimé. Rien n’a changé.",
+        "failed": "La décision n’a pas pu être enregistrée. Réessayez."
+      }
+    }
+  },
+  "hiddenContent": {
+    "notice": {
+      "deck": "Un modérateur a masqué ce deck. Vous seul le voyez.",
+      "comment": "Un modérateur a masqué ce commentaire. Vous seul le voyez.",
+      "review": "Un modérateur a masqué cet avis. Vous seul le voyez.",
+      "profile": "Un modérateur a masqué votre profil. Vous seul le voyez.",
+      "package": "Un modérateur a masqué ce paquet de cartes. Vous seul le voyez."
+    },
+    "grounds": {
+      "illegal": "Fondement : contraire à la loi",
+      "rules": "Fondement : contraire aux règles du site"
+    },
+    "decided": {
+      "report": "Décision prise par un modérateur le {date}, après un signalement.",
+      "ownReview": "Décision prise par un modérateur le {date}, de sa propre initiative.",
+      "restored": "Décision prise par un modérateur le {date}."
+    },
+    "loading": "Chargement des raisons…",
+    "failed": "Les raisons n’ont pas pu être chargées.",
+    "retry": "Réessayer",
+    "noReasons": "Aucune raison n’a été enregistrée.",
+    "title": "Décisions de modération",
+    "intro": "Ce que les modérateurs ont décidé sur les contenus que vous avez publiés, et pourquoi.",
+    "deleted": "Contenu supprimé",
+    "states": {
+      "hidden": "Masqué actuellement",
+      "lifted": "Masqué, puis rétabli",
+      "restored": "Rétabli"
+    }
   },
   "report": {
     "action": {
