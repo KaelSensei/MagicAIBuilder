@@ -1104,7 +1104,9 @@ describe("DeckDetailsPanel", () => {
 
       await user.click(within(details).getByRole("button", { name: "Theme" }));
       await user.type(
-        within(details).getByRole("textbox", { name: "Value of handle 1" }),
+        await within(details).findByRole("textbox", {
+          name: "Value of handle 1",
+        }),
         "Dragon"
       );
 

@@ -454,7 +454,18 @@
   },
   "theme": {
     "title": "Thème",
-    "notSaved": "Ce thème n’est pas encore enregistré avec le deck. Il reste tant que l’éditeur est ouvert.",
+    "handleWithoutValue": "Le critère {number} n’a pas de valeur. Remplissez-le ou retirez-le.",
+    "save": "Enregistrer le thème",
+    "discard": "Annuler les modifications",
+    "state": {
+      "none": "Aucun thème n’est enregistré avec ce deck.",
+      "unreadable": "Ce deck a un thème que cette version ne sait pas lire. Il reste tel quel tant que vous n’en enregistrez pas un autre.",
+      "saved": "Ce thème est enregistré avec le deck.",
+      "savedHere": "Ce thème est gardé avec votre deck dans ce navigateur.",
+      "changed": "Vos modifications ne sont pas encore enregistrées.",
+      "removed": "Le thème est toujours enregistré avec le deck. Enregistrez pour le supprimer.",
+      "saving": "Enregistrement…"
+    },
     "handlesLegend": "Critères qu’une carte peut remplir",
     "kindLabel": "Type du critère {number}",
     "valueLabel": "Valeur du critère {number}",

@@ -196,6 +196,7 @@ export const ROUTE_LIMITS: RouteLimits = {
     POST: openWrite(OWN_ROWS),
     DELETE: openWrite(OWN_ROWS),
   },
+  "decks/[id]/theme": { PUT: openWrite(OWN_ROWS) },
   "decks/[id]/snapshots": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
   "decks/[id]/snapshots/[snapshotId]": {
     GET: OPEN_READ,

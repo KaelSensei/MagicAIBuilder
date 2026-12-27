@@ -87,6 +87,7 @@ const DECK_DEFAULTS: Row = {
   seekingFeedback: false,
   feedbackQuestion: null,
   isAIGenerated: false,
+  theme: null,
   forkedFromDeckId: null,
   forkedFromDeckName: null,
   forkedFromUserName: null,
@@ -161,6 +162,11 @@ const SOURCE_DECK: Row = {
   feedbackQuestion: "Too few board wipes?",
   userId: OWNER,
   folderId: "folder-private",
+  theme: {
+    handles: [{ kind: "cardType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   createdAt: new Date("2025-01-05T08:00:00.000Z"),
   updatedAt: new Date("2026-06-30T20:00:00.000Z"),
 };
@@ -317,6 +323,13 @@ describe("POST /api/decks/[id]/fork — who may fork", () => {
 });
 
 describe("POST /api/decks/[id]/fork — what the fork holds", () => {
+  it("starts without the owner's theme, which no reader may see (I-102 7.1)", async () => {
+    const response = await fork();
+
+    expect(storedFork().row.theme).toBeNull();
+    expect(await response.text()).not.toContain("Planeswalker");
+  });
+
   it("gives the forker a private, attributed copy of the deck list and its commander", async () => {
     const res = await fork();
 

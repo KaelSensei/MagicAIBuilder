@@ -132,6 +132,7 @@ const ROUTE_POLICIES: Readonly<
     POST: "deck-owner",
     PATCH: "deck-owner",
   },
+  "decks/[id]/theme": { PUT: "deck-owner" },
   "decks/[id]/share": { POST: "deck-owner", DELETE: "deck-owner" },
   "decks/[id]/snapshots": { GET: "deck-owner", POST: "deck-owner" },
   "decks/[id]/snapshots/[snapshotId]": {

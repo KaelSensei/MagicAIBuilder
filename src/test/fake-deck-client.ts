@@ -147,6 +147,11 @@ const deckPatchSchema = deckFieldsSchema.extend({
   pairingType: refusedCommandField,
 });
 
+const themeBodySchema = z.object({
+  theme: z.json(),
+  ...expectedVersionField,
+});
+
 const cardChangesSchema = z.object({
   removeCardIds: z.array(z.string()),
   quantityChanges: z.array(
@@ -304,6 +309,11 @@ export function deckApiHandlers(client: DeckApiOperations): HttpHandler[] {
     http.patch<DeckParams>(DECK, ({ request, params }) =>
       answerBody(request, deckPatchSchema, (patch) =>
         client.updateDeck(params.deckId, patch)
+      )
+    ),
+    http.put<DeckParams>(`${DECK}/theme`, ({ request, params }) =>
+      answerBody(request, themeBodySchema, ({ theme, expectedVersion }) =>
+        client.updateDeckTheme(target(params.deckId, expectedVersion), theme)
       )
     ),
     http.delete<DeckParams>(DECK, ({ params }) =>

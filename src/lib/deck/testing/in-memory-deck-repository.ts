@@ -41,7 +41,8 @@ export interface InMemoryDeckRepository extends DeckRepository {
  */
 type DeckChange<Value> = (deck: StoredDeckState) => {
   readonly cards: readonly StoredDeckCard[];
-  readonly fields?: CommandZoneWrite["fields"];
+  readonly fields?: CommandZoneWrite["fields"] &
+    Partial<Pick<StoredDeckState, "theme">>;
   readonly value: Value;
 };
 
@@ -165,6 +166,7 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         ...EMPTY_COMMAND_ZONE,
         version: 0,
         updatedAt: SEEDED_AT,
+        theme: null,
         cards: rows,
       });
       return { deckId, version: 0, cardIds: rows.map((row) => row.id) };
@@ -242,5 +244,11 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         throw error;
       }
     },
+    writeTheme: async (target, theme) =>
+      versionedWrite(target, ({ cards }) => ({
+        cards,
+        fields: { theme },
+        value: theme,
+      })),
   };
 }

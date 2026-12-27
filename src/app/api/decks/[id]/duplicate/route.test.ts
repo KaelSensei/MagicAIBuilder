@@ -101,6 +101,11 @@ const ORIGINAL = {
   userId: OWNER_ID,
   folderId: "folder-1",
   idempotencyKey: "key-1",
+  theme: {
+    handles: [{ kind: "cardType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   createdAt: new Date("2026-08-01T10:00:00.000Z"),
   updatedAt: new Date("2026-08-20T10:00:00.000Z"),
   cards: [SOL_RING],
@@ -196,8 +201,18 @@ describe("POST /api/decks/[id]/duplicate", () => {
       partnerId: null,
       companionId: "card-companion",
       pairingType: "none",
+      theme: ORIGINAL.theme,
       userId: OWNER_ID,
     });
+  });
+
+  it("leaves the copy of a deck without a theme without one", async () => {
+    fake.deck.findUnique.mockResolvedValue({ ...ORIGINAL, theme: null });
+
+    await duplicate();
+
+    // Prisma refuses a plain `null` on a Json column; `undefined` leaves it empty.
+    expect(createdData().theme).toBeUndefined();
   });
 
   it("copies every card with exactly these columns, printing and zone included", async () => {
