@@ -11,9 +11,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
 import { requireAuth } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
@@ -96,6 +98,12 @@ export async function POST(request: Request) {
   try {
     const authentication = await requireAuth();
     if (authentication.error) return authentication.error;
+
+    const budget = await checkRateLimit(
+      "community-package",
+      authentication.session.user.id
+    );
+    if (!budget.allowed) return rateLimitResponse(budget, "Too many packages");
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;

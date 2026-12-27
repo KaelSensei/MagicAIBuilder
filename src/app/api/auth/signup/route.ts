@@ -8,9 +8,6 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/api/json-body";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 
-const RATE_LIMIT = 5; // max signup attempts
-const RATE_WINDOW = 15 * 60_000; // per 15 minutes per IP
-
 const signupSchema = z.object({
   name: z.string().min(1).max(100),
   email: z.email().max(255),
@@ -20,7 +17,7 @@ const signupSchema = z.object({
 /** POST /api/auth/signup — Register a new user with email + password */
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`signup:${ip}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("signup", ip);
   if (!rl.allowed) {
     return rateLimitResponse(
       rl,

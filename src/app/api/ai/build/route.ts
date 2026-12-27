@@ -58,9 +58,6 @@ export const runtime = "nodejs";
  */
 export const maxDuration = 60;
 
-const RATE_LIMIT = 5; // max AI builds
-const RATE_WINDOW = 60_000; // per 60 seconds per user
-
 /**
  * Output-token cap for one decklist reply.
  *
@@ -290,11 +287,7 @@ export async function POST(request: Request) {
   const auth = await requireAuth();
   if (auth.error) return auth.error;
 
-  const rl = checkRateLimit(
-    `ai-build:${auth.session.user.id}`,
-    RATE_LIMIT,
-    RATE_WINDOW
-  );
+  const rl = await checkRateLimit("ai-build", auth.session.user.id);
   if (!rl.allowed) {
     return NextResponse.json(
       {

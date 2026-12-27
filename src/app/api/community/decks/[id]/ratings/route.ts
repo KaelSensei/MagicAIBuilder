@@ -23,10 +23,6 @@ import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 import { checkRateLimit } from "@/lib/rate-limit";
-import {
-  SOCIAL_WRITE_WINDOW_MS,
-  SOCIAL_WRITES_PER_PLAYER,
-} from "@/lib/community/social-write-limits";
 import { ratingUseCasePorts } from "@/lib/community/deck-interaction-server";
 import {
   rateDeck,
@@ -46,12 +42,8 @@ const RatingSchema = z.object({
 const NOT_FOUND = { error: "Deck not found" };
 
 /** The 429 of a player who rates too fast, or null. */
-function refuseTooFast(playerId: string): NextResponse | null {
-  const budget = checkRateLimit(
-    `community-rating:${playerId}`,
-    SOCIAL_WRITES_PER_PLAYER.rating,
-    SOCIAL_WRITE_WINDOW_MS
-  );
+async function refuseTooFast(playerId: string): Promise<NextResponse | null> {
+  const budget = await checkRateLimit("community-rating", playerId);
   return budget.allowed ? null : rateLimitResponse(budget, "Too many ratings");
 }
 
@@ -114,7 +106,7 @@ export async function POST(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const raterId = authResult.session.user.id;
-    const refused = refuseTooFast(raterId);
+    const refused = await refuseTooFast(raterId);
     if (refused) return refused;
 
     const jsonBody = await readJsonBody(request);
@@ -146,7 +138,7 @@ export async function DELETE(_req: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const raterId = authResult.session.user.id;
-    const refused = refuseTooFast(raterId);
+    const refused = await refuseTooFast(raterId);
     if (refused) return refused;
 
     return NextResponse.json(

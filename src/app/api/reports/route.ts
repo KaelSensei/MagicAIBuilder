@@ -31,10 +31,6 @@ import {
   fileReport,
   type FileReportResult,
 } from "@/lib/community/reports/report-use-cases";
-import {
-  SOCIAL_WRITE_WINDOW_MS,
-  SOCIAL_WRITES_PER_PLAYER,
-} from "@/lib/community/social-write-limits";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 const ReportSchema = z.strictObject({
@@ -66,12 +62,8 @@ function reportResponse(result: FileReportResult): Response {
 }
 
 /** The 429 of a player who reports too fast, or null. */
-function refuseTooFast(reporterId: string): NextResponse | null {
-  const budget = checkRateLimit(
-    `community-report:${reporterId}`,
-    SOCIAL_WRITES_PER_PLAYER.report,
-    SOCIAL_WRITE_WINDOW_MS
-  );
+async function refuseTooFast(reporterId: string): Promise<NextResponse | null> {
+  const budget = await checkRateLimit("community-report", reporterId);
   return budget.allowed ? null : rateLimitResponse(budget, "Too many reports");
 }
 
@@ -82,7 +74,7 @@ export async function POST(request: Request): Promise<Response> {
     if (authentication.error) return authentication.error;
     const reporterId = authentication.session.user.id;
 
-    const refusal = refuseTooFast(reporterId);
+    const refusal = await refuseTooFast(reporterId);
     if (refusal) return refusal;
 
     const body = await readJsonBody(request);

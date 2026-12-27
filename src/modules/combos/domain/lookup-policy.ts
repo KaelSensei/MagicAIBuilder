@@ -8,7 +8,7 @@
  * the bracket audit names it when the lookup never ran (I-77 4.3). The route
  * spends the per-client limit; the `ComboSourceBudget` adapter
  * (`infrastructure/spellbook-budget.ts`) spends the Spellbook one. Both
- * counters live in `lib/rate-limit.ts`, per instance.
+ * counters live in `lib/rate-limit/`, per instance.
  *
  * @module combos/domain/lookup-policy
  */

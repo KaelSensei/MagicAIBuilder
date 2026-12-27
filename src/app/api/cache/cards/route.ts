@@ -9,9 +9,6 @@ import { fetchCard } from "@/lib/scryfall/server-fetch";
 import { CARD_CACHE, readThrough } from "@/lib/scryfall/shared-cache";
 import { readThroughResponse } from "../read-through-response";
 
-const FILL_RATE_LIMIT = 120; // max Scryfall fills
-const FILL_RATE_WINDOW = 60_000; // per 60 seconds per client IP
-
 /**
  * GET /api/cache/cards?id=<scryfallId>
  *
@@ -34,11 +31,7 @@ export async function GET(request: Request): Promise<Response> {
       cardCacheRowKey(parsed.key),
       {
         allowFill: () =>
-          checkRateLimit(
-            `cache-fill-cards:${getClientIp(request)}`,
-            FILL_RATE_LIMIT,
-            FILL_RATE_WINDOW
-          ),
+          checkRateLimit("cache-fill-cards", getClientIp(request)),
         fetchOwnCopy: () => fetchCard(parsed.key),
       }
     );

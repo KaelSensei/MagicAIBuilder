@@ -9,7 +9,29 @@
 
 Sign-in runs one bcrypt comparison for every attempt it checks. When the address is unknown, or its account only uses Google, the password is compared against a fixed dummy hash of the same cost as a real one (`src/lib/auth/password-hash.ts`), and the attempt is refused whatever the comparison answers. The response time therefore no longer shows which addresses have a password (I-61 requirement 8.6). When the sign-up cost changes, the dummy hash must change with it (a test fails otherwise), and stored hashes must move to the new cost, since an account at the old cost would answer in another time. This does not stop account enumeration: sign-up still answers 409 for an address that already has an account.
 
-Password attempts have two limits over 15 minutes, both checked before any database read or hash work: 50 per client IP across all addresses (key `login-ip:<ip>`, I-61 requirement 8.2), then 10 per submitted address (key `login:<address>`). An attempt refused by the IP limit is not counted against the address, so it cannot help lock a player out. Both refusals look like a wrong password. The limits do not cover an attacker who spreads attempts over many IPs, and ten attempts from anywhere still block an address until its window ends. A request that names no client IP has only the limit per address. The counters live in the memory of each server instance (`src/lib/rate-limit.ts`), so instances count separately and a restart clears them, until the shared store of I-05 exists.
+Password attempts, at sign-in and before the deletion of an account, have two limits. Both are checked before any read of the account or hash work, and both count **wrong passwords only**: an attempt counts as failed until its password proves right, so attempts sent at once cannot pass together (`src/lib/auth/password-attempt.ts`).
+
+- **Per client address, all e-mails together:** 50 in 15 minutes (I-61 requirement 8.2). An attempt it refuses is not counted against the e-mail.
+- **Per e-mail, whether or not an account has it:** after five wrong passwords in a row, the next attempt waits 15 seconds, then 30, and so on, doubling to 15 minutes (requirement 8.3). A right password, or a day without an attempt, starts the count again.
+
+**How this avoids a malicious lockout.** After a sign-in, the network it came from is known as the account's own for 30 days, and its failures are counted apart. A stranger's wrong passwords make strangers wait, not the owner at home. An owner on a new network can have to wait, 15 minutes at most, and Google sign-in never waits. Requirement 8.5 asks for a signed device cookie; that comes with the session registry (I-61 slice 2), and the network stands in for it until then. The stop at 100 failures (8.3) waits for a password reset to exist: before that it would lock the owner out for good.
+
+Refusals look like a wrong password, for a known address and an unknown one alike. An attacker with many addresses still gets four guesses an hour per e-mail once the wait is at its longest, and five more from each network the account uses.
+
+## Rate limits
+
+Every limit is one line of `src/lib/rate-limit/limits.ts`: its number, its window and its tier. `src/lib/api/route-limits.ts` says which verb of which route spends which limit, and `route-limits.test.ts` compares that with the route files. A new route, or a write with neither a limit nor a stated reason, fails the test.
+
+| Tier       | Counted in                                       | For                                                                                                                |
+| ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `shared`   | The `RateLimitCounter` table, for every instance | What hurts when abused: sign-in, sign-up, account changes, AI, imports, exports, community writes, problem reports |
+| `instance` | Each server instance's memory                    | Frequent reads a cache mostly answers, where counting would cost more than the read                                |
+
+- **What is stored.** The limit's name, an HMAC of the account id, address or e-mail under the server's secret (`AUTH_SECRET`), a number and two dates. Never an address or an e-mail in clear, and none is logged. Changing the secret starts every counter again. Expired rows are deleted by later requests, up to 500 at a time.
+- **An IPv6 client is counted by its /64 network**, since one client can use every address of it.
+- **When the database fails**, or the table does not exist yet, the instance counts in its own memory for 30 seconds before it asks again. A query has half a second to answer. One log line says so ("Shared rate limits unavailable"). The limits are then looser, never absent.
+
+The decision and its alternatives are in [ADR 0013](../adr/0013-shared-rate-limits-in-postgresql.md).
 
 ## CSV exports
 
