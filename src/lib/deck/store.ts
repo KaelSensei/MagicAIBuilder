@@ -69,6 +69,7 @@ import {
   partlyMovedToast,
   bannedAsCommanderToast,
   refusedCompanionToast,
+  undonePartlyToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
@@ -114,6 +115,7 @@ import {
   withLeftOversTogether,
   withoutRefusedChanges,
   withRowRenamed,
+  type AppliedChangeSetEntry,
   type ChangeBatch,
   type CopiesChange,
   type DeckAction,
@@ -2363,27 +2365,25 @@ async function saveCardChanges(
   return true;
 }
 
+/** An undo the server does in one request. */
+type OneRequestUndo = PrintingBatch | AppliedChangeSetEntry;
+
 /**
- * Gives the rows of a Bulk Edit the printings they had, in one request. A row
- * removed since, or changed to yet another printing, is left as it is.
+ * Runs an undo made of one request. A failure leaves the entry on the undo stack, to be tried again.
+ *
+ * @param takeBack - sends it; true when the player is told that the undo is done
  */
-async function undoPrintings(
+async function undoInOneRequest(
   store: StoreAccess,
-  last: PrintingBatch
+  last: OneRequestUndo,
+  takeBack: () => Promise<true | undefined>
 ): Promise<true | undefined> {
-  const { deckId } = last;
+  const { deckId, type } = last;
   const settleWrite = beginWrite(store.set);
   try {
-    const { printingsUndoRequest } = await import("./bulk-edit-request");
-    const request = printingsUndoRequest(
-      store.get().decks[deckId],
-      last.changes
-    );
-    if (!request) return;
-    await saveCardChanges(store, deckId, request);
-    return true;
+    return await takeBack();
   } catch (err) {
-    logger.error("Unexpected error", "undo:SET_PRINTINGS", err);
+    logger.error("Unexpected error", `undo:${type}`, err);
     if (!store.get().decks[deckId]) return;
     store.set((state) => ({ undoStack: [...state.undoStack, last] }));
     await settleFailedWrite(deckId, err, DECK_FAILURE_TOASTS.cardPrinting);
@@ -2391,6 +2391,39 @@ async function undoPrintings(
     settleWrite();
   }
 }
+
+/**
+ * Gives the rows of a Bulk Edit the printings they had, in one request. A row
+ * removed since, or changed to yet another printing, is left as it is.
+ */
+const undoPrintings = (store: StoreAccess, last: PrintingBatch) =>
+  undoInOneRequest(store, last, async () => {
+    const { printingsUndoRequest } = await import("./bulk-edit-request");
+    const { deckId, changes } = last;
+    const request = printingsUndoRequest(store.get().decks[deckId], changes);
+    if (!request) return;
+    await saveCardChanges(store, deckId, request);
+    return true;
+  });
+
+/**
+ * Has the server take a reviewed change set back, then shows the deck it saved. The cards the player
+ * has changed since stay as they are, and are named.
+ */
+const undoChangeSet = (store: StoreAccess, last: AppliedChangeSetEntry) =>
+  undoInOneRequest(store, last, async () => {
+    const { takeChangeSetBack } = await import("./change-set-undo");
+    const { deckId } = last;
+    let kept: readonly string[] = [];
+    const saved = await deckWrites.send(deckId, async ({ expectedVersion }) => {
+      kept = await takeChangeSetBack({ ...last, expectedVersion });
+      return readDeckAgain(deckId);
+    });
+    if (!store.get().decks[deckId]) return;
+    store.set((state) => ({ decks: { ...state.decks, [deckId]: saved } }));
+    if (kept.length === 0) return true;
+    useToastStore.getState().add("info", undonePartlyToast(kept));
+  });
 
 /**
  * Puts the command zone back as it was before a change, in one request. Once the zone holds other
@@ -2441,6 +2474,7 @@ function undoEntry(
   if (entry.type === "BATCH") return undoBatch(store, entry);
   if (entry.type === "SET_PRINTINGS") return undoPrintings(store, entry);
   if (entry.type === "SET_COMMAND_ZONE") return undoCommandZone(store, entry);
+  if (entry.type === "CHANGE_SET") return undoChangeSet(store, entry);
   return undoChange({ ...store, settleFailure: settleFailedWrite }, entry);
 }
 

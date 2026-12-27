@@ -1943,6 +1943,7 @@
   "undo": {
     "openOriginalDeck": "Open the original deck before retrying undo.",
     "applied": "↩ Undo applied",
+    "partly": "Undone, except for the cards you have changed since: {names}.",
     "ambiguousPrinting": "Could not identify the card to undo: multiple printings match.",
     "copyLimit": "The undo stopped short: the format allows no more copies."
   },

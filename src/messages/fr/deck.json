@@ -1943,6 +1943,7 @@
   "undo": {
     "openOriginalDeck": "Ouvrez le deck d’origine avant de réessayer d’annuler.",
     "applied": "↩ Annulation effectuée",
+    "partly": "Annulé, sauf pour les cartes que vous avez modifiées depuis : {names}.",
     "ambiguousPrinting": "Impossible de savoir quelle carte annuler : plusieurs éditions correspondent.",
     "copyLimit": "Annulation limitée : le format n’autorise pas plus d’exemplaires."
   },
