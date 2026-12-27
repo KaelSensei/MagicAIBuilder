@@ -79,6 +79,63 @@ describe("middleware for a signed-out visitor", () => {
   });
 });
 
+// I-61 requirement 5.4.
+describe("middleware for a player who signed in with a leaked password", () => {
+  async function visit(pathname: string) {
+    const request = Object.assign(
+      new NextRequest(`http://localhost:3000${pathname}`),
+      {
+        auth: {
+          user: { id: "ada" },
+          expires: "2099-01-01T00:00:00.000Z",
+          passwordChangeDue: true as const,
+        },
+      }
+    );
+    return middleware(request, { params: Promise.resolve({}) });
+  }
+
+  it.each([
+    "/decks",
+    "/",
+    "/deck/deck-1",
+    "/settings/security",
+    "/builder/guest",
+  ])(
+    "sends %s to the change of password, which leads back to it",
+    async (page) => {
+      const response = await visit(page);
+      const location = new URL(response?.headers.get("location") ?? "");
+
+      expect(location.pathname).toBe("/en/auth/change-password");
+      expect(
+        sanitizeCallbackUrl(location.searchParams.get("callbackUrl"))
+      ).toBe(page);
+    }
+  );
+
+  it("keeps the language and the page's own parameters", async () => {
+    const response = await visit("/fr/collection?view=list");
+    const location = new URL(response?.headers.get("location") ?? "");
+
+    expect(location.pathname).toBe("/fr/auth/change-password");
+    expect(location.searchParams.get("callbackUrl")).toBe(
+      "/fr/collection?view=list"
+    );
+  });
+
+  it.each([
+    "/auth/change-password",
+    "/fr/auth/change-password",
+    "/auth/signin",
+    "/report-problem",
+  ])("opens %s", async (page) => {
+    const response = await visit(page);
+
+    expect(response?.headers.get(SERVED_BY_LOCALE_MIDDLEWARE)).toBe("1");
+  });
+});
+
 /**
  * Which paths the middleware runs on.
  *

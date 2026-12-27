@@ -43,6 +43,7 @@ async function readReview(): Promise<{
   switch (viewer.kind) {
     case "guest":
     case "ended":
+    case "password-change-due":
       return null;
     case "unknown":
       // The rest of this public page needs no database: only this part fails.

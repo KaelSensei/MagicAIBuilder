@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ─── Hoist mocks ─────────────────────────────────────────────────────────────
 
-const { mockFindUnique, mockExecuteRaw, mockCompare, mockVerify, mockHash } = vi.hoisted(() => ({
+const { mockFindUnique, mockExecuteRaw, mockCompare, mockVerify, mockHash, mockFindEvents } = vi.hoisted(() => ({
   mockFindUnique: vi.fn(),
   mockExecuteRaw: vi.fn(),
   mockCompare: vi.fn(),
   mockVerify: vi.fn(),
   mockHash: vi.fn(),
+  mockFindEvents: vi.fn(),
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
@@ -15,6 +16,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     user: { findUnique: mockFindUnique },
     $executeRaw: mockExecuteRaw,
+    securityEvent: { findMany: mockFindEvents },
   });
 });
 
@@ -228,6 +230,16 @@ describe("Credentials authorize", () => {
       expect(mockHash).toHaveBeenCalledWith("old pass", expect.anything());
       expect(mockExecuteRaw).toHaveBeenCalledTimes(1);
       expect(mockExecuteRaw.mock.calls[0]?.slice(1)).toEqual([ARGON2_HASH, account.id, BCRYPT_HASH]);
+    });
+
+    // I-61 requirement 5.4: the session waits for that very hash to go.
+    it("keeps it when its password is known from a leak, and says which has to go", async () => {
+      vi.mocked(mockFindEvents).mockResolvedValueOnce([]);
+
+      const user = await authorize({ email: account.email, password: "qwerty123456" });
+
+      expect(user).toMatchObject({ ...account, leakedHashMark: expect.stringMatching(/^[0-9a-f]{64}$/) });
+      expect(mockExecuteRaw).not.toHaveBeenCalled();
     });
 
     it("still signs in when the new hash cannot be stored", async () => {

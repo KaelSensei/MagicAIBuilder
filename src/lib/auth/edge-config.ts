@@ -17,6 +17,10 @@ import "server-only";
 import type { Account, NextAuthConfig, Profile, User } from "next-auth";
 import Google from "next-auth/providers/google";
 import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
+import {
+  leakedHashMarkOf,
+  markPasswordChangeDue,
+} from "./leaked-passwords/password-change-due";
 import { INACTIVITY_LIMIT_MS } from "./session-registry/session-lifetime";
 import {
   keepSessionName,
@@ -26,7 +30,7 @@ import {
 
 /** What Auth.js knows of a sign-in when it issues the token. */
 interface SignIn {
-  readonly user: Pick<User, "email">;
+  readonly user: Pick<User, "email" | "leakedHashMark">;
   readonly account?: Account | null;
   readonly profile?: Profile;
 }
@@ -84,6 +88,9 @@ export const edgeAuthConfig = {
           token.signedInAt = Date.now();
         }
         nameNewSession(token, Date.now());
+        if (user.leakedHashMark !== undefined) {
+          markPasswordChangeDue(token, user.leakedHashMark);
+        }
       } else {
         keepSessionName(token);
       }
@@ -95,6 +102,9 @@ export const edgeAuthConfig = {
       }
       if (typeof token?.signedInAt === "number") {
         session.signedInAt = token.signedInAt;
+      }
+      if (leakedHashMarkOf(token) !== undefined) {
+        session.passwordChangeDue = true;
       }
       return { ...session, expires: sessionEnd(token, session.expires) };
     },

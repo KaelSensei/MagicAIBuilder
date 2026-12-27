@@ -24,6 +24,19 @@ export interface ChangeDone {
 /** Why nothing changed: the length of the new password, or the server's answer. */
 export type Refusal = { readonly kind: "length" } | PasswordChangeFailure;
 
+/** Whether a refusal speaks of the current password, of the new one, or of neither. */
+export function refusedField(refusal: Refusal): "current" | "new" | null {
+  switch (refusal.kind) {
+    case "wrongPassword":
+      return "current";
+    case "length":
+    case "leakedPassword":
+      return "new";
+    default:
+      return null;
+  }
+}
+
 /** What the section gives the form. */
 export interface PasswordChangeOptions {
   readonly busy: boolean;
@@ -48,8 +61,9 @@ export function usePasswordChange({
 
   const refuse = (why: Refusal) => {
     setRefusal(why);
-    if (why.kind === "length") newRef.current?.focus();
-    if (why.kind === "wrongPassword") currentRef.current?.focus();
+    const field = refusedField(why);
+    if (field === "new") newRef.current?.focus();
+    if (field === "current") currentRef.current?.focus();
   };
 
   const submit = async (event: SyntheticEvent) => {
@@ -74,10 +88,10 @@ export function usePasswordChange({
   /** Notes what was typed. A refusal of that very field no longer holds. */
   const edit = (
     change: Partial<PasswordChangeForm>,
-    field?: Refusal["kind"]
+    field?: ReturnType<typeof refusedField>
   ) => {
     setForm({ ...form, ...change });
-    if (refusal?.kind === field) setRefusal(null);
+    if (field && refusal && refusedField(refusal) === field) setRefusal(null);
   };
 
   return { form, edit, refusal, submit, currentRef, newRef };

@@ -191,6 +191,51 @@ describe("SignUpForm — JSON error answers", () => {
     }
   );
 
+  // I-61 requirement 5.3.
+  it("says under the field that the password is known from a leak, until it is changed", async () => {
+    server.use(refusal(422, "This password is known from a public leak"));
+    renderWithProviders(<SignUpForm />);
+
+    await submitValidAccount();
+
+    const reason = await screen.findByRole("alert");
+    expect(reason).toHaveTextContent(
+      /^This password is on public lists of passwords leaked from other sites/
+    );
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveFocus();
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription(
+      expect.stringContaining("Choose one you do not use anywhere else.")
+    );
+    expect(password).toHaveValue("correct horse battery");
+    expect(signIn).not.toHaveBeenCalled();
+
+    server.resetHandlers();
+    signIn.mockResolvedValue({ error: "stay on this page" });
+    await userEvent.type(password, " staple");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(password).toBeValid();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create Account" })
+    );
+    expect(signIn).toHaveBeenCalledWith(
+      "credentials",
+      expect.objectContaining({ password: "correct horse battery staple" })
+    );
+  });
+
+  it("says it in French", async () => {
+    server.use(refusal(422, "This password is known from a public leak"));
+    renderWithProviders(<SignUpForm />, { locale: "fr" });
+
+    await submitValidFrenchAccount();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^Ce mot de passe figure dans des listes publiques/
+    );
+  });
+
   it("shows only the summary of a validation refusal, not its details", async () => {
     server.use(
       http.post(ENDPOINT, () =>

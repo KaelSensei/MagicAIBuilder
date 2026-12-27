@@ -25,6 +25,7 @@ export interface SignUpPayload {
  *
  * - `email-taken`: an account already has this email.
  * - `invalid-input`: a field does not meet the route's rules.
+ * - `leaked-password`: the password is known from a public leak.
  * - `too-many-attempts`: the address made too many sign-ups;
  *   `retryAfterSeconds` is null when the answer does not say how long to wait.
  * - `unavailable`: the site failed, the network failed or the request timed out.
@@ -33,6 +34,7 @@ export interface SignUpPayload {
 export type SignUpFailure =
   | { readonly kind: "email-taken" }
   | { readonly kind: "invalid-input" }
+  | { readonly kind: "leaked-password" }
   | {
       readonly kind: "too-many-attempts";
       readonly retryAfterSeconds: number | null;
@@ -52,6 +54,8 @@ function answerOf(response: Response): SignUpAnswer {
       return { kind: "invalid-input" };
     case 409:
       return { kind: "email-taken" };
+    case 422:
+      return { kind: "leaked-password" };
     case 429:
       return {
         kind: "too-many-attempts",

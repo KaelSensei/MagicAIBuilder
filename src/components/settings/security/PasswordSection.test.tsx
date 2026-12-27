@@ -201,6 +201,24 @@ describe("the form", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  // I-61 requirement 5.3.
+  it("ties a leaked password to the new field, until it is typed again", async () => {
+    refuseWith(422, { reason: "leaked-password" });
+    await openForm();
+    await fillAndSave();
+
+    await waitFor(() => expect(fresh()).toHaveFocus());
+    expect(fresh()).toBeInvalid();
+    expect(fresh()).toHaveAccessibleDescription(
+      /on public lists of passwords leaked from other sites/
+    );
+    expect(current()).toBeValid();
+    expect(current()).toHaveValue(OLD);
+
+    await userEvent.type(fresh(), "x");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("ties a wrong current password to its field and keeps the rest", async () => {
     refuseWith(403, { reason: "wrong-password" });
     await openForm();

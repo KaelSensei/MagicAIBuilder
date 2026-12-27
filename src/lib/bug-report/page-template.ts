@@ -26,6 +26,7 @@ export const PAGE_TEMPLATES = [
   "/",
   "/account-deleted",
   "/api-changelog",
+  "/auth/change-password",
   "/auth/signin",
   "/auth/signup",
   GUEST_BUILDER_PATH,

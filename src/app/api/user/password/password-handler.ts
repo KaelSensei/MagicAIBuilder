@@ -14,6 +14,7 @@
  * | 403    | `reason`: `wrong-password`, `no-password` (a Google account) or `sign-in-again` |
  * | 409    | `reason`: `changed-meanwhile`, the stored password is no longer the one checked |
  * | 413    | a body over `MAX_BODY_BYTES`                                          |
+ * | 422    | `reason`: `leaked-password`, the new password is known from a public leak |
  * | 429    | too many password attempts, sign-in's included; `Retry-After` says when |
  * | 500    | the database did not answer                                           |
  *
@@ -116,6 +117,10 @@ function answer(outcome: PasswordChangeOutcome): NextResponse {
       return rateLimitResponse(outcome, "Too many password attempts");
     case "changed-meanwhile":
       return jsonError(409, "The password changed in the meantime", {
+        reason: outcome.status,
+      });
+    case "leaked-password":
+      return jsonError(422, "This password is known from a public leak", {
         reason: outcome.status,
       });
     case "no-password":

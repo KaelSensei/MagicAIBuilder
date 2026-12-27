@@ -9,6 +9,10 @@ import {
   inMemoryPasswordChangeStore,
   type InMemoryPasswordChangeStore,
 } from "@/lib/auth/password-change/testing/in-memory-password-change-store";
+import {
+  inMemoryLeakedPasswords,
+  silentLeakedPasswords,
+} from "@/lib/auth/leaked-passwords/testing/in-memory-leaked-passwords";
 import type { PasswordHasher } from "@/lib/auth/password-hasher";
 import {
   aSessionAccount,
@@ -20,6 +24,7 @@ import { passwordHandler, type PasswordHandlerPorts } from "./password-handler";
 
 const OLD = "old-secret";
 const NEW = "correct horse battery";
+const LEAKED = "known from a leak";
 const PLACE = { browser: "firefox", os: "linux", country: "FR" } as const;
 const NOW = new Date();
 const HERE = "this-session";
@@ -86,6 +91,7 @@ function send(
     admitAttempt: admitPasswordAttempt,
     passwordMatches: hasher.matches,
     hash: hasher.hash,
+    leakedPasswords: inMemoryLeakedPasswords(OLD, LEAKED),
     placeOf: () => PLACE,
     now: Date.now,
     ...ports,
@@ -196,6 +202,25 @@ describe("PUT /api/user/password", () => {
       await expectNothingChanged();
     }
   );
+
+  // I-61 requirement 5.3.
+  it("refuses a new password known from a leak", async () => {
+    const response = await send({ ...CHANGE, newPassword: LEAKED });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ reason: "leaked-password" });
+    await expectNothingChanged();
+  });
+
+  it("asks nobody about the new password before the current one is right", async () => {
+    const response = await send(
+      { ...CHANGE, currentPassword: "wrong", newPassword: LEAKED },
+      { leakedPasswords: silentLeakedPasswords }
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ reason: "wrong-password" });
+  });
 
   it("takes the longest passwords there are", async () => {
     const longest = "\u{1F600}".repeat(128);
