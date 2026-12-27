@@ -13,14 +13,21 @@
 import { PrismaClient } from "@prisma/client";
 import { test, expect } from "./fixtures";
 import { seedPublicDeck, suppressOnboarding } from "./helpers";
+import { newPlayer } from "./new-player";
 
 const NO_COOKIES = { cookies: [], origins: [] };
 const COMMENT = "Buy your cards on my site.";
 const FACTS = "The comment advertises a shop.";
+/** Accounts of this spec's own: `comment-rate-limit` spends the shared one's comments. */
+const AUTHOR = {
+  name: "Hidden Comment Author",
+  email: "hidden-comment-author@test.local",
+  address: "203.0.113.38",
+};
 const MODERATOR = {
   name: "Playwright Moderator",
   email: "playwright-moderator@test.local",
-  password: "playwright-moderator-password",
+  address: "203.0.113.38",
 };
 
 test.skip(
@@ -29,18 +36,18 @@ test.skip(
 );
 
 test("a moderator hides a reported comment, and only its author still reads it", async ({
-  page,
   browser,
   playwright,
   baseURL,
 }, testInfo) => {
   // Without cookies, the gate's test-mode account acts: it owns the deck and
-  // reports the comment. The spec's signed-in player writes the comment.
+  // reports the comment.
   const owner = await playwright.request.newContext({
     baseURL,
     storageState: NO_COOKIES,
   });
   const { deckId } = await seedPublicDeck(owner, "hiddencomment");
+  const page = await newPlayer(browser, AUTHOR);
   const posted = await page.request.post(
     `/api/community/decks/${deckId}/comments`,
     { data: { body: COMMENT } }
@@ -56,9 +63,9 @@ test("a moderator hides a reported comment, and only its author still reads it",
     },
   });
   expect(reported.status(), await reported.text()).toBe(201);
-  const signedUp = await owner.post("/api/auth/signup", { data: MODERATOR });
-  expect(signedUp.ok(), await signedUp.text()).toBe(true);
   await owner.dispose();
+
+  const moderator = await newPlayer(browser, MODERATOR);
   const database = new PrismaClient();
   await database.user.update({
     where: { email: MODERATOR.email },
@@ -66,16 +73,6 @@ test("a moderator hides a reported comment, and only its author still reads it",
   });
   await database.$disconnect();
 
-  const moderator = await browser.newPage({
-    baseURL,
-    storageState: NO_COOKIES,
-  });
-  await suppressOnboarding(moderator);
-  await moderator.goto("/auth/signin");
-  await moderator.fill("#email", MODERATOR.email);
-  await moderator.fill("#password", MODERATOR.password);
-  await moderator.getByRole("button", { name: "Sign In", exact: true }).click();
-  await moderator.waitForURL(/\/decks$/);
   await moderator.goto("/moderation/reports");
   const reportedCase = moderator
     .getByRole("listitem")
@@ -105,7 +102,6 @@ test("a moderator hides a reported comment, and only its author still reads it",
   await expect(visitor.getByText(COMMENT)).toHaveCount(0);
   await visitor.close();
 
-  await suppressOnboarding(page);
   await page.goto(`/deck/${deckId}`);
   await expect(page.getByText(COMMENT)).toBeVisible();
   const notice = page.getByRole("note").filter({
@@ -113,4 +109,9 @@ test("a moderator hides a reported comment, and only its author still reads it",
   });
   await expect(notice.getByText(FACTS)).toBeVisible();
   await expect(notice).toContainText("Ground: against the site’s rules");
+  await page.screenshot({
+    path: testInfo.outputPath("author-reads-why.png"),
+    animations: "disabled",
+  });
+  await page.close();
 });
