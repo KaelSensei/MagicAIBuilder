@@ -8,7 +8,10 @@
  */
 import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
 import { MAX_BUILDS_PER_DECK } from "@/lib/deck/builds/build-limits";
-import type { BuildChangeWithCard } from "@/lib/deck/builds/build-rows";
+import {
+  buildCardOf,
+  type BuildChangeWithCard,
+} from "@/lib/deck/builds/build-rows";
 import { buildSlug } from "@/lib/deck/builds/build-slug";
 import type {
   BuildSummary,
@@ -42,11 +45,11 @@ export interface InMemoryDeckBuilds {
 export function inMemoryDeckBuildStore(
   deck: PlayerDeck & MainBuild
 ): InMemoryDeckBuilds {
-  const { userId, deckId, format, cards } = deck;
+  const { userId, deckId, name, format, cards } = deck;
   const held: StoredDeck = {
     userId,
     deckId,
-    main: { format, cards },
+    main: { name, format, cards },
     snapshots: new Map(),
     builds: [],
   };
@@ -114,6 +117,32 @@ export function inMemoryDeckBuildStore(
           : build
       );
       return "edited";
+    },
+    editCards: async (asked, { mainFingerprint: expected, edit }) => {
+      const build = buildOf(asked);
+      if (!build) return { kind: "not-found" };
+      const { format: heldFormat, cards: rows } = held.main;
+      if (mainFingerprint(rows) !== expected) return { kind: "stale" };
+      const result = edit({
+        format: heldFormat,
+        main: rows.map(buildCardOf),
+        changes: build.changes,
+      });
+      if (result.kind === "refused") return result;
+      const { changes } = result;
+      held.builds = held.builds.map((other) =>
+        other === build
+          ? {
+              changes,
+              summary: {
+                ...build.summary,
+                changeCount: changes.length,
+                updatedAt: new Date(),
+              },
+            }
+          : other
+      );
+      return result;
     },
     remove: async (asked) => {
       const removed = buildOf(asked);

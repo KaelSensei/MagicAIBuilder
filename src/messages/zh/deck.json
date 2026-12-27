@@ -1946,7 +1946,8 @@
     "cardPrintingFailed": "Could not save card printing. Try again.",
     "cardNotesFailed": "Could not save card notes. Try again.",
     "cardMoveFailed": "Could not move card. Try again.",
-    "saved": "✓ Deck saved"
+    "saved": "✓ Deck saved",
+    "buildNotSaved": "Some changes to the build “{name}” are not saved yet. Open this build again to save them, and keep this page open."
   },
   "undo": {
     "openOriginalDeck": "Open the original deck before retrying undo.",

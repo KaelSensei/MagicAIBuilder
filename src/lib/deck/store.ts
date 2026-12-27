@@ -317,7 +317,7 @@ const NOT_OWNED: OwnedPrinting = { other: null, printingSource: "legacy" };
  * Uses an owned printing of the requested card when the local collection can
  * identify one. The collection itself is read-only during deck construction.
  */
-async function getOwnedPrinting(
+export async function getOwnedPrinting(
   card: Pick<ScryfallCard, "id" | "name">
 ): Promise<OwnedPrinting> {
   const { collectionCards, collectionCardsFoil } = useCollectionStore.getState();

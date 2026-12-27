@@ -11,17 +11,24 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { MAX_BUILDS_PER_DECK } from "./build-limits";
+import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
 import { buildSlug } from "./build-slug";
 import type {
+  BuildCardsEdit,
   BuildSummary,
   DeckBuildStore,
   NewBuild,
+  PlayerBuild,
   PlayerDeck,
 } from "./deck-build-store";
 import { mainFingerprint } from "./main-fingerprint";
 import { changeColumns, storedChangeOf } from "./stored-change";
 
-const MAIN = { format: true, cards: true } as const satisfies Prisma.DeckSelect;
+const MAIN = {
+  name: true,
+  format: true,
+  cards: true,
+} as const satisfies Prisma.DeckSelect;
 
 const SUMMARY = {
   id: true,
@@ -104,6 +111,16 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
       }
     },
 
+    editCards: async (build, edit) => {
+      // Another player's request opens no transaction and locks nothing.
+      const { buildId: id, ...deck } = build;
+      const where = { id, deck: owned(deck) };
+      if ((await client.deckBuild.count({ where })) === 0) {
+        return { kind: "not-found" };
+      }
+      return client.$transaction((tx) => editCardsIn(tx, build, edit));
+    },
+
     remove: async ({ buildId, ...deck }) => {
       const { count } = await client.deckBuild.deleteMany({
         where: { id: buildId, deck: owned(deck) },
@@ -114,22 +131,31 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
 }
 
 /**
- * Holds the deck until the transaction ends, so that two creations count its builds one after the
+ * Holds the deck until the transaction ends, so that two writes of its builds go one after the
  * other, and no card write lands between the fingerprint and the build: every card write updates
  * its deck, which this lock makes wait
  * (https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS, read 2026-12-27).
+ *
+ * @returns false when the player has no such deck
  */
+async function holdDeck(
+  tx: Prisma.TransactionClient,
+  { deckId, userId }: PlayerDeck
+): Promise<boolean> {
+  const held = await tx.$executeRaw`
+    SELECT 1 FROM "Deck"
+    WHERE "id" = ${deckId} AND "userId" = ${userId}
+    FOR NO KEY UPDATE`;
+  return held > 0;
+}
+
 async function createIn(
   tx: Prisma.TransactionClient,
   deck: PlayerDeck,
   { details, changes, mainFingerprint: expected }: NewBuild
 ): ReturnType<DeckBuildStore["create"]> {
-  const { deckId, userId } = deck;
-  const held = await tx.$executeRaw`
-    SELECT 1 FROM "Deck"
-    WHERE "id" = ${deckId} AND "userId" = ${userId}
-    FOR NO KEY UPDATE`;
-  if (held === 0) return { kind: "not-found" };
+  const { deckId } = deck;
+  if (!(await holdDeck(tx, deck))) return { kind: "not-found" };
 
   const cards = await tx.deckCard.findMany({ where: { deckId } });
   if (mainFingerprint(cards) !== expected) return { kind: "stale" };
@@ -152,19 +178,57 @@ async function createIn(
       ),
       position: Math.max(-1, ...others.map(({ position }) => position)) + 1,
       changes: {
-        createMany: {
-          data: changes.map(changeColumns).map((columns) => ({
-            ...columns,
-            expected: jsonOrNull(columns.expected),
-            value: jsonOrNull(columns.value),
-          })),
-        },
+        createMany: { data: rowsOf(changes) },
       },
     },
     select: SUMMARY,
   });
   return { kind: "created", summary: summaryOf(row) };
 }
+
+/** Replaces every change of the build: at most 150 small rows, in the transaction that read them. */
+async function editCardsIn(
+  tx: Prisma.TransactionClient,
+  build: PlayerBuild,
+  { mainFingerprint: expected, edit }: BuildCardsEdit
+): ReturnType<DeckBuildStore["editCards"]> {
+  if (!(await holdDeck(tx, build))) return { kind: "not-found" };
+  const { buildId: id, deckId } = build;
+  const row = await tx.deckBuild.findFirst({
+    where: { id, deckId },
+    select: {
+      deck: { select: MAIN },
+      changes: { orderBy: { position: "asc" } },
+    },
+  });
+  if (row === null) return { kind: "not-found" };
+  if (mainFingerprint(row.deck.cards) !== expected) return { kind: "stale" };
+
+  const edited = edit({
+    format: row.deck.format,
+    main: row.deck.cards.map(buildCardOf),
+    changes: row.changes.map(storedChangeOf),
+  });
+  if (edited.kind === "refused") return edited;
+  await tx.deckBuild.update({
+    where: { id },
+    data: {
+      updatedAt: new Date(),
+      changes: {
+        deleteMany: {},
+        createMany: { data: rowsOf(edited.changes) },
+      },
+    },
+  });
+  return edited;
+}
+
+const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
+  changes.map(changeColumns).map((columns) => ({
+    ...columns,
+    expected: jsonOrNull(columns.expected),
+    value: jsonOrNull(columns.value),
+  }));
 
 /** An empty column, not the JSON word `null`. */
 const jsonOrNull = (value: unknown) =>

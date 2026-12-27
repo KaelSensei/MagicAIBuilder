@@ -58,6 +58,8 @@ export interface QuickAddPaletteInput {
   readonly zone?: DeckZone;
   /** The builder page's part of its commands; left out, none is listed. */
   readonly builder?: BuilderCommandContext;
+  /** The line after an add, when naming the zone does not say where the card went. */
+  readonly addedNotice?: (name: string, zone: DeckZone) => string;
 }
 
 /** What the palette renders from: the options, the highlight and the handlers. */
@@ -91,10 +93,9 @@ const MAX_COMMANDS = 3;
 export function useQuickAddPalette(
   input: QuickAddPaletteInput
 ): QuickAddPaletteState {
-  const t = useTranslations("search");
-  const zones = useTranslations("card");
   const [highlightedKey, setHighlightedKey] = useHighlightedKey(input.open);
   const [notice, setNotice] = useState<string | null>(null);
+  const addedNotice = useAddedNotice(input);
   // A line read as rules text is not the name of a deck.
   const quickOpen = useQuickOpenDecks({
     open: input.open,
@@ -113,11 +114,7 @@ export function useQuickAddPalette(
 
   async function addCard(card: ScryfallCard, zone: DeckZone) {
     const added = await input.onAdd(card, zone);
-    setNotice(
-      added
-        ? t("quickAdd.added", { name: card.name, zone: zoneName(zone, zones) })
-        : null
-    );
+    setNotice(added ? addedNotice(card.name, zone) : null);
   }
 
   function choose(option: QuickAddOption) {
@@ -175,6 +172,18 @@ export function useQuickAddPalette(
     onTextChange,
     onClosed,
   };
+}
+
+/** The line that says a card was added and where: the host's own, or the zone's name. */
+function useAddedNotice({
+  addedNotice,
+}: QuickAddPaletteInput): (name: string, zone: DeckZone) => string {
+  const t = useTranslations("search");
+  const zones = useTranslations("card");
+  return (
+    addedNotice ??
+    ((name, zone) => t("quickAdd.added", { name, zone: zoneName(zone, zones) }))
+  );
 }
 
 /**

@@ -116,6 +116,9 @@ import { DeckSaveIndicator } from "@/components/deck/DeckSaveIndicator";
 import { DeckUnavailableState } from "@/components/deck/DeckUnavailableState";
 import { DeleteDeckButton } from "@/components/builder/DeleteDeckButton";
 import { SavingPauseSlot } from "@/components/builder/SavingPauseSlot";
+import { BuildScreenSlot } from "@/components/builder/builds/BuildScreenSlot";
+import { BuildSwitcher } from "@/components/builder/builds/BuildSwitcher";
+import { useShownBuild } from "@/components/builder/builds/use-shown-build";
 import { DeckDepartureGate } from "@/components/builder/DeckDepartureGate";
 import { useBuilderPanels } from "@/components/builder/useBuilderPanels";
 import { useDeckDeparture } from "@/components/builder/useDeckDeparture";
@@ -342,7 +345,21 @@ function UnavailableBuilderPage({
   );
 }
 
+/** The builder: the main build's editor, or a build's while one is open (I-55 slice 3). */
 export default function BuilderPage() {
+  const { deckId } = useParams<{ deckId: string }>();
+  const slug = useShownBuild();
+  // A guest deck has one list: builds need an account, as every other deck of this page does. The
+  // address says so from the first paint; the session, known later, would move the page.
+  const canHaveBuilds = deckId !== GUEST_DECK_ID;
+  return slug !== null && canHaveBuilds ? (
+    <BuildScreenSlot deckId={deckId} slug={slug} />
+  ) : (
+    <MainBuildPage canHaveBuilds={canHaveBuilds} />
+  );
+}
+
+function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
   const t = useTranslations("builder");
   const searchLocale = toSearchLocale(useLocale());
   const params = useParams();
@@ -1321,6 +1338,14 @@ export default function BuilderPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
+            {/* Over the cards it is about, not in the title bar, which has no room left in French.
+                First, so that nothing that loads later moves it. */}
+            {canHaveBuilds && (
+              <div className="flex shrink-0 border-b border-[var(--line)] px-1 md:px-2">
+                <BuildSwitcher deckId={deckId} />
+              </div>
+            )}
+
             {stats && (
               <DeckProblemsSlot
                 key={deckId}

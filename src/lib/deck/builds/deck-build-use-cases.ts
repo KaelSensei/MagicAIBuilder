@@ -1,12 +1,13 @@
 /**
- * Creating a deck's builds and reading them back (I-55 slice 2, requirements 2.1, 2.2, 2.5, 4.8).
+ * Creating a deck's builds, reading them back and editing their cards (I-55 slices 2 and 3,
+ * requirements 2.1, 2.2, 2.5, 3.3, 3.4, 4.8).
  *
  * Deck building, application, on the `DeckBuildStore` port and a card lookup. A creation names the
  * main build the player saw, by its fingerprint; it is checked before Scryfall is asked and again
  * when the build is stored. Nothing here changes the main build.
  *
- * Not responsible for: editing a build's cards (slice 3), its legality and bracket estimate
- * (slice 5) or what to do with held changes (slice 6), whose status is only read.
+ * Not responsible for: what an edit does to a build (`build-edits.ts`), its legality and bracket
+ * estimate (slice 5) or a review of its held changes (slice 6), whose status is only read.
  *
  * @module deck/builds/deck-build-use-cases
  */
@@ -26,6 +27,8 @@ import type { PreviewedList } from "@/lib/deck/import-corrections";
 import type { DecklistLookup } from "@/lib/deck/import-lookup";
 import { decklistLines, printedLineText } from "@/lib/deck/import-printings";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
+import type { PrintingColumns } from "@/lib/deck/types";
+import { editBuild, type BuildEdit } from "./build-edits";
 import { MAX_CHANGES_PER_BUILD } from "./build-limits";
 import {
   buildCardOf,
@@ -42,7 +45,7 @@ import type {
   PlayerDeck,
 } from "./deck-build-store";
 import { mainFingerprint } from "./main-fingerprint";
-import { wantedCards } from "./wanted-list";
+import { inRuledPrintings, namesForTheRule, wantedCards } from "./wanted-list";
 
 /** What a new build starts as. */
 export type BuildSource =
@@ -68,6 +71,11 @@ export interface DeckBuildPorts {
     list: List,
     locale: string
   ) => Promise<{ readonly list: List; readonly lookup: DecklistLookup }>;
+  /** What the player's saved printing rule gives these cards, by name; never throws. */
+  readonly printingsByRule: (
+    userId: string,
+    names: readonly string[]
+  ) => Promise<ReadonlyMap<string, PrintingColumns>>;
 }
 
 /** Why the cards asked for make no build. Nothing is stored. */
@@ -135,19 +143,19 @@ export async function createDeckBuild(
 async function cardsWanted(
   source: BuildSource,
   main: MainCards,
-  { store, lookUpList }: DeckBuildPorts
+  ports: DeckBuildPorts
 ): Promise<Wanted | BuildRefusal> {
   switch (source.kind) {
     case "main":
       return { kind: "wanted", cards: main.cards, printingsNotFound: [] };
     case "snapshot": {
-      const snapshot = await store.readSnapshot(main, source.snapshotId);
+      const snapshot = await ports.store.readSnapshot(main, source.snapshotId);
       return snapshot
         ? cardsOfSnapshot(snapshot.cardList, main)
         : { kind: "snapshot-not-found" };
     }
     case "list":
-      return cardsOfList(source, main, lookUpList);
+      return cardsOfList(source, main, ports);
     default: {
       const unknown: never = source;
       return unknown;
@@ -172,7 +180,7 @@ function cardsOfSnapshot(cardList: unknown, main: MainCards): Wanted {
 async function cardsOfList(
   { text, locale }: Extract<BuildSource, { kind: "list" }>,
   main: MainCards,
-  lookUpList: DeckBuildPorts["lookUpList"]
+  { lookUpList, printingsByRule }: DeckBuildPorts
 ): Promise<Wanted | BuildRefusal> {
   const pasted = parseTextDecklist(text);
   const parsed = isDeckFormat(main.format)
@@ -189,9 +197,14 @@ async function cardsOfList(
       unreadLines: parsed.errors,
     };
   }
+  const cards = wantedCards(main.cards, list, lookup);
+  const names = namesForTheRule(main.cards, cards);
   return {
     kind: "wanted",
-    cards: wantedCards(main.cards, list, lookup),
+    cards:
+      names.length > 0
+        ? inRuledPrintings(cards, await printingsByRule(main.userId, names))
+        : cards,
     printingsNotFound: lookup.fallbacks.map(printedLineText),
   };
 }
@@ -209,6 +222,10 @@ export interface StandingChange {
 export interface ResolvedDeckBuild {
   readonly build: BuildSummary;
   readonly mainFingerprint: string;
+  readonly deckName: string;
+  readonly format: string;
+  /** The main build's cards, from which the editor shows an edit before it is saved. */
+  readonly main: readonly BuildCard[];
   readonly list: BuildList;
   readonly changes: readonly StandingChange[];
 }
@@ -222,13 +239,17 @@ export async function readDeckBuild(
   if (stored === null) return null;
   const { main, summary, changes } = stored;
   const cardOf = new Map(changes.map(({ change, card }) => [change, card]));
+  const cards = main.cards.map(buildCardOf);
   const { list, statuses } = resolveBuild(
-    buildListOf(main.cards.map(buildCardOf)),
+    buildListOf(cards),
     changes.map(({ change }) => change)
   );
   return {
     build: summary,
     mainFingerprint: mainFingerprint(main.cards),
+    deckName: main.name,
+    format: main.format,
+    main: cards,
     list,
     changes: statuses.map(({ change, status }) => ({
       change,
@@ -238,6 +259,23 @@ export async function readDeckBuild(
     })),
   };
 }
+
+/** Edits of a build's cards, made against the main build of that fingerprint. */
+export interface EditBuildCardsRequest {
+  readonly build: PlayerBuild;
+  readonly edits: readonly BuildEdit[];
+  readonly mainFingerprint: string;
+}
+
+/** Applies the edits, all of them or none; the main build is only read. */
+export const editBuildCards = (
+  { build, edits, mainFingerprint: seen }: EditBuildCardsRequest,
+  store: DeckBuildStore
+): ReturnType<DeckBuildStore["editCards"]> =>
+  store.editCards(build, {
+    mainFingerprint: seen,
+    edit: (stored) => editBuild(stored, edits),
+  });
 
 /** The builds of a deck, and the fingerprint the next creation has to name. */
 export interface DeckBuildList {

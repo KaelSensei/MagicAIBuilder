@@ -18,6 +18,7 @@ describe("in-memory deck build store", () => {
   describeDeckBuildStoreContract(async (cards) => {
     const { store, setCards, addSnapshot } = inMemoryDeckBuildStore({
       ...deck,
+      name: "Contract",
       format: "commander",
       cards: stored(cards),
     });

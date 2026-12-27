@@ -12,6 +12,7 @@
  * @module deck/builds/deck-build-store
  */
 import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import type { BuildEditResult, EditableBuild } from "./build-edits";
 import type { BuildChangeWithCard } from "./build-rows";
 
 /** A deck, as one player asks for it. */
@@ -27,6 +28,8 @@ export interface PlayerBuild extends PlayerDeck {
 
 /** The main build: the deck's own rows. */
 export interface MainBuild {
+  /** The deck's name. */
+  readonly name: string;
   readonly format: string;
   readonly cards: readonly StoredDeckCard[];
 }
@@ -57,6 +60,13 @@ export interface NewBuild {
   readonly details: BuildDetails;
   readonly changes: readonly BuildChangeWithCard[];
   readonly mainFingerprint: string;
+}
+
+/** An edit of a build's cards, made against the main build of that fingerprint. */
+export interface BuildCardsEdit {
+  readonly mainFingerprint: string;
+  /** The rule: the build as stored now, to its changes after the edit. */
+  readonly edit: (stored: EditableBuild) => BuildEditResult;
 }
 
 /**
@@ -102,6 +112,14 @@ export interface DeckBuildStore {
     build: PlayerBuild,
     details: Partial<BuildDetails>
   ) => Promise<"edited" | "name-taken" | "not-found">;
+  /**
+   * In one unit of work, one write of a deck after the other: checks the fingerprint, asks the rule
+   * and stores the changes it answers in place of the build's.
+   */
+  readonly editCards: (
+    build: PlayerBuild,
+    edit: BuildCardsEdit
+  ) => Promise<BuildEditResult | { readonly kind: "stale" | "not-found" }>;
   /** Deletes the build and its changes, nothing of the main build. */
   readonly remove: (build: PlayerBuild) => Promise<"removed" | "not-found">;
 }

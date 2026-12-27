@@ -18,6 +18,7 @@ import {
   type InMemoryDeckBuilds,
 } from "@/lib/deck/builds/testing/in-memory-deck-build-store";
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
+import type { PrintingColumns } from "@/lib/deck/types";
 import { lookUpPastedList } from "@/lib/deck/import-printed-names";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import { toScryfallLang } from "@/lib/scryfall/localized";
@@ -102,17 +103,23 @@ let deck: InMemoryDeckBuilds;
 let player: string;
 let isAllowed: boolean;
 let isListAllowed: boolean;
+/** The printings the player's saved rule gives, by card, and the cards it was asked for. */
+let ruled: ReadonlyMap<string, PrintingColumns>;
+let ruleAskedFor: readonly string[] | null;
 
 beforeEach(() => {
   deck = inMemoryDeckBuildStore({
     userId: OWNER,
     deckId: DECK_ID,
+    name: "Atraxa counters",
     format: "commander",
     cards: stored(MAIN),
   });
   player = OWNER;
   isAllowed = true;
   isListAllowed = true;
+  ruled = new Map();
+  ruleAskedFor = null;
 });
 
 const lookUpList: DeckBuildPorts["lookUpList"] = (list, locale) =>
@@ -126,6 +133,10 @@ const budget = (allowed: boolean) =>
 const ports = () => ({
   store: deck.store,
   lookUpList,
+  printingsByRule: async (_userId: string, names: readonly string[]) => {
+    ruleAskedFor = names;
+    return ruled;
+  },
   requireAuth: async () => ({
     session: {
       user: {
@@ -309,6 +320,33 @@ describe("creating a build", () => {
     });
 
     expect((await shown(id)).lines).toContain("1 Counterspell (main)");
+  });
+
+  it("gives a card new to the deck the printing of the player's rule, and asks for no other", async () => {
+    const columns = {
+      scryfallId: "remora-ice",
+      imageUri: "https://img.test/ice.webp",
+      artCropUri: "",
+      price: 9,
+      printingSource: "rule",
+    } as const;
+    ruled = new Map([[REMORA.name, columns]]);
+
+    const id = await created({
+      source: pasted("6 Forest\n1 Mystic Remora\n\nSideboard\n1 Rhystic Study"),
+    });
+
+    expect(ruleAskedFor).toEqual([REMORA.name]);
+    const { changes } = await (await read(id)).json();
+    expect(changes[1]).toMatchObject({
+      change: { value: { printing: "remora-ice" } },
+      card: columns,
+    });
+  });
+
+  it("does not ask the rule for a list with no card new to the deck", async () => {
+    await created({ source: pasted("6 Forest\n1 Rhystic Study") });
+    expect(ruleAskedFor).toBeNull();
   });
 
   it("says which printings of a pasted list were not found", async () => {

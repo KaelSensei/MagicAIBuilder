@@ -1,0 +1,355 @@
+// @vitest-environment node
+/**
+ * The builds open in the page (I-55 slice 3): an edit reaches the build it was made in, and an
+ * outage, an ended session or a main build changed meanwhile lose none.
+ *
+ * Sociable with the real rules; the server is a small fake that stores with those same rules and
+ * answers when the test says so.
+ */
+import { beforeEach, describe, expect, it } from "vitest";
+import { DeckApiError } from "@/lib/db/deck-api-answer";
+import type { DeckBuildAnswer } from "@/lib/db/deck-build-api";
+import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
+import {
+  buildKey,
+  createBuildEditor,
+  shownBuild,
+  type BuildAddress,
+  type BuildEditor,
+  type OpenBuild,
+} from "./build-editor";
+import { editBuild, type BuildEdit } from "./build-edits";
+import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
+import { buildView } from "./build-view";
+
+const card = (name: string, quantity = 1) =>
+  buildCardOf(newDeckCard(name, { quantity, typeLine: "Artifact" }));
+const MAIN = [card("Rhystic Study"), card("Sol Ring")];
+
+const BUDGET = { deckId: "deck-1", slug: "budget" };
+const TABLE = { deckId: "deck-1", slug: "table-b2" };
+
+const add = (name: string): BuildEdit => ({
+  kind: "setLine",
+  name,
+  zone: "main",
+  quantity: 1,
+  card: card(name),
+});
+const drop = (name: string): BuildEdit => ({
+  kind: "setLine",
+  name,
+  zone: "main",
+  quantity: 0,
+  card: null,
+});
+
+/** The server: what it holds, and how it answers the next saves. */
+let main: typeof MAIN;
+let fingerprint: string;
+let stored: Map<string, readonly BuildChangeWithCard[]>;
+let failWith: unknown;
+let unreadable: DeckApiError | null;
+let requests: (readonly [buildId: string, edits: number])[];
+/** Holds the saves until it is called. */
+let release: (() => void) | null;
+let failures: string[];
+let editor: BuildEditor;
+
+const answerFor = (buildId: string): DeckBuildAnswer => ({
+  build: { id: buildId, slug: buildId, name: buildId, changeCount: 0 },
+  deckName: "Atraxa",
+  format: "commander",
+  mainFingerprint: fingerprint,
+  main,
+  changes: stored.get(buildId) ?? [],
+});
+
+beforeEach(() => {
+  main = MAIN;
+  fingerprint = "first";
+  stored = new Map([
+    ["budget", []],
+    ["table-b2", []],
+  ]);
+  failWith = null;
+  unreadable = null;
+  requests = [];
+  release = null;
+  failures = [];
+  editor = createBuildEditor({
+    read: async ({ slug }) => {
+      if (unreadable) throw unreadable;
+      return stored.has(slug) ? answerFor(slug) : null;
+    },
+    save: async ({ buildId }, { edits, mainFingerprint }) => {
+      requests.push([buildId, edits.length]);
+      if (release) {
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      }
+      if (failWith) throw failWith;
+      if (mainFingerprint !== fingerprint) throw new DeckApiError("save", 409);
+      const changes = stored.get(buildId) ?? [];
+      const result = editBuild({ format: "commander", main, changes }, edits);
+      if (result.kind === "refused") throw new DeckApiError("save", 422);
+      stored.set(buildId, result.changes);
+      return result.changes;
+    },
+    pause: async () => undefined,
+    onFailure: ({ slug }) => failures.push(slug),
+  });
+});
+
+function openBuild(address: BuildAddress): OpenBuild {
+  const entry = editor.entries.getState()[buildKey(address)];
+  if (entry?.kind !== "open") throw new Error(entry?.kind ?? "never opened");
+  return entry.build;
+}
+const namesIn = (address: BuildAddress) =>
+  buildView(shownBuild(openBuild(address))).lines.map(
+    ({ card: { name } }) => name
+  );
+const namesStored = (buildId: string) =>
+  buildView({ main, changes: stored.get(buildId) ?? [] }).lines.map(
+    ({ card: { name } }) => name
+  );
+/** Lets the promises of the page run until nothing moves. */
+const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+describe("editing a build in the page", () => {
+  it("shows an edit at once, then stores it in that build alone", async () => {
+    await editor.open(TABLE);
+
+    expect(editor.edit(TABLE, drop("Rhystic Study"))).toBeNull();
+    expect(namesIn(TABLE)).toEqual(["Sol Ring"]);
+    expect(namesStored("table-b2")).toHaveLength(2);
+
+    await settled();
+    expect(namesStored("table-b2")).toEqual(["Sol Ring"]);
+    expect(namesStored("budget")).toHaveLength(2);
+    expect(openBuild(TABLE)).toMatchObject({ waiting: [], failure: null });
+  });
+
+  it("keeps an edit for its own build when the player opens another one meanwhile", async () => {
+    release = () => undefined;
+    await editor.open(TABLE);
+    editor.edit(TABLE, drop("Rhystic Study"));
+    await settled();
+
+    await editor.open(BUDGET);
+    editor.edit(BUDGET, add("Mystic Remora"));
+    await settled();
+    const releaseSecond = release;
+    release = null;
+    releaseSecond();
+    await settled();
+
+    // The first request still waits for its answer, and its build still shows the edit.
+    expect(namesStored("budget")).toContain("Mystic Remora");
+    expect(namesStored("budget")).toContain("Rhystic Study");
+    expect(namesIn(TABLE)).toEqual(["Sol Ring"]);
+    expect(requests).toEqual([
+      ["table-b2", 1],
+      ["budget", 1],
+    ]);
+  });
+
+  it("sends the edits made during a request in the next one", async () => {
+    await editor.open(TABLE);
+    release = () => undefined;
+    editor.edit(TABLE, add("Mystic Remora"));
+    await settled();
+    editor.edit(TABLE, add("Opt"));
+    editor.edit(TABLE, add("Ponder"));
+    const answer = release;
+    release = null;
+    answer();
+    await settled();
+
+    expect(requests.map(([, edits]) => edits)).toEqual([1, 2]);
+    expect(namesStored("table-b2")).toHaveLength(5);
+  });
+
+  it("cuts a long line of edits into requests the route takes", async () => {
+    await editor.open(TABLE);
+    for (let index = 0; index < 60; index++) {
+      editor.edit(TABLE, add(`Card ${index}`));
+    }
+    await settled();
+
+    expect(requests.map(([, edits]) => edits)).toEqual([50, 10]);
+  });
+
+  it("refuses at once what the rules refuse, and sends nothing", async () => {
+    await editor.open(TABLE);
+
+    expect(
+      editor.edit(TABLE, {
+        kind: "setLine",
+        name: "Sol Ring",
+        zone: "main",
+        quantity: 2,
+        card: null,
+      })
+    ).toBe("copy-limit");
+    await settled();
+    expect(requests).toEqual([]);
+  });
+
+  it("takes the last edits back, one by one, without naming their details", async () => {
+    await editor.open(TABLE);
+    editor.edit(TABLE, drop("Rhystic Study"));
+    editor.edit(TABLE, add("Opt"));
+    const ruled = { ...card("Opt"), scryfallId: "ruled" };
+    editor.complete(TABLE, {
+      kind: "setLine",
+      name: "Opt",
+      zone: "main",
+      quantity: 1,
+      card: ruled,
+    });
+
+    editor.undo(TABLE);
+    expect(namesIn(TABLE)).toEqual(["Sol Ring"]);
+    editor.undo(TABLE);
+    expect(namesIn(TABLE)).toEqual(["Rhystic Study", "Sol Ring"]);
+    expect(editor.undo(TABLE)).toBeNull();
+    await settled();
+    expect(stored.get("table-b2")).toEqual([]);
+  });
+});
+
+describe("a build that cannot be saved", () => {
+  it.each([
+    ["noAnswer", new TypeError("Failed to fetch")],
+    ["noAnswer", new DeckApiError("save", 500)],
+    ["signedOut", new DeckApiError("save", 401)],
+    ["tooMany", new DeckApiError("save", 429)],
+    // Sent again as it is, it would be refused again: the player is told, and may drop it.
+    ["refused", new DeckApiError("save", 400)],
+  ])("keeps the edits, says %s, and stores them later", async (kind, error) => {
+    await editor.open(TABLE);
+    failWith = error;
+    editor.edit(TABLE, drop("Rhystic Study"));
+    await settled();
+
+    expect(openBuild(TABLE).failure).toBe(kind);
+    expect(failures).toEqual(["table-b2"]);
+    expect(namesIn(TABLE)).toEqual(["Sol Ring"]);
+    // Opened again, it does not read the stored build over them.
+    await editor.open(TABLE);
+    expect(namesIn(TABLE)).toEqual(["Sol Ring"]);
+
+    failWith = null;
+    editor.retry(TABLE);
+    await settled();
+    expect(openBuild(TABLE)).toMatchObject({ waiting: [], failure: null });
+    expect(namesStored("table-b2")).toEqual(["Sol Ring"]);
+  });
+
+  it("shows what is stored once the player drops the edits", async () => {
+    await editor.open(TABLE);
+    failWith = new TypeError("Failed to fetch");
+    editor.edit(TABLE, drop("Rhystic Study"));
+    await settled();
+
+    editor.dropWaiting(TABLE);
+
+    expect(namesIn(TABLE)).toHaveLength(2);
+    expect(openBuild(TABLE)).toMatchObject({ failure: null, undo: [] });
+  });
+
+  it("says so when the build was deleted elsewhere", async () => {
+    await editor.open(TABLE);
+    failWith = new DeckApiError("save", 404);
+    editor.edit(TABLE, drop("Sol Ring"));
+    await settled();
+
+    expect(openBuild(TABLE).failure).toBe("gone");
+  });
+});
+
+describe("when the main build changed meanwhile", () => {
+  beforeEach(async () => {
+    await editor.open(TABLE);
+    // Another tab added Opt to the main build, and took Sol Ring out.
+    main = [card("Opt"), card("Rhystic Study")];
+    fingerprint = "second";
+    editor.edit(TABLE, drop("Rhystic Study"));
+    await settled();
+  });
+
+  it("shows the new main build with the edits over it, and stores nothing yet", () => {
+    expect(openBuild(TABLE)).toMatchObject({ failure: "mainChanged" });
+    expect(namesIn(TABLE)).toEqual(["Opt"]);
+    expect(stored.get("table-b2")).toEqual([]);
+  });
+
+  it("waits for the player, even when they go on editing", async () => {
+    const sent = requests.length;
+    editor.edit(TABLE, add("Ponder"));
+    await settled();
+
+    expect(requests).toHaveLength(sent);
+    expect(namesIn(TABLE)).toEqual(["Opt", "Ponder"]);
+
+    editor.retry(TABLE);
+    await settled();
+    expect(namesStored("table-b2")).toEqual(["Opt", "Ponder"]);
+  });
+});
+
+it("names the edits that no longer fit the main build, and keeps the others", async () => {
+  await editor.open(TABLE);
+  editor.edit(TABLE, add("Opt"));
+  editor.edit(TABLE, {
+    kind: "setLine",
+    name: "Mystic Remora",
+    zone: "main",
+    quantity: 1,
+    card: card("Mystic Remora"),
+  });
+  main = [...MAIN, { ...card("Opt"), zone: "sideboard" }];
+  fingerprint = "second";
+  await settled();
+
+  expect(openBuild(TABLE).dropped).toEqual(["Opt"]);
+  expect(namesIn(TABLE)).toContain("Mystic Remora");
+});
+
+describe("opening a build", () => {
+  it("says when there is none at that address", async () => {
+    await editor.open({ deckId: "deck-1", slug: "nowhere" });
+
+    expect(editor.entries.getState()["deck-1/nowhere"]).toEqual({
+      kind: "gone",
+    });
+  });
+
+  it("says when it could not be read, and whether the session ended", async () => {
+    unreadable = new DeckApiError("read", 500);
+    await editor.open(TABLE);
+    expect(editor.entries.getState()["deck-1/table-b2"]).toEqual({
+      kind: "failed",
+      isSignedOut: false,
+    });
+
+    unreadable = new DeckApiError("read", 401);
+    await editor.open(TABLE);
+    expect(editor.entries.getState()["deck-1/table-b2"]).toEqual({
+      kind: "failed",
+      isSignedOut: true,
+    });
+  });
+
+  it("forgets a deleted build and renames one in place", async () => {
+    await editor.open(TABLE);
+    editor.rename(TABLE, "Shop night");
+    expect(openBuild(TABLE).build.name).toBe("Shop night");
+
+    editor.forget(TABLE);
+    expect(editor.entries.getState()).toEqual({});
+  });
+});

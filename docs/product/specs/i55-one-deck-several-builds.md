@@ -176,11 +176,22 @@ DeckSnapshot     + buildId?   -- null: the main build
 **As built (slice 2, 2026-12-27).**
 
 - `DeckBuild` has no `visibility`, `assembledSeparately`, `archivedAt` or `reviewedSnapshotId`, and `DeckSnapshot` no `buildId`: the slice that first uses each adds it (11, 9, 5.5's, 6 and 10). Without a `visibility`, no build can be shown. `kind` is not stored: `buildChangeKind` reads it from `expected` and `value`.
-- `PATCH` changes the name, the description and the brackets. It takes no cards until slice 3, which brings editing in a build. So `POST` is the one write that computes changes and sends the fingerprint today.
+- `PATCH` changes the name, the description and the brackets. Cards have a route of their own since slice 3.
 - The limits of 1.8 are enforced on the server, under a lock on the deck. A pasted list has at most 500 lines and 40,000 characters, and a body 128 KiB.
 - What a pasted list does not mention stays as the main build has it: the commanders and the companion when it heads none, and each zone it has no line for. One unknown name, or one line that names no card, refuses the whole list and is named.
 - A line is one card in one zone with one printing (1.3), so a change between two printings of one card in one zone, or of a commander's printing, is not recorded.
 - A duplicate and a fork start without builds. An edit of the main build and a restored snapshot leave the builds as they are; each change then reads as applied, absorbed or held.
+
+**As built (slice 3, 2026-12-27).**
+
+- `PATCH /api/decks/[id]/builds/[buildId]/cards` takes 1 to 50 edits and the main fingerprint, and answers every change of the build. An edit names the state a line should have (`setLine`), or lets a line or a slot follow the main build again (`followMainLine`, `followMainSlot`), so sending it twice changes nothing more. All the edits are stored, or none.
+- 4.4 refuses every edit while the build has a held change. Here an edit touches its own line only and never drops a held change, so only the held line itself refuses edits. The player reads what each side holds and may keep the main build's; keeping their own is the review of slice 6.
+- The switcher stands over the main build's cards, in a row every deck but the guest's has from its first paint. The title bar has no room for it in French.
+- The switcher shows each build's name and number of differences. The bracket and the legality mark wait for slice 5. Main's statistics, legality, bracket, price, export, sharing and playtest are not on the build's screen, which says so.
+- Editing covers the cards outside the command zone: copies, cards added, cards left out. A pasted list sets another commander.
+- A card new to the deck takes the printing the player's saved rule gives; without a rule, one they own, else the one found (I-57, D-46); a pasted list follows the rule too.
+- Left for a second part of the slice: Bulk Edit on a build (3.5), a printing, a zone and the command zone changed by hand, and the last build viewed remembered per deck (3.1).
+- In French the interface says "configuration", the example of the open question below, until the owner chooses (D-75).
 
 ## Non-goals
 
@@ -212,7 +223,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566). | —                                              |
 | 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                 | 1                                              |
-| 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build                                     | 2                                              |
+| 3   | Build switcher, editing in a build, change markers, "Out of this build" Done. Left: bulk edit on a build (see As built)           | 2                                              |
 | 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots                                       | 2                                              |
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list         | 3                                              |
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer     | 3, 5                                           |

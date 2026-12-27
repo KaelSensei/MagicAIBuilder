@@ -21,3 +21,6 @@ export const MAX_BUILD_DESCRIPTION_LENGTH = 300;
 
 /** Characters of a pasted list: 500 lines of a long name with its printing fit in it. */
 export const MAX_PASTED_LIST_LENGTH = 40_000;
+
+/** Edits of a build's cards in one request; the page sends the rest in the next one. */
+export const MAX_EDITS_PER_WRITE = 50;

@@ -96,6 +96,8 @@ export const RATE_LIMITS = {
   "deck-build": shared(30, MINUTE),
   /** A build made from a pasted list, which reads Scryfall as an import does. */
   "deck-build-list": shared(6, MINUTE),
+  /** Editing a build's cards: the page sends one request at a time, half a second apart. */
+  "deck-build-cards": shared(120, MINUTE),
   /** I-38 requirement 7.3: "for example once an hour". */
   "account-export": shared(1, HOUR),
   /**

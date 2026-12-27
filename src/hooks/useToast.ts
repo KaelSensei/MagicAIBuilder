@@ -23,6 +23,7 @@ export type { ToastType } from "@/lib/ui/toast-policy";
  */
 export type LocalizedToastKey =
   | "deck.sync.conflictReloaded"
+  | "deck.sync.buildNotSaved"
   | "deck.undo.openOriginalDeck"
   | "collection.notSaved.signedOut"
   | "collection.notSaved.signedOutAll"

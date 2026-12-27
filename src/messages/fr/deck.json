@@ -1946,7 +1946,8 @@
     "cardPrintingFailed": "Impossible d’enregistrer l’édition de la carte. Réessayez.",
     "cardNotesFailed": "Impossible d’enregistrer les notes de la carte. Réessayez.",
     "cardMoveFailed": "Impossible de déplacer la carte. Réessayez.",
-    "saved": "✓ Deck enregistré"
+    "saved": "✓ Deck enregistré",
+    "buildNotSaved": "Des changements dans la configuration « {name} » ne sont pas encore enregistrés. Rouvrez cette configuration pour les enregistrer, et gardez cette page ouverte."
   },
   "undo": {
     "openOriginalDeck": "Ouvrez le deck d’origine avant de réessayer d’annuler.",
