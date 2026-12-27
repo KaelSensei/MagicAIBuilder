@@ -53,6 +53,8 @@ export interface BuildViewSlot {
   readonly slot: CommandSlot;
   /** Null when the build leaves the slot empty. */
   readonly name: string | null;
+  /** Its card, for its colours. */
+  readonly card: BuildCard | null;
   readonly isChanged: boolean;
   readonly mainName: string | null;
 }
@@ -135,7 +137,7 @@ export function buildView(build: BuildCards): BuildView {
     changes.map(({ change }) => change)
   );
   const standing = new Map<string, StandingLine>();
-  const changedSlots = new Set<CommandSlot>();
+  const changedSlots = new Map<CommandSlot, BuildCard | null>();
   const heldSlots: HeldChange[] = [];
   for (const { change, status } of statuses) {
     if (status === "absorbed") continue;
@@ -145,8 +147,9 @@ export function buildView(build: BuildCards): BuildView {
         isHeld: status === "held",
         card: cardOf.get(change) ?? null,
       });
-    } else if (status === "applied") changedSlots.add(change.slot);
-    else {
+    } else if (status === "applied") {
+      changedSlots.set(change.slot, cardOf.get(change) ?? null);
+    } else {
       const { target, slot, value } = change;
       const mainName = mainList.commandZone[slot];
       heldSlots.push({ target, slot, mainName, wantedName: value });
@@ -174,6 +177,13 @@ export function buildView(build: BuildCards): BuildView {
     slots: COMMAND_SLOTS.map((slot) => ({
       slot,
       name: list.commandZone[slot],
+      card:
+        changedSlots.get(slot) ??
+        main.find(
+          (row) =>
+            commandSlotOf(row) === slot && row.name === list.commandZone[slot]
+        ) ??
+        null,
       isChanged: changedSlots.has(slot),
       mainName: mainList.commandZone[slot],
     })).filter(({ name, mainName }) => name !== null || mainName !== null),

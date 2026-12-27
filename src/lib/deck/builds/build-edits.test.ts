@@ -175,6 +175,7 @@ describe("editing a build's cards", () => {
       {
         slot: "commander",
         name: "Tymna the Weaver",
+        card: tymna,
         isChanged: true,
         mainName: ATRAXA.name,
       },
@@ -186,7 +187,7 @@ describe("editing a build's cards", () => {
     });
 
     expect(buildView(followed).slots).toMatchObject([
-      { name: ATRAXA.name, isChanged: false },
+      { name: ATRAXA.name, card: ATRAXA, isChanged: false },
     ]);
   });
 });
