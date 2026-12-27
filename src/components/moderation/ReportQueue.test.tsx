@@ -34,6 +34,7 @@ const ITEM: ReportedItem = {
   name: "Suspicious deck",
   text: null,
   author: "ana",
+  authorLabel: "Ana (@ana)",
   path: "/deck/deck-1",
   isPublic: true,
   isHidden: false,
@@ -181,7 +182,12 @@ describe("the report queue", () => {
   it("says when an item was deleted or is no longer public", async () => {
     answerQueue([
       aCase("comment", null),
-      aCase("deck", { path: null, isPublic: false, author: null }),
+      aCase("deck", {
+        path: null,
+        isPublic: false,
+        author: null,
+        authorLabel: null,
+      }),
     ]);
 
     renderWithProviders(<ReportQueue />);

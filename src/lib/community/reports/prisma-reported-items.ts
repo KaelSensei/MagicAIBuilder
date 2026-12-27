@@ -13,7 +13,12 @@ import type { PrismaClient } from "@prisma/client";
 import { isHidden } from "@/lib/community/moderation/public-content";
 import type { DescribedItem } from "./report-ports";
 import { commentAnchorOf, reviewAnchorOf } from "./item-anchor";
-import type { ReportTarget, ReportTargetType } from "./report-contract";
+import { playerLabelOf } from "./player-label";
+import type {
+  ReportedItem,
+  ReportTarget,
+  ReportTargetType,
+} from "./report-contract";
 
 /** The tables the items are in. */
 type ItemTables = Pick<
@@ -123,8 +128,13 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
 
 type ItemRows = Awaited<ReturnType<typeof readRows>>;
 
-function usernameOf(rows: ItemRows, userId: string | null): string | null {
-  return userId === null ? null : (rows.users.get(userId)?.username ?? null);
+/** The author as the item carries them: the username its link needs, and the label. */
+function authorOf(
+  rows: ItemRows,
+  userId: string | null
+): Pick<ReportedItem, "author" | "authorLabel"> {
+  const user = userId === null ? undefined : rows.users.get(userId);
+  return { author: user?.username ?? null, authorLabel: playerLabelOf(user) };
 }
 
 /**
@@ -149,7 +159,7 @@ function describeOnDeck(
     item: {
       name: deck.name,
       text: excerptOf(text),
-      author: usernameOf(rows, written.userId),
+      ...authorOf(rows, written.userId),
       path: isDeckPublic ? `/deck/${deck.id}#${anchor}` : null,
       isPublic: isDeckPublic && !hidden,
       isHidden: hidden,
@@ -171,7 +181,7 @@ const DESCRIBE: Readonly<
       item: {
         name: deck.name,
         text: deck.isPublic ? excerptOf(deck.description) : null,
-        author: usernameOf(rows, deck.userId),
+        ...authorOf(rows, deck.userId),
         path: isPublic ? `/deck/${id}` : null,
         isPublic,
         isHidden: hidden,
@@ -188,7 +198,7 @@ const DESCRIBE: Readonly<
       item: {
         name: deck.name,
         text: null,
-        author: usernameOf(rows, deck.userId),
+        ...authorOf(rows, deck.userId),
         path: isPublic ? `/share/${deck.shareToken}` : null,
         isPublic,
         isHidden: hidden,
@@ -221,7 +231,7 @@ const DESCRIBE: Readonly<
       item: {
         name: user.name ?? user.username ?? "",
         text: null,
-        author: user.username,
+        ...authorOf(rows, id),
         path: isPublic ? `/u/${user.username}` : null,
         isPublic,
         isHidden: hidden,
@@ -237,7 +247,7 @@ const DESCRIBE: Readonly<
       item: {
         name: cardPackage.name,
         text: cardPackage.isPublic ? excerptOf(cardPackage.description) : null,
-        author: usernameOf(rows, cardPackage.authorId),
+        ...authorOf(rows, cardPackage.authorId),
         // A package is listed inside the builder and has no page.
         path: null,
         isPublic: cardPackage.isPublic && !hidden,
