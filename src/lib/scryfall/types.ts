@@ -72,6 +72,30 @@ export interface ScryfallCard {
    * may lack it.
    */
   game_changer?: boolean;
+  /**
+   * What sets this printing apart from the card's others: the facts a printing rule ranks and
+   * excludes by (I-57). All from https://scryfall.com/docs/api/cards, "Print Fields", read
+   * 2026-12-27. Optional because card JSON cached before that date, or built by hand, lacks them:
+   * a reader takes an absent fact as "not known", never as an error.
+   */
+  /** The type of set this printing is in, such as `expansion`, `commander` or `memorabilia`. */
+  set_type?: string;
+  /** The frame layout: `1993`, `1997`, `2003`, `2015` or `future` (https://scryfall.com/docs/api/frames). */
+  frame?: string;
+  /** Effects on the frame, such as `showcase` or `extendedart` (same page as `frame`). */
+  frame_effects?: string[] | null;
+  /** `black`, `white`, `borderless`, `yellow`, `silver` or `gold`. */
+  border_color?: string;
+  /** True when the artwork is larger than normal. */
+  full_art?: boolean;
+  /** True when this printing is a promotional one. */
+  promo?: boolean;
+  /** Labels such as `boosterfun`; `universesbeyond` marks what the search calls `is:universesbeyond`. */
+  promo_types?: string[] | null;
+  /** The finishes this printing comes in: `nonfoil`, `foil`, `etched`. */
+  finishes?: string[];
+  /** True when this printing exists only in a video game. */
+  digital?: boolean;
 }
 /** Who revealed a preview card, and when ("YYYY-MM-DD"), as Scryfall records it */
 export interface ScryfallPreview { previewed_at?: string; source?: string; source_uri?: string; }
