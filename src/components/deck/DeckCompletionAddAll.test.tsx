@@ -1,12 +1,16 @@
 /**
  * Adding the whole proposal in one click, with a way back (I-76 slices 8 and 9, requirements 7.2,
- * 8.1 and 8.2). The page is the real one; the deck's routes and Scryfall are served by MSW, which
- * keeps every request in the order it came.
+ * 8.1 and 8.2). The page is the real one; the deck's routes are served by MSW, which keeps every write
+ * in the order it came. What the server checks and stores is pinned by the route's own tests.
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, type JsonBodyType } from "msw";
 import { describe, expect, it } from "vitest";
+import type {
+  ChangeSetAnswer,
+  RevertibleAnswer,
+} from "@/lib/deck/change-set/change-set-answer";
 import type {
   CompletionAnswer,
   CompletionAnswerLine,
@@ -27,6 +31,7 @@ const STONE = {
 };
 const OPT = { scryfallId: "00000000-0000-4000-8000-000000000002", name: "Opt" };
 const ISLAND_ID = "00000000-0000-4000-8000-000000000003";
+const CHANGE_SETS = "*/api/decks/deck-1/change-sets";
 const SNAPSHOT_NAME = /^Before completion · \d{4}-\d\d-\d\d \d\d:\d\d UTC$/;
 
 const aLine = (
@@ -43,7 +48,7 @@ const aLine = (
   fills: [],
 });
 
-/** Two cards and 18 basics, for version 7 of a deck that holds 4 Plains and no Island. */
+/** Two cards and 18 basics, for version 7 of a deck. */
 function aProposal(
   overrides: Partial<CompletionAnswer> = {}
 ): CompletionAnswer {
@@ -53,7 +58,6 @@ function aProposal(
     deckVersion: 7,
     deck: aDeck(),
     alternativeCards: [],
-    heldBasics: [{ cardId: "plains-row", name: "Plains", quantity: 4 }],
     ruleVersion: 4,
     bracket: 2,
     openSlots: 20,
@@ -82,102 +86,103 @@ function aProposal(
 
 const NO_BASICS: Partial<CompletionAnswer> = {
   landSlots: 0,
-  heldBasics: [],
   basicLands: { split: "evenly", basics: [] },
 };
+
+const NOTHING_KEPT = { kept: [] };
+const LAST_ADD: RevertibleAnswer = {
+  changeSet: {
+    id: "set-0",
+    kind: "completion",
+    appliedAt: "2026-12-20T18:05:00.000Z",
+    version: 6,
+    snapshotName: "Before completion · 2026-12-20 18:05 UTC",
+    lines: [
+      { name: "Mind Stone", from: 0, to: 1 },
+      { name: "Plains", from: 4, to: 12 },
+    ],
+  },
+  preview: {
+    version: 7,
+    moves: [{ name: "Mind Stone", from: 1, to: 0 }],
+    kept: [],
+  },
+};
+
+/** An answer of a route: its status, and its body when it has one. */
+type Answer = readonly [status: number, body?: JsonBodyType];
 
 interface Served {
   /** The proposal of each read, the last one repeated. */
   readonly proposals?: readonly CompletionAnswer[];
-  readonly snapshot?: number;
-  /** What the snapshot's answer waits for, to keep the page at work. */
+  /** What the add's answer waits for, to keep the page at work. */
   readonly held?: Promise<void>;
-  readonly patch?: number;
-  readonly restore?: number;
-  readonly scryfall?: number;
-  /** Printings Scryfall does not know. */
-  readonly unknown?: readonly string[];
-  /** Printings the deck has no room for, as its sideboard holds them: the route says nothing. */
-  readonly noRoom?: readonly string[];
+  /** The refusal of the add; without one, it answers the change set. */
+  readonly refusal?: Answer;
+  /** The answer of each undo, the last one repeated. */
+  readonly undos?: readonly Answer[];
+  /** The change set each read of the newest finds, the last one repeated. */
+  readonly newest?: readonly (RevertibleAnswer | null)[];
 }
 
-/** What reached the deck's routes and Scryfall, in order. */
+/** What reached the deck's routes, in order. */
 type Sent = { readonly to: string; readonly body?: unknown };
 
-/** Serves the page, and keeps what it sent after the proposal. */
+/** Answers each call with the next value, and the last one again after that. */
+function inTurn<Value>(values: readonly Value[]): () => Value | undefined {
+  let calls = 0;
+  return () => {
+    const value = values[Math.min(calls, values.length - 1)];
+    calls += 1;
+    return value;
+  };
+}
+
+/** Serves the page, and keeps what it wrote. */
 function serves({
   proposals = [aProposal()],
-  snapshot = 201,
   held = Promise.resolve(),
-  patch = 200,
-  restore = 200,
-  scryfall = 200,
-  unknown = [],
-  noRoom = [],
+  refusal,
+  undos = [[200, NOTHING_KEPT]],
+  newest = [null],
 }: Served = {}): Sent[] {
   const sent: Sent[] = [];
-  let reads = 0;
+  const nextProposal = inTurn(proposals);
+  const nextUndo = inTurn(undos);
+  const nextNewest = inTurn(newest);
   server.use(
-    http.get("*/api/decks/deck-1/completion", () => {
-      const answer = proposals[Math.min(reads, proposals.length - 1)];
-      reads += 1;
-      return HttpResponse.json(answer);
-    }),
-    http.post<never, { name: string }>(
-      "*/api/decks/deck-1/snapshots",
+    http.get("*/api/decks/deck-1/completion", () =>
+      HttpResponse.json(nextProposal())
+    ),
+    http.get(CHANGE_SETS, () => HttpResponse.json({ newest: nextNewest() })),
+    http.post<never, { snapshotName: string; expectedVersion: number }>(
+      CHANGE_SETS,
       async ({ request }) => {
         const body = await request.json();
-        sent.push({ to: "snapshot", body });
+        sent.push({ to: "add", body });
         await held;
-        return HttpResponse.json(
-          { id: "snap-1", name: body.name, cardList: [] },
-          { status: snapshot }
-        );
+        if (refusal)
+          return HttpResponse.json(refusal[1], { status: refusal[0] });
+        const answer: ChangeSetAnswer = {
+          id: "set-1",
+          kind: "completion",
+          appliedAt: "2026-12-27T09:00:00.000Z",
+          version: body.expectedVersion + 1,
+          snapshotName: body.snapshotName,
+          lines: [],
+        };
+        return HttpResponse.json(answer, { status: 201 });
       }
     ),
-    http.post<never, { identifiers: { id?: string; name?: string }[] }>(
-      "https://api.scryfall.com/cards/collection",
-      async ({ request }) => {
-        const { identifiers } = await request.json();
-        sent.push({ to: "scryfall", body: identifiers });
-        const cards = [
-          aScryfallCard({ id: STONE.scryfallId, name: STONE.name }),
-          aScryfallCard({ id: OPT.scryfallId, name: OPT.name }),
-          aScryfallCard({
-            id: ISLAND_ID,
-            name: "Island",
-            type_line: "Basic Land — Island",
-          }),
-        ].filter(
-          ({ id, name }) =>
-            !unknown.includes(name) &&
-            identifiers.some((asked) => asked.id === id || asked.name === name)
-        );
-        return HttpResponse.json(
-          { object: "list", not_found: [], data: cards },
-          { status: scryfall }
-        );
-      }
-    ),
-    http.patch<never, { addCards: { scryfallId: string; zone: string }[] }>(
-      "*/api/decks/deck-1/cards",
-      async ({ request }) => {
+    http.post(
+      `${CHANGE_SETS}/:changeSetId/revert`,
+      async ({ request, params }) => {
         const body = await request.json();
-        sent.push({ to: "cards", body });
-        const cards = [
-          ...body.addCards.filter(
-            ({ scryfallId }) => !noRoom.includes(scryfallId)
-          ),
-          ...noRoom.map((scryfallId) => ({ scryfallId, zone: "sideboard" })),
-        ];
-        return HttpResponse.json({ cards, version: 8 }, { status: patch });
+        sent.push({ to: `undo ${String(params.changeSetId)}`, body });
+        const [status, answer] = nextUndo() ?? [500];
+        return HttpResponse.json(answer, { status });
       }
-    ),
-    http.post("*/api/decks/deck-1/snapshots/snap-1/restore", ({ request }) => {
-      const body = new URL(request.url).searchParams.get("expectedVersion");
-      sent.push({ to: "restore", body });
-      return HttpResponse.json({ id: "deck-1" }, { status: restore });
-    })
+    )
   );
   return sent;
 }
@@ -191,7 +196,7 @@ const press = async (name: string | RegExp) =>
 const steps = (sent: readonly Sent[]) => sent.map(({ to }) => to);
 
 describe("adding the whole proposal", () => {
-  it("saves the deck, then writes every line at once on the version the proposal was made from (8.1)", async () => {
+  it("sends every line at once on the version the proposal was made from, and no card data (8.1)", async () => {
     const sent = serves();
     open();
     expect(
@@ -206,32 +211,22 @@ describe("adding the whole proposal", () => {
         /^Added to the deck: 2 cards and 18 basic lands\./
       )
     ).toBeInTheDocument();
-    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
-    expect(sent[2]?.body).toEqual({
-      name: expect.stringMatching(SNAPSHOT_NAME),
-    });
-    expect(sent.at(-1)?.body).toEqual({
-      expectedVersion: 7,
-      fromCompletion: true,
-      removeCardIds: [],
-      // The deck holds 4 Plains: its row takes the 8 more, with no second row.
-      quantityChanges: [{ cardId: "plains-row", quantity: 12 }],
-      addCards: [
-        expect.objectContaining({
-          ...STONE,
-          quantity: 1,
-          zone: "main",
-          printingSource: "owned",
-        }),
-        expect.objectContaining({ ...OPT, quantity: 1, zone: "main" }),
-        expect.objectContaining({
-          scryfallId: ISLAND_ID,
-          name: "Island",
-          quantity: 10,
-          zone: "main",
-        }),
-      ],
-    });
+    expect(sent).toEqual([
+      {
+        to: "add",
+        body: {
+          kind: "completion",
+          expectedVersion: 7,
+          ruleVersion: 4,
+          snapshotName: expect.stringMatching(SNAPSHOT_NAME),
+          cards: [STONE.scryfallId, OPT.scryfallId],
+          basics: [
+            { name: "Plains", count: 8 },
+            { name: "Island", count: 10 },
+          ],
+        },
+      },
+    ]);
   });
 
   it("reads in French", async () => {
@@ -245,8 +240,8 @@ describe("adding the whole proposal", () => {
         /^Ajout au deck : 2 cartes et 18 terrains de base\./
       )
     ).toBeInTheDocument();
-    expect(sent[2]?.body).toEqual({
-      name: expect.stringMatching(/^Avant complétion · .* UTC$/),
+    expect(sent[0]?.body).toMatchObject({
+      snapshotName: expect.stringMatching(/^Avant complétion · .* UTC$/),
     });
     expect(await button("Annuler l'ajout")).toBeEnabled();
   });
@@ -281,7 +276,7 @@ describe("adding the whole proposal", () => {
     saved.resolve();
 
     await screen.findByText(/^Added to the deck/);
-    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
+    expect(steps(sent)).toEqual(["add"]);
   });
 
   it("keeps the cards when the second click of a double click lands on Undo", async () => {
@@ -295,9 +290,9 @@ describe("adding the whole proposal", () => {
 
     // An undo would send its request within a few milliseconds.
     await expect(
-      waitFor(() => expect(steps(sent)).toHaveLength(5), { timeout: 300 })
+      waitFor(() => expect(steps(sent)).toHaveLength(2), { timeout: 300 })
     ).rejects.toThrow();
-    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot", "cards"]);
+    expect(steps(sent)).toEqual(["add"]);
     expect(screen.getByText(/^Added to the deck/)).toBeVisible();
   });
 
@@ -350,63 +345,11 @@ describe("adding the whole proposal", () => {
     await screen.findByText(/^Added to the deck/);
     expect(useDeckStore.getState().decks["deck-1"]?.version).toBeUndefined();
   });
-
-  it("names a card the deck had no room for, and does not count it", async () => {
-    serves({
-      proposals: [aProposal(NO_BASICS)],
-      noRoom: [OPT.scryfallId],
-    });
-    open();
-
-    await press("Add 2 cards");
-
-    expect(
-      await screen.findByText(/^Added to the deck: 1 card\./)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        /the rules allow no more copies in this deck, sideboard included: Opt\./
-      )
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Opt added to the deck")).toBeNull();
-  });
-
-  it("says that nothing was added when no card had room, and offers a new proposal", async () => {
-    serves({
-      proposals: [aProposal({ ...NO_BASICS, lines: [aLine(OPT)] })],
-      noRoom: [OPT.scryfallId],
-    });
-    open();
-
-    await press("Add 1 card");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Nothing was added: the rules allow no more copies of Opt in this deck, sideboard included."
-    );
-    expect(screen.queryByText(/^Added to the deck/)).toBeNull();
-    expect(await button("Make a new proposal")).toBeEnabled();
-  });
 });
 
 describe("when the whole proposal cannot be added", () => {
-  it("writes nothing when the deck cannot be saved first", async () => {
-    const sent = serves({ snapshot: 500 });
-    open();
-
-    await press(ADD_ALL);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The deck could not be saved first, so nothing was added. Try again."
-    );
-    expect(steps(sent)).toEqual(["scryfall", "scryfall", "snapshot"]);
-    expect(await button(ADD_ALL)).toBeEnabled();
-  });
-
-  it.each([
-    ["before the deck is saved", { snapshot: 401 }],
-    ["before the cards are written", { patch: 401 }],
-  ])("asks to sign in again when the session ends %s", async (_case, ended) => {
-    serves(ended);
+  it("asks to sign in again when the session has ended", async () => {
+    serves({ refusal: [401, {}] });
     open();
 
     await press(ADD_ALL);
@@ -414,10 +357,11 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your session has ended. Sign in again, then add the cards."
     );
+    expect(await button(ADD_ALL)).toBeEnabled();
   });
 
-  it("writes nothing, not even a snapshot, and names the cards whose data does not come back", async () => {
-    const sent = serves({ unknown: ["Opt", "Island"] });
+  it("names the cards and basic lands whose data does not come back", async () => {
+    serves({ refusal: [424, { items: [OPT.scryfallId, "Island"] }] });
     open();
 
     await press(ADD_ALL);
@@ -425,14 +369,41 @@ describe("when the whole proposal cannot be added", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /Nothing was added: Scryfall gave no data for Opt, Island\./
     );
-    expect(steps(sent)).toEqual(["scryfall", "scryfall"]);
+    expect(await button(ADD_ALL)).toBeEnabled();
   });
 
   it.each([
-    ["Scryfall does not answer", { scryfall: 500 }],
-    ["the deck's server refuses the cards", { patch: 400 }],
-  ])("says so when %s, and can be tried again", async (_case, failure) => {
-    serves(failure);
+    [
+      "one card",
+      [OPT.scryfallId],
+      "Nothing was added: Opt no longer fits this deck, or is no longer in your collection.",
+    ],
+    [
+      "several cards",
+      [STONE.scryfallId, OPT.scryfallId],
+      "Nothing was added: these cards no longer fit this deck, or are no longer in your collection: Mind Stone, Opt.",
+    ],
+    [
+      "the whole",
+      [],
+      "Nothing was added: the proposal no longer fits this deck.",
+    ],
+  ])(
+    "names %s that no longer fits, and offers a new proposal",
+    async (_case, items, words) => {
+      serves({ refusal: [422, { items }] });
+      open();
+
+      await press(ADD_ALL);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(words);
+      expect(screen.queryByText(/^Added to the deck/)).toBeNull();
+      expect(await button("Make a new proposal")).toHaveFocus();
+    }
+  );
+
+  it("says so when the server refuses, and can be tried again", async () => {
+    serves({ refusal: [429, {}] });
     open();
 
     await press(ADD_ALL);
@@ -465,7 +436,12 @@ describe("when the whole proposal cannot be added", () => {
         lines: [],
       });
       const sent = serves({ proposals: [aProposal(), full] });
-      server.use(http.patch("*/api/decks/deck-1/cards", answer));
+      server.use(
+        http.post(CHANGE_SETS, () => {
+          sent.push({ to: "add" });
+          return answer();
+        })
+      );
       open();
 
       await press(ADD_ALL);
@@ -478,14 +454,14 @@ describe("when the whole proposal cannot be added", () => {
       await waitFor(() =>
         expect(screen.queryByRole("button", { name: /^Add/ })).toBeNull()
       );
-      expect(steps(sent).filter((to) => to === "snapshot")).toHaveLength(1);
+      expect(steps(sent).filter((to) => to === "add")).toHaveLength(1);
       expect(screen.queryByRole("alert")).toBeNull();
     }
   );
 
   it("says the deck changed, writes nothing, and offers a new proposal (409)", async () => {
     serves({
-      patch: 409,
+      refusal: [409, {}],
       proposals: [
         aProposal(),
         aProposal({ ...NO_BASICS, deckVersion: 9, lines: [aLine(OPT)] }),
@@ -510,13 +486,13 @@ describe("when the whole proposal cannot be added", () => {
 });
 
 describe("undoing the whole add (8.2)", () => {
-  it("restores the snapshot, says so, and proposes again", async () => {
+  it("takes the change set back, says so, and proposes again", async () => {
     const sent = serves();
     open();
     await press(ADD_ALL);
     expect(
       await screen.findByText(
-        /is in its History as "Before completion · .* UTC"\. Undo puts it back/
+        /is in its History as "Before completion · .* UTC"\. Undo takes these cards back/
       )
     ).toBeInTheDocument();
 
@@ -528,7 +504,10 @@ describe("undoing the whole add (8.2)", () => {
     expect(undone).toHaveRole("status");
     expect(undone).toHaveFocus();
     // Only the deck this add left may be replaced.
-    expect(sent.at(-1)).toEqual({ to: "restore", body: "8" });
+    expect(sent.at(-1)).toEqual({
+      to: "undo set-1",
+      body: { expectedVersion: 8 },
+    });
     expect(await button(ADD_ALL)).toBeEnabled();
     expect(await button("Add Mind Stone")).toBeEnabled();
 
@@ -538,18 +517,91 @@ describe("undoing the whole add (8.2)", () => {
     expect(screen.queryByText(/^Undone/)).toBeNull();
   });
 
-  it("undoes nothing when the deck has changed since, and says how to go back anyway", async () => {
-    serves({ restore: 409 });
+  it("undoes nothing on a deck changed since before the player read what it would do", async () => {
+    const preview = {
+      version: 11,
+      moves: [
+        { name: "Mind Stone", from: 1, to: 0 },
+        { name: "Island", from: 12, to: 2 },
+      ],
+      kept: [{ name: "Opt", why: "edited" }],
+    };
+    const sent = serves({
+      undos: [
+        [409, { preview }],
+        [200, { kept: preview.kept }],
+      ],
+    });
+    open();
+    await press(ADD_ALL);
+
+    await press("Undo");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      /^The deck has changed since the cards were added, so nothing is undone yet\. Your other changes will stay\./
+    );
+    expect(
+      within(alert)
+        .getAllByRole("listitem")
+        .map(({ textContent }) => textContent)
+    ).toEqual([
+      "Mind Stone: 1 → 0",
+      "Island: 12 → 2",
+      "Opt stays, because you have changed it since.",
+    ]);
+    const confirm = await button("Take these cards back");
+    expect(confirm).toHaveFocus();
+
+    await userEvent.click(confirm);
+
+    expect(
+      await screen.findByText(
+        "Undone, except for the cards you have changed since: Opt."
+      )
+    ).toHaveFocus();
+    expect(sent.at(-1)).toEqual({
+      to: "undo set-1",
+      body: { expectedVersion: 11 },
+    });
+  });
+
+  it("does not say the deck is as it was saved when later changes are kept", async () => {
+    const preview = {
+      version: 9,
+      moves: [{ name: "Opt", from: 1, to: 0 }],
+      kept: [],
+    };
+    serves({
+      undos: [
+        [409, { preview }],
+        [200, NOTHING_KEPT],
+      ],
+    });
+    open();
+    await press(ADD_ALL);
+    await press("Undo");
+
+    await press("Take these cards back");
+
+    expect(
+      await screen.findByText(/your later changes are kept\.$/)
+    ).toHaveFocus();
+    expect(screen.queryByText(/as it was saved/)).toBeNull();
+  });
+
+  it("offers a new proposal when nothing is left to take back", async () => {
+    const preview = { version: 9, moves: [], kept: [] };
+    serves({ undos: [[409, { preview }]] });
     open();
     await press(ADD_ALL);
 
     await press("Undo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /^The deck has changed since the cards were added, so nothing was undone\. .* restore "Before completion · .* UTC" from the deck's History: the later changes will be lost\.$/
+      "The deck has changed since the cards were added, and nothing is left to take back."
     );
     expect(await button("Make a new proposal")).toHaveFocus();
-    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
   it.each<[string, () => Response]>([
@@ -557,12 +609,10 @@ describe("undoing the whole add (8.2)", () => {
     // The route reads the deck back after its transaction: a failure there answers 500.
     ["the server fails", () => HttpResponse.json({}, { status: 500 })],
   ])(
-    "does not say whether the deck is back when %s, and reads it again",
+    "does not say whether the cards are out when %s, and reads the deck again",
     async (_case, answer) => {
       serves();
-      server.use(
-        http.post("*/api/decks/deck-1/snapshots/snap-1/restore", answer)
-      );
+      server.use(http.post(`${CHANGE_SETS}/set-1/revert`, answer));
       open();
       await press(ADD_ALL);
 
@@ -570,7 +620,7 @@ describe("undoing the whole add (8.2)", () => {
 
       expect(
         await screen.findByText(
-          /^We could not check whether the deck was put back, so this page reads it again\./
+          /^We could not check whether the cards were taken back, so this page reads your deck again\./
         )
       ).toHaveFocus();
       expect(await button(ADD_ALL)).toBeEnabled();
@@ -581,31 +631,98 @@ describe("undoing the whole add (8.2)", () => {
     [
       "asks to sign in again when the session has ended",
       401,
-      /^Your session has ended, so nothing was undone\. Sign in again, then restore "Before completion · .* UTC" from the deck's History\.$/,
+      /^Your session has ended, so nothing was undone\./,
       "Undo",
     ],
     [
-      "says that the saved deck is gone from the History",
+      "says that the addition is no longer on record",
       404,
-      /^"Before completion · .* UTC" is no longer in the deck's History, so nothing was undone\.$/,
+      /^This addition is no longer on record, so nothing was undone\./,
       "Make a new proposal",
     ],
     [
       "says when it was refused, and can be tried again",
       429,
-      /^The deck could not be put back\. Try again, or restore "Before completion/,
+      /^The cards could not be taken back\. Try again\./,
       "Undo",
     ],
-  ])("%s", async (_case, restore, words, next) => {
-    serves({ restore });
+  ])("%s", async (_case, status, words, next) => {
+    serves({ undos: [[status, {}]] });
     open();
     await press(ADD_ALL);
 
     await press("Undo");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(words);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(words);
+    expect(alert).toHaveTextContent(
+      /You can also restore "Before completion · .* UTC" from the deck's History: the later changes will be lost\.$/
+    );
     expect(await button(next)).toHaveFocus();
     expect(screen.getByText(/^Added to the deck/)).toBeInTheDocument();
+  });
+});
+
+describe("the add of an earlier visit (8.2)", () => {
+  const lastAdd = () =>
+    screen.findByRole("region", {
+      name: /^Last cards added from your collection, Dec 20, 2026/,
+    });
+
+  it("is shown with its cards, and taken back on the version it left", async () => {
+    const sent = serves({ newest: [LAST_ADD, null] });
+    open();
+    expect(await lastAdd()).toHaveTextContent("Mind Stone, Plains ×8");
+
+    await press("Take back this last addition");
+
+    expect(await screen.findByText(/^Undone/)).toHaveFocus();
+    expect(sent).toEqual([{ to: "undo set-0", body: { expectedVersion: 6 } }]);
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: /^Last cards/ })).toBeNull()
+    );
+  });
+
+  it("shows what taking it back does to a deck changed since, before anything goes", async () => {
+    const sent = serves({
+      newest: [LAST_ADD],
+      undos: [
+        [409, { preview: LAST_ADD.preview }],
+        [200, NOTHING_KEPT],
+      ],
+    });
+    open();
+
+    await press("Take back this last addition");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Mind Stone: 1 → 0"
+    );
+    await press("Take these cards back");
+    await screen.findByText(/^Undone/);
+    expect(sent.at(-1)?.body).toEqual({ expectedVersion: 7 });
+  });
+
+  it("gives way to the page's own add", async () => {
+    serves({ newest: [LAST_ADD] });
+    open();
+    await lastAdd();
+
+    await press(ADD_ALL);
+
+    expect(await button("Undo")).toBeEnabled();
+    expect(screen.queryByRole("region", { name: /^Last cards/ })).toBeNull();
+  });
+
+  it("does not keep the page from proposing when it cannot be read", async () => {
+    serves();
+    server.use(
+      http.get(CHANGE_SETS, () => HttpResponse.json({}, { status: 500 }))
+    );
+    open();
+
+    expect(await button(ADD_ALL)).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
@@ -652,8 +769,8 @@ describe("after cards were added one by one", () => {
     await screen.findByText(/^Added to the deck: 1 card and 8 basic lands\./);
     expect(sent.at(-1)?.body).toMatchObject({
       expectedVersion: 9,
-      quantityChanges: [{ cardId: "plains-row", quantity: 12 }],
-      addCards: [{ name: "Opt" }],
+      cards: [OPT.scryfallId],
+      basics: [{ name: "Plains", count: 8 }],
     });
   });
 
@@ -671,7 +788,7 @@ describe("after cards were added one by one", () => {
   });
 
   it("follows no further version when the basic land was already removed elsewhere, so the server refuses", async () => {
-    const sent = serves({ patch: 409 });
+    const sent = serves({ refusal: [409, {}] });
     servesSingleWrites(sent, [8]);
     server.use(
       http.delete("*/api/decks/deck-1/cards/row-1", () =>
@@ -691,7 +808,7 @@ describe("after cards were added one by one", () => {
   });
 
   it("keeps the reviewed version when another change came between, so the server refuses", async () => {
-    const sent = serves({ patch: 409 });
+    const sent = serves({ refusal: [409, {}] });
     // The deck was at 7: an answer of 9 means someone else wrote 8.
     servesSingleWrites(sent, [9]);
     open();

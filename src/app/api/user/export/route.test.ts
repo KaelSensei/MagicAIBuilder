@@ -89,6 +89,7 @@ describe("GET /api/user/export", () => {
     expect(text).toContain("Arcane Signet");
     expect(text).not.toContain("Rival's secret deck");
     expect(text).not.toContain("Mana Crypt");
+    expect(text).not.toContain("Rival's added card");
     expect(text).not.toContain("Jeweled Lotus");
     expect(text).not.toContain("Rival review");
     expect(text).not.toContain("Rival comment on your deck");
@@ -111,6 +112,19 @@ describe("GET /api/user/export", () => {
     expect(archive.decks.map((deck) => deck.cards.length)).toEqual([2]);
     expect(archive.decks[0]?.snapshots.map((shot) => shot.name)).toEqual([
       "Before the cut",
+    ]);
+    expect(archive.decks[0]?.changeSets).toEqual([
+      {
+        id: "change-set-mine",
+        kind: "completion",
+        appliedAt: expect.any(String),
+        revertedAt: null,
+        beforeSnapshotId: null,
+        changeSet: {
+          ruleVersion: 5,
+          lines: [{ action: "add", name: "Arcane Signet" }],
+        },
+      },
     ]);
     expect(archive.cardPackages[0]?.cards.map((card) => card.name)).toEqual([
       "Command Tower",

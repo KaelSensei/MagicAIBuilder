@@ -11,12 +11,18 @@
  * Game Changers and the owned share follow it (7.4). The owned cards a rule kept out, combo pieces
  * included, come last, on demand (4.6).
  *
+ * The proposal added in an earlier visit can still be taken back from the top of the page (8.2).
+ *
  * Not responsible for: choosing the cards (`proposeCompletion`), counting them again after a swap or
  * a skip (`reviewCompletion`) or writing the whole proposal (`addCompletion`).
  *
  * @module deck/DeckCompletion
  */
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -28,10 +34,12 @@ import {
   type CompletionProgress,
 } from "@/hooks/useCompletionWrites";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
-import { countDeckCards } from "@/lib/deck/deck-size";
+import { newestChangeSetKey } from "@/lib/db/change-set-api";
 import { DeckCompletionAddAll } from "./DeckCompletionAddAll";
 import { DeckCompletionDrops } from "./DeckCompletionDrops";
 import { DeckCompletionFigures } from "./DeckCompletionFigures";
+import { DeckCompletionLastAdd } from "./DeckCompletionLastAdd";
+import { DeckCompletionNothing } from "./DeckCompletionNothing";
 import { DeckCompletionOpenSlots } from "./DeckCompletionOpenSlots";
 import { DeckCompletionRoleMeter } from "./DeckCompletionRoleMeter";
 import { DeckCompletionSlots } from "./DeckCompletionSlots";
@@ -69,6 +77,7 @@ interface DeckCompletionProps {
 /** The proposal for one deck, or why there is none. */
 export function DeckCompletion({ deckId }: DeckCompletionProps) {
   const [news, setNews] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const newsLine = useRef<HTMLOutputElement>(null);
   const query = useQuery({
     queryKey: ["deck-completion", deckId],
@@ -84,6 +93,9 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
     setNews(why);
     newsLine.current?.focus();
     void query.refetch();
+    void queryClient.invalidateQueries({
+      queryKey: newestChangeSetKey(deckId),
+    });
   };
 
   return (
@@ -91,6 +103,7 @@ export function DeckCompletion({ deckId }: DeckCompletionProps) {
       <output ref={newsLine} tabIndex={-1} className="mb-4 block empty:mb-0">
         {news}
       </output>
+      <DeckCompletionLastAdd deckId={deckId} onUndone={proposeAgain} />
       <CompletionOf
         deckId={deckId}
         query={query}
@@ -144,7 +157,7 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
   const t = useTranslations("deck.completion");
   const choices = useCompletionReview(answer);
   const { review } = choices;
-  const followed = useCompletionProgress(answer.deckVersion, review);
+  const followed = useCompletionProgress(answer, review);
   const progress: CompletionProgress = {
     ...followed,
     onAdded: (write) => {
@@ -201,7 +214,7 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
         onRenew={proposeAgain}
       />
       {lines.length === 0 ? (
-        <NothingToPropose answer={answer} />
+        <DeckCompletionNothing answer={answer} />
       ) : (
         <DeckCompletionSlots
           deckId={deckId}
@@ -216,23 +229,6 @@ function Proposal({ deckId, answer, onWrite, proposeAgain }: ProposalProps) {
         progress={progress}
       />
       <DeckCompletionDrops answer={answer} />
-    </div>
-  );
-}
-
-function NothingToPropose({ answer }: { readonly answer: CompletionAnswer }) {
-  const t = useTranslations("deck.completion");
-  if (answer.openSlots === 0) {
-    return <p>{t("full", { count: countDeckCards(answer.deck) })}</p>;
-  }
-  if (answer.drops.total > 0) return <p>{t("allKeptOut")}</p>;
-  if (answer.ownedCards > 0) return <p>{t("none")}</p>;
-  return (
-    <div className="space-y-3">
-      <p>{t("emptyCollection")}</p>
-      <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
-        {t("openCollection")}
-      </ButtonLink>
     </div>
   );
 }
