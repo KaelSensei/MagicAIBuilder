@@ -1,6 +1,6 @@
 /**
  * The deckbuilding sections of the account archive: decks with their cards,
- * snapshots and plain text, folders, and card packages (I-38 requirement 7.1
+ * snapshots, change sets and plain text, folders, and card packages (I-38 requirement 7.1
  * and 7.2).
  *
  * Identity context, pure. Every field is copied by name, never spread from a
@@ -29,12 +29,13 @@ function groupBy<Item>(
 }
 
 /**
- * @param rows - The account's rows; reads its decks, their cards and snapshots.
- * @returns Each deck with its cards, snapshots and plain-text list.
+ * @param rows - The account's rows; reads its decks, their cards, snapshots and change sets.
+ * @returns Each deck with its cards, snapshots, change sets and plain-text list.
  */
 export function decksOf(rows: AccountRows): AccountArchive["decks"] {
   const cardsByDeck = groupBy(rows.deckCards, (card) => card.deckId);
   const snapshotsByDeck = groupBy(rows.snapshots, (shot) => shot.deckId);
+  const changeSetsByDeck = groupBy(rows.changeSets, (set) => set.deckId);
   return rows.decks.map((deck) => {
     const cards = cardsByDeck.get(deck.id) ?? [];
     return {
@@ -60,6 +61,7 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       updatedAt: deck.updatedAt.toISOString(),
       cards: cards.map(deckCardOf),
       snapshots: (snapshotsByDeck.get(deck.id) ?? []).map(snapshotOf),
+      changeSets: (changeSetsByDeck.get(deck.id) ?? []).map(changeSetOf),
       plainText: deckPlainText(cards, deck.format),
     };
   });
@@ -97,6 +99,19 @@ function snapshotOf(
     cardCount: snapshotCardCopies(snapshot.deckId, snapshot),
     cardList: snapshot.cardList,
     createdAt: snapshot.createdAt.toISOString(),
+  };
+}
+
+function changeSetOf(
+  row: RowOf<"changeSets">
+): AccountArchive["decks"][number]["changeSets"][number] {
+  return {
+    id: row.id,
+    kind: row.kind,
+    appliedAt: row.appliedAt.toISOString(),
+    revertedAt: row.revertedAt?.toISOString() ?? null,
+    beforeSnapshotId: row.beforeSnapshotId,
+    changeSet: row.changeSet,
   };
 }
 

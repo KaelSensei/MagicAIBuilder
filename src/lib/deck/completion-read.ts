@@ -15,13 +15,10 @@ import { prisma } from "@/lib/db/prisma";
 import type { ScryfallBlocked } from "@/lib/scryfall/card-platform-lookup";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
-import { lookupDeckCombos } from "@/modules/combos/server";
 import type { CompletionAnswer } from "./completion-answer";
 import { completionAnswerOf } from "./completion-answer-of";
-import {
-  proposeWithoutCombos,
-  type CombosOfList,
-} from "./completion-combo-guard";
+import { proposeWithoutCombos } from "./completion-combo-guard";
+import { combosOf } from "./completion-combo-lookup";
 import { CARD_COLUMNS, DECK_COLUMNS } from "./player-stats-read";
 import { currentDeckOf } from "./player-stats-rows";
 import type { CompletionCandidate } from "./propose-completion";
@@ -122,12 +119,6 @@ function shortlistFirst(
     ...pool.filter((card) => !isShortlisted(card)),
   ];
 }
-
-/** A failed lookup is null, never an empty list. */
-const combosOf: CombosOfList = async (list) => {
-  const result = await lookupDeckCombos(list);
-  return result.status === "ok" ? result.combos : null;
-};
 
 async function answerOf(
   { deck, version }: { readonly deck: Deck; readonly version: number },

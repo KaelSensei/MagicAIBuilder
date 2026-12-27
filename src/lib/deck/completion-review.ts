@@ -33,7 +33,6 @@ import {
 } from "./completion-outcome";
 import { ownedShareOf, type OwnedShare } from "./completion-owned-share";
 import { gameChangerRefusal } from "./game-changer-room";
-import { heldBasicRows } from "./held-basics";
 import type { RoleShortfall } from "./propose-completion";
 import type { DeckRoles } from "./role-targets";
 import type { SlotRole } from "./slot-roles";
@@ -78,9 +77,7 @@ export interface ReviewedShortfall extends Omit<RoleShortfall, "because"> {
 
 /** The proposal with the player's choices. */
 export interface CompletionReview
-  extends
-    CompletionOutcome,
-    Pick<CompletionAnswer, "heldBasics" | "slotsLeft"> {
+  extends CompletionOutcome, Pick<CompletionAnswer, "slotsLeft"> {
   readonly slots: readonly ReviewedSlot[];
   readonly shortfalls: readonly ReviewedShortfall[];
   /** The deck as it is, and with the cards kept; the basic lands to add are in neither (7.4). */
@@ -242,7 +239,6 @@ function changedDeck(
   });
   return {
     ...outcome,
-    heldBasics: heldBasicRows(deck.cards, outcome.basicLands.basics),
     slotsLeft: answer.slotsLeft + skipped,
     shortfalls: shortfallsOf(outcome.meter, answer.shortfalls, skipped > 0),
   };

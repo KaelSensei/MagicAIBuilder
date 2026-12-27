@@ -13,6 +13,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
+import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -27,53 +28,6 @@ export const PROFILE = {
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.UserSelect;
-
-/** A deck's own columns; its share token is a credential and stays out. */
-export const DECK = {
-  id: true,
-  name: true,
-  description: true,
-  tags: true,
-  format: true,
-  targetBracket: true,
-  manualBracket: true,
-  budget: true,
-  pairingType: true,
-  isPublic: true,
-  shareEnabled: true,
-  seekingFeedback: true,
-  feedbackQuestion: true,
-  isAIGenerated: true,
-  forkedFromDeckId: true,
-  forkedFromDeckName: true,
-  forkedFromUserName: true,
-  folderId: true,
-  createdAt: true,
-  updatedAt: true,
-} as const satisfies Prisma.DeckSelect;
-
-export const DECK_CARD = {
-  deckId: true,
-  scryfallId: true,
-  name: true,
-  quantity: true,
-  zone: true,
-  category: true,
-  isCommander: true,
-  isPartner: true,
-  notes: true,
-  printingSource: true,
-} as const satisfies Prisma.DeckCardSelect;
-
-export const SNAPSHOT = {
-  id: true,
-  deckId: true,
-  name: true,
-  commander: true,
-  cardCount: true,
-  cardList: true,
-  createdAt: true,
-} as const satisfies Prisma.DeckSnapshotSelect;
 
 /** A deck folder or a public deck folder: both have the same columns. */
 export const FOLDER = {
@@ -291,6 +245,9 @@ export interface AccountRows {
   }>[];
   readonly snapshots: readonly Prisma.DeckSnapshotGetPayload<{
     select: typeof SNAPSHOT;
+  }>[];
+  readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
+    select: typeof CHANGE_SET;
   }>[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{
     select: typeof FOLDER;
