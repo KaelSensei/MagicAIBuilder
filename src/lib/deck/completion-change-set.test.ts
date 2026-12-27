@@ -116,6 +116,23 @@ describe("the rows of a proposal", () => {
       },
     });
   });
+
+  it("say that a proposed card is owned, and give no reason for a basic land", async () => {
+    const planned = await planCompletion(
+      aDeck([{ ...BOSS, colorIdentity: ["U", "W"] }]),
+      order({ cards: [STONE.id], basics: [{ name: "Plains", count: 3 }] }),
+      sourcesWith()
+    );
+
+    expect(planned).toMatchObject({
+      edit: {
+        addCards: [
+          { name: "Stone", printingSource: "owned" },
+          { name: "Plains", printingSource: "legacy" },
+        ],
+      },
+    });
+  });
 });
 
 describe("a proposal that no longer fits is refused whole", () => {

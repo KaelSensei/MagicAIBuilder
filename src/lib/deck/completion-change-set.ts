@@ -12,6 +12,7 @@
  *
  * @module deck/completion-change-set
  */
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { addCardSchema } from "@/lib/validation/card";
 import type { BasicLandCount } from "./basic-land-split";
@@ -171,14 +172,23 @@ function editOf({ cards, basics }: ReadOrder, deck: Deck): ChangeSetEdit {
         : [{ cardId: row.cardId, quantity: row.quantity + count }];
     }),
     addCards: [
-      ...cards.map((card) => newRow(card, 1)),
+      ...cards.map((card) => newRow(card, 1, "owned")),
       ...basics
         .filter(({ name }) => !held.has(name))
-        .map(({ card, count }) => newRow(card, count)),
+        .map(({ card, count }) => newRow(card, count, "legacy")),
     ],
   };
 }
 
-/** The row the editor would send for the card, through the same checks as the cards routes. */
-const newRow = (card: ScryfallCard, quantity: number): NewDeckCard =>
-  addCardSchema.parse(addCardPayload({ ...makeDeckCard(card), quantity }));
+/**
+ * The row the editor would send for the card, through the same checks as the cards routes. A proposed
+ * card is a printing the player owns; a basic land is found by its name, which gives no reason.
+ */
+const newRow = (
+  card: ScryfallCard,
+  quantity: number,
+  printingSource: Extract<PrintingSource, "owned" | "legacy">
+): NewDeckCard =>
+  addCardSchema.parse(
+    addCardPayload({ ...makeDeckCard(card), quantity, printingSource })
+  );
