@@ -106,6 +106,7 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     quantity: card.quantity,
     notes: card.notes ?? null,
     zone,
+    printingSource: card.printingSource,
     isMaybeboard: zone === "maybeboard",
     cardFaces,
     isFlexibleLand: isFlexibleLand || undefined,
@@ -251,6 +252,7 @@ export function addCardPayload(card: DeckCard): deckApi.AddCardPayload {
     isCommander: false,
     isPartner: false,
     zone: card.zone,
+    printingSource: card.printingSource,
   };
 }
 

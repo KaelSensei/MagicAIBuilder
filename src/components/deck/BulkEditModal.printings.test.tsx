@@ -128,6 +128,7 @@ function row(
     isCommander: false,
     isPartner: false,
     zone: "main",
+    printingSource: "owned",
     ...extra,
   };
 }
@@ -207,6 +208,7 @@ describe("a line that names a printing", () => {
         imageUri: "https://img.test/c21-263/normal.jpg",
         artCropUri: "https://img.test/c21-263/art.jpg",
         price: 2.5,
+        printingSource: "explicit",
       },
     ]);
     expect(useDeckStore.getState().decks[DECK_ID]?.cards).toEqual([

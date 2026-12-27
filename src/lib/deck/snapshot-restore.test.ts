@@ -14,6 +14,20 @@ describe("restoredDeckCards", () => {
   it("rejects a non-array snapshot with a type error", () => {
     expect(() => restoredDeckCards("deck-1", null)).toThrow(TypeError);
   });
+
+  // I-57 2.4: a snapshot saved before rows recorded a reason restores as legacy rows.
+  it.each([
+    ["explicit", "explicit"],
+    ["owned", "owned"],
+    [undefined, "legacy"],
+    ["a reason no version wrote", "legacy"],
+  ])("restores the printing source %s as %s", (printingSource, restored) => {
+    const [card] = restoredDeckCards("deck-1", [
+      { ...SOL_RING, printingSource },
+    ]);
+
+    expect(card?.printingSource).toBe(restored);
+  });
 });
 
 describe("restoredDeck", () => {

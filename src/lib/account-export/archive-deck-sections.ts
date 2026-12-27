@@ -77,6 +77,7 @@ function deckCardOf(
     isCommander: card.isCommander,
     isPartner: card.isPartner,
     notes: card.notes,
+    printingSource: card.printingSource,
   };
 }
 

@@ -13,6 +13,7 @@
 
 import type { DeckFormat } from "./formats";
 import type { BracketLevel } from "@/lib/constants/brackets";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type { CardFace } from "@/lib/scryfall/faces";
 
 /**
@@ -49,16 +50,20 @@ export type CardCategory = (typeof CARD_CATEGORIES)[number];
 export type DeckZone = "main" | "sideboard" | "maybeboard";
 export type { BracketLevel };
 
+/** Who names the printing of a card: the player, or the list it comes from. */
+export type PrintingNamedBy = Extract<PrintingSource, "explicit" | "source">;
+
 /**
- * How a card added to a deck gets its printing (I-57 requirement 2.1, slice 1).
+ * How a card added to a deck gets its printing (I-57 requirement 2.1): its first two precedence
+ * rules, or neither. The two that name a printing are recorded on the row as they are.
  *
- * - `explicit`: the player chose this printing in this action, in the printing selector, or the
- *   decklist they import names it (I-62 slice 1). It is added as chosen, whatever the collection
- *   holds: the first two precedence rules of I-57.
+ * - `explicit`: the player chose this printing in this action, in the printing selector or in the
+ *   deck's own text. It is added as chosen, whatever the collection holds.
+ * - `source`: the decklist they import names it (I-62 slice 1). It is added as named, too.
  * - `owned-first`: the card was named, searched, dragged or imported by its name alone, so its
  *   printing is incidental. An owned printing of the same name replaces it when the collection holds one.
  */
-export type PrintingChoice = "explicit" | "owned-first";
+export type PrintingChoice = PrintingNamedBy | "owned-first";
 
 /**
  * One face of a two-faced card (CR 712.1). The card catalog owns the shape, next to its one
@@ -88,6 +93,8 @@ export interface DeckCard {
   quantity: number;
   notes?: string | null;
   zone: DeckZone;
+  /** Why the row holds its printing (I-57 requirement 2.4); absent reads as `legacy`. */
+  printingSource?: PrintingSource;
   isMaybeboard?: boolean;
   layout?: string;
   cardFaces?: [CardFace, CardFace];

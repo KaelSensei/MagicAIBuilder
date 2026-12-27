@@ -44,6 +44,7 @@ export function workingCopyOf(
     (line.zone === "commander" ? commanders : main).push({
       ...makeDeckCard(card),
       quantity: line.quantity,
+      printingSource: "source",
     });
   }
   const [commander, ...others] = commanders;

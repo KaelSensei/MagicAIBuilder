@@ -32,6 +32,7 @@ export type FakeDeckCard = {
   readonly isPartner: boolean;
   readonly notes: string | null;
   readonly zone: string;
+  readonly printingSource: string;
 };
 
 /** One `Deck` row, reduced to the columns the playtest and snapshot routes read. */
@@ -130,6 +131,7 @@ export function deckCard(
     isPartner: false,
     notes: null,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }

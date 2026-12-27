@@ -11,6 +11,7 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildCardFaces } from "@/lib/scryfall/faces";
 import { getCardImageUri, buildScryfallImageUrl } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 
 /**
  * Keeps a printed power or toughness, treating an empty string as absent.
@@ -28,12 +29,15 @@ function printedStat(
 
 /**
  * The columns of a deck row that its printing decides: which printing, its
- * grid and art images, and its USD price. A printing swap writes the four in
- * one write, so no total read from the row keeps the previous printing's
- * price (I-57 requirement 6.1).
+ * grid and art images, its USD price, and why the row holds it. A printing
+ * swap writes them all in one write, so no total read from the row keeps the
+ * previous printing's price (I-57 requirement 6.1), nor the row its reason.
  */
 export type PrintingColumns = Readonly<
-  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & { scryfallId: string }
+  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & {
+    scryfallId: string;
+    printingSource: PrintingSource;
+  }
 >;
 
 /**
@@ -42,15 +46,20 @@ export type PrintingColumns = Readonly<
  * through `priceUsdOf`, or `null` when Scryfall has none or sends a string
  * that is not a price, never 0, `NaN` or the previous price.
  *
- * @param printing - the printing the player picked
+ * @param printing - the printing the row changes to
+ * @param printingSource - why it does
  * @returns the row's new printing columns
  */
-export function printingColumns(printing: ScryfallCard): PrintingColumns {
+export function printingColumns(
+  printing: ScryfallCard,
+  printingSource: PrintingSource
+): PrintingColumns {
   return {
     scryfallId: printing.id,
     imageUri: getCardImageUri(printing, "grid"),
     artCropUri: getCardImageUri(printing, "art"),
     price: priceUsdOf(printing),
+    printingSource,
   };
 }
 

@@ -1,3 +1,7 @@
+import {
+  forkedPrintingSource,
+  type PrintingSource,
+} from "@/lib/printing/printing-source";
 import type { DeckZone } from "./types";
 
 /** Minimal public deck shape needed to create an attributed fork. */
@@ -39,6 +43,7 @@ interface ForkSourceCard {
   readonly isCommander: boolean;
   readonly isPartner: boolean;
   readonly zone: DeckZone;
+  readonly printingSource: string;
 }
 
 interface ForkCardData {
@@ -61,6 +66,7 @@ interface ForkCardData {
   readonly isCommander: boolean;
   readonly isPartner: boolean;
   readonly zone: DeckZone;
+  readonly printingSource: PrintingSource;
 }
 
 export interface ForkData {
@@ -132,6 +138,7 @@ export function buildForkData(source: ForkSourceDeck, userId: string): ForkData 
       isCommander: card.isCommander,
       isPartner: card.isPartner,
       zone: card.zone,
+      printingSource: forkedPrintingSource(card.printingSource),
     })),
   };
 }

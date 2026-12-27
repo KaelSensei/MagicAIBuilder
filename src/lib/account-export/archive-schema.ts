@@ -44,6 +44,8 @@ const deckCard = z.strictObject({
   isCommander: z.boolean(),
   isPartner: z.boolean(),
   notes: z.string().nullable(),
+  /** Why the deck holds this printing; `legacy` when no reason was recorded (I-57 2.4). */
+  printingSource: z.string(),
 });
 
 const deckSnapshot = z.strictObject({
