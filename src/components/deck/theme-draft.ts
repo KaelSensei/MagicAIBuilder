@@ -2,16 +2,16 @@
  * The theme the player is editing in the builder's Theme panel, before it is
  * a `DeckTheme` the coverage can read.
  *
- * Deck analysis (ui), I-102 slice 3. The theme lives in the panel's state for
- * the session: storing it with the deck is slice 2, which needs a migration
- * (`docs/product/specs/i102-a-theme-you-can-measure.md`, Data model). A handle
- * the player has not filled yet is kept in the draft and left out of the
- * theme, so a half-typed handle never counts as matching nothing.
- * Not responsible for: matching (`lib/deck/theme-match.ts`) or counting
- * (`lib/deck/theme-coverage.ts`).
+ * Deck analysis (ui), I-102 slices 2 and 3
+ * (`docs/product/specs/i102-a-theme-you-can-measure.md`). A handle the player
+ * has not filled yet is kept in the draft and left out of the theme, so a
+ * half-typed handle never counts as matching nothing.
+ * Not responsible for: the save (`use-theme-editor.ts`), matching
+ * (`lib/deck/theme-match.ts`) or counting (`lib/deck/theme-coverage.ts`).
  *
  * @module components/deck/theme-draft
  */
+import { handleTuple, MAX_HANDLES, readHandle } from "@/lib/deck/stored-theme";
 import type { DeckTheme, ThemeHandle } from "@/lib/deck/theme-match";
 
 /** A handle kind version 1 reads from a stored card field. */
@@ -37,12 +37,6 @@ export const PENDING_HANDLE_KINDS = [
   "watermark",
   "flavorWord",
 ] as const;
-
-/** A theme holds one to three handles (I-102 2.1). */
-export const MAX_HANDLES = 3;
-
-/** The longest handle value the data model allows (I-102, `ThemeHandle.value`). */
-export const MAX_HANDLE_LENGTH = 40;
 
 /** One handle as the player edits it; `id` keys its row. */
 export interface HandleDraft {
@@ -89,8 +83,8 @@ function blankHandle(id: number): HandleDraft {
   return { id, kind: "creatureType", value: "", ignoreLeadingThe: false };
 }
 
-/** The draft the panel opens with: one blank handle, "any", basics left out. */
-export const INITIAL_THEME_DRAFT: ThemeDraft = {
+/** The draft of a deck without a theme: one blank handle, "any", basics left out. */
+const INITIAL_THEME_DRAFT: ThemeDraft = {
   handles: [blankHandle(0)],
   match: "any",
   countBasics: false,
@@ -140,52 +134,6 @@ export function themeDraftReducer(
 }
 
 /**
- * The handle a filled row stands for, or `null` while its value is blank.
- *
- * @param draft - one row of the editor
- */
-function handleFrom(draft: HandleDraft): ThemeHandle | null {
-  const value = draft.value.trim();
-  if (value === "") {
-    return null;
-  }
-  switch (draft.kind) {
-    case "firstLetter":
-      return {
-        kind: draft.kind,
-        value,
-        ignoreLeadingThe: draft.ignoreLeadingThe,
-      };
-    case "creatureType":
-    case "nameWord":
-    case "textWord":
-    case "cardType":
-      return { kind: draft.kind, value };
-  }
-  const _exhaustive: never = draft.kind;
-  return _exhaustive;
-}
-
-/**
- * The handles of the theme, in the editor's order, as the one-to-three tuple
- * `DeckTheme` requires, or `null` when none is filled.
- *
- * @param handles - the filled handles, at most three
- */
-function handleTuple(
-  handles: readonly ThemeHandle[]
-): DeckTheme["handles"] | null {
-  const [first, second, third] = handles;
-  if (!first) {
-    return null;
-  }
-  if (!second) {
-    return [first];
-  }
-  return third ? [first, second, third] : [first, second];
-}
-
-/**
  * The theme the coverage reads, from the filled handles only.
  *
  * @param draft - the theme as the player edits it
@@ -194,11 +142,50 @@ function handleTuple(
 export function themeFromDraft(draft: ThemeDraft): DeckTheme | null {
   const handles = handleTuple(
     draft.handles.flatMap((row) => {
-      const handle = handleFrom(row);
+      const handle = readHandle(row);
       return handle ? [handle] : [];
     })
   );
   return handles
     ? { handles, match: draft.match, countBasics: draft.countBasics }
     : null;
+}
+
+/**
+ * The editor's rows for a stored theme.
+ *
+ * @param theme - the stored theme, or `null` for a deck without one
+ * @returns one row per handle, or one blank row
+ */
+export function draftFromTheme(theme: DeckTheme | null): ThemeDraft {
+  if (!theme) return INITIAL_THEME_DRAFT;
+  return {
+    handles: theme.handles.map((handle, id) => ({
+      ...blankHandle(id),
+      ...handle,
+    })),
+    match: theme.match,
+    countBasics: theme.countBasics ?? false,
+    nextId: theme.handles.length,
+  };
+}
+
+/** What a draft says, without its row ids: a blank row counts, spaces around a value do not. */
+function draftKey({ handles, match, countBasics }: ThemeDraft): string {
+  const rows = handles.map(({ kind, value, ignoreLeadingThe }) => [
+    kind,
+    value.trim(),
+    kind === "firstLetter" && ignoreLeadingThe,
+  ]);
+  return JSON.stringify([rows, match, countBasics]);
+}
+
+/** Whether two drafts would be saved as the same theme. */
+export function holdsSameTheme(one: ThemeDraft, other: ThemeDraft): boolean {
+  return draftKey(one) === draftKey(other);
+}
+
+/** Whether no row has a value yet. */
+export function isBlankDraft({ handles }: ThemeDraft): boolean {
+  return handles.every(({ value }) => value.trim() === "");
 }

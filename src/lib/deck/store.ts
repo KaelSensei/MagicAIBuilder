@@ -97,6 +97,7 @@ import { isGameChangerInFormat } from "./game-changer-mark";
 import { withListedStatus, type OpenDeckLists } from "./listed-status";
 import { withLoadedCardCount } from "./loaded-card-count";
 import { withDeckToReload } from "./reload-on-next-open";
+import { themeKey } from "./theme-key";
 import {
   createDeckWriteQueue,
   DroppedDeckWriteError,
@@ -594,6 +595,26 @@ interface UnsavedDeckFields {
 /** Oldest first, so that the newest value of a field wins. */
 const unsavedDeckFields = new Set<UnsavedDeckFields>();
 
+/**
+ * Saves the theme, the one field of the deck with a version: a theme another
+ * tab changed is not replaced unseen (I-102 slice 2).
+ */
+function sendTheme(
+  deckId: string,
+  theme: unknown
+): Promise<deckApi.VersionedAnswer> {
+  return sendEdit(
+    {
+      deckId,
+      subject: { part: "theme" },
+      whilePaused: "held",
+      savedIn: (deck) =>
+        themeKey(deck.theme) === themeKey(theme) ? {} : undefined,
+    },
+    (target) => deckApi.updateDeckTheme(target, theme)
+  );
+}
+
 /** Saves one of the deck's own fields. */
 async function sendDeckField(
   deckId: string,
@@ -603,11 +624,13 @@ async function sendDeckField(
   const save: UnsavedDeckFields = { deckId, patch, wasRefused: false };
   unsavedDeckFields.add(save);
   try {
-    await sendEdit(
-      { deckId, subject: { part }, whilePaused: "held", repeatable: true },
-      () => deckApi.updateDeck(deckId, patch),
-      sendAtOnce
-    );
+    await ("theme" in patch
+      ? sendTheme(deckId, patch.theme)
+      : sendEdit(
+          { deckId, subject: { part }, whilePaused: "held", repeatable: true },
+          () => deckApi.updateDeck(deckId, patch),
+          sendAtOnce
+        ));
   } catch (error) {
     save.wasRefused = true;
     throw error;
@@ -1192,6 +1215,14 @@ export interface DeckStore {
   setManualBracket: (bracket: BracketLevel | null) => Promise<void>;
   setBudget: (budget: number | null) => Promise<void>;
   /**
+   * Saves the open deck's theme, `null` to remove it (I-102 slice 2).
+   * Optimistic, as `setBudget`; the write is versioned, so a theme set over a
+   * deck another tab changed reloads the deck instead.
+   *
+   * @param theme - a `DeckTheme`; the server reads it again
+   */
+  setTheme: (theme: unknown) => Promise<void>;
+  /**
    * Switches the active deck to `format` and keeps every card (I-42
    * requirement 4.2). Optimistic, as `setBudget`: a failed save puts the
    * previous format back. A guest deck keeps the format in this browser.
@@ -1430,7 +1461,7 @@ async function saveDeckDetail<Field extends DeckDetailField>(
     logger.error("Unexpected error", edit.action, err);
     rollBackDeckDetail(store, edit, save);
     if (store.get().decks[edit.deckId]) {
-      useToastStore.getState().add("error", edit.failureToast);
+      await settleFailedWrite(edit.deckId, err, edit.failureToast);
     }
   } finally {
     store.set({ isSyncing: hasPendingSaves() });
@@ -3634,6 +3665,15 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       patch: { budget },
       failureToast: DECK_FAILURE_TOASTS.budget,
       action: "setBudget",
+    }),
+
+  setTheme: (theme) =>
+    saveActiveDeckDetail({ set, get }, {
+      field: "theme",
+      value: theme,
+      patch: { theme },
+      failureToast: DECK_FAILURE_TOASTS.theme,
+      action: "setTheme",
     }),
 
   setFormat: async (format) => {

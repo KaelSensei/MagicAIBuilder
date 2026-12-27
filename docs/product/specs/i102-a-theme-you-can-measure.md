@@ -156,19 +156,29 @@ Deck            + theme Json? (DeckTheme)                         -- one nullabl
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                                                                  | Depends on                           |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| 0   | Owner: the public defaults, the first plane list, and whether art tags are ever used (D-99)                                                                                                            | — (owner)                            |
-| 1   | `HandleKind` v1 on stored fields (creature type, word in name, first letter, word in text, card type); `matchTheme`; `themeCoverage`; fixtures Done (#1539).                                           | —                                    |
-| 2   | `Deck.theme`, the owner-only route and its schema; the theme editor in the deck settings                                                                                                               | 1 (migration)                        |
-| 3   | Builder panel "Theme": coverage, on-theme by handle, off-theme by stored category; English and French templates; verdict-word test Done (#1630); the theme lives in the panel until slice 2 stores it. | 1                                    |
-| 4   | On-theme alternatives for a role: the visible query, mana-value order, add through the editor. Done, 2026-12-25: see [As built, slice 4](#as-built-slice-4).                                           | 3                                    |
-| 5   | The theme line in I-15's calculated column; the guide's Exhibition link                                                                                                                                | 2; I-15 slice 2                      |
-| 6   | Artist, plane or set, watermark and flavour text from I-67's printings; the printing that matched                                                                                                      | 1; I-67 slice 2                      |
-| 7   | Roles from I-76 for off-theme cards and "on theme first" in completion                                                                                                                                 | 3; I-76 slice 5                      |
-| 8   | Public page: the handles switch and the count switch; projection schema test                                                                                                                           | 2; D-99                              |
-| 9   | I-53 rule types from the handle kinds                                                                                                                                                                  | 1; I-53 slice 1                      |
-| 10  | Art tags through I-67 slice 7                                                                                                                                                                          | 6; I-67 slice 7; **Blocked** on L-22 |
+| #   | Slice                                                                                                                                                                      | Depends on                           |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 0   | Owner: the public defaults, the first plane list, and whether art tags are ever used (D-99)                                                                                | — (owner)                            |
+| 1   | `HandleKind` v1 on stored fields (creature type, word in name, first letter, word in text, card type); `matchTheme`; `themeCoverage`; fixtures Done (#1539).               | —                                    |
+| 2   | `Deck.theme`, the owner-only route and its schema; the theme editor. Done, 2026-12-27: see [As built, slice 2](#as-built-slice-2).                                         | 1 (migration)                        |
+| 3   | Builder panel "Theme": coverage, on-theme by handle, off-theme by stored category; English and French templates; verdict-word test Done (#1630); slice 2 stores the theme. | 1                                    |
+| 4   | On-theme alternatives for a role: the visible query, mana-value order, add through the editor. Done, 2026-12-25: see [As built, slice 4](#as-built-slice-4).               | 3                                    |
+| 5   | The theme line in I-15's calculated column; the guide's Exhibition link                                                                                                    | 2; I-15 slice 2                      |
+| 6   | Artist, plane or set, watermark and flavour text from I-67's printings; the printing that matched                                                                          | 1; I-67 slice 2                      |
+| 7   | Roles from I-76 for off-theme cards and "on theme first" in completion                                                                                                     | 3; I-76 slice 5                      |
+| 8   | Public page: the handles switch and the count switch; projection schema test                                                                                               | 2; D-99                              |
+| 9   | I-53 rule types from the handle kinds                                                                                                                                      | 1; I-53 slice 1                      |
+| 10  | Art tags through I-67 slice 7                                                                                                                                              | 6; I-67 slice 7; **Blocked** on L-22 |
+
+### As built, slice 2
+
+- **The editor is the Theme panel's** (slice 3), in the builder's deck details, with "Save theme" and "Discard changes". Nothing is saved while the player types; one line, a status region, says whether the theme on screen is saved. The count follows the editor, saved or not.
+- **The route** is `PUT /api/decks/[id]/theme`, `{ theme, expectedVersion }`; `theme: null` removes it. The write is versioned like a card write: 409 when another tab wrote first, and saving pauses while the site is down. The deck's settings have no undo, so neither has the theme; "Discard changes" goes back to the saved one before a save.
+- **One reader for both sides**, `readStoredTheme` (`src/lib/deck/stored-theme.ts`). A theme it does not understand (a later handle kind, a damaged value) is no error: the deck opens, the panel says the theme cannot be read, and it stays stored until the player saves another. `showOnPublicPage` and `showCount` come with slice 8.
+- **A handle without a value** is refused at the save, by name, and the last saved theme stays. An apostrophe, an accent and any other printable character are accepted.
+- **Copies.** "Duplicate" is the owner's own copy and keeps the theme. A fork starts without one: the theme is private (7.1). A snapshot holds cards only, so a restore leaves the theme as it is, like the budget and the bracket.
+- **A guest's theme** is kept in the browser with the rest of the guest deck and joins the account with it, which goes further than AC-102-04 asked. A guest theme the server cannot read is left out rather than block the deck.
+- **Private.** No public read selects the column, and the owner's own view of the public page omits it (`src/lib/deck/deck-theme-privacy.test.ts`). The account download carries it.
 
 ### As built, slice 4
 
@@ -263,7 +273,7 @@ Then it invites the owner to name a theme, or greys the handle with "needs card 
 
 Given the rollout in this contract
 When a guest and a signed-in player open the same surface
-Then the guest can try a theme on the deck in the session without saving it, and the signed-in owner can save it
+Then the guest's theme is kept in the browser with the guest deck, and the signed-in owner's is saved with the deck
 
 #### AC-102-05 Locales
 
@@ -296,7 +306,7 @@ The types and the route in [Data model / API](#data-model--api). One nullable co
 
 ### Rollout and feature flags
 
-Slices 1, 3 and 4 are on for guests and signed-in players on the deck in the session. Saving needs an account. Slices 5 and 8 are behind an I-69 switch, `theme.surfaces`, off until D-99 is committed.
+Slices 1 to 4 are on for guests and signed-in players. A guest's theme is kept in the browser; saving it on the server needs an account. Slices 5 and 8 are behind an I-69 switch, `theme.surfaces`, off until D-99 is committed.
 
 ### Dependencies
 
@@ -432,7 +442,7 @@ Wizards' update of 2025-10-21 made Bracket 1 "all about theme over function" [1]
 ### Scope
 
 - [ ] Handles v1 on stored fields, `matchTheme` and `themeCoverage`, deterministic, with fixtures for changelings, "The", reminder text and both faces (slice 1).
-- [ ] `Deck.theme` and its owner-only route (slice 2); the builder panel with coverage, on-theme by handle and off-theme by category, English and French, verdict-word test (slice 3, done in #1630).
+- [x] `Deck.theme` and its owner-only route (slice 2, done); the builder panel with coverage, on-theme by handle and off-theme by category, English and French, verdict-word test (slice 3, done in #1630).
 - [ ] On-theme alternatives for a role from a visible Scryfall query, ordered by mana value (slice 4); the theme line on the Rule 0 sheet and the guide's Exhibition link (slice 5).
 - [ ] Later: artist, plane or set, watermark and flavour from I-67 (slice 6); I-76's roles and "on theme first" (slice 7); the public switches (slice 8); I-53 rule types (slice 9); art tags after L-22 (slice 10).
 - [ ] Added 2026-11-16 (sixteenth pass): under a rulebreaker commander, the alternatives query reads [I-03](i03-trustworthy-deck-feedback.md)'s exception table, so a Seluma, Light of Aysen deck themed on Angels searches Angels of every colour identity, and Valko Indorian's deck Phyrexians of every identity (CR 903.5e, whose own example is Seluma's Angels). The theme stays the owner's handle; the rulebreaker only widens the identity the query uses. An r/EDH thread, "Thoughts on Rulebreaker vs '5 color mush'?", quotes a creator who prefers rulebreakers because they let decks be thematic while "staying committed to the bit" (38 points, 63 comments, 2026-09-16, [thread](https://www.reddit.com/r/EDH/comments/1whzaex/)).

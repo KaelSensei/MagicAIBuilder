@@ -152,6 +152,8 @@ export function createDeckBodyOf(deck: Deck): CreateDeckWithCardsBody {
     companionId: deck.companion ? scryfallIdOf(deck.companion) : null,
     pairingType: deck.pairingType,
     cards: claimCards(deck),
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    theme: deck.theme ?? undefined,
   };
 }
 

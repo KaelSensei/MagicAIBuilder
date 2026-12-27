@@ -145,7 +145,7 @@ Decks and their contents. Context folder: `deck-building`. Today: most of `lib/d
 ## Deck analysis
 
 Read-only evaluation of a decklist. Context folder: `deck-analysis`. Today:
-`lib/deck/{stats,bracket,explain-bracket,bracket-assessment,bracket-terms,bracket-card-placement,mana-alignment,mana-base-tables,mana-base-check,land-shape,cost-demand,colour-source-targets,source-targets,turn-one,draw-odds,draw-odds-library,cards-drawn,themes,theme-match,theme-coverage,format-stats,commander-rules-check,player-stats}.ts`,
+`lib/deck/{stats,bracket,explain-bracket,bracket-assessment,bracket-terms,bracket-card-placement,mana-alignment,mana-base-tables,mana-base-check,land-shape,cost-demand,colour-source-targets,source-targets,turn-one,draw-odds,draw-odds-library,cards-drawn,themes,theme-match,theme-coverage,stored-theme,theme-key,format-stats,commander-rules-check,player-stats}.ts`,
 and Deck Lab in `lib/deck-lab/`.
 
 | Term                      | Meaning                                                                                                                                                                                                    | Source                          | Code today                                                                                |

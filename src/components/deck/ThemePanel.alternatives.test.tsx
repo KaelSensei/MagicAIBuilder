@@ -130,7 +130,7 @@ async function openDragonTheme(
   const user = userEvent.setup();
   renderWithProviders(<BuilderThemePanel />, { locale });
   await user.click(screen.getByRole("button", { name: /^th[eè]me$/i }));
-  await user.type(screen.getByRole("textbox"), "Dragon");
+  await user.type(await screen.findByRole("textbox"), "Dragon");
   return user;
 }
 
