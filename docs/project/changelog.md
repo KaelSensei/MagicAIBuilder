@@ -9,7 +9,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-- The browser test of the phone menu presses again when the page was not ready (test only, #2385).
+Five additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision` and `add_deck_card_printing_source`. They go to production before the code.
+
+### 2026-12-26 and 2026-12-27: a player reports a problem or an item, a moderator hides it and its author reads why, passwords use Argon2id, and a primer takes videos
+
+- **Report a problem**, from any page: the form shows what will be sent before it is (I-52 slices 3 and 4, #2389).
+- **Report any public item**: a deck, a comment, a review, a profile or a card package, in one queue for moderators (I-38 slice 8, partly, #2391). A moderator hides an item and restores it; it leaves every public page at once, and its author reads the reason (slice 9, partly, #2397). A player without a username is named in the queue (#2398).
+- **Passwords** are stored with Argon2id; an account moves to it at its next sign-in. A new password has 12 to 128 characters and is checked in full; "Show password" is on the sign-in and sign-up forms (I-61 slice 5, #2395). The library was not tried on Vercel.
+- **Rate limits** are shared by every server instance, and wrong passwords wait longer and longer (I-05 slice 4, #2393).
+- **Primer.** Headings have stable links, and a YouTube or Twitch video loads on a click only (I-36 slices 7 and 8, #2394). Checked with a stand-in for YouTube, not a real video.
+- **Search engines** find a public page's description in its head, and small secondary text has the contrast it lacked (#2392).
+- **A deck's image** shows on another site's page (I-36 slice 3, #2399).
+- **Each deck row records why it holds its printing** (I-57 slice 2 and part of 3, #2400). Nothing shows it yet.
+- **CI.** Query budgets, and Lighthouse on a seeded deck and commander page (I-71 slice 8, #2390); SonarCloud reads the coverage already measured (#2388). Test only: #2385 and #2396, the phone menu.
 
 ## [0.3.0] — 2026-12-26
 
