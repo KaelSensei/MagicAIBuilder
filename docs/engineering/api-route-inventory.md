@@ -18,9 +18,9 @@
 >
 > **Updated 2026-12-26** for I-38 slice 8: `reports` replaces `community/decks/[id]/reports` for every kind of public item, and `moderation/reports` replaces `moderation/deck-reports` and `moderation/deck-reports/[reportId]`.
 >
-> **Updated 2026-12-27** for I-38 slice 9: `moderation/decisions` and `user/moderation-decisions` are added below. Every public read leaves out what a moderator hid (`src/lib/community/moderation/public-content.ts`).
->
 > **Updated 2026-12-26** for M2: limits on what hurts when abused are counted in PostgreSQL for all instances, and every verb declares its limit or the reason it has none. `src/lib/api/route-limits.ts` and `src/lib/rate-limit/limits.ts` are the current list; the RL column below follows them. New limits: `user/username`, `user/profile`, `user/api-keys`, and the creation of a card package (L5).
+>
+> **Updated 2026-12-27** for I-38 slice 9: `moderation/decisions` and `user/moderation-decisions` are added below. Every public read leaves out what a moderator hid (`src/lib/community/moderation/public-content.ts`).
 
 This page lists every handler under `src/app/api`: 65 `route.ts` files and the edge route `og/route.tsx`. For each one it records who may call it, how the request is checked, which rate limit applies and which outside service it calls. The app runs on Vercel serverless functions with a free-tier 512 MB Postgres database.
 
