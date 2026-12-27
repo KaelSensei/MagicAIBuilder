@@ -106,6 +106,7 @@ function comment(overrides: Record<string, unknown> = {}) {
     author: AUTHOR,
     isDeckOwner: false,
     isAuthor: true,
+    isHidden: false,
     ...overrides,
   };
 }
@@ -128,6 +129,7 @@ const RATINGS = {
       title: "Tight list",
       body: "Plays fast.",
       author: AUTHOR,
+      isHidden: false,
     },
   ],
   viewerRating: 4,

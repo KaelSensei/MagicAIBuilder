@@ -77,6 +77,7 @@ function aComment(
     updatedAt: "2026-12-26T10:00:00.000Z",
     author: AUTHOR,
     isAuthor: false,
+    isHidden: false,
     isDeckOwner: false,
     replies: [],
     ...overrides,
@@ -108,6 +109,7 @@ const PROFILE = {
   followerCount: 0,
   followingCount: 0,
   isFollowing: false,
+  isHidden: false,
   badges: [],
 };
 
@@ -144,7 +146,14 @@ describe("a report names the item it stands beside", () => {
       <ReviewList
         key="review"
         reviews={[
-          { id: "review-1", rating: 1, title: "Bad", body: "", author: AUTHOR },
+          {
+            id: "review-1",
+            rating: 1,
+            title: "Bad",
+            body: "",
+            author: AUTHOR,
+            isHidden: false,
+          },
         ]}
       />,
       "Report review",

@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FollowButton } from "@/components/community/FollowButton";
+import { HiddenNotice } from "@/components/community/HiddenNotice";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
 import { ReportButton } from "@/components/community/ReportButton";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
@@ -56,6 +57,11 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
 
   return (
     <main id="main-content" className={PROFILE_PAGE_CLASS}>
+      {profile.isHidden ? (
+        <div className="mb-6">
+          <HiddenNotice target={{ type: "profile", id: profile.id }} />
+        </div>
+      ) : null}
       <div className="flex items-center gap-5">
         {profile.image && profile.image !== failedImage ? (
           // eslint-disable-next-line @next/next/no-img-element

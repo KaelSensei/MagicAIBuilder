@@ -22,6 +22,7 @@ const deck = {
   isPublic: true,
   shareEnabled: true,
   shareToken: TOKEN,
+  moderationState: "visible",
 };
 
 const tables: InMemoryTables = new Map();
@@ -46,9 +47,14 @@ beforeAll(() => {
       shareToken: "dead-token",
     },
   ]);
-  const onDeck = { userId: "ben", deckId: "deck-1" };
+  const onDeck = {
+    userId: "ben",
+    deckId: "deck-1",
+    moderationState: "visible",
+  };
   tables.set("deckComment", [
     { ...onDeck, id: "comment-1", body: "Rude words" },
+    { ...onDeck, id: "comment-3", body: "Gone", moderationState: "hidden" },
     {
       ...onDeck,
       id: "comment-2",
@@ -61,11 +67,18 @@ beforeAll(() => {
     { ...onDeck, id: "stars-1", title: null, body: null },
   ]);
   tables.set("user", [
-    { id: "ana", username: "ana", name: "Ana" },
-    { id: "ben", username: "ben", name: null },
-    { id: "nameless", username: null, name: "No profile" },
+    ...[
+      { id: "ana", username: "ana", name: "Ana" },
+      { id: "ben", username: "ben", name: null },
+      { id: "nameless", username: null, name: "No profile" },
+    ].map((user) => ({ ...user, moderationState: "visible" })),
   ]);
-  const cardPackage = { authorId: "ben", name: "Ramp", description: "Fast" };
+  const cardPackage = {
+    authorId: "ben",
+    name: "Ramp",
+    description: "Fast",
+    moderationState: "visible",
+  };
   tables.set("cardPackage", [
     { ...cardPackage, id: "package-1", isPublic: true },
     { ...cardPackage, id: "package-2", isPublic: false },
@@ -78,6 +91,8 @@ describe("finding the item a reader named", () => {
     [{ type: "deck", id: "deck-private" }, "ana", false, null],
     [{ type: "comment", id: "comment-1" }, "ben", true, "ana"],
     [{ type: "comment", id: "comment-2" }, "ben", false, "ana"],
+    // Hidden by a moderator: nobody can report it a second time.
+    [{ type: "comment", id: "comment-3" }, "ben", false, null],
     [{ type: "review", id: "review-1" }, "ben", true, "ana"],
     [{ type: "profile", id: "ben" }, "ben", true, null],
     [{ type: "profile", id: "nameless" }, "nameless", false, null],
@@ -111,7 +126,7 @@ describe("finding the item a reader named", () => {
 describe("describing an item to a moderator", () => {
   async function describeOne(target: ReportTarget) {
     const items = await targets().describe([target]);
-    return items.get(`${target.type}:${target.id}`);
+    return items.get(`${target.type}:${target.id}`)?.item;
   }
 
   it.each<[ReportTarget, string | null]>([
@@ -132,6 +147,7 @@ describe("describing an item to a moderator", () => {
       author: "ben",
       path: "/deck/deck-1#comment-comment-1",
       isPublic: true,
+      isHidden: false,
     });
     expect(await describeOne({ type: "deck", id: "deck-1" })).toMatchObject({
       text: "My primer.",
@@ -153,6 +169,7 @@ describe("describing an item to a moderator", () => {
       author: "ana",
       path: null,
       isPublic: false,
+      isHidden: false,
     });
   });
 
@@ -163,6 +180,7 @@ describe("describing an item to a moderator", () => {
       author: "ben",
       path: null,
       isPublic: false,
+      isHidden: false,
     });
   });
 
@@ -170,6 +188,30 @@ describe("describing an item to a moderator", () => {
     expect(
       await describeOne({ type: "shareLink", id: "deck-private" })
     ).toMatchObject({ path: null, isPublic: false });
+  });
+
+  it("keeps the words of a hidden item, so a moderator can restore it", async () => {
+    expect(await describeOne({ type: "comment", id: "comment-3" })).toEqual({
+      name: "Atraxa",
+      text: "Gone",
+      author: "ben",
+      path: "/deck/deck-1#comment-comment-3",
+      isPublic: false,
+      isHidden: true,
+    });
+  });
+
+  it.each<[ReportTarget, string]>([
+    [{ type: "deck", id: "deck-1" }, "ana"],
+    [{ type: "comment", id: "comment-1" }, "ben"],
+    [{ type: "review", id: "review-1" }, "ben"],
+    [{ type: "profile", id: "ana" }, "ana"],
+    [{ type: "package", id: "package-1" }, "ben"],
+  ])("says whose %o is", async (target, authorId) => {
+    const items = await targets().describe([target]);
+    expect([...items.values()].map((item) => item.authorId)).toEqual([
+      authorId,
+    ]);
   });
 
   it("leaves out an item that was deleted", async () => {

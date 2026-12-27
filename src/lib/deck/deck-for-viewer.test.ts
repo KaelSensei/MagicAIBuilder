@@ -39,7 +39,9 @@ const DECK_ROW = {
   id: "deck-1",
   userId: OWNER,
   isPublic: true,
+  moderationState: "visible",
   name: "Atraxa Superfriends",
+  forkedFromDeckId: null,
   shareToken: "secret-token",
   createdAt: new Date("2026-03-03T09:00:00.000Z"),
   updatedAt: new Date("2026-11-19T12:00:00.000Z"),
@@ -53,15 +55,18 @@ interface DeckQuery {
     readonly id: string;
     readonly userId?: string;
     readonly isPublic?: boolean;
+    readonly moderationState?: string;
   };
 }
 
 /** Answers like Postgres would: every `where` column must match the row. */
 function deckRowFor(query: DeckQuery): typeof DECK_ROW | null {
-  const { id, userId, isPublic } = query.where;
+  const { id, userId, isPublic, moderationState } = query.where;
   if (id !== DECK_ROW.id) return null;
   if (userId !== undefined && userId !== DECK_ROW.userId) return null;
   if (isPublic !== undefined && isPublic !== DECK_ROW.isPublic) return null;
+  if (moderationState !== undefined && moderationState !== "visible")
+    return null;
   return DECK_ROW;
 }
 

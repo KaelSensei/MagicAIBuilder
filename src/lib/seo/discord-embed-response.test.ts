@@ -135,7 +135,9 @@ it("reads only the columns the embed prints", () => {
     format: true,
     targetBracket: true,
     updatedAt: true,
-    user: { select: { name: true, username: true } },
+    user: {
+      select: { name: true, username: true, moderationState: true },
+    },
     cards: {
       select: {
         name: true,

@@ -18,6 +18,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
+import { SHARED_DECK } from "@/lib/community/moderation/public-content";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import {
   SHARE_LINK_REVALIDATE_SECONDS,
@@ -50,12 +52,12 @@ const NOT_FOUND: SharedDeckLookup = { status: "not-found" };
  */
 const SHARE_TOKEN_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
-/** The deck behind an enabled link, or null for an unknown or revoked token. */
+/** The deck behind an enabled link, or null for an unknown or revoked token or a hidden deck. */
 async function readEnabledSharedDeck(
   token: string
 ): Promise<ApiSharedDeck | null> {
   const deck = await prisma.deck.findUnique({
-    where: { shareToken: token, shareEnabled: true },
+    where: { shareToken: token, ...SHARED_DECK },
     select: SHARED_DECK_SELECT,
   });
   return deck && withCurrentCommanderStatus(deck);
@@ -64,12 +66,13 @@ async function readEnabledSharedDeck(
 /**
  * The same read, served from Next's data cache for
  * {@link SHARE_LINK_REVALIDATE_SECONDS} under the token's tag, which
- * `DELETE /api/decks/[id]/share` purges when the link is revoked.
+ * `DELETE /api/decks/[id]/share` purges when the link is revoked, and under the
+ * one a moderator's decision purges.
  */
 function readEnabledSharedDeckCached(token: string) {
   return unstable_cache(readEnabledSharedDeck, ["shared-deck"], {
     revalidate: SHARE_LINK_REVALIDATE_SECONDS,
-    tags: [shareLinkCacheTag(token)],
+    tags: [shareLinkCacheTag(token), PUBLIC_CONTENT_TAG],
   })(token);
 }
 

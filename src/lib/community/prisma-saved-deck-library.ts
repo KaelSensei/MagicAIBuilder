@@ -14,6 +14,11 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import {
+  PUBLIC_DECK,
+  PUBLIC_NAME_SELECT,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import type {
   LibraryFolderStore,
   SavedDeckLibraryReader,
@@ -28,14 +33,26 @@ const BOOKMARK_SELECT = {
       name: true,
       format: true,
       commanderName: true,
-      user: { select: { username: true, name: true } },
+      user: { select: PUBLIC_NAME_SELECT },
     },
   },
 } as const satisfies Prisma.SavedPublicDeckSelect;
 
+/** The bookmark with its deck's author as the public reads them. */
+function toBookmark({
+  createdAt,
+  deck,
+}: Prisma.SavedPublicDeckGetPayload<{ select: typeof BOOKMARK_SELECT }>) {
+  return {
+    createdAt,
+    deck: { ...deck, user: deck.user && publicNameOf(deck.user) },
+  };
+}
+
 /**
  * The library reader over `client`. Both queries filter on
- * `deck.isPublic`, so a deck made private since it was saved is not listed.
+ * `PUBLIC_DECK`, so a deck made private or hidden since it was saved is not
+ * listed.
  *
  * @param client - the Prisma client to run on; the shared one in production,
  *   a `stubPrisma` in tests
@@ -53,19 +70,25 @@ export function prismaSavedDeckLibraryReader(
             id: true,
             name: true,
             savedDecks: {
-              where: { deck: { isPublic: true } },
+              where: { deck: PUBLIC_DECK },
               orderBy: { createdAt: "desc" },
               select: BOOKMARK_SELECT,
             },
           },
         }),
         client.savedPublicDeck.findMany({
-          where: { userId, folderId: null, deck: { isPublic: true } },
+          where: { userId, folderId: null, deck: PUBLIC_DECK },
           orderBy: { createdAt: "desc" },
           select: BOOKMARK_SELECT,
         }),
       ]);
-      return { folders, unfiled };
+      return {
+        folders: folders.map((folder) => ({
+          ...folder,
+          savedDecks: folder.savedDecks.map(toBookmark),
+        })),
+        unfiled: unfiled.map(toBookmark),
+      };
     },
   };
 }

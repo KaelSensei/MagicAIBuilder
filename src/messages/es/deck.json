@@ -49,7 +49,7 @@
   "moderation": {
     "eyebrow": "Community safety",
     "title": "Report queue",
-    "description": "Review reports from oldest to newest. Decisions are private and retained in the moderation audit trail.",
+    "description": "Review reports from oldest to newest. Every decision is kept. When you hide something, its author reads the reasons you give.",
     "loading": "Loading reports…",
     "forbidden": "Moderation access is required to view this queue.",
     "failed": "The report queue could not be updated.",
@@ -74,7 +74,92 @@
     "reportCount": "{count, plural, one {1 report} other {{count} reports}}",
     "moreReports": "{count, plural, one {1 more report is} other {{count} more reports are}} not listed here. Close these to see the rest.",
     "reportedBy": "{reference}, from {reporter}",
-    "noExplanation": "No explanation was given."
+    "noExplanation": "No explanation was given.",
+    "hide": "Hide",
+    "restore": "Restore",
+    "hidden": "Hidden",
+    "ownContent": "You wrote this, so another moderator has to decide.",
+    "hiddenTitle": "Hidden content",
+    "hiddenDescription": "Only its author still sees it. Restore it if the decision was wrong.",
+    "hiddenLoading": "Loading hidden content…",
+    "hiddenFailed": "The hidden content could not be loaded.",
+    "hiddenEmpty": "Nothing is hidden.",
+    "noReasons": "No reasons were recorded.",
+    "decision": {
+      "title": {
+        "hide": {
+          "deck": "Hide this deck",
+          "comment": "Hide this comment",
+          "review": "Hide this review",
+          "profile": "Hide this player’s profile",
+          "package": "Hide this card package"
+        },
+        "restore": {
+          "deck": "Restore this deck",
+          "comment": "Restore this comment",
+          "review": "Restore this review",
+          "profile": "Restore this player’s profile",
+          "package": "Restore this card package"
+        }
+      },
+      "hideEffect": {
+        "deck": "Only its owner will still see it. Its page, share link and embeds stop working for everyone else, and nobody can copy it.",
+        "comment": "Only its author will still see it. The replies stay.",
+        "review": "Only its author will still see the text. The stars still count.",
+        "profile": "Only the player will still see the profile. Their name and picture also disappear from their decks and comments.",
+        "package": "Only its author will still see it. It leaves the library for everyone else."
+      },
+      "restoreEffect": "Everyone will see it again where its author published it.",
+      "ground": "Ground",
+      "chooseGround": "Choose a ground",
+      "facts": {
+        "hide": "What did you find?",
+        "restore": "Why do you restore it?"
+      },
+      "factsHint": "The author reads this. Say what the content says or does, and never who reported it.",
+      "cancel": "Cancel",
+      "sending": "Saving…",
+      "confirm": {
+        "hide": "Hide it",
+        "restore": "Restore it"
+      },
+      "refusals": {
+        "blank": "Write your reasons first.",
+        "own": "You cannot decide about this. If you wrote it, another moderator has to.",
+        "missing": "This content was deleted. Nothing was changed.",
+        "failed": "The decision could not be saved. Please try again."
+      }
+    }
+  },
+  "hiddenContent": {
+    "notice": {
+      "deck": "A moderator hid this deck. Only you can see it.",
+      "comment": "A moderator hid this comment. Only you can see it.",
+      "review": "A moderator hid this review. Only you can see it.",
+      "profile": "A moderator hid your profile. Only you can see it.",
+      "package": "A moderator hid this card package. Only you can see it."
+    },
+    "grounds": {
+      "illegal": "Ground: against the law",
+      "rules": "Ground: against the site’s rules"
+    },
+    "decided": {
+      "report": "Decided by a moderator on {date}, after a report.",
+      "ownReview": "Decided by a moderator on {date}, on their own review.",
+      "restored": "Decided by a moderator on {date}."
+    },
+    "loading": "Loading the reasons…",
+    "failed": "The reasons could not be loaded.",
+    "retry": "Retry",
+    "noReasons": "No reasons were recorded.",
+    "title": "Moderation decisions",
+    "intro": "What the moderators decided about the content you published, and why.",
+    "deleted": "Deleted content",
+    "states": {
+      "hidden": "Hidden now",
+      "lifted": "Hidden, then restored",
+      "restored": "Restored"
+    }
   },
   "report": {
     "action": {

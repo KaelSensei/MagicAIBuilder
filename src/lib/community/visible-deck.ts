@@ -27,6 +27,7 @@ import {
   type DeckViewDecision,
   type DeckVisibilityFacts,
 } from "@/lib/community/deck-visibility-policy";
+import { publicVisibilityOf } from "@/lib/community/moderation/public-content";
 
 /** The columns the visibility rule reads, and the id the callers act on. */
 const DECK_VISIBILITY_SELECT = {
@@ -34,19 +35,27 @@ const DECK_VISIBILITY_SELECT = {
   userId: true,
   isPublic: true,
   shareEnabled: true,
+  moderationState: true,
 } as const satisfies Prisma.DeckSelect;
 
-/** A deck the viewer is allowed to see, reduced to what the checks need. */
-export type VisibleDeck = Prisma.DeckGetPayload<{
-  select: typeof DECK_VISIBILITY_SELECT;
-}>;
+/**
+ * A deck the viewer is allowed to see, reduced to what the checks need. Its two
+ * switches read as off while a moderator hides the deck.
+ */
+export type VisibleDeck = Omit<
+  Prisma.DeckGetPayload<{ select: typeof DECK_VISIBILITY_SELECT }>,
+  "moderationState"
+>;
 
 /** The visibility facts of a stored deck, or null when no deck has this id. */
-function readDeckVisibility(deckId: string): Promise<VisibleDeck | null> {
-  return prisma.deck.findUnique({
+async function readDeckVisibility(deckId: string): Promise<VisibleDeck | null> {
+  const deck = await prisma.deck.findUnique({
     where: { id: deckId },
     select: DECK_VISIBILITY_SELECT,
   });
+  return (
+    deck && { id: deck.id, userId: deck.userId, ...publicVisibilityOf(deck) }
+  );
 }
 
 /** The row's columns under the names the policies read. */

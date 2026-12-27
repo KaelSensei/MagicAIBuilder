@@ -31,11 +31,14 @@ model User {
   moderatedReports  DeckReport[]       @relation("DeckReportModerator")
   reportsFiled      Report[]           @relation("ReportReporter")
   reportsReviewed   Report[]           @relation("ReportModerator")
+  decisionsReceived Decision[]         @relation("DecisionAuthor")
+  decisionsTaken    Decision[]         @relation("DecisionModerator")
   publicDeckFolders PublicDeckFolder[]
   savedPublicDecks  SavedPublicDeck[]
   cardPackages      CardPackage[]
   acquisitionIntents AcquisitionIntent[]
   isModerator       Boolean            @default(false)
+  moderationState   String             @default("visible") // the public profile: "visible" | "hidden", as Deck.moderationState
   following         UserFollow[]       @relation("Following")
   followers         UserFollow[]       @relation("Followers")
   apiKeys           ApiKey[]
@@ -158,6 +161,9 @@ model Deck {
   shareToken         String?           @unique
   shareEnabled       Boolean           @default(false)
   isPublic           Boolean           @default(false) // visible on public profile page
+  /// "visible" | "hidden" by a moderator, whatever the owner chose above.
+  /// Public reads filter on it through src/lib/community/moderation/public-content.ts.
+  moderationState    String            @default("visible")
   seekingFeedback    Boolean           @default(false)
   feedbackQuestion   String?
   isAIGenerated      Boolean           @default(false)
@@ -281,6 +287,29 @@ model Report {
   @@index([status, createdAt])
 }
 
+/// One action a moderator took on one item, with its statement of reasons
+/// (I-38 slice 9). Never changed: a restore is a second row. It outlives its
+/// author, its moderator, whose ids become null, and the item: `targetId` is no
+/// foreign key on purpose (requirement 3.5). Who reported is never stored here.
+model Decision {
+  id          String   @id @default(cuid())
+  targetType  String // MODERATED_TYPES in src/lib/community/moderation/decision-contract.ts
+  targetId    String
+  authorId    String? // whose content it is; null once they deleted their account
+  author      User?    @relation("DecisionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  action      String // "hide" | "restore"
+  origin      String // "report" | "ownReview"
+  ground      String? // "illegal" | "rules"; null for a restore
+  facts       String // 1-2000 chars, the moderator's words, which the author reads
+  moderatorId String?
+  moderator   User?    @relation("DecisionModerator", fields: [moderatorId], references: [id], onDelete: SetNull)
+  decidedAt   DateTime @default(now())
+
+  @@index([authorId, decidedAt])
+  @@index([targetType, targetId, decidedAt])
+  @@index([moderatorId])
+}
+
 /// A private organizational container owned by one user.
 model PublicDeckFolder {
   id         String            @id @default(cuid())
@@ -320,6 +349,7 @@ model CardPackage {
   description String            @default("")
   category    String            @default("other")
   isPublic    Boolean           @default(false)
+  moderationState String        @default("visible") // as Deck.moderationState
   cards       CardPackageCard[]
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
@@ -512,6 +542,7 @@ model DeckRating {
   title        String? // non-null => this row is a review
   body         String?
   helpfulCount Int      @default(0)
+  moderationState String @default("visible") // the written review; its stars still count
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -555,6 +586,7 @@ model DeckComment {
   parent    DeckComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   DeckComment[] @relation("CommentReplies")
   body      String // 1–2000 chars, validated at the route
+  moderationState String  @default("visible") // as Deck.moderationState
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 

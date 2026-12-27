@@ -17,6 +17,7 @@ import {
 } from "@/lib/community/card-package-answers";
 import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
+import { HiddenNotice } from "@/components/community/HiddenNotice";
 import { ReportButton } from "@/components/community/ReportButton";
 import { CardPackagePreviewRow } from "./CardPackagePreviewRow";
 
@@ -26,6 +27,8 @@ interface PackageSummary {
   readonly description: string;
   readonly category: string;
   readonly isPublic?: boolean;
+  /** A moderator hid it; only its author's own list holds one. */
+  readonly isHidden?: boolean;
   readonly author: { readonly username: string | null; readonly name: string | null };
   readonly cards: readonly unknown[];
 }
@@ -160,6 +163,7 @@ export function CardPackageLibrary({ deckId, refreshKey, scope, onApplied }: Car
           </div>
           {/* The library lists other players' packages; "mine" lists the player's own. */}
           {scope === "library" && <ReportButton target={{ type: "package", id: cardPackage.id }} className="mt-1" />}
+          {cardPackage.isHidden && <HiddenNotice target={{ type: "package", id: cardPackage.id }} />}
           {activeId === cardPackage.id && preview.length > 0 && (
             <div className="mt-2 space-y-1 border-t border-[var(--line)] pt-2">
               {preview.map((card) => (
