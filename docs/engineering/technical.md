@@ -995,4 +995,4 @@ Used by UptimeRobot (configure once app is deployed).
 - `sentry.client.config.ts` — browser error capture, 10% trace sampling
 - `sentry.server.config.ts` — server/API route error capture
 - `sentry.edge.config.ts` — edge runtime error capture
-- Source maps uploaded automatically on Vercel deploy via `SENTRY_AUTH_TOKEN`
+- Source maps uploaded on each Vercel deploy to the `magic-ai-builder` project of the `france-oh` Sentry organization, when Vercel has a `SENTRY_AUTH_TOKEN`. The token must come from that organization: `sentry-cli` follows the organization of an organization token, not the one in `next.config.ts`
