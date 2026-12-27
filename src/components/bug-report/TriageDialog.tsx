@@ -5,7 +5,7 @@
  *
  * @module components/bug-report/TriageDialog
  */
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
 import {
@@ -46,7 +46,7 @@ function TriageForm({ report, onClose, onSaved }: ReportDialogProps) {
   const [answer, setAnswer] = useState(report.answer ?? "");
   const { saving, refusal, save } = useSaveTriage({ report, onSaved });
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     void save({ status, answer: answer.trim() || null });
   };

@@ -78,16 +78,8 @@ function labelProblems(
   label: QuotedLabel,
   site: CheckedSite
 ): readonly string[] {
-  const source = site.source(label.file);
-  const usage =
-    source === undefined
-      ? [`${label.file}, which shows "${key}", is gone`]
-      : showsMessage(source, key)
-        ? []
-        : [`${label.file} no longer shows "${key}"`];
-
   return [
-    ...usage,
+    ...usageProblems(key, label, site),
     ...SUPPORTED_LOCALES.flatMap((locale) => {
       const current = site.label(locale, key);
       if (current === undefined) return [`the message "${key}" is gone`];
@@ -100,6 +92,17 @@ function labelProblems(
           ];
     }),
   ];
+}
+
+/** Whether the file named with a control still shows it. */
+function usageProblems(
+  key: string,
+  { file }: QuotedLabel,
+  site: CheckedSite
+): readonly string[] {
+  const source = site.source(file);
+  if (source === undefined) return [`${file}, which shows "${key}", is gone`];
+  return showsMessage(source, key) ? [] : [`${file} no longer shows "${key}"`];
 }
 
 /** Whether a component names a message, by its full key or from any namespace above it. */

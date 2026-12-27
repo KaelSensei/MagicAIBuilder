@@ -50,9 +50,8 @@ export type ProofNeeded = "password-required" | "sign-in-again";
 export function proofNeededBy(
   credentials: AccountCredentials | null
 ): ProofNeeded {
-  return credentials === null || credentials.passwordHash === null
-    ? "sign-in-again"
-    : "password-required";
+  const passwordHash = credentials?.passwordHash ?? null;
+  return passwordHash === null ? "sign-in-again" : "password-required";
 }
 
 /**

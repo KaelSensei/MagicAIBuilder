@@ -18,6 +18,7 @@ import {
   getThroughApi,
   openDeckInListView,
   reloadDeckIntoListView,
+  settled,
   suppressOnboarding,
 } from "./helpers";
 
@@ -212,13 +213,17 @@ test("in French, the notice, the recovery and the copilot out of service fit a d
     ] as const) {
       await page.setViewportSize({ width, height });
       await show();
-      await page.waitForTimeout(400);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth
+      const overflow = await settled(
+        () =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth
+          ),
+        400
       );
       expect(overflow, `${state} at ${width}`).toBeLessThanOrEqual(0);
       await page.screenshot({
         path: testInfo.outputPath(`${state}-${width}.png`),
+        animations: "disabled",
       });
     }
     await page.setViewportSize({ width: 1280, height: 800 });

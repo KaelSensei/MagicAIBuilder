@@ -22,6 +22,7 @@ import { expect, test } from "../fixtures";
 import {
   openDeckDisplaySheet,
   openDeckInListView,
+  settled,
   showDeckAs,
   showPhoneStatistics,
   type DeckCardSeed,
@@ -185,13 +186,7 @@ async function expectTouchTargets(scope: Locator): Promise<void> {
 }
 
 /** Waits for a row to stop growing: its actions open with an animation. */
-async function waitUntilAtRest(row: Locator): Promise<void> {
-  await expect(async () => {
-    const before = await row.boundingBox();
-    await row.page().waitForTimeout(100);
-    expect(await row.boundingBox()).toEqual(before);
-  }).toPass();
-}
+const waitUntilAtRest = (row: Locator) => settled(() => row.boundingBox());
 
 for (const prefix of LOCALE_PREFIXES) {
   test(

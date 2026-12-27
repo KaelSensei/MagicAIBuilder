@@ -62,19 +62,19 @@ export interface ReviewedPrintings<Row = StoredDeckCard> {
 type Place = CommandSlot | "main" | "sideboard" | "maybeboard";
 
 /** The places in reading order; a zone this build does not know goes last. */
-const PLACES: readonly Place[] = [
+const PLACES: readonly string[] = [
   "commander",
   "partner",
   "companion",
   "main",
   "sideboard",
   "maybeboard",
-];
+] satisfies readonly Place[];
 
 const placeOf = (row: NewPrintingRow): string => commandSlotOf(row) ?? row.zone;
 
 const rankOf = (row: NewPrintingRow): number => {
-  const rank = PLACES.findIndex((place) => place === placeOf(row));
+  const rank = PLACES.indexOf(placeOf(row));
   return rank === -1 ? PLACES.length : rank;
 };
 

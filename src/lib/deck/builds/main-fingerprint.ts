@@ -15,6 +15,7 @@ import {
   type CommandSlotFlags,
 } from "@/lib/deck/bulk-edit-command-zone";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
 
 /** What the fingerprint reads of a deck row. */
 export interface FingerprintRow extends CommandSlotFlags {
@@ -39,6 +40,8 @@ export function mainFingerprint(rows: readonly FingerprintRow[]): string {
     ]);
     copies.set(key, (copies.get(key) ?? 0) + row.quantity);
   }
-  const entries = [...copies].map((entry) => JSON.stringify(entry)).sort();
+  const entries = [...copies]
+    .map((entry) => JSON.stringify(entry))
+    .toSorted(compareCodeUnits);
   return createHash("sha256").update(entries.join("\n")).digest("hex");
 }

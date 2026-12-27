@@ -131,9 +131,10 @@ function ReviewSteps({ deckId }: { readonly deckId: string }) {
       ) : (
         <div className="space-y-4">
           <LastTime deckId={deckId} onUndone={onUndone} />
-          {review.isFetching ? (
+          {review.isFetching && (
             <output className="block pb-5">{t("loading")}</output>
-          ) : ready ? (
+          )}
+          {!review.isFetching && ready && (
             <PrintingReviewForm
               key={ready.deckVersion}
               review={ready}
@@ -146,7 +147,8 @@ function ReviewSteps({ deckId }: { readonly deckId: string }) {
               }}
               onReviewAgain={() => reviewAgain(null)}
             />
-          ) : (
+          )}
+          {!review.isFetching && !ready && (
             <NoReview
               error={review.error}
               hasRule={review.data?.kind !== "noRule"}

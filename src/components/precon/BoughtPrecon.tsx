@@ -151,20 +151,13 @@ interface OutcomeProps {
 
 /** What the last press did. The status region stays mounted, so that a change in it is announced. */
 function Outcome({ notice, count }: OutcomeProps) {
-  const t = useTranslations("precon.bought");
-  const done =
-    notice === null || notice.kind === "refused"
-      ? null
-      : notice.kind === "added"
-        ? t("added", { count })
-        : t("takenBack", { count: notice.copies });
   return (
     <>
       <output className="block">
-        {done !== null && (
+        {notice !== null && notice.kind !== "refused" && (
           <span className="mt-2 flex gap-2 text-sm text-[var(--text-primary)]">
             <StatusIcon status="ok" className="mt-0.5 h-4 w-4" />
-            {done}
+            <Done notice={notice} count={count} />
           </span>
         )}
       </output>
@@ -173,6 +166,20 @@ function Outcome({ notice, count }: OutcomeProps) {
       )}
     </>
   );
+}
+
+/** The sentence for a press that worked. */
+function Done({
+  notice,
+  count,
+}: {
+  readonly notice: Exclude<BoughtPreconNotice, { kind: "refused" }>;
+  readonly count: number;
+}) {
+  const t = useTranslations("precon.bought");
+  return notice.kind === "added"
+    ? t("added", { count })
+    : t("takenBack", { count: notice.copies });
 }
 
 function Refusal({

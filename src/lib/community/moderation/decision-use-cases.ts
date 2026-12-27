@@ -67,7 +67,7 @@ export async function decide(
 }
 
 function reasonsOf(decision: StoredDecision | null): HidingReasons | null {
-  if (decision === null || decision.ground === null) return null;
+  if (!decision?.ground) return null;
   return {
     ground: decision.ground,
     facts: decision.facts,

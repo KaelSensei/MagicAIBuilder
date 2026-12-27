@@ -121,6 +121,31 @@ export async function openBuilder(page: Page): Promise<void> {
 }
 
 /**
+ * Reads the page until two readings in a row agree: what slides or reflows then
+ * gives where it stops.
+ *
+ * @param read - one reading
+ * @param apart - the time between two readings, in milliseconds
+ * @returns the reading that agreed with the one before it
+ */
+export async function settled<Reading>(
+  read: () => Promise<Reading>,
+  apart = 200
+): Promise<Reading> {
+  let last = await read();
+  let tries = 0;
+  await expect(async () => {
+    const before = last;
+    last = await read();
+    tries += 1;
+    // Playwright makes its first try at once: the readings are apart from the second on.
+    expect(tries).toBeGreaterThan(1);
+    expect<unknown>(last).toEqual(before);
+  }).toPass({ intervals: [apart] });
+  return last;
+}
+
+/**
  * Waits until the builder has loaded a deck: the title bar's back link exists
  * only on the loaded branch, never on "Loading deck…" (see {@link openBuilder}).
  */

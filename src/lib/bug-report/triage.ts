@@ -62,7 +62,8 @@ export function isClosed(status: BugReportStatus): boolean {
 export function isBugReportStatus(
   value: string | null
 ): value is BugReportStatus {
-  return BUG_REPORT_STATUSES.some((status) => status === value);
+  const statuses: readonly (string | null)[] = BUG_REPORT_STATUSES;
+  return statuses.includes(value);
 }
 
 /** Whether two triages say the same. */

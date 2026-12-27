@@ -85,6 +85,15 @@ function usePriceText(price: ListedPrice | null): string {
   }
 }
 
+/** The mark on a tile: the player's own pin counts before what their rule picks. */
+function markOf({
+  isPinned,
+  isRulePick,
+}: Pick<PrintingTileProps, "isPinned" | "isRulePick">) {
+  if (isPinned) return "pinned";
+  return isRulePick ? "rulePick" : null;
+}
+
 /** Memoized: moving the pointer over a list of hundreds redraws two tiles, not all of them. */
 export const PrintingTile = memo(function PrintingTile({
   printing,
@@ -105,7 +114,7 @@ export const PrintingTile = memo(function PrintingTile({
   const { name } = resolveLocalizedText(printing);
   const place = labels.long(printing);
   const preview = () => onPreview(printing.id);
-  const mark = isPinned ? "pinned" : isRulePick ? "rulePick" : null;
+  const mark = markOf({ isPinned, isRulePick });
   const MarkIcon = isPinned ? Pin : Check;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">

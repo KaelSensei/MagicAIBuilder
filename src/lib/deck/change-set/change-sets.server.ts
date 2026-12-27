@@ -29,6 +29,7 @@ import {
 import { getCardCollection } from "@/lib/scryfall/client";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
+import { compareCodeUnits } from "@/lib/text/code-unit-order";
 import {
   applyChangeSet,
   newestRevertible,
@@ -116,7 +117,9 @@ const completionLines = ({
   cards,
   basics,
 }: CompletionOrder): readonly string[] =>
-  [...cards, ...basics.map(({ name, count }) => `${count} ${name}`)].toSorted();
+  [...cards, ...basics.map(({ name, count }) => `${count} ${name}`)].toSorted(
+    compareCodeUnits
+  );
 
 const hashOf = (order: readonly string[]): string =>
   createHash("sha256").update(JSON.stringify(order)).digest("hex");

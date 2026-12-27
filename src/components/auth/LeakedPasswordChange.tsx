@@ -87,6 +87,13 @@ function WayOn({
   // The form went, with the button that was pressed.
   useEffect(() => messageRef.current?.focus(), []);
 
+  const messageOf = (done: ChangeDone | null) => {
+    if (done === null) return t("changedBefore");
+    return done.endedOthers
+      ? tPassword("changedAndEnded", { count: done.ended })
+      : tPassword("changed");
+  };
+
   const goOn = async () => {
     setLeaving(true);
     // Has the cookie issued again without its limit, which the middleware
@@ -102,11 +109,7 @@ function WayOn({
         tabIndex={-1}
         className="text-sm text-[var(--text-primary)]"
       >
-        {change?.endedOthers
-          ? tPassword("changedAndEnded", { count: change.ended })
-          : change
-            ? tPassword("changed")
-            : t("changedBefore")}
+        {messageOf(change)}
       </p>
       <Button
         size="md"

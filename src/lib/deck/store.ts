@@ -3027,7 +3027,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const partnerPairingType = deckCard ? detectPairingType(deckCard) : "none";
     const effectivePairingType =
       pairing ??
-      (previousPairingType === "none" && partnerPairingType !== "none"
+      (previousPairingType === "none"
         ? partnerPairingType
         : previousPairingType);
 
