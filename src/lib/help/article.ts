@@ -151,6 +151,16 @@ export function textsOf({ sections }: ArticleText): readonly RichText[] {
   return sections.flatMap(({ blocks }) => blocks.flatMap(textsOfBlock));
 }
 
+/** The glossary words a text uses, by id, each once, in the order it meets them. */
+export function termIdsOf(text: ArticleText): readonly string[] {
+  const ids = textsOf(text)
+    .flat()
+    .flatMap((piece) =>
+      typeof piece !== "string" && piece.kind === "term" ? [piece.id] : []
+    );
+  return [...new Set(ids)];
+}
+
 function textsOfBlock(block: ArticleBlock): readonly RichText[] {
   switch (block.kind) {
     case "paragraph":
@@ -235,14 +245,6 @@ export function localizeArticle(
   const written = texts[locale];
   if (written === undefined) return null;
   const { title, summary, checkedOn, sections } = written;
-  const termIds = new Set(
-    textsOf(written)
-      .flat()
-      .flatMap((piece) =>
-        typeof piece !== "string" && piece.kind === "term" ? [piece.id] : []
-      )
-  );
-
   return {
     title,
     summary,
@@ -252,7 +254,7 @@ export function localizeArticle(
       title: section.title,
       blocks: section.blocks.map((block) => localizeBlock(block, words)),
     })),
-    terms: [...termIds].map((id) => ({ id, name: words.termName(id) })),
+    terms: termIdsOf(written).map((id) => ({ id, name: words.termName(id) })),
     links: sources.flatMap((source) => linkOf(source, locale)),
   };
 }
