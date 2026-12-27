@@ -56,7 +56,8 @@ function useAddCard({
       const found = await getCardById(card.scryfallId);
       return addCard(
         { deckId, fromCompletion: true },
-        addCardPayload(makeDeckCard(found))
+        // A printing the player owns, which their rule never replaces (I-57 2.1).
+        addCardPayload({ ...makeDeckCard(found), printingSource: "owned" })
       );
     },
     onSuccess: ({ version }) => {

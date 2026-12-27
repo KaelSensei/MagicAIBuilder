@@ -347,3 +347,88 @@ it("adds a listed card in the printing the rule already gave, to the row its nam
   ]);
   expect(asked).toEqual([]);
 });
+
+describe("a card of the command zone, under a saved rule", () => {
+  /** A legend that fits every slot: CR 702.124h (partner) and CR 702.139a (companion). */
+  const LEGEND = aScryfallCard({
+    ...BOLT,
+    type_line: "Legendary Creature — Elemental",
+    oracle_text: "Partner\nCompanion — Your starting deck is all instants.",
+    keywords: ["Partner", "Companion"],
+  });
+  const LEADER = aScryfallCard({
+    ...LEGEND,
+    id: "00000000-0000-4000-8000-0000000001ea",
+    name: "Leading Bolt",
+  });
+
+  it.each([
+    ["commander", () => store().setCommander(LEGEND)],
+    ["partner", () => store().setPartner(LEGEND)],
+    ["companion", () => store().setCompanion(LEGEND)],
+  ] as const)(
+    "is saved at once as the %s, then the row and the deck take the rule's printing",
+    async (slot, seat) => {
+      const { give } = heldAnswer();
+      await openDeck();
+      if (slot !== "commander") await store().setCommander(LEADER, "explicit");
+
+      await seat();
+      expect(savedSources()).toContain(`${LEGEND.id} legacy`);
+      give(rules());
+
+      await vi.waitFor(() =>
+        expect(savedSources()).toContain(`${OLDEST.scryfallId} rule`)
+      );
+      expect(store().decks[DECK_ID]?.[slot]).toMatchObject(OLDEST);
+      expect(savedSources()).toHaveLength(slot === "commander" ? 1 : 2);
+      await vi.waitFor(() => expect(store().isSyncing).toBe(false));
+      expect(toasts).not.toHaveBeenCalled();
+    }
+  );
+
+  it("is taken back whole by one undo", async () => {
+    await openDeck();
+    await store().setCommander(LEGEND);
+    await vi.waitFor(() => expect(savedSources()[0]).toContain("rule"));
+
+    await store().undo();
+
+    expect(savedSources()).toEqual([]);
+    expect(store().decks[DECK_ID]?.commander).toBeNull();
+  });
+
+  it("keeps the printing the player picked, and asks nothing", async () => {
+    await openDeck();
+
+    await store().setCommander(LEGEND, "explicit");
+    await settled();
+
+    expect(savedSources()).toEqual([`${LEGEND.id} explicit`]);
+    expect(asked).toEqual([]);
+  });
+
+  it("leaves its slot's next card alone when the answer comes late", async () => {
+    const { give } = heldAnswer();
+    await openDeck();
+    await store().setCommander(LEGEND);
+
+    await store().setCommander(LEADER, "explicit");
+    give(rules());
+    await settled();
+
+    expect(savedSources()).toEqual([`${LEADER.id} explicit`]);
+    expect(api.updateCardPrinting).not.toHaveBeenCalled();
+  });
+
+  it("keeps the printing it has in the list when it is promoted from there", async () => {
+    await openDeck();
+    await store().addCard(LEGEND, { printing: "explicit" });
+
+    await store().promoteToCommander(shownRow()?.id ?? "");
+    await settled();
+
+    expect(savedSources()).toEqual([`${LEGEND.id} explicit`]);
+    expect(asked).toEqual([]);
+  });
+});

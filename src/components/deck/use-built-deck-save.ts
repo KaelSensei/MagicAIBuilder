@@ -37,6 +37,10 @@
 import { useCallback, useRef, useState } from "react";
 import { countCopies } from "@/hooks/useAIDeckBuild";
 import type { BuildResult } from "@/hooks/useAIDeckBuild";
+import {
+  addedPrintings,
+  type AddedPrintings,
+} from "@/lib/deck/added-printings";
 import { asOneDeckWrite, useDeckStore, type DeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
 import {
@@ -45,6 +49,7 @@ import {
   tryResolveCommander,
   type CardImportReport,
 } from "./built-deck-import";
+import type { PrintingsByRule } from "./deck-import";
 import { printingsForOpenDeck } from "./printings-for-open-deck";
 
 /** A finished build and the name its deck is stored under. */
@@ -95,6 +100,11 @@ export interface BuiltDeckSave {
   readonly passedDeck: { readonly deckId: string } | null;
   /** Set once a stored deck could not be filled; the wizard offers to open it. */
   readonly unfinishedDeck: UnfinishedDeck | null;
+  /**
+   * How the stored deck's printings were chosen (I-57 requirement 3.5); null until the deck is
+   * filled, and when the player saved no printing rule.
+   */
+  readonly printings: AddedPrintings | null;
   /** True while a built deck the server could not create waits for `retry`. */
   readonly saveFailed: boolean;
   /**
@@ -290,8 +300,17 @@ function claimDeck(
 
 /** The deck store's actions that fill a created deck, the save's claim on it, and its counter. */
 interface DeckFill extends Pick<DeckStore, "setCommander" | "addDeckCard"> {
+  readonly deckId: string;
   readonly claim: DeckClaim;
   readonly progress: ImportProgress;
+}
+
+/** What filling a created deck did. */
+interface FilledDeck {
+  /** What the import added and did not add. */
+  readonly report: CardImportReport;
+  /** How the printings were chosen; null when no saved rule was asked. */
+  readonly printings: AddedPrintings | null;
 }
 
 /**
@@ -301,30 +320,45 @@ interface DeckFill extends Pick<DeckStore, "setCommander" | "addDeckCard"> {
  * Never throws. The deck exists, so no failure may reach the wizard's "Try again": a new build
  * would store a second deck. A step that throws is logged, and the player reads the notice.
  *
- * @returns what the import added and did not add, or null when a store action threw before they
- * were counted. A commander that cannot be set and a card batch that fails do not throw:
+ * @returns what the fill did, or null when a store action threw before the copies were counted. A commander that cannot be set and a card batch that fails do not throw:
  * `built-deck-import.ts` catches them. A commander left unseated is not counted.
  */
 async function fillCreatedDeck(
   result: BuildResult,
-  { claim, setCommander, addDeckCard, progress }: DeckFill
-): Promise<CardImportReport | null> {
+  { deckId, claim, setCommander, addDeckCard, progress }: DeckFill
+): Promise<FilledDeck | null> {
+  const heldDeck = () => useDeckStore.getState().decks[deckId];
+  let hasRule = false;
+  const printingsByRule: PrintingsByRule = async (names) => {
+    const answer = await printingsForOpenDeck(names);
+    hasRule ||= answer.hasRule;
+    return answer;
+  };
   try {
     await claim.open();
+    const before = heldDeck();
 
     // Read the commander off the build result, not off the build hook's
     // state: the caller's closure holds the render-time snapshot.
     if (result.commander) {
-      await tryResolveCommander(result.commander, setCommander, claim.owns);
+      await tryResolveCommander(result.commander, {
+        setCommander,
+        printingsByRule,
+        mayWrite: claim.owns,
+      });
     }
 
     progress.start(countCopies(result.cards));
-    return await importCardsInBatches(collapseEntries(result.cards), {
+    const report = await importCardsInBatches(collapseEntries(result.cards), {
       addDeckCard,
-      printingsByRule: printingsForOpenDeck,
+      printingsByRule,
       onProgress: progress.setImportedCount,
       mayWrite: claim.owns,
     });
+    const after = heldDeck();
+    const printings =
+      hasRule && before && after ? addedPrintings(before, after) : null;
+    return { report, printings };
   } catch (err) {
     logger.error("Built deck fill error", "DeckWizard", err);
     return null;
@@ -378,6 +412,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
   const [unfinishedDeck, setUnfinishedDeck] = useState<UnfinishedDeck | null>(
     null
   );
+  const [printings, setPrintings] = useState<AddedPrintings | null>(null);
 
   const store = async (attempt: DeckToCreate): Promise<void> => {
     const session = sessions.begin();
@@ -392,18 +427,21 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     // One deck write from opening the deck to its last card: the commander
     // and card lookups between the writes go over the network, and the
     // commitment index must not be read in their gaps (I-16 slice 6).
-    const report = await asOneDeckWrite(() =>
+    const filled = await asOneDeckWrite(() =>
       fillCreatedDeck(result, {
+        deckId,
         claim,
         setCommander,
         addDeckCard,
         progress: countedWithin(session, progress),
       })
     );
+    const report = filled?.report ?? null;
     if (!session.isCurrent()) {
       logLateEnd(deckId, report, claim.stoppedBy());
       return;
     }
+    setPrintings(filled?.printings ?? null);
 
     // An incomplete deck says so first, its corrections under it: the player
     // has cards to add by hand.
@@ -432,6 +470,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     setPassedDeck(null);
     setUnsavedDeck(null);
     setUnfinishedDeck(null);
+    setPrintings(null);
   }, [renewSession, startImport]);
 
   return {
@@ -440,6 +479,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     correctedDeck,
     passedDeck,
     unfinishedDeck,
+    printings,
     saveFailed: unsavedDeck !== null,
     save,
     retry,

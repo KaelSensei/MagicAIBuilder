@@ -58,10 +58,11 @@ export interface PrintingRule {
 }
 
 /**
- * The rule of a player who has saved none (requirement 1.6): the newest ordinary
- * printing, a copy they own first. It is what I-57 recommends in its open
- * questions 1 and 4; decision D-46 is the owner's and still open, and this
- * constant is the one place to change. A new default never touches a deck.
+ * What the settings form shows a player who has saved no rule: the newest
+ * ordinary printing, a copy they own first, as I-57 recommends in its open
+ * questions 1 and 4. No deck follows it: the owner decided on 2026-12-27 (D-46)
+ * that such a player keeps today's printings. These pre-filled values are not
+ * part of that decision, and this constant is the one place to change them.
  */
 export const DEFAULT_PRINTING_RULE: PrintingRule = {
   order: { kind: "newest" },

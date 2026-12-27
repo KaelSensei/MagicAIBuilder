@@ -22,6 +22,7 @@ import {
   type SubstituteOrder,
 } from "@/lib/deck/substitute-change-set";
 import { logger } from "@/lib/logger";
+import { printingsForPlayer } from "@/lib/printing/printings-for-player";
 import { getCardCollection } from "@/lib/scryfall/client";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { platformCardsFromCache } from "@/lib/scryfall/platform-card-reader";
@@ -130,6 +131,15 @@ const sourcesOf = (userId: string): CompletionSources => ({
     } catch (error) {
       logger.error("Basic lands not read", "applyCompletion", error);
       return [];
+    }
+  },
+  printingsByRule: async (names) => {
+    try {
+      const { printings } = await printingsForPlayer(userId, names);
+      return new Map(printings.map(({ name, columns }) => [name, columns]));
+    } catch (error) {
+      logger.error("Printing rule not followed", "applyCompletion", error);
+      return new Map();
     }
   },
   combosOf,

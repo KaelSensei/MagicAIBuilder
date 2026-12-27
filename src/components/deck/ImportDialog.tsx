@@ -19,6 +19,7 @@ import {
 import { decklistLines } from "@/lib/deck/import-printings";
 import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
+import { AddedPrintingsNote } from "@/components/deck/AddedPrintingsNote";
 import { ImportCardOffers } from "@/components/deck/ImportCardOffers";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
@@ -33,10 +34,10 @@ import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import {
   importIntoDeck,
-  NO_SHORTFALL,
+  NOTHING_TO_REPORT,
   planTextImport,
   type DeckImportOutcome,
-  type ImportShortfall,
+  type ImportReport,
   type NewImportDeck,
 } from "@/components/deck/deck-import";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
@@ -187,13 +188,13 @@ function TextImportFeedback({
   message,
   lookup,
   reading,
-  shortfall,
+  report,
 }: {
   readonly status: ImportStatus;
   readonly message: string;
   readonly lookup: DecklistLookup | null;
   readonly reading: Reading;
-  readonly shortfall: ImportShortfall;
+  readonly report: ImportReport;
 }) {
   const t = useTranslations("deck");
   const unresolved = lookup?.missingNames ?? [];
@@ -242,8 +243,9 @@ function TextImportFeedback({
         </ImportNote>
       )}
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
-      <ImportShortenedCards shortened={shortfall.shortened} />
-      <ImportRefusedCards refused={shortfall.refused} />
+      <AddedPrintingsNote printings={report.printings} />
+      <ImportShortenedCards shortened={report.shortened} />
+      <ImportRefusedCards refused={report.refused} />
     </>
   );
 }
@@ -319,7 +321,7 @@ export function ImportDialog({
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
-  const [shortfall, setShortfall] = useState(NO_SHORTFALL);
+  const [report, setReport] = useState(NOTHING_TO_REPORT);
   const [preview, setPreview] = useState<Reading>(null);
   // As of the preview: the new deck is the open one by the time the import runs.
   const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
@@ -365,7 +367,7 @@ export function ImportDialog({
         setMessage(t("import.noDeckSelected"));
         return;
       }
-      setShortfall(outcome);
+      setReport(outcome);
       setStatus(importedStatus(outcome, matched));
       setMessage(
         outcome.added > 0
@@ -421,14 +423,14 @@ export function ImportDialog({
   const clearPreview = () => {
     previewRequest.current++;
     setPreview(null);
-    setShortfall(NO_SHORTFALL);
+    setReport(NOTHING_TO_REPORT);
   };
 
   const resetForm = useCallback(() => {
     setText("");
     setStatus("idle");
     setMessage("");
-    setShortfall(NO_SHORTFALL);
+    setReport(NOTHING_TO_REPORT);
     setPreview(null);
     setActiveTab("text");
   }, []);
@@ -575,7 +577,7 @@ export function ImportDialog({
                 message={message}
                 lookup={lookup}
                 reading={preview}
-                shortfall={shortfall}
+                report={report}
               />
               <ImportCardOffers
                 offers={imported ? [] : offers}

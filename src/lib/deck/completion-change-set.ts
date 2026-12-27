@@ -28,9 +28,9 @@ import type { NewDeckCard } from "./deck-repository-port";
 import { countDeckCards, deckSizeRuleInFormat } from "./deck-size";
 import { heldBasicRows } from "./held-basics";
 import { currentDeckOf } from "./player-stats-rows";
-import { makeDeckCard } from "./store-card-faces";
+import { inPrinting, makeDeckCard } from "./store-card-faces";
 import { addCardPayload } from "./store-factories";
-import type { Deck } from "./types";
+import type { Deck, PrintingColumns } from "./types";
 
 /** What the player kept of a proposal: printings of cards, one copy each, and basic lands. */
 export interface CompletionOrder {
@@ -53,6 +53,13 @@ export interface CompletionSources {
   readonly basicsByName: (
     names: readonly string[]
   ) => Promise<readonly ScryfallCard[]>;
+  /**
+   * The printings the player's saved rule gives to cards nobody chose a printing for; none when they
+   * saved no rule. It never throws: a card without an answer keeps the printing its name found.
+   */
+  readonly printingsByRule: (
+    names: readonly string[]
+  ) => Promise<ReadonlyMap<string, PrintingColumns>>;
   readonly combosOf: CombosOfList;
 }
 
@@ -116,7 +123,15 @@ export async function planCompletion(
       cards.filter(({ name }) => pieces.includes(name)).map(({ id }) => id)
     );
   }
-  return { kind: "ready", edit: editOf(read, deck) };
+  const held = new Map(
+    heldBasicRows(deck.cards, basics).map((row) => [row.name, row])
+  );
+  const newBasics = basics.flatMap(({ name }) => (held.has(name) ? [] : name));
+  const ruled =
+    newBasics.length > 0
+      ? await sources.printingsByRule(newBasics)
+      : new Map<string, PrintingColumns>();
+  return { kind: "ready", edit: editOf(read, held, ruled) };
 }
 
 /** The deck as the builder holds it; null for one a completion does not serve (2.1). */
@@ -174,10 +189,11 @@ async function readCards(
   };
 }
 
-function editOf({ cards, basics }: ReadOrder, deck: Deck): ChangeSetEdit {
-  const held = new Map(
-    heldBasicRows(deck.cards, basics).map((row) => [row.name, row])
-  );
+function editOf(
+  { cards, basics }: ReadOrder,
+  held: ReadonlyMap<string, ReturnType<typeof heldBasicRows>[number]>,
+  ruled: ReadonlyMap<string, PrintingColumns>
+): ChangeSetEdit {
   return {
     removeCardIds: [],
     quantityChanges: basics.flatMap(({ name, count }) => {
@@ -190,20 +206,29 @@ function editOf({ cards, basics }: ReadOrder, deck: Deck): ChangeSetEdit {
       ...cards.map((card) => newRow(card, 1, "owned")),
       ...basics
         .filter(({ name }) => !held.has(name))
-        .map(({ card, count }) => newRow(card, count, "legacy")),
+        .map(({ name, card, count }) =>
+          newRow(card, count, ruled.get(name) ?? "legacy")
+        ),
     ],
   };
 }
 
 /**
  * The row the editor would send for the card, through the same checks as the cards routes. A proposed
- * card is a printing the player owns; a basic land is found by its name, which gives no reason.
+ * card is a printing the player owns, which their rule never replaces (I-57 requirement 2.1). A basic
+ * land is found by its name: it takes the printing the player's rule gives, else has no reason.
  */
 export const newRow = (
   card: ScryfallCard,
   quantity: number,
-  printingSource: Extract<PrintingSource, "owned" | "legacy">
-): NewDeckCard =>
-  addCardSchema.parse(
-    addCardPayload({ ...makeDeckCard(card), quantity, printingSource })
+  printing: Extract<PrintingSource, "owned" | "legacy"> | PrintingColumns
+): NewDeckCard => {
+  const row = { ...makeDeckCard(card), quantity };
+  return addCardSchema.parse(
+    addCardPayload(
+      typeof printing === "object"
+        ? inPrinting(row, printing)
+        : { ...row, printingSource: printing }
+    )
   );
+};

@@ -324,6 +324,29 @@ export function describeDeckRepositoryContract(
       });
     });
 
+    it("records the new printing of a command-zone row on the deck", async () => {
+      const deck = await harness.seedDeck([ATRAXA_COMMANDER, SIGNET]);
+      const [atraxaId, signetId] = deck.cardIds;
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        signetId,
+        OTHER_PRINTING
+      );
+      expect((await stored(deck.deckId)).commanderId).toBeNull();
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        atraxaId,
+        OTHER_PRINTING
+      );
+      expect(await stored(deck.deckId)).toMatchObject({
+        commanderId: OTHER_PRINTING.scryfallId,
+        partnerId: null,
+        companionId: null,
+      });
+    });
+
     it("stores nothing and answers stale when the expected version is outdated", async () => {
       const deck = await harness.seedDeck([FOREST]);
       const [forestId] = deck.cardIds;

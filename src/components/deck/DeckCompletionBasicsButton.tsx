@@ -20,8 +20,9 @@ import { addCard, removeCard } from "@/lib/db/deck-api";
 import { DeckApiError, type VersionedAnswer } from "@/lib/db/deck-api-answer";
 import type { BasicLandCount } from "@/lib/deck/basic-land-split";
 import { useDeckStore } from "@/lib/deck/store";
-import { makeDeckCard } from "@/lib/deck/store-card-faces";
+import { inPrinting, makeDeckCard } from "@/lib/deck/store-card-faces";
 import { addCardPayload } from "@/lib/deck/store-factories";
+import { printingsByRule } from "@/lib/printing/ask-printing-rule";
 import { getCardByName } from "@/lib/scryfall/client";
 
 interface DeckCompletionBasicsButtonProps extends BasicLandCount {
@@ -61,7 +62,11 @@ export function DeckCompletionBasicsButton({
     mutationKey,
     mutationFn: async () => {
       const card = makeDeckCard(await getCardByName(name));
-      return addCard({ deckId }, addCardPayload({ ...card, quantity: count }));
+      // A basic land is named, not chosen: it takes its rule's printing (I-57 slice 5).
+      const { byName } = await printingsByRule(deckId, [card.name]);
+      const columns = byName.get(card.name);
+      const row = columns ? inPrinting(card, columns) : card;
+      return addCard({ deckId }, addCardPayload({ ...row, quantity: count }));
     },
     onSuccess: ({ version }) => {
       progress.onAdded({ items: [name], version });

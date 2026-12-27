@@ -37,6 +37,7 @@ import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
+import { AddedPrintingsNote } from "./AddedPrintingsNote";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
 import { CommanderOnlyDeckButton } from "./CommanderOnlyDeckButton";
 import { DeckWizardPlan } from "./DeckWizardPlan";
@@ -678,6 +679,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
     correctedDeck,
     passedDeck,
     unfinishedDeck,
+    printings,
     reset: resetSave,
   } = builtDeck;
   const [rejectedVerdict, setRejectedVerdict] =
@@ -940,6 +942,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
                   )}
+                  <AddedPrintingsNote printings={printings} />
                   {buildState.reproduction && !rejectedVerdict && (
                     <ReproductionLine statement={buildState.reproduction} />
                   )}

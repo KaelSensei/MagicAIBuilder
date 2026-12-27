@@ -183,6 +183,7 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         const row: StoredDeckCard = { ...current, ...edit };
         return {
           cards: cards.map((card) => (card === current ? row : card)),
+          fields: edit.scryfallId ? commandSlotIdsOf([row]) : {},
           value: row,
         };
       }),

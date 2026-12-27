@@ -7,8 +7,8 @@
  * Scryfall's, and leaves the choice to `choosePrinting`: an owned printing first
  * when the rule says so, then the rule, then its fallback.
  *
- * A player who saved no rule gets no answer from the product's default: whether
- * it applies to them is decision D-46, still open.
+ * A player who saved no rule gets no answer, and their cards keep the printings
+ * of today: the owner's decision of 2026-12-27 (D-46).
  *
  * @module printing/printings-for-player
  */

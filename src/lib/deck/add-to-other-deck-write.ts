@@ -15,11 +15,17 @@ import { isStaleDeckRefusal } from "@/lib/db/deck-api-answer";
 import * as deckApi from "@/lib/db/deck-api";
 import { decideOtherDeckWrite } from "@/lib/deck/add-to-other-deck";
 import { addCardPayload, apiDeckToStoreDeck } from "@/lib/deck/store-factories";
+import { inPrinting } from "@/lib/deck/store-card-faces";
 import type { DeckCard, DeckZone } from "@/lib/deck/types";
+import { logger } from "@/lib/logger";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 
 /** One copy of a card for a zone of another deck. */
 export interface OtherDeckAddition {
-  /** The card, as the open deck's row holds it: its printing is the one added. */
+  /**
+   * The card, as the open deck's row holds it. Its printing is the one added,
+   * unless nobody chose it and the player's rule gives another.
+   */
   readonly card: DeckCard;
   /** The deck that receives the copy; never the open deck. */
   readonly deckId: string;
@@ -50,6 +56,40 @@ export function addCardToOtherDeck(
   });
 }
 
+/**
+ * The reasons of a printing somebody chose, or a copy the player owns: it goes
+ * to the other deck as it is (I-57 requirement 2.1, reasons 1 to 4).
+ */
+const KEPT_SOURCES: ReadonlySet<PrintingSource> = new Set([
+  "explicit",
+  "source",
+  "pin",
+  "owned",
+]);
+
+/**
+ * The card in the printing it enters the other deck in: the one the player's
+ * saved rule gives when nobody chose its own, else its own (I-57 slice 5).
+ */
+async function inPrintingToAdd(
+  card: DeckCard,
+  deckId: string
+): Promise<DeckCard> {
+  if (KEPT_SOURCES.has(card.printingSource ?? "legacy")) return card;
+  try {
+    // On demand: the builder's first load has no room for it.
+    const { printingsByRule } =
+      await import("@/lib/printing/ask-printing-rule");
+    const { byName } = await printingsByRule(deckId, [card.name]);
+    const columns = byName.get(card.name);
+    return columns ? inPrinting(card, columns) : card;
+  } catch (error) {
+    // Its code did not load: the card keeps the printing it has.
+    logger.warn("The printing rule was not followed", "addToOtherDeck", error);
+    return card;
+  }
+}
+
 /** One read-decide-write pass against the other deck as it is now. */
 async function addOnce({
   card,
@@ -63,9 +103,10 @@ async function addOnce({
     case "atLimit":
       return { kind: "atLimit" };
     case "addRow": {
+      const added = await inPrintingToAdd(card, deckId);
       const saved = await deckApi.addCard(
         target,
-        addCardPayload({ ...card, quantity: 1, zone })
+        addCardPayload({ ...added, quantity: 1, zone })
       );
       return { kind: "added", quantity: saved.quantity };
     }

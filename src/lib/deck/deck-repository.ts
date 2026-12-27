@@ -310,12 +310,17 @@ export function prismaDeckRepository(client: PrismaClient): DeckRepository {
         tx.deckCard.create({ data: newRow(target.deckId, card) })
       ),
     editCard: (target, cardId, edit) =>
-      versionedWrite(client, target, (tx) =>
-        tx.deckCard.update({
+      versionedWrite(client, target, async (tx) => {
+        const row = await tx.deckCard.update({
           where: { id: cardId, deckId: target.deckId },
           data: edit,
-        })
-      ),
+        });
+        const slotIds = edit.scryfallId ? commandSlotIdsOf([row]) : {};
+        if (Object.keys(slotIds).length > 0) {
+          await tx.deck.update({ where: { id: target.deckId }, data: slotIds });
+        }
+        return row;
+      }),
     removeCard: (target, cardId) =>
       versionedWrite(client, target, (tx) =>
         tx.deckCard.delete({ where: { id: cardId, deckId: target.deckId } })

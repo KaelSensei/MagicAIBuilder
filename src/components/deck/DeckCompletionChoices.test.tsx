@@ -18,6 +18,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckCompletion } from "./DeckCompletion";
 
@@ -25,7 +26,8 @@ import { DeckCompletion } from "./DeckCompletion";
 const server = setupMsw(
   http.get("*/api/decks/deck-1/change-sets", () =>
     HttpResponse.json({ newest: null })
-  )
+  ),
+  noPrintingRule
 );
 
 const RAMP = "{T}: Add {C}.";

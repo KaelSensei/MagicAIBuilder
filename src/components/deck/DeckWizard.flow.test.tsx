@@ -55,6 +55,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { toastText } from "@/test/toast-text";
 import type { DeckCard } from "@/lib/deck/types";
 import { logger } from "@/lib/logger";
+import { printingRuleWasSaved } from "@/lib/printing/ask-printing-rule";
 import {
   NAMED_NOT_FOUND_RECORDED,
   TALR_AUTOCOMPLETE_RECORDED,
@@ -886,6 +887,52 @@ describe("DeckWizard flow (characterization)", () => {
       expect(useDeckStore.getState().decks[DECK_ID]?.commander?.name).toBe(
         TALRAND
       );
+    });
+
+    it("gives the commander and the cards the printing of the player's rule, and says so (I-57 slice 5)", async () => {
+      const asked: unknown[] = [];
+      const ruledRow = (name: string) => ({
+        scryfallId: `${name} by rule`,
+        imageUri: "",
+        artCropUri: "",
+        price: 1,
+        printingSource: "rule",
+      });
+      server.use(
+        http.post("/api/printings/resolve", async ({ request }) => {
+          asked.push(await request.json());
+          return HttpResponse.json({
+            hasRule: true,
+            printings: [TALRAND, "Island"].map((name) => ({
+              name,
+              columns: ruledRow(name),
+            })),
+          });
+        })
+      );
+      printingRuleWasSaved();
+      await generateDeck();
+
+      expect(
+        await screen.findByText("31 cards: chosen by your printing rule.")
+      ).toBeInTheDocument();
+      expect(asked).toHaveLength(2);
+      expect(patchBodies[0]).toMatchObject({
+        commanderId: `${TALRAND} by rule`,
+      });
+      expect(cardBodies[0]).toMatchObject({
+        name: TALRAND,
+        ...ruledRow(TALRAND),
+      });
+      expect(cardBody("Island")).toMatchObject(ruledRow("Island"));
+      await waitForDeckOpened();
+    });
+
+    it("says nothing of the printings to a player who saved no rule", async () => {
+      await generateDeck();
+
+      await screen.findByRole("button", { name: OPEN_THE_DECK });
+      expect(screen.queryByText("How the printings were chosen")).toBeNull();
     });
 
     it("looks the cards up by the streamed names and saves each basic land once, with its quantity", async () => {
