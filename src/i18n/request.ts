@@ -3,14 +3,10 @@ import { withFrenchSpaces } from "./french-spaces";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
-
-  if (
-    !locale ||
-    !routing.locales.includes(locale as (typeof routing.locales)[number])
-  ) {
-    locale = routing.defaultLocale;
-  }
+  const requested = await requestLocale;
+  const locale =
+    routing.locales.find((served) => served === requested) ??
+    routing.defaultLocale;
 
   const common = (await import(`@/messages/${locale}/common.json`)).default;
   const auth = (await import(`@/messages/${locale}/auth.json`)).default;
@@ -22,6 +18,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const onboarding = (await import(`@/messages/${locale}/onboarding.json`))
     .default;
   const search = (await import(`@/messages/${locale}/search.json`)).default;
+  const problemReport = (
+    await import(`@/messages/${locale}/problem-report.json`)
+  ).default;
   const rules = (await import(`@/messages/${locale}/rules.json`)).default;
   const collection = (await import(`@/messages/${locale}/collection.json`))
     .default;
@@ -72,6 +71,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     dataAsOf,
     ruleZero,
     precon,
+    problemReport,
     stats,
     install,
     offline,

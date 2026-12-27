@@ -13,6 +13,8 @@
 > **Updated 2026-12-17** for L2: the edge API allowlist is deleted. `src/app/api/route-policy.test.ts` (#1379) names the auth policy of every verb of every route file and fails for a route without one.
 >
 > **Updated 2026-12-22** for L5: comments, ratings, reports, votes and follows are limited per account (`src/lib/community/social-write-limits.ts`, I-38 requirement 5.3). A comment edit counts as a comment, and a deletion is never limited. Card packages still have no limit.
+>
+> **Updated 2026-12-26** for I-52 slice 3: `bug-reports` is added below.
 
 This page lists every handler under `src/app/api`: 65 `route.ts` files and the edge route `og/route.tsx`. For each one it records who may call it, how the request is checked, which rate limit applies and which outside service it calls. The app runs on Vercel serverless functions with a free-tier 512 MB Postgres database.
 
@@ -50,6 +52,7 @@ Each finding is a scope item in the roadmap initiative named here, with its file
 | ------------------------------------------- | ----------------- | --------------------- | ------------------------------------------------------------ | ------------------------------------------------ | ------------------ | ---------------------- | -------------------------------------------------- |
 | auth/[...nextauth]                          | GET POST          | -                     | —                                                            | lib                                              | login 10/15m/email | Google                 | Auth.js CSRF token; **H2** fixed in #1321          |
 | auth/signup                                 | POST              | -                     | —                                                            | z                                                | 5/15m/IP           | —                      | no email verification; 409 still enumerates        |
+| bug-reports                                 | POST              | -                     | session optional; deck own or public                         | z                                                | 5/15m/IP and user  | —                      | body capped at 32 kB; texts scrubbed (I-52)        |
 | ai/build                                    | POST              | S                     | —                                                            | z                                                | 5/min/user         | LLM, Scryfall          | prompt sanitised; card data check (#1318)          |
 | ai/suggest                                  | POST              | S                     | playtests scoped by userId                                   | z                                                | 10/min/user        | LLM                    | prompt sanitised; **M1** fixed                     |
 | cache/cards                                 | GET               | -                     | global shared row                                            | m (UUID key; 50 KB)                              | fills 120/min/IP   | Scryfall               | server-written read-through, 2,000-row cap (#1322) |

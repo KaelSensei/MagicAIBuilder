@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { fixedPageMetadata } from "@/lib/seo/page-metadata";
@@ -30,6 +31,7 @@ export default async function AccountDeletedPage() {
         <ButtonLink href="/" size="md">
           {t("home")}
         </ButtonLink>
+        <ReportProblemLine />
       </div>
     </main>
   );

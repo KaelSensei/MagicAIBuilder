@@ -362,6 +362,19 @@ function seedCommunity(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  tables.set("bugReport", [
+    aBugReportRow({ id: "K7QF2-9XMPT", userId: PLAYER }),
+    aBugReportRow({
+      id: "R7QF2-9XMPT",
+      userId: RIVAL,
+      description: "Rival problem report",
+    }),
+    aBugReportRow({
+      id: "N7QF2-9XMPT",
+      userId: null,
+      description: "Anonymous problem report",
+    }),
+  ]);
 }
 
 /** Settings, API keys and AI usage. */
@@ -427,4 +440,25 @@ export function seedAccounts(tables: InMemoryTables): void {
   seedCollectionAndPackages(tables);
   seedCommunity(tables);
   seedSettingsAndUsage(tables);
+}
+
+/** One stored problem report (I-52), with every column. */
+function aBugReportRow(row: TableRow): TableRow {
+  return {
+    kind: "bug",
+    description: "The curve is empty",
+    expected: null,
+    deckId: null,
+    page: "/collection",
+    locale: "en",
+    build: "3041ae6",
+    browser: "firefox",
+    browserMajor: 146,
+    os: "linux",
+    viewport: "large",
+    errorDigest: null,
+    errorEventId: null,
+    createdAt: dates.createdAt,
+    ...row,
+  };
 }

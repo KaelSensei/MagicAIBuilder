@@ -1140,11 +1140,6 @@
       "count": 1
     }
   },
-  "src/i18n/request.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "src/lib/ai/archetypes.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2

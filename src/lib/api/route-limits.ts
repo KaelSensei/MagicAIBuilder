@@ -80,6 +80,8 @@ export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
   limited("ai/suggest", 10),
   unlimited("auth/[...nextauth]"),
   limited("auth/signup", 5, 15 * PER_MINUTE),
+  // Per address, and again per account when the sender has one.
+  limited("bug-reports", 5, 15 * PER_MINUTE),
   limited("cache/cards", 120),
   limited("cache/search", 60),
   limited("cards/platform", 6),

@@ -28,6 +28,11 @@ const OUTBOUND_LINK_FILE = "src/components/ui/OutboundLink.tsx";
 const IN_APP_ANCHORS: Readonly<
   Record<string, { readonly count: number; readonly reason: string }>
 > = {
+  "src/app/global-error.tsx": {
+    count: 1,
+    reason:
+      "the report form, a page of this site that must load whole: the layout failed",
+  },
   "src/components/deck/RuleZeroCalculatedColumn.tsx": {
     count: 1,
     reason: "the in-page anchor to the bracket estimate",

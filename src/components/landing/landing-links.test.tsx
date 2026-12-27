@@ -87,6 +87,7 @@ describe("the landing page, signed out", () => {
       ["What’s new", "/whats-new"],
       ["Glossary", "/help/glossary"],
       ["Our methods", "/methods"],
+      ["Report a problem", "/report-problem?page=%2F"],
       ["Install the app", "/install"],
       ["Scryfall", "https://scryfall.com"],
     ]);
