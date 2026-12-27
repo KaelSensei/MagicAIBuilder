@@ -16,7 +16,7 @@
  * @module account-export/archive-schema
  */
 import { z } from "zod";
-import { archivedSession } from "./archive-sessions";
+import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 
 /** The version of the archive this code writes. */
 export const ACCOUNT_ARCHIVE_SCHEMA_VERSION = 2;
@@ -342,6 +342,7 @@ export const accountArchiveSchema = z.strictObject({
   moderationDecisions: z.array(moderationDecision),
   problemReports: z.array(problemReport),
   sessions: z.array(archivedSession),
+  securityEvents: z.array(archivedSecurityEvent),
   aiUsage,
 });
 

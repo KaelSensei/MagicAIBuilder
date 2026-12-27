@@ -88,6 +88,7 @@ const API_KEY = "lib/api/authenticate.ts";
 const CHECKED_IN: Readonly<Record<string, string>> = {
   "auth/[...nextauth]": PASSWORD_ATTEMPT,
   "user/profile": PASSWORD_ATTEMPT,
+  "user/reauth": PASSWORD_ATTEMPT,
   "v1/collection": API_KEY,
   "v1/decks": API_KEY,
   "v1/decks/[id]": API_KEY,

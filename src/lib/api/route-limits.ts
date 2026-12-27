@@ -74,6 +74,8 @@ const OWN_ROWS =
 const ONE_OWN_ROW =
   "One small row of the player's own, written over at each call.";
 const REVOKING = "Taking a leaked key back must never have to wait.";
+const ENDING_A_SESSION =
+  "Ending a stranger's session must never have to wait. It ends each once, and first asks for a proof whose attempts are limited.";
 const DELETING_A_COMMENT = "Removes one's own words, once each.";
 const MODERATOR = "Behind the moderator role.";
 
@@ -88,7 +90,8 @@ function openWrite(why: string): OpenWrite {
 /**
  * Every API route, and what each of its verbs declares.
  *
- * Sign-in and the deletion of an account also slow down per e-mail
+ * Sign-in, the deletion of an account and a password given again also slow
+ * down per e-mail
  * (`PASSWORD_SLOWDOWN`, enforced by `lib/auth/password-attempt.ts`).
  */
 export const ROUTE_LIMITS: RouteLimits = {
@@ -244,6 +247,10 @@ export const ROUTE_LIMITS: RouteLimits = {
     PATCH: limited("profile-change"),
     DELETE: limited("sign-in-client"),
   },
+  "user/reauth": { POST: limited("sign-in-client") },
+  "user/security": { GET: OPEN_READ },
+  "user/sessions/[id]": { DELETE: openWrite(ENDING_A_SESSION) },
+  "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },
   "user/stats": { GET: limited("player-stats") },
   "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
   "users/[username]": { GET: OPEN_READ },

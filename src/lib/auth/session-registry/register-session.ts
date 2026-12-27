@@ -10,6 +10,7 @@
  * @module auth/session-registry/register-session
  */
 import type { JWT } from "next-auth/jwt";
+import { oldestEventKept } from "@/lib/auth/security-log/security-log";
 import {
   checkSession,
   type SessionRegistryPorts,
@@ -77,8 +78,11 @@ async function register(
 }
 
 /**
- * Registers the session a sign-in just opened, then deletes some rows nobody
- * needs any more: the site has no scheduled job.
+ * Registers the session a sign-in just opened, ends the one it replaces in the
+ * same browser and notes the sign-in in the account's log. Then it deletes some
+ * rows nobody needs any more: the site has no scheduled job.
+ *
+ * Each write stands alone: one that fails is logged and holds back no other.
  */
 export async function registerSignIn(
   ports: SessionRegistryPorts,
@@ -87,13 +91,27 @@ export async function registerSignIn(
 ): Promise<JWT> {
   const key = keyOf(token);
   if (key === null) return token;
-  await register(ports, { key, token }, origin);
-  try {
-    const expiredBefore = new Date(ports.now().getTime() - RETENTION_MS);
-    await ports.store.forgetExpired(expiredBefore);
-  } catch (error) {
-    ports.onFailure("forget", error);
-  }
+  const { method } = origin;
+  const { deviceId, ...place } = origin.placeFor(key.userId);
+  const placeFor = () => ({ deviceId, ...place });
+  await register(ports, { key, token }, { method, placeFor });
+
+  const { store, log } = ports;
+  const at = ports.now();
+  const attempt = (action: string, write: Promise<void>) =>
+    write.catch((error: unknown) => ports.onFailure(action, error));
+  await Promise.all([
+    deviceId && attempt("replace", store.replace(key, deviceId, at)),
+    attempt(
+      "log",
+      log.record(key.userId, { type: "sign-in", method, ...place, at })
+    ),
+    attempt(
+      "forget",
+      store.forgetExpired(new Date(at.getTime() - RETENTION_MS))
+    ),
+    attempt("forget-log", log.forget(oldestEventKept(at))),
+  ]);
   return token;
 }
 

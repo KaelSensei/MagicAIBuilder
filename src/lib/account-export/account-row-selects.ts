@@ -14,7 +14,7 @@
 import type { Prisma } from "@prisma/client";
 import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
 import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
-import type { UserSessionRow } from "./archive-sessions";
+import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -304,6 +304,7 @@ export interface AccountRows {
     select: typeof BUG_REPORT;
   }>[];
   readonly userSessions: readonly UserSessionRow[];
+  readonly securityEvents: readonly SecurityEventRow[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;
   }>[];

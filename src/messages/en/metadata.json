@@ -104,6 +104,10 @@
     "printings": {
       "title": "Printings",
       "description": "Choose which printing of a card you want by default"
+    },
+    "security": {
+      "title": "Security",
+      "description": "See where your account is signed in, and sign out other devices"
     }
   },
   "precons": {

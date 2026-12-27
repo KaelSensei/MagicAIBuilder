@@ -2,9 +2,10 @@
  * One attempt at an account's password: may it go on. Whether the password is
  * right is `password-hasher.ts`'s subject.
  *
- * Identity context, server only. Sign-in (`config.ts`) and the deletion of an
- * account (`DELETE /api/user/profile`) both use it, and share its counters: a
- * stolen session gives no extra guesses.
+ * Identity context, server only. Sign-in (`config.ts`), the deletion of an
+ * account (`DELETE /api/user/profile`) and a password given again
+ * (`POST /api/user/reauth`) use it, and share its counters: a stolen session
+ * gives no extra guesses.
  *
  * Two counters, both for wrong passwords only (I-61 requirements 8.2 to 8.5):
  *
