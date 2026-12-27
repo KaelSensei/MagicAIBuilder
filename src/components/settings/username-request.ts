@@ -7,6 +7,7 @@
  * @module components/settings/username-request
  */
 import { isRecord } from "@/lib/guards";
+import { retryAfterSeconds } from "./retry-after";
 
 const USERNAME_ENDPOINT = "/api/user/username";
 
@@ -16,7 +17,15 @@ export type UsernameRefusal = "taken" | "invalid" | "signed-out" | "failed";
 /** What one request came to. A saved username is in the form it was stored. */
 export type UsernameAnswer =
   | { readonly kind: "saved"; readonly username: string }
-  | { readonly kind: "refused"; readonly reason: UsernameRefusal };
+  | { readonly kind: "refused"; readonly reason: UsernameRefusal }
+  | {
+      readonly kind: "rate-limited";
+      /** Seconds until the next try is allowed, or null when the answer does not say. */
+      readonly retryAfterSeconds: number | null;
+    };
+
+/** HTTP 429 Too Many Requests, what the route answers past its limit. */
+const TOO_MANY_REQUESTS = 429;
 
 function refusalOf(status: number): UsernameRefusal {
   switch (status) {
@@ -47,6 +56,12 @@ export async function requestUsername(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username }),
     });
+    if (response.status === TOO_MANY_REQUESTS) {
+      return {
+        kind: "rate-limited",
+        retryAfterSeconds: retryAfterSeconds(response),
+      };
+    }
     if (!response.ok) {
       return { kind: "refused", reason: refusalOf(response.status) };
     }
