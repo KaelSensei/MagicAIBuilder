@@ -36,6 +36,7 @@ describe("the combos entry points", () => {
 
   it("client.ts publishes the hook and the API client it calls", async () => {
     expect(exportNames(await import("@/modules/combos/client"))).toEqual([
+      "combosQuery",
       "fetchCombosForDeck",
       "useCombos",
     ]);
