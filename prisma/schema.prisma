@@ -189,7 +189,7 @@ model SecurityEvent {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String // "sign-in" | "session-ended"
+  type      String // "sign-in" | "session-ended" | "password-changed"
   method    String? // of a sign-in: "password" | "google"
   browser   String? // of the session that opened or ended, as in UserSession
   os        String?

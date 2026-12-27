@@ -3,7 +3,8 @@
  * right is `password-hasher.ts`'s subject.
  *
  * Identity context, server only. Sign-in (`config.ts`), the deletion of an
- * account (`DELETE /api/user/profile`) and a password given again
+ * account (`DELETE /api/user/profile`), a change of password
+ * (`PUT /api/user/password`) and a password given again
  * (`POST /api/user/reauth`) use it, and share its counters: a stolen session
  * gives no extra guesses.
  *

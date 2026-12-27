@@ -12,14 +12,18 @@ import type { PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { isMissingTable } from "@/lib/db/prisma-errors";
 import { signInMethodIn } from "@/lib/auth/session-registry/sign-in-method";
-import type { SecurityEvent, SecurityLog } from "./security-log";
+import {
+  SECURITY_EVENT_TYPES,
+  type SecurityEventType,
+  type SecurityLog,
+} from "./security-log";
 
 /** Rows one sweep deletes at most. */
 const SWEPT_AT_ONCE = 100;
 
 /** The type a row holds, or null for one a later version of the site wrote. */
-function typeIn(stored: string): SecurityEvent["type"] | null {
-  return stored === "sign-in" || stored === "session-ended" ? stored : null;
+function typeIn(stored: string): SecurityEventType | null {
+  return SECURITY_EVENT_TYPES.find((type) => type === stored) ?? null;
 }
 
 /**

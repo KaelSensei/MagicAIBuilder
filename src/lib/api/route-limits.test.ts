@@ -87,6 +87,7 @@ const API_KEY = "lib/api/authenticate.ts";
 /** The routes that leave a check to another module, which is read as well. */
 const CHECKED_IN: Readonly<Record<string, string>> = {
   "auth/[...nextauth]": PASSWORD_ATTEMPT,
+  "user/password": PASSWORD_ATTEMPT,
   "user/profile": PASSWORD_ATTEMPT,
   "user/reauth": PASSWORD_ATTEMPT,
   "v1/collection": API_KEY,

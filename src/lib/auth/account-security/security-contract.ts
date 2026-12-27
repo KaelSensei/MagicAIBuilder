@@ -9,6 +9,7 @@
  * @module auth/account-security/security-contract
  */
 import { z } from "zod";
+import { SECURITY_EVENT_TYPES } from "@/lib/auth/security-log/security-log";
 
 const method = z.enum(["password", "google"]).nullable();
 const instant = z.iso.datetime();
@@ -33,7 +34,7 @@ const sessionSchema = z.strictObject({
 });
 
 const eventSchema = z.strictObject({
-  type: z.enum(["sign-in", "session-ended"]),
+  type: z.enum(SECURITY_EVENT_TYPES),
   method,
   ...place,
   at: instant,
@@ -59,7 +60,7 @@ export type ListedEvent = z.infer<typeof eventSchema>;
 /** The most events one answer holds. */
 export const EVENTS_SHOWN_AT_MOST = 100;
 
-/** What `POST /api/user/sessions/revoke-others` answers. */
+/** What `POST /api/user/sessions/revoke-others` and `PUT /api/user/password` answer. */
 export const endedSessionsSchema = z.strictObject({
   ended: z.number().int().min(0),
 });

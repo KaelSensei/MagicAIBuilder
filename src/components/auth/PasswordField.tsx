@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The password field of the sign-in and sign-up forms, with a button that
- * shows what was typed (I-61 requirement 5.2).
+ * The password field of the sign-in and sign-up forms and of the change of
+ * password, with a button that shows what was typed (I-61 requirement 5.2).
  *
  * It takes a password of any length and never cuts one: a `maxLength` would
  * shorten a pasted password without a word. The form that has a length rule
@@ -31,6 +31,8 @@ export interface PasswordFieldProps {
   readonly hint?: string;
   /** The form refused this password. */
   readonly invalid?: boolean;
+  /** The element that says why, while the form shows it. */
+  readonly errorId?: string;
   /** The `<input>`, for a form that gives it focus. */
   readonly inputRef?: Ref<HTMLInputElement>;
 }
@@ -45,12 +47,14 @@ export function PasswordField({
   busy,
   hint,
   invalid = false,
+  errorId,
   inputRef,
 }: PasswordFieldProps) {
   const t = useTranslations("auth");
   const hintId = useId();
   const [wantsShown, setWantsShown] = useState(false);
   const shown = wantsShown && !busy;
+  const describedBy = [hint && hintId, errorId].filter(Boolean).join(" ");
   const Icon = shown ? EyeOff : Eye;
 
   return (
@@ -80,7 +84,7 @@ export function PasswordField({
           required
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy || undefined}
           aria-invalid={invalid}
           className={cn(
             "w-full py-2 pl-3 pr-12 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm",

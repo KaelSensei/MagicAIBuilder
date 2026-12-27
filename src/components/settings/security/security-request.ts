@@ -14,6 +14,9 @@ import {
 } from "@/lib/auth/account-security/security-contract";
 import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
 
+/** The query that holds what the page read. */
+export const ACCOUNT_SECURITY_KEY = ["account-security"] as const;
+
 /** What the page has to show. */
 export type SecurityReading =
   | { readonly kind: "read"; readonly security: AccountSecurity }

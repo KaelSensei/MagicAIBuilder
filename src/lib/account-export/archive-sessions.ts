@@ -85,7 +85,7 @@ export type SecurityEventRow = Prisma.SecurityEventGetPayload<{
 
 /** One line of the security log, kept 90 days. */
 export const archivedSecurityEvent = z.strictObject({
-  /** "sign-in" or "session-ended". */
+  /** "sign-in", "session-ended" or "password-changed". */
   type: z.string(),
   /** Of a sign-in: "password" or "google". */
   method: z.string().nullable(),
