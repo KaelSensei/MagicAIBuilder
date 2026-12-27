@@ -5,7 +5,7 @@
 | Field         | Value                                  |
 | ------------- | -------------------------------------- |
 | Current Phase | Phase 15 — Internationalization (i18n) |
-| Last Updated  | 2026-12-26                             |
+| Last Updated  | 2026-12-27                             |
 | Status        | 🚀 Active Development                  |
 | Main Branch   | `main`                                 |
 
@@ -35,6 +35,12 @@
 
 ### Latest delivery
 
+- 2026-12-26 and 27, night, #2387 to #2400, on `dev`, with five migrations that production does not have:
+  - #2389, #2391, #2397 and #2398: reports of problems and of content, and the moderators' decisions (I-52, I-38).
+  - #2393 and #2395: shared rate limits and Argon2id (I-05, I-61).
+  - #2394 and #2399: primer videos, and a deck's image on other sites (I-36).
+  - #2400: why a deck row holds its printing (I-57).
+  - #2388, #2390, #2392 and #2396: CI, audits and tests.
 - 2026-12-26: release 0.3.0, #2343 to #2384, no migration; #2385 (test only) is on `dev`.
 - 2026-12-26, evening, #2378 to #2385:
   - #2384: a card is found by its French name (I-11); #2382: the methods page (I-34 slice 3).
