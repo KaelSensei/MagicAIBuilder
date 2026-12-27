@@ -15,6 +15,7 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { AUDITED_FIXTURE, seededFixtureOf } from "./performance-fixture";
 
 /** The repository root, two levels above this file (`src/test/`). */
 const REPO_ROOT = join(__dirname, "..", "..");
@@ -123,6 +124,8 @@ interface Failure {
   readonly auditId: string;
   readonly auditProperty?: string;
   readonly actual: number;
+  /** `error` fails the job; `warn` only prints. */
+  readonly level: string;
 }
 
 function isFailure(value: unknown): value is Failure {
@@ -134,15 +137,21 @@ function isFailure(value: unknown): value is Failure {
     "auditId" in value &&
     typeof value.auditId === "string" &&
     "actual" in value &&
-    typeof value.actual === "number"
+    typeof value.actual === "number" &&
+    "level" in value &&
+    typeof value.level === "string"
   );
 }
 
 /**
  * What `lhci assert` reports for these runs under `lighthouserc.yml`, one
- * line per failed assertion: the URL's path, the audit and the value judged.
+ * line per assertion missed at this level: the URL's path, the audit and the
+ * value judged. The level `error`, the default, is what fails the job.
  */
-function failuresOf(runs: readonly Run[]): readonly string[] {
+function failuresOf(
+  runs: readonly Run[],
+  level: "error" | "warn" = "error"
+): readonly string[] {
   const results: unknown = getAllAssertionResults(
     OPTIONS,
     runs.map(lighthouseResultOf)
@@ -151,6 +160,7 @@ function failuresOf(runs: readonly Run[]): readonly string[] {
     throw new Error("LHCI returned something other than assertion results");
   return results
     .filter(isFailure)
+    .filter((result) => result.level === level)
     .map(
       ({ url, auditId, auditProperty, actual }) =>
         `${new URL(url).pathname} ${auditId}${auditProperty === undefined ? "" : `:${auditProperty}`} ${actual}`
@@ -200,6 +210,17 @@ describe("lighthouserc.yml — what the Lighthouse job fails", () => {
     expect(failuresOf(MEASURED_ON_2026_12_10)).toEqual([]);
   });
 
+  it("audits the seeded deck and the listing of its commander", () => {
+    const { featuredDeckId, commanderSlug } = seededFixtureOf(AUDITED_FIXTURE);
+
+    expect(AUDITED_URLS).toEqual(
+      expect.arrayContaining([
+        `http://localhost:3000/deck/${featuredDeckId}`,
+        `http://localhost:3000/commanders/${commanderSlug}/decks`,
+      ])
+    );
+  });
+
   it("judges each URL by its median run, not its best run", () => {
     const [url = ""] = AUDITED_URLS;
     const runs = [
@@ -237,6 +258,19 @@ describe("lighthouserc.yml — what the Lighthouse job fails", () => {
         (url) => `${new URL(url).pathname} cumulative-layout-shift 0.11`
       )
     );
+  });
+
+  it("warns, without failing, when a seeded page scores low", () => {
+    const seeded = AUDITED_URLS.filter((url) =>
+      /\/(deck|commanders)\//.test(url)
+    );
+    const runs = seeded.map((url) => run(url, { performance: 0.5 }));
+
+    expect(failuresOf(runs)).toEqual([]);
+    expect(failuresOf(runs, "warn")).toEqual([
+      "/deck/audit-deck-1 categories:performance 0.5",
+      "/commanders/atraxa-praetors-voice/decks categories:performance 0.5",
+    ]);
   });
 
   it("pin: passes a URL whose median run sits exactly on both limits", () => {
