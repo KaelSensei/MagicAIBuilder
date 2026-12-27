@@ -131,6 +131,8 @@ const failureOf = (error: unknown): BuildSavingFailure => {
       return "gone";
     case 409:
       return "mainChanged";
+    case 400:
+    case 413:
     case 422:
       return "refused";
     case 429:
@@ -181,7 +183,8 @@ class OpenBuilds implements BuildEditor {
 
   private update(address: BuildAddress, facts: Partial<OpenBuild>): void {
     const build = this.buildAt(address);
-    if (build) this.put(address, { kind: "open", build: { ...build, ...facts } });
+    if (build)
+      this.put(address, { kind: "open", build: { ...build, ...facts } });
   }
 
   readonly open = async (address: BuildAddress): Promise<void> => {

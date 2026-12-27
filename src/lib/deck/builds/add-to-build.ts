@@ -94,10 +94,7 @@ export async function addToBuild(
 async function followRule(
   address: BuildAddress,
   { card, zone }: { readonly card: BuildCard; readonly zone: DeckZone },
-  {
-    editor,
-    printingByRule,
-  }: Pick<AddToBuildPorts, "editor" | "printingByRule">
+  { editor, printingByRule }: Pick<AddToBuildPorts, "editor" | "printingByRule">
 ): Promise<void> {
   const columns = await printingByRule(address.deckId, card.name);
   const build = buildAt(editor, address);

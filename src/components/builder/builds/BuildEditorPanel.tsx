@@ -1,0 +1,94 @@
+"use client";
+/**
+ * A build being edited: the banner that names it, the saving state, and its cards (I-55 3.2, 3.3).
+ *
+ * Deck building (ui), loaded with `BuildScreen`. This module composes them; every edit goes through
+ * `useBuildEdits`, to this build's address.
+ *
+ * @module builder/builds/BuildEditorPanel
+ */
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { LocalizedDeckTextProvider } from "@/components/card/LocalizedDeckTextContext";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import {
+  shownBuild,
+  type BuildAddress,
+  type OpenBuild,
+} from "@/lib/deck/builds/build-editor";
+import { buildView } from "@/lib/deck/builds/build-view";
+import { BuildAddBar } from "./BuildAddBar";
+import { BuildBanner } from "./BuildBanner";
+import { BuildCommandZone } from "./BuildCommandZone";
+import { BuildLines } from "./BuildLines";
+import { BuildSaving } from "./BuildSaving";
+import { HeldChanges } from "./HeldChanges";
+import { OutOfThisBuild } from "./OutOfThisBuild";
+import { useBuildEdits } from "./use-build-edits";
+import { useFocusInPlace } from "./use-focus-in-place";
+
+/** Props of {@link BuildEditorPanel}. */
+export interface BuildEditorPanelProps {
+  readonly address: BuildAddress;
+  readonly build: OpenBuild;
+}
+
+/** The build's editor. */
+export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
+  const t = useTranslations("builder.builds.screen");
+  const [shows, setShows] = useState<"all" | "differences">("all");
+  const cards = useMemo(() => shownBuild(build), [build]);
+  const view = useMemo(() => buildView(cards), [cards]);
+  const edits = useBuildEdits(address);
+  const names = useMemo(
+    () => [
+      ...new Set(
+        [...view.lines, ...view.out].map(({ card: { name } }) => name)
+      ),
+      ...view.slots.flatMap(({ name }) => name ?? []),
+    ],
+    [view]
+  );
+  const place = useFocusInPlace(view);
+
+  return (
+    <LocalizedDeckTextProvider names={names}>
+      <BuildBanner address={address} build={build} />
+      <BuildSaving address={address} build={build} />
+      <div
+        {...place}
+        className="mx-auto w-full max-w-6xl space-y-5 px-3 py-4 text-sm text-[var(--text-primary)] md:px-6"
+      >
+        <BuildAddBar
+          address={address}
+          build={build}
+          view={view}
+          main={cards.main}
+          edits={edits}
+        />
+        <HeldChanges held={view.held} onDrop={edits.dropHeld} />
+        <SegmentedControl
+          options={[
+            { value: "all", label: t("showAll") },
+            { value: "differences", label: t("showDifferences") },
+          ]}
+          value={shows}
+          onChange={setShows}
+          aria-label={t("show")}
+          size="touch"
+        />
+        <BuildCommandZone slots={view.slots} />
+        <BuildLines
+          lines={view.lines}
+          isDifferencesOnly={shows === "differences"}
+          hasDifferences={view.differences > 0}
+          edits={edits}
+        />
+        <OutOfThisBuild lines={view.out} onPutBack={edits.follow} />
+        <p className="border-t border-[var(--line)] pt-3 text-xs text-[var(--text-secondary)]">
+          {t("mainOnly")}
+        </p>
+      </div>
+    </LocalizedDeckTextProvider>
+  );
+}

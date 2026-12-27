@@ -1,0 +1,136 @@
+"use client";
+/**
+ * One build in the list of a deck's builds: open it, rename it, delete it.
+ *
+ * Deck building (ui), loaded with `BuildsDialog`.
+ *
+ * @module builder/builds/BuildRow
+ */
+import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import type { DeckBuildSummary } from "@/lib/db/deck-build-api";
+import { DeleteBuildDialog } from "./DeleteBuildDialog";
+import { RenameBuildForm } from "./RenameBuildForm";
+
+/** Props of {@link BuildRow}. */
+export interface BuildRowProps {
+  readonly deckId: string;
+  readonly build: DeckBuildSummary;
+  /** Whether it is the one on screen. */
+  readonly isShown: boolean;
+  readonly onOpen: () => void;
+  readonly onRenamed: (name: string) => void;
+  readonly onDeleted: () => void;
+}
+
+/** The row; its name turns into a field while the player renames it. */
+export function BuildRow({
+  deckId,
+  build,
+  isShown,
+  onOpen,
+  onRenamed,
+  onDeleted,
+}: BuildRowProps) {
+  const t = useTranslations("builder.builds.dialog");
+  const { name, changeCount } = build;
+  const [asks, setAsks] = useState<"name" | "deletion" | null>(null);
+  const row = useRef<HTMLLIElement>(null);
+
+  // The button the player pressed left with the row's first face.
+  const endRename = () => {
+    setAsks(null);
+    row.current?.focus();
+  };
+
+  return (
+    <li
+      ref={row}
+      tabIndex={-1}
+      className="flex flex-wrap items-center gap-2 rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2"
+    >
+      {asks === "name" ? (
+        <RenameBuildForm
+          deckId={deckId}
+          build={build}
+          onCancel={endRename}
+          onRenamed={(saved) => {
+            onRenamed(saved);
+            endRename();
+          }}
+        />
+      ) : (
+        <>
+          <div className="min-w-0 flex-1 basis-40">
+            <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {t("differences", { count: changeCount })}
+            </p>
+          </div>
+          <RowActions
+            name={name}
+            isShown={isShown}
+            onOpen={onOpen}
+            onAsk={setAsks}
+          />
+        </>
+      )}
+      <DeleteBuildDialog
+        deckId={deckId}
+        build={build}
+        open={asks === "deletion"}
+        onClose={() => setAsks(null)}
+        onDeleted={onDeleted}
+      />
+    </li>
+  );
+}
+
+function RowActions({
+  name,
+  isShown,
+  onOpen,
+  onAsk,
+}: {
+  readonly name: string;
+  readonly isShown: boolean;
+  readonly onOpen: () => void;
+  readonly onAsk: (question: "name" | "deletion") => void;
+}) {
+  const t = useTranslations("builder.builds.dialog");
+  return (
+    <>
+      {isShown ? (
+        <span className="text-xs font-medium">{t("openNow")}</span>
+      ) : (
+        <Button
+          variant="secondary"
+          onClick={onOpen}
+          aria-label={t("openNamed", { name })}
+        >
+          {t("open")}
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => onAsk("name")}
+        aria-label={t("renameNamed", { name })}
+        title={t("rename")}
+      >
+        <Pencil className="h-4 w-4" aria-hidden />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => onAsk("deletion")}
+        aria-label={t("deleteNamed", { name })}
+        title={t("delete")}
+      >
+        <Trash2 className="h-4 w-4" aria-hidden />
+      </Button>
+    </>
+  );
+}

@@ -21,8 +21,11 @@ const TOOLTIP_WIDTH = 223;
 const TOOLTIP_HEIGHT = 334; // image 310 + price row
 const OFFSET_X = 16;
 
+/** What the preview shows of a card. */
+type PreviewedCard = Pick<DeckCard, "name" | "imageUri" | "price">;
+
 interface CardTooltipProps {
-  readonly card: DeckCard;
+  readonly card: PreviewedCard;
   readonly children: React.ReactNode;
 }
 
@@ -40,7 +43,7 @@ function CardPreview({
   card,
   pos,
 }: {
-  readonly card: DeckCard;
+  readonly card: PreviewedCard;
   readonly pos: Position;
 }) {
   const locale = useLocale();

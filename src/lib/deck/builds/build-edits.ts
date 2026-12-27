@@ -256,7 +256,19 @@ export function editTakingBack(
   if (shown?.marker?.kind === "held") return null;
   if (shown) {
     const { card } = shown;
-    return { kind: "setLine", name, zone, quantity: card.quantity, card };
+    const { quantity } = card;
+    // The whole card is sent only when the edit may take its printing away.
+    const inMain = mainLines(before.main).get(key);
+    const isPrintingKept =
+      card.scryfallId === inMain?.scryfallId &&
+      (edit.kind === "followMainLine" || edit.card === null);
+    return {
+      kind: "setLine",
+      name,
+      zone,
+      quantity,
+      card: isPrintingKept ? null : card,
+    };
   }
   return view.out.some((line) => line.key === key)
     ? { kind: "setLine", name, zone, quantity: 0, card: null }

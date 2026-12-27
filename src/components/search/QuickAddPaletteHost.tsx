@@ -55,6 +55,8 @@ interface QuickAddPaletteHostProps {
   readonly zone?: DeckZone;
   /** The page's part of the builder's commands; left out, none is listed. */
   readonly builder?: BuilderCommandContext;
+  /** The line after an add; "Added … to Main" and the like by default. */
+  readonly addedNotice?: (name: string, zone: DeckZone) => string;
 }
 
 /**
@@ -71,6 +73,7 @@ export function QuickAddPaletteHost({
   onAdd,
   zone,
   builder,
+  addedNotice,
 }: QuickAddPaletteHostProps) {
   const [text, setText] = useState("");
   const [reading, setReading] = useState<QuickAddReading>("name");
@@ -99,6 +102,7 @@ export function QuickAddPaletteHost({
       onAdd={onAdd}
       zone={zone}
       builder={builder}
+      addedNotice={addedNotice}
     />
   );
 }

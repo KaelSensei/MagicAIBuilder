@@ -29,6 +29,16 @@ const PAGE = "src/app/[locale]/builder/[deckId]/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
+    file: "src/components/builder/builds/BuildsDialog.tsx",
+    loadedBy: "src/components/builder/builds/BuildSwitcher.tsx",
+    shown: "after a press on the button that names the build on screen",
+  },
+  {
+    file: "src/components/builder/builds/BuildScreen.tsx",
+    loadedBy: "src/components/builder/builds/BuildScreenSlot.tsx",
+    shown: "once the player opens a build of the deck",
+  },
+  {
     file: "src/lib/onboarding/open-sample-deck.ts",
     loadedBy: "src/hooks/useOpenSampleDeck.ts",
     shown: "after a press on a sample deck",

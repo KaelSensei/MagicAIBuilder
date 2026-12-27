@@ -227,6 +227,8 @@ describe("a build that cannot be saved", () => {
     ["noAnswer", new DeckApiError("save", 500)],
     ["signedOut", new DeckApiError("save", 401)],
     ["tooMany", new DeckApiError("save", 429)],
+    // Sent again as it is, it would be refused again: the player is told, and may drop it.
+    ["refused", new DeckApiError("save", 400)],
   ])("keeps the edits, says %s, and stores them later", async (kind, error) => {
     await editor.open(TABLE);
     failWith = error;
