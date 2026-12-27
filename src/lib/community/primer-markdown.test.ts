@@ -64,6 +64,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-title",
           text: "Title",
+          startSeconds: null,
           content: [text("Title")],
         },
         {
@@ -71,6 +72,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-plan",
           text: "Plan",
+          startSeconds: null,
           content: [text("Plan")],
         },
         {
@@ -78,6 +80,7 @@ describe("parsePrimer blocks", () => {
           level: 3,
           id: "primer-detail",
           text: "Detail",
+          startSeconds: null,
           content: [text("Detail")],
         },
         paragraph(text("#### Deeper")),
@@ -93,6 +96,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-plan",
           text: "Plan",
+          startSeconds: null,
           content: [text("Plan")],
         },
         paragraph(text("Win.")),
@@ -182,6 +186,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-see-the-guide-https-example-com",
           text: "See [the guide](https://example.com)",
+          startSeconds: null,
           content: [
             text("See "),
             external("the guide", "https://example.com/"),
@@ -225,6 +230,42 @@ describe("parsePrimer blocks", () => {
     const brackets = "[".repeat(100_000);
 
     expect(parseInline(brackets)).toEqual([text(brackets)]);
+  });
+});
+
+describe("parsePrimer headings", () => {
+  it("gives headings with the same text ids of their own, the first one keeping its id", () => {
+    const headings = primerHeadings(
+      parsePrimer("## Ramp\n## Ramp\n### Défense\n## Defense\n## 除去\n## 除去")
+    );
+
+    expect(headings.map(({ id }) => id)).toEqual([
+      "primer-ramp",
+      "primer-ramp-2",
+      "primer-defense",
+      "primer-defense-2",
+      "primer-section",
+      "primer-section-2",
+    ]);
+  });
+
+  it("takes a closing {t=…} out of the heading and its id, and keeps its seconds", () => {
+    expect(parsePrimer("## Combo with [[Sol Ring]] {t=1:02:03}")).toEqual([
+      {
+        kind: "heading",
+        level: 2,
+        id: "primer-combo-with-sol-ring",
+        text: "Combo with [[Sol Ring]]",
+        startSeconds: 3723,
+        content: [text("Combo with "), card("Sol Ring")],
+      },
+    ]);
+  });
+
+  it("keeps a {t=…} that is no time in the heading's words", () => {
+    expect(primerHeadings(parsePrimer("## Turn {t=four}"))).toMatchObject([
+      { text: "Turn {t=four}", startSeconds: null },
+    ]);
   });
 });
 
@@ -345,6 +386,8 @@ describe("primerHeadingId", () => {
     ["", "primer-section"],
     ["Phase Ⅱ", "primer-phase-ii"],
     ["Ramp²", "primer-ramp2"],
+    ["Le cœur du deck", "primer-le-coeur-du-deck"],
+    ["ŒUVRE & Æther", "primer-oeuvre-aether"],
   ])("gives %j the id %s", (heading, id) => {
     expect(primerHeadingId(heading)).toBe(id);
   });

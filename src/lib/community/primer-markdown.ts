@@ -12,6 +12,8 @@
  *
  * @module community/primer-markdown
  */
+import { uniquePrimerAnchors } from "./primer-anchors";
+import { splitPrimerTimestamp } from "./primer-timestamp";
 import { classifyUserLink, type UserLink } from "./user-link";
 
 /**
@@ -33,16 +35,19 @@ export type PrimerInline =
   | PrimerCardMention;
 
 /**
- * A heading of the primer. `text` is the heading exactly as written, link markup included: the
- * contents bar shows it and {@link primerHeadingId} derives `id` from it; `content` is what the
- * heading itself renders.
+ * A heading of the primer. `text` is the heading as written, link markup included and closing
+ * time left out: the contents bar shows it and {@link primerHeadingId} derives `id` from it;
+ * `content` is what the heading itself renders.
  */
 export interface PrimerHeading {
   readonly kind: "heading";
   /** The depth to render. The page's deck title is the h1, so `#` and `##` both become 2. */
   readonly level: 2 | 3;
+  /** The element id, which no other heading of the primer has. */
   readonly id: string;
   readonly text: string;
+  /** Where the section starts in the primer's video, or `null` when the heading gives no time. */
+  readonly startSeconds: number | null;
   readonly content: readonly PrimerInline[];
 }
 
@@ -120,17 +125,35 @@ export function parsePrimer(description: string): readonly PrimerBlock[] {
   }
   flushParagraph();
   flushList();
-  return blocks;
+  return withUniqueHeadingIds(blocks);
 }
 
-function parseHeading(markerLength: number, text: string): PrimerHeading {
+/** A heading with the id its words give, which {@link withUniqueHeadingIds} makes its own. */
+function parseHeading(markerLength: number, written: string): PrimerHeading {
+  const { text, startSeconds } = splitPrimerTimestamp(written);
   return {
     kind: "heading",
     level: markerLength >= 3 ? 3 : 2,
     id: primerHeadingId(text),
     text,
+    startSeconds,
     content: parseInline(text),
   };
+}
+
+function withUniqueHeadingIds(
+  blocks: readonly PrimerBlock[]
+): readonly PrimerBlock[] {
+  const headings = primerHeadings(blocks);
+  const anchors = uniquePrimerAnchors(headings.map(({ id }) => id));
+  const idOf = new Map(
+    headings.map((heading, index) => [heading, anchors[index]])
+  );
+  return blocks.map((block) =>
+    block.kind === "heading"
+      ? { ...block, id: idOf.get(block) ?? block.id }
+      : block
+  );
 }
 
 /** A node of the tree with a key that no sibling shares. */
@@ -259,17 +282,20 @@ export function primerHeadings(
  * when nothing survives (`primer-section`), so a heading in another script still has an id.
  *
  * Unicode NFKD also folds compatibility characters, so `Phase Ⅱ` gives `primer-phase-ii` and
- * `Ramp²` gives `primer-ramp2`; `text/transliterate` (NFD) would drop them. Primer anchors are
- * shared and bookmarked, so the rule stays as it shipped. Two headings with the same text get
- * the same id (B2-22).
+ * `Ramp²` gives `primer-ramp2`; `text/transliterate` (NFD) would drop them. It leaves `œ` and
+ * `æ` whole, so they are spelled out: `Le cœur` gives `primer-le-coeur`, not `primer-le-c-ur`.
+ * Primer anchors are shared and bookmarked, so the rest of the rule stays as it shipped. Two
+ * headings with the same text get the same id here; `parsePrimer` tells them apart.
  *
- * @param text - the heading as written, link markup included
+ * @param text - the heading as written, link markup included and closing time left out
  */
 export function primerHeadingId(text: string): string {
   const slug = text
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
+    .replaceAll("œ", "oe")
+    .replaceAll("æ", "ae")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return `primer-${slug || "section"}`;
