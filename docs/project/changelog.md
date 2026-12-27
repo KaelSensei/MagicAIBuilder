@@ -9,7 +9,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Five additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision` and `add_deck_card_printing_source`. They go to production before the code.
+Eleven additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event` and `add_bug_report_triage`. They go to production before the code.
+
+### 2026-12-27: a player sets which printing their cards take, sees where they are signed in, keeps a deck's theme, swaps a missing card for one they own, and follows the problems they reported
+
+- **Printing rule.** Settings → Printings saves which printing a card takes, with a preview (I-57 slices 3 and 4, #2402). Cards added by name follow it (slice 5, partly, #2404), and it can be applied to a deck already built: each change is shown first, can be left out, and one undo takes them back (slice 9, #2413). A player who saved no rule sees no change.
+- **Complete a deck in one press**, and take it back in one (I-58 slice 16, I-76 slice 9, #2403).
+- **"Replace with a card I own"** on a deck row: up to three owned cards that do the same job, each with its reason, and one undo (I-76 slice 10, #2406).
+- **Signing out ends the session itself**, not only the browser's cookie (I-61 slice 2, #2405). **Settings → Security** lists where the account is signed in, ends one session or all the others, and shows 90 days of activity; ending a session and making an API key ask for a recent proof (slices 3 and 4, #2410). The Google round trip was not tried with a real account.
+- **A deck's theme** is saved with it, private to its owner (I-102 slice 2, #2407).
+- **My reports**: a player follows the problems they sent and reads the answer; moderators sort them on a page of their own (I-52 slice 5, #2412).
+- **Fixed:** a row's card preview no longer covers the dialog the row opened (#2408). Test only: #2411.
 
 ### 2026-12-26 and 2026-12-27: a player reports a problem or an item, a moderator hides it and its author reads why, passwords use Argon2id, and a primer takes videos
 
