@@ -177,6 +177,24 @@ describe("GET /api/user/export", () => {
     });
   });
 
+  // I-52 slice 5: what the team made of a report is data about it.
+  it("carries the state and the answer of a problem report, and the public issue's address", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.problemReports).toMatchObject([
+      {
+        reference: "K7QF2-9XMPT",
+        status: "fixed",
+        answer: "It is done.",
+        issue: "https://github.com/KaelSensei/MagicAIBuilder/issues/42",
+        triagedAt: "2026-10-01T09:00:00.000Z",
+        closedAt: "2026-10-01T09:00:00.000Z",
+      },
+    ]);
+  });
+
   // I-38 slice 9: the author's copy of each statement of reasons, without its moderator.
   it("carries the decisions about the caller's own content, with their reasons", async () => {
     signInAs(PLAYER);

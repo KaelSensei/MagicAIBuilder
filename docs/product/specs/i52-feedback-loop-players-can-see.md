@@ -228,7 +228,17 @@ Routes: `/whats-new` and `/whats-new/feed.xml`; `POST /api/user/whats-new-seen`;
 - The kinds are bug, wrong data and suggestion. `ai_output` and `bracket_rule` wait for the entry points that would set them.
 - `BugReport` has no `status`, `closedAt`, `releaseNoteId` or `deckConsentAt`: a deck id is stored only with consent, and triage brings its own columns (slices 5 and 8).
 - No page says how long a report is kept, because slice 0 has not decided it. Nothing deletes a report except its account's deletion.
-- `/moderation/bug-reports` lists the reports for moderators, read only. Triage and "My reports" stay in slice 5.
+- `/moderation/bug-reports` lists the reports for moderators, read only. Triage and "My reports" came with slice 5.
+
+**Slice 5 as built (2026-12-27).** What differs from the requirements:
+
+- **The site never calls GitHub.** The moderator writes a title and a summary, a link opens GitHub's own form filled with them, and they paste the address of the issue back. The site keeps its number only (`githubIssueNumber`) and holds no token.
+- **The issue holds the summary alone.** Requirement 3.7 also copies the allowlisted context; the repository is public, so the page, the browser, the build and the reference are not copied either. The moderator adds a technical detail by hand if it matters.
+- The states are `new`, `confirmed`, `fixed`, `notReproducible`, `duplicate` and `wontFix`. `released` waits for the link to a release note (slice 8) and `movedToBoard` for the board (slice 9).
+- `BugReport` gains `status`, `answer`, `githubIssueNumber`, `triagedAt` and `closedAt`. `answer` is new to this file: the words a moderator leaves for the sender. There is no internal note, and the row does not say which moderator wrote it.
+- A guest's report has a state and an issue but no answer: nobody could read it.
+- Settings → My reports (`/settings/my-reports`) shows the 50 newest reports of the session's account; the account archive has them all, with the state and the answer. The page reads them on the server and takes no reference, so there is no `GET /api/user/bug-reports`, and no `GET /api/moderation/bug-reports` either.
+- **Still open:** nothing deletes a closed report, because slice 0 has not set the period of requirement 3.6. `closedAt` is the date it will count from.
 
 Slices 3 and 6 can start today and need no decision. Slice 1 needs only the owner's choice of monitor. Slice 10 is the first that publishes what players write, so it waits for I-38's report and block slices; scheduled agents must not pick it earlier.
 

@@ -148,6 +148,7 @@ const ROUTE_POLICIES: Readonly<
   "import/url": { POST: "public" },
   "meta/[commanderSlug]": { GET: "public" },
   "meta/[commanderSlug]/history": { GET: "public" },
+  "moderation/bug-reports": { PATCH: "moderator" },
   "moderation/decisions": { GET: "moderator", POST: "moderator" },
   "moderation/reports": { GET: "moderator", PATCH: "moderator" },
   "precons/lines/[line]/comparison": { GET: "public" },

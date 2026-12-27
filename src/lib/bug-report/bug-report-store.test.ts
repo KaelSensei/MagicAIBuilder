@@ -1,62 +1,23 @@
 // @vitest-environment node
 /**
- * The two stores of problem reports against their shared contract, and what
- * the table can hold. The database adapter runs on a stand-in for Prisma's
- * `bugReport` delegate that answers the three arguments it uses.
+ * The in-memory store of problem reports against the shared contract, and what
+ * the table can hold. The database adapter meets the contract on a real
+ * PostgreSQL, in `prisma-bug-report-store.prisma.test.ts`.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PrismaClient, type Prisma } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { stubPrisma } from "@/test/prisma-stub";
-import type { BugReportStore } from "./bug-report-store";
 import { prismaBugReportStore } from "./prisma-bug-report-store";
 import { describeBugReportStoreContract } from "./testing/bug-report-store-contract";
 import { inMemoryBugReportStore } from "./testing/in-memory-bug-report-store";
-
-type Row = Prisma.BugReportUncheckedCreateInput & { readonly createdAt: Date };
-
-/** The table: its primary key, and its reads newest first from a cursor. */
-function prismaStoreOverATable(now: () => Date): BugReportStore {
-  const rows: Row[] = [];
-  const bugReport = {
-    create: async ({
-      data,
-    }: {
-      data: Prisma.BugReportUncheckedCreateInput;
-    }) => {
-      if (rows.some((row) => row.id === data.id)) {
-        throw Object.assign(new Error("Unique constraint"), { code: "P2002" });
-      }
-      rows.push({ ...data, createdAt: now() });
-      return { id: data.id };
-    },
-    findMany: async (query: {
-      readonly take: number;
-      readonly cursor?: { readonly id: string };
-      readonly skip?: number;
-    }) => {
-      const newestFirst = rows.toReversed();
-      const { cursor, skip = 0, take } = query;
-      if (!cursor) return newestFirst.slice(0, take);
-      const at = newestFirst.findIndex((row) => row.id === cursor.id);
-      return at < 0 ? [] : newestFirst.slice(at + skip, at + skip + take);
-    },
-  };
-  const { prisma } = stubPrisma(
-    { prisma: new PrismaClient({ datasourceUrl: "postgresql://unused" }) },
-    { bugReport }
-  );
-  return prismaBugReportStore(prisma);
-}
 
 describe("in memory", () => {
   describeBugReportStoreContract(inMemoryBugReportStore);
 });
 
 describe("in PostgreSQL", () => {
-  describeBugReportStoreContract(prismaStoreOverATable);
-
   it("passes on any failure but a taken reference", async () => {
     const { prisma } = stubPrisma(
       { prisma: new PrismaClient({ datasourceUrl: "postgresql://unused" }) },
@@ -106,6 +67,11 @@ describe("the BugReport table", () => {
       "errorDigest",
       "errorEventId",
       "createdAt",
+      "status",
+      "answer",
+      "githubIssueNumber",
+      "triagedAt",
+      "closedAt",
     ]);
   });
 

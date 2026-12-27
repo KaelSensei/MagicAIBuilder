@@ -11,6 +11,7 @@
  *
  * @module account-export/build-account-archive
  */
+import { issueAddress } from "@/lib/bug-report/github-issue";
 import { reportReferenceOf } from "@/lib/community/reports/report-contract";
 import { exclusionsOf } from "@/lib/printing/printing-preference";
 import {
@@ -296,6 +297,14 @@ function problemReportOf(
     errorDigest: report.errorDigest,
     errorEventId: report.errorEventId,
     createdAt: report.createdAt.toISOString(),
+    status: report.status,
+    answer: report.answer,
+    issue:
+      report.githubIssueNumber === null
+        ? null
+        : issueAddress(report.githubIssueNumber),
+    triagedAt: isoOrNull(report.triagedAt),
+    closedAt: isoOrNull(report.closedAt),
   };
 }
 
