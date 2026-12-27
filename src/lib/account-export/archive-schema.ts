@@ -210,6 +210,18 @@ const notificationPreferences = z.strictObject({
   updatedAt: instant,
 });
 
+/**
+ * The player's printing rule (I-57). Its words are those of
+ * `lib/printing/printing-rule.ts`, as stored: a later version may know others.
+ */
+const printingPreference = z.strictObject({
+  order: z.string(),
+  frame: z.string().nullable(),
+  exclusions: z.array(z.string()),
+  ownedFirst: z.boolean(),
+  updatedAt: instant,
+});
+
 /** An API key's label and dates. Its hash and display prefix stay out. */
 const apiKey = z.strictObject({
   name: z.string(),
@@ -308,6 +320,7 @@ export const accountArchiveSchema = z.strictObject({
   savedDecks: z.array(savedDeck),
   publicDeckFolders: z.array(folder),
   notificationPreferences: notificationPreferences.nullable(),
+  printingPreference: printingPreference.nullable(),
   apiKeys: z.array(apiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),

@@ -15,6 +15,7 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
+import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
   ACQUISITION_INTENT,
   AI_CALL,
@@ -168,6 +169,7 @@ async function readSettingsRows(userId: string) {
     savedDecks,
     publicDeckFolders,
     notificationPreferences,
+    printingPreference,
     apiKeys,
     reportsFiled,
     moderationDecisions,
@@ -180,6 +182,10 @@ async function readSettingsRows(userId: string) {
     prisma.notificationPreference.findUnique({
       ...byUser,
       select: NOTIFICATION_PREFERENCES,
+    }),
+    prisma.printingPreference.findUnique({
+      ...byUser,
+      select: PRINTING_PREFERENCE_ROW,
     }),
     prisma.apiKey.findMany({ ...byUser, select: API_KEY }),
     prisma.report.findMany({
@@ -198,6 +204,7 @@ async function readSettingsRows(userId: string) {
     savedDecks,
     publicDeckFolders,
     notificationPreferences,
+    printingPreference,
     apiKeys,
     reportsFiled,
     moderationDecisions,

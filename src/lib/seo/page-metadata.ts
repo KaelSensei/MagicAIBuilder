@@ -32,6 +32,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "settings.accountDeleted",
   "settings.apiKeys",
   "settings.notifications",
+  "settings.printings",
   "apiChangelog",
   "precons",
   "installHelp",

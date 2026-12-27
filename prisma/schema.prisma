@@ -43,6 +43,7 @@ model User {
   followers         UserFollow[]       @relation("Followers")
   apiKeys           ApiKey[]
   notificationPreferences NotificationPreference?
+  printingPreference PrintingPreference?
   aiUsage           AiUsage[]
   ruleZeroSheets    RuleZeroSheet[]
   usageCounters     UsageCounter[]
@@ -103,6 +104,22 @@ model NotificationPreference {
   watchedDecks Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+/// A player's printing rule (I-57 requirement 1.1). No row: the product's default.
+model PrintingPreference {
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order                  String // newest | oldest | cheapest | bling | frame
+  frame                  String? // default | classic | borderless | fullArt, with the order "frame" only
+  excludeUniversesBeyond Boolean
+  excludeSecretLair      Boolean
+  excludeTheList         Boolean
+  excludePromo           Boolean
+  ownedFirst             Boolean
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }
 
 model Account {

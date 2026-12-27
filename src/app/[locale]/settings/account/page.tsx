@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
 import { ModerationDecisionsSection } from "@/components/settings/ModerationDecisionsSection";
+import { PrintingRuleLink } from "@/components/settings/PrintingRuleLink";
 import { UsernameSection } from "@/components/settings/UsernameSection";
 import { Header } from "@/components/layout/Header";
 import { redirect } from "@/i18n/navigation";
@@ -55,6 +56,7 @@ export default async function AccountSettingsPage() {
         </header>
         <UsernameSection initialUsername={account?.username ?? null} />
         <ModerationDecisionsSection />
+        <PrintingRuleLink />
         <AccountDataSection />
         <AccountDeletionSection
           accountId={user.id}

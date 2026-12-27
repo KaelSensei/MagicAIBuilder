@@ -1,7 +1,7 @@
 /**
  * A printing rule as Scryfall searches (I-57 requirements 1.1 to 1.5 and 2.3).
  *
- * Deck building, pure. It writes the filters only: the resolver of slice 3 puts
+ * Deck building, pure. It writes the filters only: `resolve-printings.ts` puts
  * the card names in front, sends the searches and caches the answers.
  *
  * Every keyword is on https://scryfall.com/docs/syntax, read 2026-12-27;
@@ -35,11 +35,15 @@ interface OrderTerms {
 
 const NEWEST = "prefer:newest";
 
-/** `prefer:` knows the default frame only; the other frames need a filter. */
+/**
+ * A frame is a filter, then the newest printing that has it. `prefer:default`
+ * would name the ordinary frame in one search, but does not always give the
+ * newest: Lotus Petal in `tmp` (1997), not in `plst` (checked 2026-12-27).
+ */
 function frameTerms(frame: PreferredFrame): OrderTerms {
   switch (frame) {
     case "default":
-      return { prefer: "prefer:default" };
+      return { prefer: NEWEST, frame: "is:default" };
     case "classic":
       return { prefer: NEWEST, frame: "is:old" };
     case "borderless":
@@ -105,12 +109,13 @@ function exclusionTerms({ exclusions }: PrintingRule): readonly string[] {
  * takes the printing of the first search that answers one for it, with that
  * search's reason.
  *
- * A frame `prefer:` cannot name takes two searches, with the frame and without
- * it. A rule with exclusions ends with the same searches without them, whose
- * answers are the fallback (requirement 2.3). `ownedFirst` is not Scryfall's to
- * answer: `choosePrinting` applies it. Scryfall breaks a tie its own way, not by
- * set code and collector number (requirement 2.5): on 2026-12-27 it gave Sol
- * Ring in `frc` under `prefer:default`, where `fdc` came out the same day.
+ * A frame takes two searches, with the frame and without it. A rule with
+ * exclusions ends with the same searches without them, whose answers are the
+ * fallback (requirement 2.3). `ownedFirst` is not Scryfall's to answer:
+ * `choosePrinting` applies it. Scryfall breaks a tie its own way, not by set code
+ * and collector number (requirement 2.5): on 2026-12-27 it gave Sol Ring in
+ * `frc`, where `fdc` came out the same day. `resolve-printings.ts` reads the tied
+ * printings.
  *
  * @param rule - the player's rule, or the product's default
  * @returns one to four searches, never none
