@@ -120,6 +120,7 @@ function everyServedAddress(): readonly string[] {
 }
 
 const DECK_EMBED = "/embed/deck/sample";
+const DECK_IMAGE = "/og/deck/sample";
 
 describe("which pages another site may frame", () => {
   it("lets any site frame the deck embed, and only through the modern header", async () => {
@@ -163,8 +164,7 @@ describe("which pages another site may frame", () => {
       const policy = headers.get("Content-Security-Policy") ?? "";
       const refused =
         directive(policy, "frame-ancestors") === "frame-ancestors 'none'" &&
-        headers.get("X-Frame-Options") === "DENY" &&
-        headers.get("Cross-Origin-Resource-Policy") === "same-origin";
+        headers.get("X-Frame-Options") === "DENY";
       if (!refused) framable.push(address);
     }
     expect(framable).toEqual([]);
@@ -186,5 +186,42 @@ describe("which pages another site may frame", () => {
     expect(headers.get("Content-Security-Policy")).toBe(
       buildContentSecurityPolicy({ isDev: false })
     );
+  });
+});
+
+describe("what another site's page may load", () => {
+  it("opens the deck embed and the deck's image, and no other page or route of the app", async () => {
+    const loadable: string[] = [];
+    for (const address of everyServedAddress()) {
+      const headers = await headersServedAt(address);
+      if (headers.get("Cross-Origin-Resource-Policy") !== "same-origin") {
+        loadable.push(address);
+      }
+    }
+
+    expect(new Set(loadable)).toEqual(new Set([DECK_EMBED, DECK_IMAGE]));
+  });
+
+  it.each([
+    "/og/deck",
+    "/og/deck/sample/raw",
+    "/og/decks/sample",
+    "/fr/og/deck/sample",
+    "/og/precons/sample",
+    "/og-image.png",
+  ])("keeps %s for the site's own pages", async (path) => {
+    const headers = await headersServedAt(path);
+
+    expect(headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+  });
+
+  it("keeps the other hardening headers on the deck's image", async () => {
+    const headers = await headersServedAt(DECK_IMAGE);
+
+    expect(headers.get("Content-Security-Policy")).toBe(
+      buildContentSecurityPolicy({ isDev: false })
+    );
+    expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(headers.get("Strict-Transport-Security")).toContain("max-age=");
   });
 });
