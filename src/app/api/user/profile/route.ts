@@ -17,10 +17,8 @@ import { z } from "zod";
 import { accountStore } from "@/lib/account-deletion/prisma-account-store";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
-import {
-  admitPasswordAttempt,
-  passwordMatches,
-} from "@/lib/auth/password-attempt";
+import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
+import { passwordHasher } from "@/lib/auth/password-hash";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
@@ -128,7 +126,7 @@ const deleteAccount = deleteAccountHandler({
   requireAuth,
   store: accountStore,
   admitAttempt: admitPasswordAttempt,
-  passwordMatches,
+  passwordMatches: passwordHasher.matches,
   closeShareLink: (token) => revalidateTag(shareLinkCacheTag(token)),
   now: Date.now,
 });
