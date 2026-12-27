@@ -54,9 +54,9 @@ Verified on `dev` at `72fbfc1` on 2026-11-10 by reading the code; nothing was ru
 1.3 Cheapest uses the market chosen under [I-32 requirement 2](i32-seller-handoff-and-affiliate-carts.md#2-market-and-prices) and Scryfall's daily price, never a converted one. Until I-32 slice 3 ships, cheapest means USD and says so. A printing with no price in the market is never the cheapest.
 1.4 Bling prefers atypical treatments, such as borderless, showcase and extended art, over the default frame, through Scryfall's `prefer:atypical` [9]. Once [I-37 slice 12](i37-editor-depth.md#13-finish-language-and-date-added-on-deck-cards) records finish, bling also prefers foil, then etched, where the printing exists in that finish.
 1.5 Secret Lair and The List are code lists reviewed in a pull request and dated: on 2026-11-10, `sld`, `slu`, `slc`, `slp`, `pssc` and `plst`, `ulst` [11]. Universes Beyond uses Scryfall's `not:universesbeyond`. A weekly check reports any Scryfall set named "Secret Lair" or "The List" missing from the lists.
-1.6 Until a player saves a rule, the product default applies (open question 1). Changing the default never changes an existing row.
+1.6 Until a player saves a rule, their cards keep the printings they get today (Decided 2026-12-27, D-46). Changing the default never changes an existing row.
 1.7 The settings page states the rule as a sentence ("Newest printing, no Universes Beyond, Secret Lair or The List, my copies first") and links the Scryfall query that resolves it, so the player can check it on scryfall.com.
-1.8 The rule lives at `/[locale]/settings/printings`. Guests use the product default.
+1.8 The rule lives at `/[locale]/settings/printings`. Guests keep the printings they get today (D-46).
 
 ### 2. Precedence and fallback
 
@@ -150,8 +150,8 @@ ScryfallCard      + released_at, set_type, collector_number, frame, frame_effect
 | 1   | Defects 1 and 2: an explicit pick is never replaced; a printing swap updates the row's price Done (#1504, #1505).                                                                                                                                                                                                                                              | —                                 |
 | 2   | `choosePrinting` with precedence and fallback; `printingSource` column; added `ScryfallCard` fields _(2026-12-27: done, not wired to an entry point yet, which is slice 5's work)_                                                                                                                                                                             | —                                 |
 | 3   | Rule-to-query compiler, batched server resolver with cache, exclusion code lists and the weekly set check _(2026-11-10: I-67 slices 9 and 10 later switch the source to local tables; no new dependency)_ _(2026-12-27: done; `pnpm printing:set-codes` is the set check, and no schedule runs it yet)_                                                        | 2                                 |
-| 4   | `PrintingPreference`, its API, the settings page with sentence, query link and preview; the product default _(2026-12-27: done; the default is the recommendation of open questions 1 and 4, in `DEFAULT_PRINTING_RULE`, until the owner decides D-46)_                                                                                                        | 3                                 |
-| 5   | Every entry point in 3.1 through the resolver, with the enumeration test and the add summary _(2026-12-27: partly done, once a rule is saved: single adds by name, text and link imports, Bulk Edit, the wizard's cards. Left: command zone, completion, "add to another deck", summary, enumeration test, and the default for who saved none, D-46)_          | 3 (product default until 4 ships) |
+| 4   | `PrintingPreference`, its API, the settings page with sentence, query link and preview; the product default _(2026-12-27: done; the form starts from open questions 1 and 4, `DEFAULT_PRINTING_RULE`; no deck follows it without a save, D-46)_                                                                                                                | 3                                 |
+| 5   | Every entry point in 3.1 through the resolver, with the enumeration test and the add summary _(2026-12-27: done; who saved no rule keeps today's printings, D-46. Packages wait for slice 8; a single add's reason in the card panel, 3.5, and its fallback notice, 2.3, are left)_                                                                            | 3 (product default until 4 ships) |
 | 6   | Import keeps source printings: Archidekt `uid` first, text `(SET) number` next; "use my rule" option _(partly done 2026-12-22: text lines, through Scryfall's set-and-number identifier, with a notice when a printing falls back to the name, #2232; the Archidekt `uid`, Moxfield's `scryfall_id` and CSV rows, #2246; the "use my rule" option stays open)_ | 5; I-37 slice 16 for text lines   |
 | 7   | AI wizard and copilot: the rule picks printings and budget checks price them                                                                                                                                                                                                                                                                                   | 5                                 |
 | 8   | Fork and package dialogs: keep source printings or use my rule                                                                                                                                                                                                                                                                                                 | 5                                 |
@@ -167,10 +167,10 @@ Slice 1 fixes what players hit today and needs no product decision. Slices 2 to 
 
 ## Open questions
 
-1. **The product default.** Keep Scryfall's newest edition, or default to the newest regular printing, excluding Universes Beyond, Secret Lair, The List and promos with the fallback in 2.3? 87 of 150 staples resolve to Universes Beyond today [11]; EDHMat and another product rank such printings down [12][13], while Archidekt checks no exclusion by default [1]. This spec recommends the regular printing; the owner decides.
+1. **The product default.** Keep Scryfall's newest edition, or default to the newest regular printing, excluding Universes Beyond, Secret Lair, The List and promos with the fallback in 2.3? 87 of 150 staples resolve to Universes Beyond today [11]; EDHMat and another product rank such printings down [12][13], while Archidekt checks no exclusion by default [1]. This spec recommends the regular printing. **Decided 2026-12-27 ([D-46](../owner-decisions.md#decided-on-2026-12-27)):** a player who saved no rule keeps today's behaviour exactly. The values the settings form starts from were not part of the answer.
 2. **Language.** Should the rule also prefer French printings for French players? I-37 records the language played and Scryfall filters by `lang:`, but `prefer:` has no language option [9], so the resolver would need a second query per batch. Decide with I-11 before slice 4.
 3. **Moxfield printings.** Does Moxfield's import payload carry a Scryfall ID or set and number? Moxfield refused automated requests, so this was not checked (I-10). Pasted text with `(SET) number` covers it once slice 6 ships.
-4. **Owned first by default.** It is on, silently, for signed-in players today. Keep it on and make it visible, or off until the player opts in? This spec recommends on.
+4. **Owned first by default.** It is on, silently, for signed-in players today. Keep it on and make it visible, or off until the player opts in? This spec recommends on. **Decided 2026-12-27 (D-46):** nothing changes for a player who saved no rule; a saved rule says it either way.
 5. **The bling order.** Scryfall's `prefer:atypical` does not rank borderless against showcase or extended art, and Archidekt calls its own order subjective [1]. Accept Scryfall's choice in v1, or rank treatments locally from `frame_effects` and `border_color`?
 
 ## Fourteenth pass (2026-11-14)
@@ -278,7 +278,7 @@ Then the empty state says what is missing, and it does not show a zero in place 
 
 Given the rollout in this contract
 When a guest and a signed-in player open the same surface
-Then the rollout holds: Signed-in. The default rule applies to guests' session decks too, so a guest does not get a different edition than a signed-in player. No flag.
+Then the rollout holds: Signed-in. A guest and a signed-in player who saved no rule both keep today's printings (D-46, 2026-12-27). No flag.
 
 #### AC-57-07 Locales
 
@@ -312,7 +312,7 @@ The event is reserved for I-39's store. It is not emitted before that store exis
 
 ### Rollout and feature flags
 
-Signed-in. The default rule applies to guests' session decks too, so a guest does not get a different edition than a signed-in player. No flag.
+Signed-in. A guest and a signed-in player who saved no rule both keep today's printings (D-46, 2026-12-27). No flag.
 
 ### Dependencies
 
@@ -724,7 +724,7 @@ A card enters a deck by at least ten paths, and each picks a printing its own wa
 
 **Telemetry.** `printing_rule_applied {changed: count}`. Reserved for I-39. Not emitted before that store exists.
 
-**Rollout.** Signed-in. The default rule applies to guests' session decks too, so a guest does not get a different edition than a signed-in player. No flag.
+**Rollout.** Signed-in. A guest and a signed-in player who saved no rule both keep today's printings (D-46, 2026-12-27). No flag.
 
 **Open questions.** The product default, newest edition or newest non-Universes-Beyond printing, is an owner decision. French printings for French players are decided with I-11.
 

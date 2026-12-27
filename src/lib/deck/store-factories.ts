@@ -275,7 +275,7 @@ export function restoredCardPayload(card: DeckCard): deckApi.AddCardPayload {
  * @param slot - the slot it fills
  * @returns the row to create
  */
-export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload {
+export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload & CommandSlotFlags {
   return {
     ...addCardPayload({ ...card, quantity: 1, zone: "main" }),
     category: slot === "companion" ? "companion" : "commander",

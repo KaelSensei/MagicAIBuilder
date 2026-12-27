@@ -16,6 +16,7 @@ import {
   type CompletionSources,
 } from "./completion-change-set";
 import { newDeckCard } from "./testing/deck-repository-contract";
+import type { PrintingColumns } from "./types";
 
 const aCard = (name: string, overrides: Partial<ScryfallCard> = {}) =>
   aScryfallCard({
@@ -67,6 +68,7 @@ const sourcesWith = (
     Promise.resolve(cards.filter(({ id }) => ids.includes(id))),
   basicsByName: (names) =>
     Promise.resolve(cards.filter(({ name }) => names.includes(name))),
+  printingsByRule: () => Promise.resolve(new Map()),
   combosOf: () => Promise.resolve([]),
   ...overrides,
 });
@@ -130,6 +132,60 @@ describe("the rows of a proposal", () => {
           { name: "Stone", printingSource: "owned" },
           { name: "Plains", printingSource: "legacy" },
         ],
+      },
+    });
+  });
+});
+
+describe("the printings of a proposal, under the player's saved rule (I-57 slice 5)", () => {
+  const ruled = (scryfallId: string): PrintingColumns => ({
+    scryfallId,
+    imageUri: `https://cards.scryfall.io/${scryfallId}.webp`,
+    artCropUri: "https://cards.scryfall.io/art.webp",
+    price: 0.1,
+    printingSource: "rule",
+  });
+  const RULED_ID = "00000000-0000-4000-8000-0000000000aa";
+
+  it("a new basic land takes the rule's, and an owned card keeps its own", async () => {
+    const printingsByRule = vi.fn((names: readonly string[]) =>
+      Promise.resolve(new Map(names.map((name) => [name, ruled(RULED_ID)])))
+    );
+    const planned = await planCompletion(
+      aDeck([{ ...BOSS, colorIdentity: ["U", "W"] }, HELD_ISLANDS]),
+      order({
+        cards: [STONE.id],
+        basics: [
+          { name: "Island", count: 2 },
+          { name: "Plains", count: 3 },
+        ],
+      }),
+      sourcesWith(undefined, { printingsByRule })
+    );
+
+    expect(planned).toMatchObject({
+      edit: {
+        quantityChanges: [{ quantity: 6 }],
+        addCards: [
+          { name: "Stone", scryfallId: STONE.id, printingSource: "owned" },
+          { name: "Plains", quantity: 3, ...ruled(RULED_ID) },
+        ],
+      },
+    });
+    // The Islands join a row that keeps its printing (2.6).
+    expect(printingsByRule.mock.calls).toEqual([[["Plains"]]]);
+  });
+
+  it("a basic land keeps the one its name found when the rule gives none", async () => {
+    const planned = await planCompletion(
+      aDeck([{ ...BOSS, colorIdentity: ["U", "W"] }]),
+      order({ cards: [], basics: [{ name: "Plains", count: 3 }] }),
+      sourcesWith()
+    );
+
+    expect(planned).toMatchObject({
+      edit: {
+        addCards: [{ scryfallId: PLAINS.id, printingSource: "legacy" }],
       },
     });
   });

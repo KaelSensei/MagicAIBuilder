@@ -19,7 +19,7 @@ import {
 import { logger } from "@/lib/logger";
 import {
   importIntoDeck,
-  NO_SHORTFALL,
+  NOTHING_TO_REPORT,
   planUrlImport,
   type NewImportDeck,
 } from "@/components/deck/deck-import";
@@ -28,6 +28,7 @@ import { ImportHeldBasics } from "@/components/deck/ImportHeldBasics";
 import { ImportIntoHeldDeck } from "@/components/deck/ImportIntoHeldDeck";
 import { ImportLeftOutTags } from "@/components/deck/ImportLeftOutTags";
 import { ImportNote } from "@/components/deck/ImportNote";
+import { AddedPrintingsNote } from "@/components/deck/AddedPrintingsNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
@@ -136,7 +137,7 @@ export function ImportFromUrlTab({
   const [message, setMessage] = useState("");
   const [refused, setRefused] = useState(false);
   const [ignored, setIgnored] = useState<readonly string[]>([]);
-  const [shortfall, setShortfall] = useState(NO_SHORTFALL);
+  const [report, setReport] = useState(NOTHING_TO_REPORT);
   const [formatNotice, setFormatNotice] = useState<FormatNotice | null>(null);
   // The deck as its site gave it, until the player imports it or cancels.
   const [fetchedDeck, setFetchedDeck] = useState<UrlImportResult | null>(null);
@@ -155,7 +156,7 @@ export function ImportFromUrlTab({
     setMessage("");
     setRefused(false);
     setIgnored([]);
-    setShortfall(NO_SHORTFALL);
+    setReport(NOTHING_TO_REPORT);
     setFormatNotice(null);
     setFetchedDeck(null);
     setLookup(null);
@@ -213,7 +214,7 @@ export function ImportFromUrlTab({
     setMessage(t("import.url.fetching"));
     setRefused(false);
     setIgnored([]);
-    setShortfall(NO_SHORTFALL);
+    setReport(NOTHING_TO_REPORT);
     setLookup(null);
 
     try {
@@ -276,7 +277,7 @@ export function ImportFromUrlTab({
         setMessage(t("import.noDeckSelected"));
         return;
       }
-      setShortfall(outcome);
+      setReport(outcome);
       setStatus("done");
       setMessage(
         t("import.url.success", {
@@ -286,13 +287,15 @@ export function ImportFromUrlTab({
         })
       );
       setFetchedDeck(null);
-      // The dialog stays open while there is a missing card, copy or printing to read about.
-      const missing =
+      // The dialog stays open while there is a missing card, copy or printing, or how the player's
+      // rule chose the printings, to read about.
+      const toRead =
         ignored.length +
         lookup.fallbacks.length +
         outcome.shortened.length +
-        outcome.refused.length;
-      if (missing === 0) onSuccess?.();
+        outcome.refused.length +
+        (outcome.printings?.size ?? 0);
+      if (toRead === 0) onSuccess?.();
     } catch (err) {
       logger.error("Unexpected error", "ImportFromUrlTab.import", err);
       setStatus("error");
@@ -433,8 +436,9 @@ export function ImportFromUrlTab({
       )}
 
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
-      <ImportShortenedCards shortened={shortfall.shortened} />
-      <ImportRefusedCards refused={shortfall.refused} />
+      <AddedPrintingsNote printings={report.printings} />
+      <ImportShortenedCards shortened={report.shortened} />
+      <ImportRefusedCards refused={report.refused} />
 
       {/* Supported sources note — same list as the intro, deck must be public */}
       <p className="text-xs text-[var(--text-secondary)]">

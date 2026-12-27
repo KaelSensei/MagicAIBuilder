@@ -16,28 +16,43 @@ import { logger } from "@/lib/logger";
 import type { PrintingsByRule } from "@/components/deck/deck-import";
 import type { BuildCard } from "@/hooks/useAIDeckBuild";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { DeckCardAddOptions, DeckCardAddOutcome } from "@/lib/deck/store";
+import type {
+  DeckCardAddOptions,
+  DeckCardAddOutcome,
+  DeckStore,
+} from "@/lib/deck/store";
 import { makeDeckCard } from "@/lib/deck/store-card-faces";
 import type { CardCategory, DeckCard } from "@/lib/deck/types";
 
 /** Max cards per Scryfall collection lookup request */
 const BATCH_SIZE = 75;
 
+/** Where an import seats its commander: the parts of {@link ImportTarget} it needs. */
+export interface CommanderTarget extends Pick<
+  ImportTarget,
+  "printingsByRule" | "mayWrite"
+> {
+  readonly setCommander: DeckStore["setCommander"];
+}
+
 /**
- * Tries to resolve a commander name and set it — non-fatal if it fails.
+ * Tries to resolve a commander name and set it, in the printing the player's rule gives (I-57
+ * slice 5) — non-fatal if it fails.
  *
- * @param mayWrite - Asked before the lookup and again before the commander is seated: the lookup
- *   can take seconds, and the store seats it on whichever deck is active by then
+ * `mayWrite` is asked before the lookup and again before the commander is seated: the lookups can
+ * take seconds, and the store seats it on whichever deck is active by then.
  */
 export async function tryResolveCommander(
   commanderName: string,
-  setCommander: (card: ScryfallCard) => Promise<void>,
-  mayWrite: () => boolean
+  { setCommander, printingsByRule, mayWrite }: CommanderTarget
 ): Promise<void> {
   if (!mayWrite()) return;
   try {
     const card = await getCardByNameFuzzy(commanderName);
-    if (mayWrite()) await setCommander(card);
+    const { byName } = await printingsByRule([card.name]);
+    if (mayWrite()) {
+      await setCommander(card, byName.get(card.name) ?? "as-found");
+    }
   } catch {
     // Non-fatal — commander name might not resolve exactly
   }
@@ -180,7 +195,9 @@ export async function importCardsInBatches(
         batch.map((entry) => ({ name: entry.name }))
       );
       copiesLeft = result.data.reduce((sum, sc) => sum + copiesAskedFor(sc), 0);
-      const ruled = await printingsByRule(result.data.map(({ name }) => name));
+      const { byName: ruled } = await printingsByRule(
+        result.data.map(({ name }) => name)
+      );
       await forEachSequential(result.data, async (sc) => {
         if (!mayWrite()) return;
         const entry = byName.get(sc.name);

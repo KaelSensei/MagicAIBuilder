@@ -164,7 +164,7 @@ describe("the rule in words", () => {
 });
 
 describe("what the page claims", () => {
-  it("says which cards follow the rule, which do not yet, and that no card in a deck changes", () => {
+  it("says which cards follow the rule, which do not, and that no card in a deck changes", () => {
     show();
 
     expect(
@@ -175,10 +175,10 @@ describe("what the page claims", () => {
     expect(
       screen.getByText(/^Once you have saved a rule, it chooses/)
     ).toHaveTextContent(
-      /search, quick add, drag, a suggestion, Considering.*decklist.*Bulk Edit.*AI wizard/
+      /search, quick add, drag, a suggestion, Considering.*commander, partner or companion.*decklist.*Bulk Edit.*AI wizard.*basic lands.*another deck/
     );
-    expect(screen.getByText(/^It does not choose yet/)).toHaveTextContent(
-      /commanders, partners and companions.*complete a deck.*another deck/
+    expect(screen.getByText(/^It does not choose for/)).toHaveTextContent(
+      /from your collection.*complete a deck or replace a card.*card packages/
     );
     expect(screen.getByText(/cards already in a deck change only when you ask/)).toBeVisible();
   });

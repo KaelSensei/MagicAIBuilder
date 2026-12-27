@@ -140,8 +140,8 @@
     "loading": "Loading your printing rule…",
     "reach": {
       "title": "Cards you add follow this rule",
-      "follows": "Once you have saved a rule, it chooses the printing of each card added by its name alone: one card at a time (search, quick add, drag, a suggestion, Considering), a pasted or linked decklist, Bulk Edit, and a deck built by the AI wizard.",
-      "notYet": "It does not choose yet for commanders, partners and companions, for the cards that complete a deck, or for a card you add to another deck. Copied decks, precons and card packages keep their own printings.",
+      "follows": "Once you have saved a rule, it chooses the printing of each card added by its name alone: one card at a time (search, quick add, drag, a suggestion, Considering), a commander, partner or companion, a pasted or linked decklist, Bulk Edit, a deck built by the AI wizard, and the basic lands that complete a deck. It also chooses for a card you add to another deck, if nobody chose its printing.",
+      "notYet": "It does not choose for the cards from your collection that complete a deck or replace a card: they keep the printing you own. Copied decks, precons and card packages keep their own printings.",
       "kept": "A printing that you or a decklist names is not replaced when a card is added. The cards already in a deck change only when you ask: open the deck, then press “Apply my printing rule” under its price. You see each change first."
     },
     "heading": "My rule",

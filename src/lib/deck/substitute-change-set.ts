@@ -39,8 +39,14 @@ export interface SubstituteOrder {
   readonly scryfallId: string;
 }
 
-/** The part of a completion's sources a swap reads: it adds no basic land. */
-export type SubstituteSources = Omit<CompletionSources, "basicsByName">;
+/**
+ * The part of a completion's sources a swap reads: it adds no basic land, and the owned printing the
+ * player accepted is never replaced by their printing rule (I-57 requirement 2.1).
+ */
+export type SubstituteSources = Omit<
+  CompletionSources,
+  "basicsByName" | "printingsByRule"
+>;
 
 /**
  * @param stored - the deck at the version the player reviewed

@@ -30,10 +30,19 @@ export const ASK_SPACING_MS = 3_000;
  */
 const NO_RULE_TTL_MS = 60_000;
 
-/** The printing of each card the rule decided, by the name asked. */
-export type RuledPrintings = ReadonlyMap<string, PrintingColumns>;
+/** What the player's rule gives to a list of cards. */
+export interface RuledPrintings {
+  /**
+   * True once the server said that the player saved a rule: a card without a
+   * printing is then one the rule could not decide. False when they saved none,
+   * and when no answer tells.
+   */
+  readonly hasRule: boolean;
+  /** The printing of each card the rule decided, by the name asked. */
+  readonly byName: ReadonlyMap<string, PrintingColumns>;
+}
 
-const NONE: RuledPrintings = new Map();
+const NONE: RuledPrintings = { hasRule: false, byName: new Map() };
 
 /** The next request, still taking names. */
 interface OpenBatch {
@@ -80,7 +89,8 @@ async function request(
 
 /** Asks for every name, and stops at the first request without an answer. */
 async function ask(names: readonly string[]): Promise<RuledPrintings> {
-  const printings = new Map<string, PrintingColumns>();
+  const byName = new Map<string, PrintingColumns>();
+  let hasRule = false;
   let isStopped = false;
   const starts = Array.from(
     { length: Math.ceil(names.length / MAX_RULED_NAMES) },
@@ -91,11 +101,12 @@ async function ask(names: readonly string[]): Promise<RuledPrintings> {
     const answer = await request(names.slice(start, start + MAX_RULED_NAMES));
     if (answer?.hasRule === false) noRuleUntil = Date.now() + NO_RULE_TTL_MS;
     isStopped = !answer?.hasRule;
+    hasRule ||= answer?.hasRule === true;
     for (const { name, columns } of answer?.printings ?? []) {
-      printings.set(name, columns);
+      byName.set(name, columns);
     }
   });
-  return printings;
+  return { hasRule, byName };
 }
 
 const pause = (ms: number) =>
@@ -135,7 +146,7 @@ export async function printingByRule(
   openBatch ??= openNextBatch();
   const { names, answer } = openBatch;
   names.add(name);
-  return (await answer).get(name);
+  return (await answer).byName.get(name);
 }
 
 /**
@@ -143,7 +154,7 @@ export async function printingByRule(
  *
  * @param deckId - the deck the list goes to; null when none is open
  * @param names - Scryfall's English names; a repeated one is asked once
- * @returns the printing of each card decided; empty when the player saved no rule
+ * @returns the printing of each card decided; none when the player saved no rule
  *   or the server did not answer
  */
 export async function printingsByRule(

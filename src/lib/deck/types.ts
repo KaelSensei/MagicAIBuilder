@@ -70,9 +70,19 @@ export type PrintingNamedBy = Extract<PrintingSource, "explicit" | "source">;
 export type PrintingChoice =
   PrintingNamedBy | "owned-first" | "player-rule" | PrintingColumns;
 
+/**
+ * How a card gets its printing when it takes a slot of the command zone.
+ *
+ * - {@link PrintingNamedBy}, `player-rule` and {@link PrintingColumns}: as in {@link PrintingChoice}.
+ * - `as-found`: the rule was asked with the rest of a list and gave nothing, so the card stays in the
+ *   printing its name found. A command slot has never taken an owned printing by itself.
+ */
+export type CommandZonePrinting =
+  Exclude<PrintingChoice, "owned-first"> | "as-found";
+
 /** Whether somebody named the printing: it then has a row of its own beside the card's others. */
 export function isPrintingNamed(
-  choice: PrintingChoice
+  choice: PrintingChoice | CommandZonePrinting
 ): choice is PrintingNamedBy {
   return choice === "explicit" || choice === "source";
 }

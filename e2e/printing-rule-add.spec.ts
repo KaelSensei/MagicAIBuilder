@@ -1,6 +1,7 @@
 /**
  * A player saves "the original" as their printing rule, adds a card by its name
- * and gets its oldest printing; one undo takes the card back (I-57 slice 5).
+ * and gets its oldest printing; one undo takes the card back. The same card in a
+ * pasted list gets it too, and the import says why (I-57 slice 5).
  *
  * An account of this test's own. The card search is answered here with the
  * recorded newest printing of Grizzly Bears. The rule goes through the real
@@ -99,6 +100,40 @@ test("a card added by its name takes the printing of the player's rule", async (
     await page.keyboard.press("Control+z");
     await expect(deckCardRow(page, CARD)).toHaveCount(0);
     await expect.poll(() => savedPrintings(page, deckId)).toEqual([]);
+  });
+
+  await test.step("a pasted list follows the rule, and its result says so", async () => {
+    await page.route("https://api.scryfall.com/cards/collection", (route) =>
+      route.fulfill({
+        json: { object: "list", not_found: [], data: newest },
+      })
+    );
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Import" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Import Decklist" });
+    await dialog.getByRole("textbox").fill(`1 ${CARD}`);
+    await dialog.getByRole("button", { name: "Preview decklist" }).click();
+    await dialog.getByRole("button", { name: "Import this preview" }).click();
+
+    await expect(
+      dialog.getByText("1 card: chosen by your printing rule.")
+    ).toBeVisible();
+    await expect
+      .poll(() => savedPrintings(page, deckId))
+      .toEqual([{ scryfallId: TENTH_EDITION, printingSource: "rule" }]);
+    for (const [width, height] of [
+      [1280, 800],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(dialog).toBeInViewport();
+      await page.screenshot({
+        path: testInfo.outputPath(`printing-rule-import-${width}.png`),
+        animations: "disabled",
+      });
+    }
   });
 
   await page.context().close();

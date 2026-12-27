@@ -118,7 +118,20 @@ describe("cards added one by one", () => {
   });
 });
 
+/** No printing chosen, and no word that the player has a rule. */
+const NOTHING = { hasRule: false, byName: new Map() };
+
 describe("a list", () => {
+  it("says that the player has a rule when it chose for none of the cards", async () => {
+    respond = () => HttpResponse.json({ hasRule: true, printings: [] });
+    const { printingsByRule } = await freshClient();
+
+    expect(await arrived(printingsByRule(DECK, ["Sol Ring"]))).toEqual({
+      hasRule: true,
+      byName: new Map(),
+    });
+  });
+
   it("is asked about a hundred names at a time, each name once", async () => {
     const { printingsByRule } = await freshClient();
     const names = Array.from({ length: 130 }, (_, index) => `Card ${index}`);
@@ -128,7 +141,8 @@ describe("a list", () => {
     );
 
     expect(asked.map((request) => request.length)).toEqual([100, 30]);
-    expect(printings.size).toBe(130);
+    expect(printings.hasRule).toBe(true);
+    expect(printings.byName.size).toBe(130);
   });
 
   it("stops at the first request without an answer", async () => {
@@ -136,7 +150,7 @@ describe("a list", () => {
     const { printingsByRule } = await freshClient();
     const names = Array.from({ length: 130 }, (_, index) => `Card ${index}`);
 
-    expect((await arrived(printingsByRule(DECK, names))).size).toBe(0);
+    expect(await arrived(printingsByRule(DECK, names))).toEqual(NOTHING);
     expect(asked).toHaveLength(1);
   });
 
@@ -145,7 +159,7 @@ describe("a list", () => {
       HttpResponse.json({ hasRule: true, printings: [{ name: "Sol Ring" }] });
     const { printingsByRule } = await freshClient();
 
-    expect((await arrived(printingsByRule(DECK, ["Sol Ring"]))).size).toBe(0);
+    expect(await arrived(printingsByRule(DECK, ["Sol Ring"]))).toEqual(NOTHING);
   });
 });
 
@@ -173,8 +187,8 @@ describe("a player without a rule", () => {
     const { printingsByRule, printingByRule } = await freshClient();
 
     expect(await printingByRule(GUEST_DECK_ID, "Sol Ring")).toBeUndefined();
-    expect((await printingsByRule(GUEST_DECK_ID, ["Sol Ring"])).size).toBe(0);
-    expect((await printingsByRule(null, ["Sol Ring"])).size).toBe(0);
+    expect(await printingsByRule(GUEST_DECK_ID, ["Sol Ring"])).toEqual(NOTHING);
+    expect(await printingsByRule(null, ["Sol Ring"])).toEqual(NOTHING);
     expect(asked).toEqual([]);
   });
 });

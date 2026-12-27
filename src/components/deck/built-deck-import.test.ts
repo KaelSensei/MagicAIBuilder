@@ -64,7 +64,7 @@ function deckRefusing(refused: string) {
   return {
     written,
     addDeckCard,
-    printingsByRule: async () => new Map(),
+    printingsByRule: async () => ({ hasRule: false, byName: new Map() }),
     onProgress: () => undefined,
     mayWrite: () => true,
   };
@@ -91,7 +91,7 @@ function deckWhoseServerRefuses(refused: string) {
     written,
     optionsSent,
     addDeckCard,
-    printingsByRule: async () => new Map(),
+    printingsByRule: async () => ({ hasRule: false, byName: new Map() }),
     onProgress: () => undefined,
     mayWrite: () => true,
   };
@@ -148,7 +148,7 @@ describe("importCardsInBatches", () => {
           added.push(card);
           return "added";
         },
-        printingsByRule: async () => new Map(),
+        printingsByRule: async () => ({ hasRule: false, byName: new Map() }),
         onProgress: () => undefined,
         mayWrite: () => true,
       }
