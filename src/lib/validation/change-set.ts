@@ -1,5 +1,6 @@
 /**
- * The request bodies of a deck's reviewed change sets (I-58 slice 16).
+ * The request bodies of a deck's reviewed change sets (I-58 slice 16), and of the question that
+ * proposes a swap (I-76 slice 10).
  *
  * Deck building. Strict: a body with any other field, such as a price or card data, is refused.
  *
@@ -10,7 +11,7 @@ import {
   BASIC_LAND_FOR,
   COLORLESS_BASIC_LAND,
 } from "@/lib/deck/basic-land-names";
-import { deckVersionSchema } from "@/lib/validation/card";
+import { deckCardRowIdSchema, deckVersionSchema } from "@/lib/validation/card";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
 /** CR 903.5a: a Commander deck holds 100 cards, so a completion never adds more. */
@@ -31,18 +32,20 @@ const basicLandSchema = z.strictObject({
 const areUnique = (values: readonly string[]) =>
   new Set(values).size === values.length;
 
-/**
- * Body of POST /api/decks/[id]/change-sets: what the player kept of a completion proposal. `kind`
- * is there for the initiatives to come (I-58's mana base, I-76's substitutes).
- */
-export const applyChangeSetSchema = z
+/** What every change set names, whatever proposed it. */
+const reviewShape = {
+  /** The version the player reviewed; required, unlike on a single card write. */
+  expectedVersion: deckVersionSchema,
+  /** Named by the page, in the player's language. */
+  snapshotName: z.string().trim().min(1).max(500),
+  ruleVersion: z.number().int().min(1).max(1_000_000),
+};
+
+/** What the player kept of a completion proposal. */
+const applyCompletionSchema = z
   .strictObject({
     kind: z.literal("completion"),
-    /** The version the player reviewed; required, unlike on a single card write. */
-    expectedVersion: deckVersionSchema,
-    /** Named by the page, in the player's language. */
-    snapshotName: z.string().trim().min(1).max(500),
-    ruleVersion: z.number().int().min(1).max(1_000_000),
+    ...reviewShape,
     cards: z
       .array(scryfallIdSchema)
       .max(MAX_COMPLETION_CARDS)
@@ -58,6 +61,25 @@ export const applyChangeSetSchema = z
     ({ cards, basics }) => cards.length + basics.length > 0,
     "Nothing to add"
   );
+
+/** One card of the main deck, and the owned printing that takes its place. */
+const applySubstituteSchema = z.strictObject({
+  kind: z.literal("substitute"),
+  ...reviewShape,
+  cardId: deckCardRowIdSchema,
+  scryfallId: scryfallIdSchema,
+});
+
+/** Body of POST /api/decks/[id]/change-sets. I-58's mana base will be another `kind`. */
+export const applyChangeSetSchema = z.discriminatedUnion("kind", [
+  applyCompletionSchema,
+  applySubstituteSchema,
+]);
+
+/** Body of POST /api/decks/[id]/completion/substitute: the deck row to replace. */
+export const substituteQuestionSchema = z.strictObject({
+  cardId: deckCardRowIdSchema,
+});
 
 /** Body of POST /api/decks/[id]/change-sets/[changeSetId]/revert. */
 export const revertChangeSetSchema = z.strictObject({

@@ -26,6 +26,7 @@ import {
 } from "@/lib/deck/snapshot-restore";
 import {
   copiesMoveOf,
+  inConsidering,
   type ChangeSetLine,
   type CopiesMove,
 } from "./change-set";
@@ -127,14 +128,18 @@ export function planRevert(
     quantityChanges,
     returningRows,
     moves: [
-      ...resizes.flatMap(({ row: { id, name, quantity } }) => {
-        const to = after.get(id);
-        return to === undefined ? [] : [{ name, from: quantity, to }];
+      ...resizes.flatMap(({ row }) => {
+        const to = after.get(row.id);
+        const { name, quantity: from } = row;
+        return to === undefined
+          ? []
+          : [{ name, from, to, ...inConsidering(row) }];
       }),
-      ...returningRows.map(({ name, quantity }) => ({
-        name,
+      ...returningRows.map((row) => ({
+        name: row.name,
         from: 0,
-        to: quantity,
+        to: row.quantity,
+        ...inConsidering(row),
       })),
     ],
     kept: [
@@ -173,7 +178,7 @@ function revertOf(line: ChangeSetLine, deck: RevertedDeck): LineRevert {
   return to === row.quantity ? null : { kind: "resize", row, to };
 }
 
-/** An added row had no note and no seat in the command zone; copies are counted apart. */
+/** An added row had no seat in the command zone; copies are counted apart. */
 function isEditedSince(
   line: Extract<ChangeSetLine, { action: "add" }>,
   row: StoredDeckCard
@@ -182,7 +187,7 @@ function isEditedSince(
     row.scryfallId !== line.scryfallId ||
     row.category !== line.category ||
     row.zone !== line.zone ||
-    Boolean(row.notes) ||
+    (row.notes ?? "") !== (line.notes ?? "") ||
     row.isCommander ||
     row.isPartner
   );

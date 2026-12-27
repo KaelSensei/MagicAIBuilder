@@ -1,6 +1,6 @@
 "use client";
 /**
- * Taking a reviewed change set back from the completion page (I-76 requirement 8.2).
+ * Taking a reviewed change set back, from the completion page or a deck row (I-76 requirement 8.2).
  *
  * Deck building (client). One press undoes it on a deck that has not changed since. Otherwise the
  * server writes nothing and says what an undo would do now; the next press accepts that. Used right
@@ -54,13 +54,16 @@ const refusalOf = (error: unknown): UndoRefusal => {
 };
 
 /**
- * @param deckId - the deck the page completes
+ * @param deckId - the deck changed
  * @param onUndone - the deck was read as changed: the proposal on screen no longer fits it. `news`
  *   says what happened.
+ * @param onSettled - the deck may have changed on the server, so who holds it must read it again; by
+ *   default the builder does on its next open. Give another one while the deck is open there.
  */
 export function useChangeSetUndo(
   deckId: string,
-  onUndone: (news: string) => void
+  onUndone: (news: string) => void,
+  onSettled?: () => void
 ): ChangeSetUndo {
   const t = useTranslations("deck.completion.all");
   const { mutationKey } = useCompletionWriteTurn(deckId);
@@ -82,7 +85,7 @@ export function useChangeSetUndo(
       if (mayHaveBeenSaved(failure)) onUndone(t("unsureUndone"));
     },
     // The builder may hold this deck, and a write whose answer was lost may still have landed.
-    onSettled: () => reloadDeck(deckId),
+    onSettled: () => (onSettled ? onSettled() : reloadDeck(deckId)),
   });
   const preview = data?.kind === "changed" ? data.preview : null;
   const refusal = error === null ? null : refusalOf(error);

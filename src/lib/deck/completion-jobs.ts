@@ -93,14 +93,22 @@ export function meterOf(
   }));
 }
 
-/**
- * The jobs of one deck row, by its copies. A row stores no keyword, so overload (CR 702.96) is read
- * from its text. Its faces or parts are read one by one, the same for a card just added as for one
- * read back from the server.
- */
+/** The jobs of one deck row, by its copies. */
 export function rolesEntryOf(row: DeckCard): DeckRoles["cards"][number] {
+  return {
+    roles: jobsOfRow(row).map(({ role }) => role),
+    quantity: row.quantity,
+  };
+}
+
+/**
+ * The jobs of one deck row, each with the line that gives it. A row stores no keyword, so overload
+ * (CR 702.96) is read from its text. Its faces or parts are read one by one, the same for a card
+ * just added as for one read back from the server.
+ */
+export function jobsOfRow(row: DeckCard): readonly SlotRoleMatch[] {
   const { front, back } = facesOf(row);
-  const matches = slotRolesOf({
+  return slotRolesOf({
     type_line: row.typeLine,
     keywords: /^Overload\b/m.test(row.oracleText) ? ["Overload"] : [],
     card_faces: (back ? [front, back] : [front]).map((face) => ({
@@ -108,5 +116,4 @@ export function rolesEntryOf(row: DeckCard): DeckRoles["cards"][number] {
       oracle_text: face.oracleText,
     })),
   });
-  return { roles: matches.map(({ role }) => role), quantity: row.quantity };
 }

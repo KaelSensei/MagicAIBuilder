@@ -34,11 +34,15 @@ export interface RankedCandidate {
   readonly roles: readonly SlotRoleMatch[];
 }
 
-/** What the cards are ranked for: the deck so far, its bracket and its open jobs. */
-export interface RankingContext {
+/** The deck cards are ranked for, its bracket and its open jobs. */
+export interface DeckRankingContext {
   readonly deck: Deck;
   readonly bracket: BracketLevel;
   readonly gaps: readonly { readonly slot: SlotRole }[];
+}
+
+/** What the cards are ranked for: the deck so far, its bracket and its open jobs. */
+export interface RankingContext extends DeckRankingContext {
   /** The job the slot is for. */
   readonly gap: { readonly slot: SlotRole };
 }
@@ -56,13 +60,29 @@ const AVAILABILITY_RANK: Readonly<Record<OwnedPoolAvailability, number>> = {
  */
 export function rankedForJob(
   candidates: readonly RankedCandidate[],
-  { deck, bracket, gaps, gap }: RankingContext
+  { gap, ...context }: RankingContext
 ): readonly RankedCandidate[] {
+  return rankedForDeck(
+    candidates.filter(({ roles }) =>
+      roles.some(({ role }) => role === gap.slot)
+    ),
+    context
+  );
+}
+
+/**
+ * Cards of any job, best first for this deck.
+ *
+ * @param candidates - owned cards with their jobs, in any order
+ */
+export function rankedForDeck<Candidate extends RankedCandidate>(
+  candidates: readonly Candidate[],
+  { deck, bracket, gaps }: DeckRankingContext
+): readonly Candidate[] {
   const missing = new Set(gaps.map(({ slot }) => slot));
   // The deck's own targets once per pick; each candidate is then read alone against them.
   const targets = deckSourceTargets(deck);
   return candidates
-    .filter(({ roles }) => roles.some(({ role }) => role === gap.slot))
     .map((candidate) => {
       const row = makeDeckCard(candidate.card);
       return {
