@@ -144,11 +144,15 @@ async function openCommanderPage(
   return propsHandedTo(tree, CommanderDecksView)?.decks.length ?? 0;
 }
 
-/** The budgets are the counts measured on 2026-12-26, the day they were set. */
+/**
+ * The budgets are the counts measured on 2026-12-26, the day they were set. A
+ * copied deck seen by the public costs one more since 2026-12-27: whether a
+ * moderator hid its original, whose name the copy still holds (I-38 slice 9).
+ */
 const READS: readonly BudgetedRead[] = [
   {
     name: "/deck/[id], signed out",
-    budget: 9,
+    budget: 10,
     request: (fixture) => openDeckPage(fixture, null),
   },
   {
@@ -158,7 +162,7 @@ const READS: readonly BudgetedRead[] = [
   },
   {
     name: "GET /api/deck/[id]",
-    budget: 4,
+    budget: 5,
     request: async ({ featuredDeckId }) => {
       signIn(null);
       const { GET } = await import("@/app/api/deck/[id]/route");

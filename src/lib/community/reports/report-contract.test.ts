@@ -48,6 +48,7 @@ describe("what the browser accepts", () => {
     const reported = {
       target: { type: "deck", id: "d1" },
       item: null,
+      isOwn: false,
       reportCount: 1,
       reports: [report],
     };
@@ -57,6 +58,7 @@ describe("what the browser accepts", () => {
       author: null,
       path: null,
       isPublic: true,
+      isHidden: false,
     };
 
     expect(isReportQueueResponse({ cases: [reported] })).toBe(true);

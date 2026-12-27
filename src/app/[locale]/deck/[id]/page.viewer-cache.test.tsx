@@ -170,7 +170,11 @@ it("hands the view the public forks of the deck it shows (I-08, AC-08-193)", asy
   });
   expect(mockDeckFindMany).toHaveBeenCalledWith(
     expect.objectContaining({
-      where: { forkedFromDeckId: DECK_ROW.id, isPublic: true },
+      where: {
+        forkedFromDeckId: DECK_ROW.id,
+        isPublic: true,
+        moderationState: "visible",
+      },
     })
   );
 });

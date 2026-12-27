@@ -17,10 +17,22 @@
  * @module deck/deck-for-viewer
  */
 import "server-only";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { logger } from "@/lib/logger";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
+import {
+  HIDDEN,
+  isHidden,
+  PUBLIC_DECK,
+  publicAuthorOf,
+} from "@/lib/community/moderation/public-content";
 import { decideDeckView } from "@/lib/community/visible-deck";
-import type { DeckDatesAsIso, PublicDeck } from "@/lib/deck/public-deck";
+import type {
+  DeckDatesAsIso,
+  PublicDeck,
+  PublicDeckAuthor,
+} from "@/lib/deck/public-deck";
 import {
   PUBLIC_DECK_AUTHOR_SELECT,
   PUBLIC_DECK_SELECT,
@@ -55,24 +67,82 @@ function findOwnedDeck(id: string) {
 /**
  * A public deck, read through the public allowlist only.
  *
- * The `isPublic` filter is not the rule, which the policy already applied: it
+ * The `PUBLIC_DECK` filter is not the rule, which the policy already applied: it
  * closes the window between the facts read and this one, so a deck its owner
- * made private in the meantime is not served through the public allowlist.
+ * made private or a moderator hid in the meantime is not served through the public allowlist.
  */
 function findPublicDeck(id: string) {
   return prisma.deck.findUnique({
-    where: { id, isPublic: true },
+    where: { id, ...PUBLIC_DECK },
     select: PUBLIC_DECK_SELECT,
   });
+}
+
+/** The deck's author, without a name while a moderator hides their profile. */
+function shownAuthorOf<Row extends { readonly user: StoredAuthor | null }>(
+  row: Row
+): Omit<Row, "user"> & { readonly user: PublicDeckAuthor | null } {
+  const { user } = row;
+  return { ...row, user: user && { id: user.id, ...publicAuthorOf(user) } };
+}
+
+/** The author as {@link PUBLIC_DECK_AUTHOR_SELECT} reads them. */
+type StoredAuthor = Prisma.UserGetPayload<{
+  select: typeof PUBLIC_DECK_AUTHOR_SELECT;
+}>;
+
+/**
+ * Whether the copied name of a fork's original must go: the original, or its
+ * author's profile, is hidden. A copy keeps the names as they were when it was
+ * made, so it would go on printing what a moderator hid.
+ *
+ * Never rejects: the credit is one line of the page, so a failed read is logged
+ * and leaves the copied name, as `forkCreditOf` does for an unreadable original.
+ */
+async function isForkSourceHidden(sourceId: string | null): Promise<boolean> {
+  if (sourceId === null) return false;
+  try {
+    const hidden = await prisma.deck.findFirst({
+      where: {
+        id: sourceId,
+        OR: [
+          { moderationState: HIDDEN },
+          { user: { moderationState: HIDDEN } },
+        ],
+      },
+      select: { id: true },
+    });
+    return hidden !== null;
+  } catch (error) {
+    logger.error(
+      "Could not read whether the original of a forked deck is hidden",
+      "isForkSourceHidden",
+      error
+    );
+    return false;
+  }
+}
+
+/** The public deck a reader receives, or null when it is no longer one. */
+async function readPublicDeck(id: string): Promise<PublicDeck | null> {
+  const row = await findPublicDeck(id);
+  if (!row) return null;
+  const deck = shownAuthorOf(withIsoDates(withCurrentCommanderStatus(row)));
+  const credit = (await isForkSourceHidden(deck.forkedFromDeckId))
+    ? { forkedFromDeckName: null, forkedFromUserName: null }
+    : {};
+  return { ...deck, ...credit, isOwner: false };
 }
 
 /** The owner's whole deck, dates as ISO strings, flagged as theirs. */
 type OwnedDeckView = Omit<
   NonNullable<Awaited<ReturnType<typeof findOwnedDeck>>>,
-  keyof DeckDatesAsIso
+  keyof DeckDatesAsIso | "user"
 > &
   DeckDatesAsIso & {
+    readonly user: PublicDeckAuthor | null;
     readonly isOwner: true;
+    readonly isHidden: boolean;
   };
 
 /** What {@link findDeckForViewer} returns: the owner's view or the public one. */
@@ -97,14 +167,16 @@ export async function findDeckForViewer(
   switch (decision.view) {
     case "owner": {
       const ownedDeck = await findOwnedDeck(id);
-      return ownedDeck ? { ...withIsoDates(withCurrentCommanderStatus(ownedDeck)), isOwner: true } : null;
+      if (!ownedDeck) return null;
+      const deck = withIsoDates(withCurrentCommanderStatus(ownedDeck));
+      return {
+        ...shownAuthorOf(deck),
+        isOwner: true,
+        isHidden: isHidden(ownedDeck),
+      };
     }
-    case "reader": {
-      const publicDeck = await findPublicDeck(id);
-      return publicDeck
-        ? { ...withIsoDates(withCurrentCommanderStatus(publicDeck)), isOwner: false }
-        : null;
-    }
+    case "reader":
+      return readPublicDeck(id);
     default: {
       const unreachable: never = decision.view;
       return unreachable;

@@ -26,6 +26,7 @@ function comment(overrides: Record<string, unknown> = {}) {
     author: AUTHOR,
     isDeckOwner: false,
     isAuthor: false,
+    isHidden: false,
     replies: [],
     ...overrides,
   };
@@ -82,6 +83,7 @@ describe("isDeckRatingsResponse", () => {
       title: "Tight",
       body: "Fast.",
       author: AUTHOR,
+      isHidden: false,
       createdAt: new Date("2026-08-01"),
       helpfulCount: 3,
     };

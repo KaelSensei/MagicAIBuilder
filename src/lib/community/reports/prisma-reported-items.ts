@@ -10,12 +10,10 @@
  */
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
+import { isHidden } from "@/lib/community/moderation/public-content";
+import type { DescribedItem } from "./report-ports";
 import { commentAnchorOf, reviewAnchorOf } from "./item-anchor";
-import type {
-  ReportedItem,
-  ReportTarget,
-  ReportTargetType,
-} from "./report-contract";
+import type { ReportTarget, ReportTargetType } from "./report-contract";
 
 /** The tables the items are in. */
 type ItemTables = Pick<
@@ -34,6 +32,7 @@ const DECK_ITEM = {
   isPublic: true,
   shareEnabled: true,
   shareToken: true,
+  moderationState: true,
 } as const;
 
 /** The ids of the targets of one kind. */
@@ -61,11 +60,24 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
   const [comments, reviews, packages] = await Promise.all([
     tables.deckComment.findMany({
       where: { id: { in: idsOf(targets, "comment") } },
-      select: { id: true, body: true, userId: true, deckId: true },
+      select: {
+        id: true,
+        body: true,
+        userId: true,
+        deckId: true,
+        moderationState: true,
+      },
     }),
     tables.deckRating.findMany({
       where: { id: { in: idsOf(targets, "review") } },
-      select: { id: true, title: true, body: true, userId: true, deckId: true },
+      select: {
+        id: true,
+        title: true,
+        body: true,
+        userId: true,
+        deckId: true,
+        moderationState: true,
+      },
     }),
     tables.cardPackage.findMany({
       where: { id: { in: idsOf(targets, "package") } },
@@ -75,6 +87,7 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
         description: true,
         authorId: true,
         isPublic: true,
+        moderationState: true,
       },
     }),
   ]);
@@ -97,7 +110,7 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
   ];
   const users = await tables.user.findMany({
     where: { id: { in: userIds } },
-    select: { id: true, username: true, name: true },
+    select: { id: true, username: true, name: true, moderationState: true },
   });
   return {
     comments: byId(comments),
@@ -120,45 +133,66 @@ function usernameOf(rows: ItemRows, userId: string | null): string | null {
  */
 function describeOnDeck(
   rows: ItemRows,
-  written: { readonly userId: string; readonly deckId: string },
+  written: {
+    readonly userId: string;
+    readonly deckId: string;
+    readonly moderationState: string;
+  },
   { text, anchor }: { readonly text: string | null; readonly anchor: string }
-): ReportedItem | null {
+): DescribedItem | null {
   const deck = rows.decks.get(written.deckId);
   if (!deck) return null;
+  const hidden = isHidden(written);
+  const isDeckPublic = deck.isPublic && !isHidden(deck);
   return {
-    name: deck.name,
-    text: excerptOf(text),
-    author: usernameOf(rows, written.userId),
-    path: deck.isPublic ? `/deck/${deck.id}#${anchor}` : null,
-    isPublic: deck.isPublic,
+    authorId: written.userId,
+    item: {
+      name: deck.name,
+      text: excerptOf(text),
+      author: usernameOf(rows, written.userId),
+      path: isDeckPublic ? `/deck/${deck.id}#${anchor}` : null,
+      isPublic: isDeckPublic && !hidden,
+      isHidden: hidden,
+    },
   };
 }
 
 /** How each kind of item is described; null for one that was deleted. */
 const DESCRIBE: Readonly<
-  Record<ReportTargetType, (rows: ItemRows, id: string) => ReportedItem | null>
+  Record<ReportTargetType, (rows: ItemRows, id: string) => DescribedItem | null>
 > = {
   deck(rows, id) {
     const deck = rows.decks.get(id);
     if (!deck) return null;
+    const hidden = isHidden(deck);
+    const isPublic = deck.isPublic && !hidden;
     return {
-      name: deck.name,
-      text: deck.isPublic ? excerptOf(deck.description) : null,
-      author: usernameOf(rows, deck.userId),
-      path: deck.isPublic ? `/deck/${id}` : null,
-      isPublic: deck.isPublic,
+      authorId: deck.userId,
+      item: {
+        name: deck.name,
+        text: deck.isPublic ? excerptOf(deck.description) : null,
+        author: usernameOf(rows, deck.userId),
+        path: isPublic ? `/deck/${id}` : null,
+        isPublic,
+        isHidden: hidden,
+      },
     };
   },
   shareLink(rows, id) {
     const deck = rows.decks.get(id);
     if (!deck) return null;
-    const isPublic = deck.shareEnabled && deck.shareToken !== null;
+    const hidden = isHidden(deck);
+    const isPublic = deck.shareEnabled && deck.shareToken !== null && !hidden;
     return {
-      name: deck.name,
-      text: null,
-      author: usernameOf(rows, deck.userId),
-      path: isPublic ? `/share/${deck.shareToken}` : null,
-      isPublic,
+      authorId: deck.userId,
+      item: {
+        name: deck.name,
+        text: null,
+        author: usernameOf(rows, deck.userId),
+        path: isPublic ? `/share/${deck.shareToken}` : null,
+        isPublic,
+        isHidden: hidden,
+      },
     };
   },
   comment(rows, id) {
@@ -180,24 +214,35 @@ const DESCRIBE: Readonly<
   profile(rows, id) {
     const user = rows.users.get(id);
     if (!user) return null;
+    const hidden = isHidden(user);
+    const isPublic = user.username !== null && !hidden;
     return {
-      name: user.name ?? user.username ?? "",
-      text: null,
-      author: user.username,
-      path: user.username === null ? null : `/u/${user.username}`,
-      isPublic: user.username !== null,
+      authorId: id,
+      item: {
+        name: user.name ?? user.username ?? "",
+        text: null,
+        author: user.username,
+        path: isPublic ? `/u/${user.username}` : null,
+        isPublic,
+        isHidden: hidden,
+      },
     };
   },
   package(rows, id) {
     const cardPackage = rows.packages.get(id);
     if (!cardPackage) return null;
+    const hidden = isHidden(cardPackage);
     return {
-      name: cardPackage.name,
-      text: cardPackage.isPublic ? excerptOf(cardPackage.description) : null,
-      author: usernameOf(rows, cardPackage.authorId),
-      // A package is listed inside the builder and has no page.
-      path: null,
-      isPublic: cardPackage.isPublic,
+      authorId: cardPackage.authorId,
+      item: {
+        name: cardPackage.name,
+        text: cardPackage.isPublic ? excerptOf(cardPackage.description) : null,
+        author: usernameOf(rows, cardPackage.authorId),
+        // A package is listed inside the builder and has no page.
+        path: null,
+        isPublic: cardPackage.isPublic && !hidden,
+        isHidden: hidden,
+      },
     };
   },
 };
@@ -210,7 +255,7 @@ const DESCRIBE: Readonly<
 export async function readItemDescriber(
   tables: ItemTables,
   targets: readonly ReportTarget[]
-): Promise<(target: ReportTarget) => ReportedItem | null> {
+): Promise<(target: ReportTarget) => DescribedItem | null> {
   const rows = await readRows(tables, targets);
   return ({ type, id }) => DESCRIBE[type](rows, id);
 }

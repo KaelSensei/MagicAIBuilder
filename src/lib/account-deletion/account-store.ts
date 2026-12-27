@@ -39,6 +39,8 @@ export interface AccountStore {
    * - Neither change marks the other player's row as edited.
    * - A report it filed stays with the moderators, without its reporter (I-38
    *   requirement 3.5): the foreign key does it.
+   * - A moderator's decision about its content, or one it took as a moderator,
+   *   stays without the account, by the same rule.
    *
    * @returns null when no account has that id: it was deleted already
    * @throws when the store fails; the account is then still whole

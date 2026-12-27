@@ -18,6 +18,7 @@ function makeComment(overrides: Partial<DeckComment> = {}): DeckComment {
     author: { name: "Ana", username: "ana", image: null },
     isDeckOwner: false,
     isAuthor: false,
+    isHidden: false,
     ...overrides,
   };
 }

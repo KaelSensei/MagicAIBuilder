@@ -140,6 +140,8 @@ export interface ReportedItem {
   readonly path: string | null;
   /** Whether a visitor can still meet it. */
   readonly isPublic: boolean;
+  /** Whether a moderator hid it. */
+  readonly isHidden: boolean;
 }
 
 /** One report of a case. */
@@ -160,6 +162,8 @@ export interface ReportCase {
   readonly target: ReportTarget;
   /** Null once the item was deleted. */
   readonly item: ReportedItem | null;
+  /** The reader wrote it, so another moderator has to decide. */
+  readonly isOwn: boolean;
   /** The waiting reports, more than `reports` holds when the item has very many. */
   readonly reportCount: number;
   readonly reports: readonly CaseReport[];
@@ -185,14 +189,16 @@ function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function isReportedItem(value: unknown): value is ReportedItem {
+/** Whether a value is a {@link ReportedItem}. */
+export function isReportedItem(value: unknown): value is ReportedItem {
   return (
     isRecord(value) &&
     typeof value.name === "string" &&
     isStringOrNull(value.text) &&
     isStringOrNull(value.author) &&
     isStringOrNull(value.path) &&
-    typeof value.isPublic === "boolean"
+    typeof value.isPublic === "boolean" &&
+    typeof value.isHidden === "boolean"
   );
 }
 
@@ -215,6 +221,7 @@ function isReportCase(value: unknown): value is ReportCase {
     isReportTargetType(value.target.type) &&
     typeof value.target.id === "string" &&
     (value.item === null || isReportedItem(value.item)) &&
+    typeof value.isOwn === "boolean" &&
     typeof value.reportCount === "number" &&
     Array.isArray(value.reports) &&
     value.reports.every(isCaseReport)

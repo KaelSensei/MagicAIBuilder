@@ -409,3 +409,17 @@ describe("PublicDeckView report", () => {
     ).toHaveLength(buttons);
   });
 });
+
+// I-38 requirement 3.3.
+it("tells the owner of a hidden deck, beside its actions", async () => {
+  renderWithProviders(
+    <PublicDeckView
+      deck={{ ...deck, isOwner: true, isHidden: true }}
+      isSignedIn
+    />
+  );
+
+  expect(
+    await screen.findByText("A moderator hid this deck. Only you can see it.")
+  ).toBeInTheDocument();
+});

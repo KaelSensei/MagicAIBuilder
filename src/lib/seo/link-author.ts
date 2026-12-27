@@ -10,6 +10,12 @@
  */
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
+import {
+  PUBLIC_DECK,
+  PUBLIC_NAME_SELECT,
+  PUBLIC_PROFILE,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import { usernameFilter } from "@/lib/social/username-filter";
 import type { OembedTarget } from "./oembed";
 
@@ -30,8 +36,6 @@ export type LinkAuthorLookup = (
   target: OembedTarget
 ) => Promise<LinkAuthor | null>;
 
-const AUTHOR_SELECT = { name: true, username: true } as const;
-
 const NO_OWNER: LinkAuthor = { name: null, username: null };
 
 async function findDeckAuthor(
@@ -39,21 +43,23 @@ async function findDeckAuthor(
   id: string
 ): Promise<LinkAuthor | null> {
   const deck = await client.deck.findUnique({
-    where: { id, isPublic: true },
-    select: { user: { select: AUTHOR_SELECT } },
+    where: { id, ...PUBLIC_DECK },
+    select: { user: { select: PUBLIC_NAME_SELECT } },
   });
-  return deck === null ? null : (deck.user ?? NO_OWNER);
+  if (deck === null) return null;
+  return deck.user === null ? NO_OWNER : publicNameOf(deck.user);
 }
 
 /** Matched in any casing, as the profile page matches: `/u/Kael` is `/u/kael`. */
-function findPlayer(
+async function findPlayer(
   client: PrismaClient,
   username: string
 ): Promise<LinkAuthor | null> {
-  return client.user.findFirst({
-    where: { username: usernameFilter(username) },
-    select: AUTHOR_SELECT,
+  const player = await client.user.findFirst({
+    where: { username: usernameFilter(username), ...PUBLIC_PROFILE },
+    select: PUBLIC_NAME_SELECT,
   });
+  return player && publicNameOf(player);
 }
 
 /**

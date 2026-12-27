@@ -74,6 +74,7 @@ vi.mock(import("@/components/profile/PublicProfileView"), () => ({
   ),
 }));
 
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
 import { logger } from "@/lib/logger";
 import { oembedLink } from "@/lib/seo/oembed";
@@ -209,7 +210,10 @@ it("serves a signed-out visitor from the data cache for a minute", async () => {
   expect(mockUnstableCache).toHaveBeenCalledWith(
     expect.any(Function),
     ["public-profile"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   );
 });
 

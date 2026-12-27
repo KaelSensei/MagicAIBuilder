@@ -99,6 +99,10 @@ const SHARING_DISABLED: DeckViewDecision = {
  *    share route and page never ask who the viewer is (#1428, #1448).
  * 6. By share link, with sharing disabled, nobody opens the deck, the owner
  *    included; the owner opens it by id instead.
+ * 7. A deck a moderator hid is neither public nor shared, whatever its owner
+ *    chose: the repositories hand both facts over as false
+ *    (`publicVisibilityOf`), so rules 4 and 6 refuse it and rule 1 still shows
+ *    it to its owner (I-38 requirement 3.1).
  *
  * @param deck - the deck's visibility facts, read by the repository
  * @param viewerId - the signed-in user's id, or null when signed out
