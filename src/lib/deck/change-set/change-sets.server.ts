@@ -17,6 +17,10 @@ import {
 } from "@/lib/deck/completion-change-set";
 import { combosOf } from "@/lib/deck/completion-combo-lookup";
 import { ownedPrintings } from "@/lib/deck/owned-printings";
+import {
+  planSubstitute,
+  type SubstituteOrder,
+} from "@/lib/deck/substitute-change-set";
 import { logger } from "@/lib/logger";
 import { getCardCollection } from "@/lib/scryfall/client";
 import { isScryfallCard } from "@/lib/scryfall/guards";
@@ -34,8 +38,8 @@ import { prismaChangeSetStore } from "./prisma-change-set-store";
 
 const store = prismaChangeSetStore(prisma);
 
-/** A whole completion proposal to apply. */
-export interface CompletionApply {
+/** What a player reviewed and applies to one of their decks. */
+interface ReviewedApply<Order> {
   /** The deck's owner, whose collection is read. */
   readonly userId: string;
   readonly deckId: string;
@@ -43,7 +47,7 @@ export interface CompletionApply {
   readonly snapshotName: string;
   /** The rule that made the proposal, as the page had it: a new one may be live since. */
   readonly ruleVersion: number;
-  readonly order: CompletionOrder;
+  readonly order: Order;
 }
 
 /**
@@ -58,14 +62,14 @@ export function applyCompletion({
   snapshotName,
   ruleVersion,
   order,
-}: CompletionApply): Promise<ApplyResult<CompletionRefusal>> {
+}: ReviewedApply<CompletionOrder>): Promise<ApplyResult<CompletionRefusal>> {
   return applyChangeSet<CompletionRefusal>(
     {
       deckId,
       kind: "completion",
       reviewedVersion: expectedVersion,
       ruleVersion,
-      inputsHash: hashOf(order),
+      inputsHash: hashOf(completionLines(order)),
       snapshotName,
       plan: (deck) => planCompletion(deck, order, sourcesOf(userId)),
     },
@@ -73,16 +77,43 @@ export function applyCompletion({
   );
 }
 
-/** The same order gives the same hash, whatever the order of its lines. */
-function hashOf({ cards, basics }: CompletionOrder): string {
-  const lines = [
-    ...cards,
-    ...basics.map(({ name, count }) => `${count} ${name}`),
-  ];
-  return createHash("sha256")
-    .update(JSON.stringify(lines.toSorted()))
-    .digest("hex");
+/**
+ * Swaps one card of the main deck for an owned one, the card replaced going to Considering
+ * (I-76 slice 10).
+ *
+ * @throws when the database or the collection cannot be read
+ */
+export function applySubstitute({
+  userId,
+  deckId,
+  expectedVersion,
+  snapshotName,
+  ruleVersion,
+  order,
+}: ReviewedApply<SubstituteOrder>): Promise<ApplyResult<CompletionRefusal>> {
+  return applyChangeSet<CompletionRefusal>(
+    {
+      deckId,
+      kind: "substitute",
+      reviewedVersion: expectedVersion,
+      ruleVersion,
+      inputsHash: hashOf([order.cardId, order.scryfallId]),
+      snapshotName,
+      plan: (deck) => planSubstitute(deck, order, sourcesOf(userId)),
+    },
+    store
+  );
 }
+
+/** The same order gives the same lines, however the page sorted them. */
+const completionLines = ({
+  cards,
+  basics,
+}: CompletionOrder): readonly string[] =>
+  [...cards, ...basics.map(({ name, count }) => `${count} ${name}`)].toSorted();
+
+const hashOf = (order: readonly string[]): string =>
+  createHash("sha256").update(JSON.stringify(order)).digest("hex");
 
 const sourcesOf = (userId: string): CompletionSources => ({
   ownedPrintings: (ids) => ownedPrintings(userId, ids),

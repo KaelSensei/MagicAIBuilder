@@ -261,7 +261,8 @@
     "retry": "Réessayer",
     "saving": "Ajout en cours…",
     "atLimit": "{deck} contient déjà le nombre maximal d’exemplaires autorisé",
-    "addedToDeck": "1 exemplaire de {name} ajouté à {deck} ({zone})"
+    "addedToDeck": "1 exemplaire de {name} ajouté à {deck} ({zone})",
+    "replaceWithOwned": "Remplacer par une carte que je possède…"
   },
   "guest": {
     "title": "Deck invité.",

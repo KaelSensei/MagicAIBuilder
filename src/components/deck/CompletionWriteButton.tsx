@@ -1,6 +1,6 @@
 "use client";
 /**
- * A button that writes the whole proposal or takes it back (I-76 slice 9).
+ * A button that writes a change set or takes it back (I-76 slices 9 and 10).
  *
  * Deck building (ui). It stays focusable while a write of the page runs, and drops the second click
  * of a double click, which may land once "Add" has become "Undo": it is not a new wish.
@@ -19,7 +19,7 @@ interface CompletionWriteButtonProps {
   readonly children: ReactNode;
 }
 
-/** Presses only while no write of the deck's page runs. */
+/** Presses only while no other write of the deck, made through this button, runs. */
 export function CompletionWriteButton({
   deckId,
   onPress,

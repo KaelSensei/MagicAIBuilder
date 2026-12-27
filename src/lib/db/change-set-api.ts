@@ -36,6 +36,17 @@ export interface CompletionToApply {
   readonly basics: readonly BasicLandCount[];
 }
 
+/** One swap for an owned card, as the route reads it. */
+export interface SubstituteToApply extends Pick<
+  CompletionToApply,
+  "expectedVersion" | "snapshotName" | "ruleVersion"
+> {
+  /** The deck row replaced. */
+  readonly cardId: string;
+  /** The owned printing that takes its place. */
+  readonly scryfallId: string;
+}
+
 /** `items` are the printings and basic land names that stopped it; nothing was written then. */
 export type ApplyAnswer =
   | { readonly kind: "applied"; readonly changeSet: ChangeSetAnswer }
@@ -73,21 +84,29 @@ const post = (url: string, body: object, timeoutMs: number) =>
  * @throws {DeckApiError} when the route refuses or fails otherwise; 409 when the deck is not the one
  *   reviewed
  */
-export async function applyCompletionChangeSet(
+export const applyCompletionChangeSet = (
   deckId: string,
   completion: CompletionToApply
-): Promise<ApplyAnswer> {
-  const response = await post(
-    changeSetsUrl(deckId),
-    { kind: "completion", ...completion },
-    APPLY_TIMEOUT_MS
-  );
+): Promise<ApplyAnswer> => apply(deckId, { kind: "completion", ...completion });
+
+/**
+ * Swaps one card of the main deck for an owned one; the card replaced goes to Considering.
+ *
+ * @throws {DeckApiError} as {@link applyCompletionChangeSet}
+ */
+export const applySubstituteChangeSet = (
+  deckId: string,
+  substitute: SubstituteToApply
+): Promise<ApplyAnswer> => apply(deckId, { kind: "substitute", ...substitute });
+
+async function apply(deckId: string, body: object): Promise<ApplyAnswer> {
+  const response = await post(changeSetsUrl(deckId), body, APPLY_TIMEOUT_MS);
   if (response.ok) return { kind: "applied", changeSet: await response.json() };
   if (response.status === 422 || response.status === 424) {
     const { items }: { items: readonly string[] } = await response.json();
     return { kind: response.status === 422 ? "refused" : "noData", items };
   }
-  throw new DeckApiError("applyCompletionChangeSet", response.status);
+  throw new DeckApiError("applyChangeSet", response.status);
 }
 
 /**

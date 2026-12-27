@@ -114,6 +114,31 @@ export async function comboPiecesAmong(
   return combos && comboPieces(combos, cards).map(({ name }) => name);
 }
 
+/**
+ * The cards of which each, added alone, finishes a two-card infinite combo with a card of the deck
+ * (4.3). One lookup for all of them; a pair made of two of these cards is left aside, since only one
+ * is ever added.
+ *
+ * @param deck - the deck one of them joins, judged at its target bracket
+ * @returns the pieces, each with its partner; null when the lookup failed
+ */
+export async function comboPiecesAlone(
+  deck: Deck,
+  cards: readonly NamedCard[],
+  combosOf: CombosOfList
+): Promise<readonly HeldBackCard[] | null> {
+  const { twoCardCombos } = BRACKET_DEFINITIONS[deck.targetBracket];
+  if (twoCardCombos === "unrestricted" || cards.length === 0) return [];
+  const combos = await combosOf(listOf(deck, cards));
+  if (combos === null) return null;
+  const offered = new Set(cards.map(({ card }) => oracleNameKey(card.name)));
+  return uniqueByName(
+    cards
+      .flatMap((card) => comboPieces(combos, [card]))
+      .filter((piece) => !offered.has(oracleNameKey(piece.with)))
+  );
+}
+
 /** A checked proposal, without the alternatives that would bring a combo in. */
 async function withoutComboAlternatives(
   deck: Deck,

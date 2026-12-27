@@ -170,7 +170,7 @@ export const patchCardRequestSchema = patchCardSchema
 export const MAX_BULK_CARD_CHANGES = 500;
 
 /** A deck row id as the database generates it. */
-const deckCardRowIdSchema = z.string().min(1).max(64);
+export const deckCardRowIdSchema = z.string().min(1).max(64);
 
 /** The three command-zone slots, as the routes name them. */
 export const commandSlotSchema = z.enum(["commander", "partner", "companion"]);
