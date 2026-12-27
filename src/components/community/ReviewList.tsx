@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useLinkedItem } from "@/hooks/useLinkedItem";
 import type { ReviewResponse } from "@/lib/community/community-contracts";
 import { reviewAnchorOf } from "@/lib/community/reports/item-anchor";
+import { HiddenNotice } from "./HiddenNotice";
 import { ReportButton } from "./ReportButton";
 import { StarRating } from "./StarRating";
 import { UserChip } from "./UserChip";
@@ -19,7 +20,8 @@ interface ReviewListProps {
 
 /**
  * One review. Everyone is offered to report it, its author too: the list does
- * not know who wrote what, and the report route refuses the author.
+ * not know who wrote what, and the report route refuses the author. Only a
+ * hidden review is known to be the reader's own: it is sent to nobody else.
  */
 function ReviewItem({ review }: { readonly review: ReviewResponse }) {
   const linked = useLinkedItem<HTMLLIElement>(reviewAnchorOf(review.id));
@@ -35,9 +37,13 @@ function ReviewItem({ review }: { readonly review: ReviewResponse }) {
       <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap wrap-anywhere">
         {review.body}
       </p>
-      <div>
-        <ReportButton target={{ type: "review", id: review.id }} />
-      </div>
+      {review.isHidden ? (
+        <HiddenNotice target={{ type: "review", id: review.id }} />
+      ) : (
+        <div>
+          <ReportButton target={{ type: "review", id: review.id }} />
+        </div>
+      )}
     </li>
   );
 }
