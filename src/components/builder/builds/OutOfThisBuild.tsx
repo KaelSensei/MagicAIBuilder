@@ -42,6 +42,7 @@ export function OutOfThisBuild({ lines, onPutBack }: OutOfThisBuildProps) {
         <ul>
           {lines.map(({ key, card }) => {
             const name = lookUp(card.name)?.name ?? card.name;
+            const zone = t(`zones.${card.zone}`);
             return (
               <li
                 key={key}
@@ -49,7 +50,7 @@ export function OutOfThisBuild({ lines, onPutBack }: OutOfThisBuildProps) {
               >
                 <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   {card.quantity} {name}
-                  {card.zone !== "main" && ` (${t(`zones.${card.zone}`)})`}
+                  {card.zone !== "main" && ` (${zone})`}
                 </span>
                 <Button
                   variant="secondary"

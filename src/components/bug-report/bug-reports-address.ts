@@ -5,6 +5,8 @@
  */
 import type { BugReportView } from "@/lib/bug-report/bug-report-store";
 
+const INBOX = "/moderation/bug-reports";
+
 /** @param before - the reference the page continues after; left out for the newest */
 export function bugReportsAddress(
   view: BugReportView,
@@ -14,5 +16,5 @@ export function bugReportsAddress(
     ...(view === "closed" ? { state: view } : {}),
     ...(before === undefined ? {} : { before }),
   }).toString();
-  return `/moderation/bug-reports${query === "" ? "" : `?${query}`}`;
+  return query === "" ? INBOX : `${INBOX}?${query}`;
 }
