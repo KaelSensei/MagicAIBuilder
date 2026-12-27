@@ -32,6 +32,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "PlaytestSession.user": "playtests",
     "PrintingPreference.user": "printingPreference",
     "PublicDeckFolder.user": "publicDeckFolders",
+    "ReleaseNotesSeen.user": "releaseNotesSeen",
     "Report.reporter": "reportsFiled",
     "RuleZeroSheet.owner": "ruleZeroSheets",
     "SavedPublicDeck.user": "savedDecks",

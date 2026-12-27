@@ -1053,6 +1053,9 @@ home page or of **My Decks**; you do not need an account.
 
 - Press **New**, **Better** or **Fixed** to see one kind of change, and **All** to see everything again.
 - The date is the day the version was released.
+- Signed in, the versions that came out since your last visit are marked **New for you**, and the
+  link at the bottom of **My Decks** has a dot until you open the page. Without an account, the
+  versions of the last 14 days are marked **Recent**.
 - To hear of the next version without coming back to look, press **Follow with a feed reader (Atom)**
   and give that address to your feed reader. Each language has its own feed.
 

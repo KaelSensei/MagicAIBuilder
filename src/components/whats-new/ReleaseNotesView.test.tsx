@@ -9,7 +9,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { LocalizedRelease } from "@/lib/whats-new/release-note";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 import { ReleaseNotesView } from "./ReleaseNotesView";
 
 const RELEASES: readonly LocalizedRelease[] = [
@@ -33,9 +33,12 @@ const RELEASES: readonly LocalizedRelease[] = [
 ];
 
 function showFrench(releases = RELEASES) {
-  renderWithIntl(<ReleaseNotesView releases={releases} feedHref="/feed" />, {
-    locale: "fr",
-  });
+  renderWithProviders(
+    <ReleaseNotesView releases={releases} feedHref="/feed" />,
+    {
+      locale: "fr",
+    }
+  );
 }
 
 /** What each release on screen says, from top to bottom. */

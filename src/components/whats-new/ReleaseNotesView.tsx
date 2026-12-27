@@ -5,8 +5,8 @@
  * Site context, ui. The server renders every note, so the page reads without
  * JavaScript; only the filter needs it. A kind is said in words, never by a
  * colour alone (WCAG 2.2 SC 1.4.1).
- * Not responsible for: the notes, in `src/content/whats-new/`, or what is new
- * since a player's last visit (I-52 slice 7).
+ * Not responsible for: the notes, in `src/content/whats-new/`, or which release
+ * is new for the reader, in `use-release-marks.ts`.
  *
  * @module components/whats-new/ReleaseNotesView
  */
@@ -24,6 +24,7 @@ import {
   type LocalizedReleaseNote,
   type ReleaseNoteKind,
 } from "@/lib/whats-new/release-note";
+import { useReleaseMarks, type ReleaseMark } from "./use-release-marks";
 
 const LINK_CLASS =
   "text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4";
@@ -75,7 +76,13 @@ function ReleaseNoteItem({ note }: { readonly note: LocalizedReleaseNote }) {
 }
 
 /** One version, at the address its feed entry leads to. */
-function ReleaseSection({ release }: { readonly release: LocalizedRelease }) {
+function ReleaseSection({
+  release,
+  mark,
+}: {
+  readonly release: LocalizedRelease;
+  readonly mark: ReleaseMark | null;
+}) {
   const t = useTranslations("whatsNew");
   const format = useFormatter();
   const anchor = releaseAnchor(release.version);
@@ -87,7 +94,7 @@ function ReleaseSection({ release }: { readonly release: LocalizedRelease }) {
       aria-labelledby={headingId}
       className="flex scroll-mt-20 flex-col gap-5 border-t border-[var(--line)] pt-6"
     >
-      <div className="flex flex-wrap items-baseline gap-x-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={headingId} className="text-lg font-semibold tabular-nums">
           {t("version", { version: release.version })}
         </h2>
@@ -101,6 +108,11 @@ function ReleaseSection({ release }: { readonly release: LocalizedRelease }) {
             timeZone: "UTC",
           })}
         </time>
+        {mark === null ? null : (
+          <span className="rounded border border-[var(--line)] px-2 py-0.5 text-xs text-[var(--text-primary)]">
+            {t(`mark.${mark}`)}
+          </span>
+        )}
       </div>
       <ul className="flex flex-col gap-4">
         {release.notes.map((note) => (
@@ -121,6 +133,7 @@ export function ReleaseNotesView({
 }: ReleaseNotesViewProps) {
   const t = useTranslations("whatsNew");
   const [kind, setKind] = useState<KindFilter>("all");
+  const markOf = useReleaseMarks(releases);
   const kindsPresent = RELEASE_NOTE_KINDS.filter((candidate) =>
     releases.some((release) =>
       release.notes.some((note) => note.kind === candidate)
@@ -163,7 +176,11 @@ export function ReleaseNotesView({
         className="self-start"
       />
       {releasesOfKind(releases, kind).map((release) => (
-        <ReleaseSection key={release.version} release={release} />
+        <ReleaseSection
+          key={release.version}
+          release={release}
+          mark={markOf(release)}
+        />
       ))}
     </main>
   );

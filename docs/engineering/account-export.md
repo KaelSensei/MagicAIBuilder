@@ -42,6 +42,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the deck id if any, the context, the state, the answer   |
 | `sessions`                        | Each sign-in: how, on what browser and system, from what country, and its dates (I-61)                                   |
 | `securityEvents`                  | The security log of the last 90 days: sign-ins, password changes and sessions ended by the player, where and when        |
+| `releaseNotesSeen`                | The newest version **What's new** has shown the account (I-52), or `null` before the first visit                         |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
 A deck's `changeSets` are the cards added, resized, removed or given another printing in one press from a reviewed proposal (I-58 slice 16, I-57 slice 9): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.

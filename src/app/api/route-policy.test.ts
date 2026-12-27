@@ -185,6 +185,7 @@ const ROUTE_POLICIES: Readonly<
   "user/sessions/revoke-others": { POST: "session" },
   "user/stats": { GET: "session" },
   "user/username": { GET: "session", PATCH: "session" },
+  "user/whats-new-seen": { GET: "session", POST: "session" },
   "users/[username]": { GET: "optional-viewer" },
   "v1/collection": { GET: "api-key" },
   "v1/decks": { GET: "api-key" },
