@@ -145,6 +145,7 @@ const ROUTE_POLICIES: Readonly<
   "import/url": { POST: "public" },
   "meta/[commanderSlug]": { GET: "public" },
   "meta/[commanderSlug]/history": { GET: "public" },
+  "moderation/decisions": { GET: "moderator", POST: "moderator" },
   "moderation/reports": { GET: "moderator", PATCH: "moderator" },
   "precons/lines/[line]/comparison": { GET: "public" },
   "proxy-card-image": { GET: "public" },
@@ -156,6 +157,7 @@ const ROUTE_POLICIES: Readonly<
   "user/api-keys": { GET: "session", POST: "session" },
   "user/api-keys/[id]": { DELETE: "session" },
   "user/export": { GET: "session" },
+  "user/moderation-decisions": { GET: "session" },
   "user/init": { GET: "session" },
   "user/notification-preferences": { GET: "session", PATCH: "session" },
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
@@ -336,6 +338,7 @@ function seedTables(): void {
       isPublic: true,
       shareToken: SHARE_TOKEN,
       shareEnabled: true,
+      moderationState: "visible",
       // Non-null in the schema; the public deck read sends both.
       createdAt: new Date("2026-03-03T09:00:00.000Z"),
       updatedAt: new Date("2026-11-19T12:00:00.000Z"),

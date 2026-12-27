@@ -90,6 +90,7 @@ const ORIGINAL = {
   shareToken: "share-token-1",
   shareEnabled: true,
   isPublic: true,
+  moderationState: "visible",
   seekingFeedback: true,
   feedbackQuestion: "Too many walkers?",
   isAIGenerated: true,
@@ -378,4 +379,16 @@ it("gives the copy each card's status under today's Commander rules", async () =
   await duplicate();
 
   expect(createdCard()).toMatchObject({ name: "Farewell", isGameChanger: true });
+});
+
+// I-38 slice 9: a copy of a hidden deck would be the same content, public again.
+it("refuses to copy a deck a moderator hid", async () => {
+  signInAs(OWNER_ID);
+  fake.deck.findUnique.mockResolvedValue({
+    ...ORIGINAL,
+    moderationState: "hidden",
+  });
+
+  expect((await duplicate()).status).toBe(403);
+  expect(fake.deck.create).not.toHaveBeenCalled();
 });

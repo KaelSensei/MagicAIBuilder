@@ -57,6 +57,7 @@ export function buildAccountArchive(
     ),
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
+    moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),
     problemReports: rows.bugReports.map(problemReportOf),
     aiUsage: aiUsageOf(rows),
   };
@@ -241,6 +242,20 @@ function reportOf(
     reviewedAt: isoOrNull(report.reviewedAt),
     createdAt: report.createdAt.toISOString(),
     updatedAt: report.updatedAt.toISOString(),
+  };
+}
+
+function moderationDecisionOf(
+  decision: RowOf<"moderationDecisions">
+): AccountArchive["moderationDecisions"][number] {
+  return {
+    targetType: decision.targetType,
+    targetId: decision.targetId,
+    action: decision.action,
+    origin: decision.origin,
+    ground: decision.ground,
+    facts: decision.facts,
+    decidedAt: decision.decidedAt.toISOString(),
   };
 }
 

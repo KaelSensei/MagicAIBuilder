@@ -13,13 +13,14 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 
+import { PUBLIC_PROFILE } from "@/lib/community/moderation/public-content";
 import type { FollowStore, UserIdLookup } from "@/lib/social/follow-ports";
 import { usernameFilter } from "@/lib/social/username-filter";
 
 /**
  * The username lookup over `client`. The match is case-insensitive, as
  * `/api/users/[username]` matches: slugs are stored lowercase but linked to
- * with any casing.
+ * with any casing. A profile a moderator hid reads as missing.
  *
  * @param client - the Prisma client to run on; the shared one in production,
  *   a `stubPrisma` in tests
@@ -28,7 +29,7 @@ export function prismaUserIdLookup(client: PrismaClient): UserIdLookup {
   return {
     async findUserIdByUsername(username) {
       const user = await client.user.findFirst({
-        where: { username: usernameFilter(username) },
+        where: { username: usernameFilter(username), ...PUBLIC_PROFILE },
         select: { id: true },
       });
       return user?.id ?? null;

@@ -1,14 +1,15 @@
 "use client";
 /**
  * One reported item of the moderators' queue: what it is and says, the way to
- * it, each report with its reason and explanation, and the two decisions.
+ * it, each report with its reason and explanation, and what a moderator can do:
+ * dismiss the reports, mark them reviewed, or hide the item.
  *
  * Community context (ui, moderation). Presentational: `ReportQueue` closes the
- * reports. The item is shown as it is now, not as it was when it was reported.
+ * reports and opens the decision. The item is shown as it is now, not as it was when it was reported.
  *
  * @module components/moderation/ReportCaseCard
  */
-import { Check, ExternalLink, X } from "lucide-react";
+import { Check, ExternalLink, EyeOff, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
@@ -26,6 +27,8 @@ interface ReportCaseCardProps {
   /** Its reports are being closed: both buttons wait. */
   readonly closing: boolean;
   readonly onClose: (decision: ReportDecision) => void;
+  /** Opens the decision to hide the item; it closes the reports too. */
+  readonly onHide: () => void;
 }
 
 /** The item's name, its page when it has one, its author and its words. */
@@ -113,13 +116,53 @@ function CaseReportLine({ report }: { readonly report: CaseReport }) {
   );
 }
 
-/** A case of the queue, as a list item. */
-export function ReportCaseCard({
-  reported,
+/** What the moderator can do; on their own content, nothing. */
+function CaseActions({
+  reported: { item, isOwn },
   closing,
   onClose,
+  onHide,
 }: ReportCaseCardProps) {
   const t = useTranslations("deck.moderation");
+  if (isOwn) {
+    return (
+      <p className="max-w-xs text-sm text-[var(--text-secondary)]">
+        {t("ownContent")}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="secondary"
+        disabled={closing}
+        onClick={() => onClose("dismissed")}
+      >
+        <X className="h-3.5 w-3.5" aria-hidden="true" />
+        {t("dismiss")}
+      </Button>
+      <Button
+        variant="secondary"
+        disabled={closing}
+        onClick={() => onClose("reviewed")}
+      >
+        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+        {t("review")}
+      </Button>
+      {item === null || item.isHidden ? null : (
+        <Button disabled={closing} onClick={onHide}>
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("hide")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A case of the queue, as a list item. */
+export function ReportCaseCard(props: ReportCaseCardProps) {
+  const t = useTranslations("deck.moderation");
+  const { reported } = props;
   const { target, item, reports, reportCount } = reported;
   const unlisted = reportCount - reports.length;
 
@@ -131,7 +174,9 @@ export function ReportCaseCard({
             {t(`kinds.${target.type}`)}
           </span>
           <span>{t("reportCount", { count: reportCount })}</span>
-          {item && !item.isPublic ? <span>{t("notPublic")}</span> : null}
+          {item && !item.isPublic ? (
+            <span>{t(item.isHidden ? "hidden" : "notPublic")}</span>
+          ) : null}
         </p>
         <CaseItem reported={reported} />
         <ul className="space-y-3 pt-1">
@@ -145,20 +190,7 @@ export function ReportCaseCard({
           </p>
         ) : null}
       </div>
-      <div className="flex gap-2">
-        <Button
-          variant="secondary"
-          disabled={closing}
-          onClick={() => onClose("dismissed")}
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("dismiss")}
-        </Button>
-        <Button disabled={closing} onClick={() => onClose("reviewed")}>
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("review")}
-        </Button>
-      </div>
+      <CaseActions {...props} />
     </li>
   );
 }

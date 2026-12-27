@@ -67,6 +67,8 @@ export interface InMemoryCommentStore extends CommentStore {
   readonly rows: ReadonlyMap<string, DeckCommentRow>;
   /** Stores a comment as if it had been posted, and answers its row. */
   seed(comment: NewComment): DeckCommentRow;
+  /** Hides a stored comment, as a moderator's decision does. */
+  hide(commentId: string): void;
 }
 
 /** A comment store over a Map; see the module header for its guarantees. */
@@ -91,6 +93,7 @@ export function inMemoryCommentStore(): InMemoryCommentStore {
       userId: comment.authorId,
       parentId: comment.parentId,
       body: comment.body,
+      moderationState: "visible",
       createdAt: stampedAt,
       updatedAt: stampedAt,
       user: DEFAULT_AUTHOR,
@@ -102,6 +105,7 @@ export function inMemoryCommentStore(): InMemoryCommentStore {
   const ownershipOf = (row: DeckCommentRow): CommentOwnership => ({
     deckId: row.deckId,
     authorId: row.userId,
+    isHidden: row.moderationState === "hidden",
   });
 
   const removeWithReplies = (commentId: string): void => {
@@ -114,6 +118,10 @@ export function inMemoryCommentStore(): InMemoryCommentStore {
   return {
     rows,
     seed: store,
+    hide(commentId) {
+      const row = rows.get(commentId);
+      if (row) rows.set(commentId, { ...row, moderationState: "hidden" });
+    },
     async listByDeck(deckId) {
       return [...rows.values()]
         .filter((row) => row.deckId === deckId)

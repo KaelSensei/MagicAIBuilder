@@ -246,16 +246,16 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 `prisma/schema.prisma` holds 29 models. Grouped by the bounded context that owns them (see
 [architecture.md](architecture.md#bounded-contexts)):
 
-| Context       | Models                                                                                                                                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`                                                                                         |
-| Playtest      | `PlaytestSession`                                                                                                                        |
-| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                       |
-| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                              |
-| Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                    |
-| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow` |
-| Identity      | `User`, `Account`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`                                                    |
-| Shared kernel | `RateLimitCounter`                                                                                                                       |
+| Context       | Models                                                                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`                                                                                                     |
+| Playtest      | `PlaytestSession`                                                                                                                                    |
+| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                   |
+| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                          |
+| Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                                |
+| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow` |
+| Identity      | `User`, `Account`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`                                                                |
+| Shared kernel | `RateLimitCounter`                                                                                                                                   |
 
 ---
 

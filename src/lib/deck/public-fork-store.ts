@@ -13,16 +13,18 @@
  */
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
+import {
+  PUBLIC_DECK,
+  PUBLIC_NAME_SELECT,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import {
   readInspiredForks,
   type InspiredForks,
   type PublicForkStore,
 } from "@/lib/deck/inspired-forks";
-import {
-  PUBLIC_DECK_AUTHOR_SELECT,
-  PUBLIC_DECK_SELECT,
-} from "@/lib/deck/public-deck-select";
+import { PUBLIC_DECK_SELECT } from "@/lib/deck/public-deck-select";
 
 /**
  * A listed fork's columns: its id, its name and its author's public name and
@@ -32,19 +34,14 @@ import {
 const PUBLIC_FORK_SELECT = {
   id: PUBLIC_DECK_SELECT.id,
   name: PUBLIC_DECK_SELECT.name,
-  user: {
-    select: {
-      name: PUBLIC_DECK_AUTHOR_SELECT.name,
-      username: PUBLIC_DECK_AUTHOR_SELECT.username,
-    },
-  },
+  user: { select: PUBLIC_NAME_SELECT },
 } as const satisfies Prisma.DeckSelect;
 
 /** The public, direct forks of one deck. */
 function publicForksWhere(sourceDeckId: string) {
   return {
     forkedFromDeckId: sourceDeckId,
-    isPublic: true,
+    ...PUBLIC_DECK,
   } as const satisfies Prisma.DeckWhereInput;
 }
 
@@ -67,11 +64,10 @@ export function prismaPublicForkStore(client: PrismaClient): PublicForkStore {
         }),
         client.deck.count({ where }),
       ]);
-      const forks = rows.map(({ id, name, user }) => ({
-        id,
-        name,
-        author: user?.name ?? user?.username ?? null,
-      }));
+      const forks = rows.map(({ id, name, user }) => {
+        const author = user && publicNameOf(user);
+        return { id, name, author: author?.name ?? author?.username ?? null };
+      });
       return { forks, total };
     },
   };

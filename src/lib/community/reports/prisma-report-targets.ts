@@ -8,9 +8,15 @@
  */
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
-import type { ReportedItem, ReportTarget } from "./report-contract";
+import {
+  isHidden,
+  publicVisibilityOf,
+  SHARED_DECK,
+} from "@/lib/community/moderation/public-content";
+import type { ReportTarget } from "./report-contract";
 import {
   targetKey,
+  type DescribedItem,
   type FoundTarget,
   type ReportTargets,
 } from "./report-ports";
@@ -23,6 +29,13 @@ type TargetTables = Pick<
   "deck" | "deckComment" | "deckRating" | "user" | "cardPackage"
 >;
 
+const DECK_FACTS = {
+  userId: true,
+  isPublic: true,
+  shareEnabled: true,
+  moderationState: true,
+} as const;
+
 /** The item, and what the rules read about it. */
 async function findFacts(
   tables: TargetTables,
@@ -32,71 +45,60 @@ async function findFacts(
     case "deck": {
       const deck = await tables.deck.findUnique({
         where: { id },
-        select: { userId: true, isPublic: true },
+        select: DECK_FACTS,
       });
       return (
         deck && {
           id,
           facts: {
             authorId: deck.userId,
-            isPublic: deck.isPublic,
+            isPublic: publicVisibilityOf(deck).isPublic,
             alsoSeenBy: null,
           },
         }
       );
     }
-    case "shareLink": {
-      const deck = await tables.deck.findUnique({
-        where: { shareToken: id, shareEnabled: true },
-        select: { id: true, userId: true },
-      });
-      // The link itself opens the deck, public or private (`canViewDeck`, rule 5).
-      return (
-        deck && {
-          id: deck.id,
-          facts: { authorId: deck.userId, isPublic: true, alsoSeenBy: null },
-        }
-      );
-    }
+    case "shareLink":
+      return findSharedDeckFacts(tables, id);
     case "comment":
       return onDeck(
         tables,
         id,
         await tables.deckComment.findUnique({
           where: { id },
-          select: { userId: true, deckId: true },
+          select: { userId: true, deckId: true, moderationState: true },
         })
       );
     case "review": {
       const rating = await tables.deckRating.findUnique({
         where: { id },
-        select: { userId: true, deckId: true, title: true },
+        select: {
+          userId: true,
+          deckId: true,
+          title: true,
+          moderationState: true,
+        },
       });
       // A rating with no title is stars alone: nothing is written there.
       return onDeck(tables, id, rating?.title == null ? null : rating);
     }
-    case "profile": {
-      const user = await tables.user.findUnique({
+    case "profile":
+      return findProfileFacts(tables, id);
+    case "package": {
+      const cardPackage = await tables.cardPackage.findUnique({
         where: { id },
-        select: { username: true },
+        select: { authorId: true, isPublic: true, moderationState: true },
       });
       return (
-        user && {
+        cardPackage && {
           id,
           facts: {
-            authorId: id,
-            isPublic: user.username !== null,
+            authorId: cardPackage.authorId,
+            isPublic: cardPackage.isPublic && !isHidden(cardPackage),
             alsoSeenBy: null,
           },
         }
       );
-    }
-    case "package": {
-      const cardPackage = await tables.cardPackage.findUnique({
-        where: { id },
-        select: { authorId: true, isPublic: true },
-      });
-      return cardPackage && { id, facts: { ...cardPackage, alsoSeenBy: null } };
     }
     default: {
       const unreachable: never = type;
@@ -105,24 +107,62 @@ async function findFacts(
   }
 }
 
-/** A comment or a review: whoever sees its deck sees it. */
+/** The deck behind a share link's token, known by the deck's id from then on. */
+async function findSharedDeckFacts(tables: TargetTables, token: string) {
+  const deck = await tables.deck.findUnique({
+    where: { shareToken: token, ...SHARED_DECK },
+    select: { id: true, userId: true },
+  });
+  // The link itself opens the deck, public or private (`canViewDeck`, rule 5).
+  return (
+    deck && {
+      id: deck.id,
+      facts: { authorId: deck.userId, isPublic: true, alsoSeenBy: null },
+    }
+  );
+}
+
+/** A player with a public page, unless it is hidden. */
+async function findProfileFacts(tables: TargetTables, id: string) {
+  const user = await tables.user.findUnique({
+    where: { id },
+    select: { username: true, moderationState: true },
+  });
+  return (
+    user && {
+      id,
+      facts: {
+        authorId: id,
+        isPublic: user.username !== null && !isHidden(user),
+        alsoSeenBy: null,
+      },
+    }
+  );
+}
+
+/** A comment or a review: whoever sees its deck sees it, unless it is hidden. */
 async function onDeck(
   tables: TargetTables,
   id: string,
-  row: { readonly userId: string; readonly deckId: string } | null
+  row: {
+    readonly userId: string;
+    readonly deckId: string;
+    readonly moderationState: string;
+  } | null
 ) {
   if (!row) return null;
   const deck = await tables.deck.findUnique({
     where: { id: row.deckId },
-    select: { userId: true, isPublic: true },
+    select: DECK_FACTS,
   });
+  const hidden = isHidden(row);
   return (
     deck && {
       id,
       facts: {
         authorId: row.userId,
-        isPublic: deck.isPublic,
-        alsoSeenBy: deck.userId,
+        isPublic: !hidden && publicVisibilityOf(deck).isPublic,
+        alsoSeenBy: hidden ? null : deck.userId,
       },
     }
   );
@@ -147,7 +187,7 @@ export function prismaReportTargets(tables: TargetTables): ReportTargets {
     async describe(targets) {
       const itemOf = await readItemDescriber(tables, targets);
       return new Map(
-        targets.flatMap((target): readonly [string, ReportedItem][] => {
+        targets.flatMap((target): readonly [string, DescribedItem][] => {
           const item = itemOf(target);
           return item ? [[targetKey(target), item]] : [];
         })

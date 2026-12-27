@@ -10,6 +10,7 @@
  */
 import type { unstable_cache } from "next/cache";
 import { afterEach, expect, it, vi } from "vitest";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 
 const { mockDeckFindMany, mockQueryRaw, mockGroupBy, mockUnstableCache } =
   vi.hoisted(() => ({
@@ -111,7 +112,13 @@ it.each([
     const listing = await find("atraxa-praetors-voice", null);
 
     expect(mockDeckFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: { in: ["a"] } } })
+      expect.objectContaining({
+        where: {
+          id: { in: ["a"] },
+          isPublic: true,
+          moderationState: "visible",
+        },
+      })
     );
     expect(listing).toEqual({
       slug: "atraxa-praetors-voice",
@@ -240,7 +247,10 @@ it("findCommanderDecksForViewer serves a signed-out visitor from the data cache 
   expect(mockUnstableCache).toHaveBeenCalledWith(
     expect.any(Function),
     ["commander-decks"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   );
 });
 

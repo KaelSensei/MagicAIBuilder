@@ -14,6 +14,7 @@ import "server-only";
 import type { PrismaClient } from "@prisma/client";
 
 import type { DeckFactsReader } from "@/lib/community/deck-action-ports";
+import { publicVisibilityOf } from "@/lib/community/moderation/public-content";
 
 /**
  * The deck facts reader over `client`.
@@ -26,14 +27,14 @@ export function prismaDeckFactsReader(client: PrismaClient): DeckFactsReader {
     async readDeckFacts(deckId) {
       const deck = await client.deck.findUnique({
         where: { id: deckId },
-        select: { userId: true, isPublic: true, shareEnabled: true },
+        select: {
+          userId: true,
+          isPublic: true,
+          shareEnabled: true,
+          moderationState: true,
+        },
       });
-      if (!deck) return null;
-      return {
-        ownerId: deck.userId,
-        isPublic: deck.isPublic,
-        shareEnabled: deck.shareEnabled,
-      };
+      return deck && { ownerId: deck.userId, ...publicVisibilityOf(deck) };
     },
   };
 }

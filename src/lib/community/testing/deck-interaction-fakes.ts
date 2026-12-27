@@ -102,6 +102,7 @@ export function inMemoryRatingStore(
         rating: draft.rating,
         title: draft.title,
         body: draft.body,
+        moderationState: earlier?.moderationState ?? "visible",
         helpfulCount: earlier?.helpfulCount ?? 0,
         createdAt: earlier?.createdAt ?? lastCreatedAt,
         user: earlier?.user ?? FAKE_AUTHOR,

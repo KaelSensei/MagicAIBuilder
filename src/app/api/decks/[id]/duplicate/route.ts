@@ -6,10 +6,12 @@
  * in the player's language (I-04) and the route checks with the rename's rule
  * (`deckNameSchema`); an invalid name is refused with 400, as a rename refuses
  * it. A request without a name, from a client that predates it, gets
- * `${name} (Copy)` as before.
+ * `${name} (Copy)` as before. A deck a moderator hid is refused with 403: a
+ * copy would be the same content, free to be made public again (I-38 slice 9).
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isHidden } from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { requireDeckOwner } from "@/lib/auth/helpers";
@@ -64,6 +66,13 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
 
     if (!original) {
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });
+    }
+
+    if (isHidden(original)) {
+      return NextResponse.json(
+        { error: "A deck hidden by a moderator cannot be copied" },
+        { status: 403 }
+      );
     }
 
     const copy = await prisma.deck.create({

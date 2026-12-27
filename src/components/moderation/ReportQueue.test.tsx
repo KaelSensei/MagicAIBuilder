@@ -36,6 +36,7 @@ const ITEM: ReportedItem = {
   author: "ana",
   path: "/deck/deck-1",
   isPublic: true,
+  isHidden: false,
 };
 
 function aCase(
@@ -46,6 +47,7 @@ function aCase(
   return {
     target: { type, id: `${type}-1` },
     item: item && { ...ITEM, ...item },
+    isOwn: false,
     reportCount: 1,
     reports: [REPORT],
     ...overrides,

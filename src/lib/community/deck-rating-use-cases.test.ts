@@ -36,6 +36,7 @@ function storedRating(overrides: Partial<StoredRating> = {}): StoredRating {
     rating: 4,
     title: null,
     body: null,
+    moderationState: "visible",
     helpfulCount: 0,
     createdAt: new Date("2026-08-14T00:00:00Z"),
     user: FAKE_AUTHOR,
@@ -349,6 +350,39 @@ describe("removeRating", () => {
 
     expect(await removeRating({ deckId: "deck-1", raterId: RATER }, p)).toEqual(
       { deleted: 1 }
+    );
+  });
+});
+
+// I-38 slice 9: the decision is about the text, so the stars still count.
+describe("a hidden review", () => {
+  const hidden = storedRating({
+    title: "Bad",
+    body: "Rude words",
+    moderationState: "hidden",
+  });
+
+  it.each([
+    ["a visitor", null, 0],
+    ["another player", "someone-else", 0],
+    ["its author", RATER, 1],
+  ])("shows %s its text: %s, %i", async (_who, viewerId, shown) => {
+    const { ports: wired } = ports(
+      {
+        "deck-1": { ownerId: "owner-1", isPublic: true, shareEnabled: false },
+      },
+      [hidden]
+    );
+
+    const result = await readDeckRatings({ deckId: "deck-1", viewerId }, wired);
+
+    expect(result).toMatchObject({
+      kind: "ok",
+      summary: { count: 1, average: 4 },
+    });
+    if (result.kind !== "ok") return;
+    expect(result.summary.reviews.map(({ isHidden }) => isHidden)).toEqual(
+      Array.from({ length: shown }, () => true)
     );
   });
 });

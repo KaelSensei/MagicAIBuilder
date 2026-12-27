@@ -8,6 +8,7 @@ import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
 import { packagePreviewContextOf, previewCardPackage } from "@/lib/community/card-package-preview";
+import { PUBLIC_PACKAGE } from "@/lib/community/moderation/public-content";
 import { verifyPackageCards } from "@/lib/community/verified-package-cards";
 import { prisma } from "@/lib/db/prisma";
 import { ALL_FORMATS } from "@/lib/deck/formats";
@@ -67,7 +68,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const cardPackage = await prisma.cardPackage.findFirst({
-      where: { id: packageId, OR: [{ isPublic: true }, { authorId: userId }] },
+      where: { id: packageId, OR: [PUBLIC_PACKAGE, { authorId: userId }] },
       select: {
         cards: {
           select: {

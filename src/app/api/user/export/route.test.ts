@@ -96,6 +96,7 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain("Rival problem report");
     expect(text).not.toContain("Anonymous problem report");
     expect(text).not.toContain("Rival report about you");
+    expect(text).not.toContain("Rival decision facts");
     expect(text).not.toContain(RIVAL);
   });
 
@@ -131,11 +132,31 @@ describe("GET /api/user/export", () => {
       publicDeckFolders: archive.publicDeckFolders.length,
       apiKeys: archive.apiKeys.length,
       reportsFiled: archive.reportsFiled.length,
+      moderationDecisions: archive.moderationDecisions.length,
       problemReports: archive.problemReports.length,
       aiCalls: archive.aiUsage.calls.length,
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
     expect(archive.notificationPreferences?.mentions).toBe(false);
+  });
+
+  // I-38 slice 9: the author's copy of each statement of reasons, without its moderator.
+  it("carries the decisions about the caller's own content, with their reasons", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.moderationDecisions).toEqual([
+      {
+        targetType: "comment",
+        targetId: "comment-1",
+        action: "hide",
+        origin: "report",
+        ground: "rules",
+        facts: "It is an advert.",
+        decidedAt: expect.any(String),
+      },
+    ]);
   });
 
   // I-38 slice 8: a report names any public item, with the reference its reporter was given.

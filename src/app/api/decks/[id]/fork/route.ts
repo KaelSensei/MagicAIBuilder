@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  PUBLIC_DECK,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { requireAuth } from "@/lib/auth/helpers";
@@ -24,7 +28,7 @@ export async function POST(_req: Request, { params }: RouteParams<"id">) {
 
   try {
     const source = await prisma.deck.findUnique({
-      where: { id, isPublic: true },
+      where: { id, ...PUBLIC_DECK },
       select: FORK_SOURCE_SELECT,
     });
 
@@ -35,6 +39,7 @@ export async function POST(_req: Request, { params }: RouteParams<"id">) {
       );
     }
 
+    const author = source.user && publicNameOf(source.user);
     const forkData = buildForkData(
       {
         id: source.id,
@@ -48,7 +53,7 @@ export async function POST(_req: Request, { params }: RouteParams<"id">) {
         companionId: source.companionId,
         pairingType: source.pairingType,
         userId: source.user?.id ?? null,
-        userName: source.user?.name ?? source.user?.username ?? null,
+        userName: author?.name ?? author?.username ?? null,
         cards: withCurrentCommanderStatus(source).cards.map((card) => ({
           ...card,
           zone:

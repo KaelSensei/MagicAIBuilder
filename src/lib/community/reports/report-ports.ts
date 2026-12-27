@@ -24,6 +24,13 @@ export interface FoundTarget {
   readonly facts: ReportTargetFacts;
 }
 
+/** A stored item as a moderator reads it, and whose it is. */
+export interface DescribedItem {
+  readonly item: ReportedItem;
+  /** The account that wrote or owns it; null when nobody does. Never sent out. */
+  readonly authorId: string | null;
+}
+
 /** The items a report can be about. */
 export interface ReportTargets {
   /**
@@ -40,7 +47,7 @@ export interface ReportTargets {
    */
   describe(
     targets: readonly ReportTarget[]
-  ): Promise<ReadonlyMap<string, ReportedItem>>;
+  ): Promise<ReadonlyMap<string, DescribedItem>>;
 }
 
 /** The one string an item is keyed on. */
@@ -102,6 +109,8 @@ export interface ReportStore {
    * to a bound the store chooses.
    */
   pendingCases(): Promise<readonly PendingCase[]>;
+  /** The items the given reports are about, each once. */
+  targetsOf(reportIds: readonly string[]): Promise<readonly ReportTarget[]>;
   /**
    * Closes those of the reports that still wait, in one statement, and records
    * who did it and when.

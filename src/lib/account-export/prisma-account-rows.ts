@@ -33,6 +33,7 @@ import {
   PLAYTEST,
   PROFILE,
   RATING,
+  DECISION,
   REPORT,
   RULE_ZERO_SHEET,
   SAVED_DECK,
@@ -160,7 +161,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, problem reports and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -169,6 +170,7 @@ async function readSettingsRows(userId: string) {
     notificationPreferences,
     apiKeys,
     reportsFiled,
+    moderationDecisions,
     bugReports,
     usageCounters,
     aiCalls,
@@ -184,6 +186,10 @@ async function readSettingsRows(userId: string) {
       where: { reporterId: userId },
       select: REPORT,
     }),
+    prisma.decision.findMany({
+      where: { authorId: userId },
+      select: DECISION,
+    }),
     prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
@@ -194,6 +200,7 @@ async function readSettingsRows(userId: string) {
     notificationPreferences,
     apiKeys,
     reportsFiled,
+    moderationDecisions,
     bugReports,
     usageCounters,
     aiCalls,

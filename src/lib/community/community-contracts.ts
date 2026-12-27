@@ -104,6 +104,8 @@ export interface ReviewResponse {
   readonly title: string;
   readonly body: string;
   readonly author: CommunityAuthor;
+  /** A moderator hid it; only its author is sent it. */
+  readonly isHidden: boolean;
 }
 
 /** What `GET /api/community/decks/[id]/ratings` answers. */
@@ -149,7 +151,8 @@ function isReviewResponse(value: unknown): value is ReviewResponse {
     typeof value.rating === "number" &&
     typeof value.title === "string" &&
     typeof value.body === "string" &&
-    isCommunityAuthor(value.author)
+    isCommunityAuthor(value.author) &&
+    typeof value.isHidden === "boolean"
   );
 }
 
@@ -229,7 +232,8 @@ export function isDeckComment(value: unknown): value is DeckComment {
     typeof value.updatedAt === "string" &&
     isCommunityAuthor(value.author) &&
     typeof value.isDeckOwner === "boolean" &&
-    typeof value.isAuthor === "boolean"
+    typeof value.isAuthor === "boolean" &&
+    typeof value.isHidden === "boolean"
   );
 }
 

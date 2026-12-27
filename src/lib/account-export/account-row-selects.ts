@@ -223,6 +223,20 @@ export const REPORT = {
   updatedAt: true,
 } as const satisfies Prisma.ReportSelect;
 
+/**
+ * A moderator's decision about the account's own content. Its moderator stays
+ * out; who reported the item is not stored with it.
+ */
+export const DECISION = {
+  targetType: true,
+  targetId: true,
+  action: true,
+  origin: true,
+  ground: true,
+  facts: true,
+  decidedAt: true,
+} as const satisfies Prisma.DecisionSelect;
+
 /** A problem report the account sent to the team (I-52), whole. */
 export const BUG_REPORT = {
   id: true,
@@ -321,6 +335,9 @@ export interface AccountRows {
   }>[];
   readonly reportsFiled: readonly Prisma.ReportGetPayload<{
     select: typeof REPORT;
+  }>[];
+  readonly moderationDecisions: readonly Prisma.DecisionGetPayload<{
+    select: typeof DECISION;
   }>[];
   readonly bugReports: readonly Prisma.BugReportGetPayload<{
     select: typeof BUG_REPORT;

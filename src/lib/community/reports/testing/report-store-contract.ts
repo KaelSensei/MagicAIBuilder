@@ -136,4 +136,24 @@ export const REPORT_STORE_CONTRACT_CASES: readonly ReportStoreContractCase[] = [
       ]);
     },
   },
+  {
+    name: "names the item of the given reports once, closed ones included",
+    run: async ({ store, seedPlayer, newTarget }) => {
+      const target = newTarget();
+      const file = async () =>
+        store.file({ reporterId: await seedPlayer(), target, ...CONTENT });
+      const reportIds = [
+        (await file()).id,
+        (await file()).id,
+        "no-such-report",
+      ];
+      await store.close({
+        reportIds: reportIds.slice(0, 1),
+        decision: "reviewed",
+        moderatorId: await seedPlayer(),
+      });
+
+      expect(await store.targetsOf(reportIds)).toEqual([target]);
+    },
+  },
 ];

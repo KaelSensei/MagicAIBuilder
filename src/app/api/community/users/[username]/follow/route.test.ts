@@ -124,7 +124,10 @@ describe("POST /api/community/users/[username]/follow", () => {
 
     expect(mockUserFindFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { username: { equals: "Kael", mode: "insensitive" } },
+        where: {
+          username: { equals: "Kael", mode: "insensitive" },
+          moderationState: "visible",
+        },
       })
     );
   });
