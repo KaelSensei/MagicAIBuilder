@@ -56,7 +56,7 @@ async function answerBox(request: Request): Promise<Response> {
         ),
       }),
     },
-    admit: () => ({ allowed: true }),
+    admit: async () => ({ allowed: true }),
   })(request);
 }
 

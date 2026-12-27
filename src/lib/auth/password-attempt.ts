@@ -5,59 +5,125 @@
  * account (`DELETE /api/user/profile`) both use it, and share its counters: a
  * stolen session gives no extra guesses.
  *
- * Attempts are limited per client IP and per email. An attempt whose request
- * names no client IP has only the limit per email: all such attempts would
- * otherwise share one counter. Vercel always sends the IP. Without a proxy,
- * Next's own server fills `x-forwarded-for` with the socket's address, so
- * local runs and the E2E gate count under the loopback address.
+ * Two counters, both for wrong passwords only (I-61 requirements 8.2 to 8.5):
+ *
+ * - per client address, over all e-mails, so that one password cannot be tried
+ *   on many accounts;
+ * - per e-mail, whether or not an account has it: each failure in a row makes
+ *   the next attempt wait longer. The networks the account signed in from in
+ *   the last 30 days each have a counter of their own, so a stranger's failures
+ *   never make the owner wait at home.
+ *
+ * An attempt counts as failed until it succeeds. Counting it only afterwards
+ * would let many attempts sent at once all pass before the first one failed.
+ *
+ * A request that names no client address has only the counter per e-mail: all
+ * such requests would otherwise share one. Vercel always sends the address.
+ * Without a proxy, Next's own server fills `x-forwarded-for` with the socket's
+ * address, so local runs and the E2E gate count under the loopback address.
  *
  * @module auth/password-attempt
  */
 import "server-only";
 import { compare } from "bcryptjs";
 import {
-  checkRateLimit,
   getClientIp,
+  sharedRateLimitStore,
   UNKNOWN_CLIENT_IP,
 } from "@/lib/rate-limit";
+import {
+  KNOWN_NETWORK_MS,
+  PASSWORD_SLOWDOWN,
+  RATE_LIMITS,
+} from "@/lib/rate-limit/limits";
+import type { CounterKey } from "@/lib/rate-limit/rate-limit-store";
 import { DUMMY_PASSWORD_HASH } from "./password-hash";
 
-const LOGIN_RATE_LIMIT = 10; // max attempts per email (successful or not)
-const LOGIN_RATE_WINDOW = 15 * 60_000; // 15 minutes, for both limits
-
-/**
- * Max attempts from one client IP per {@link LOGIN_RATE_WINDOW}, all addresses
- * together (I-61 requirement 8.2). The players of one shop or school share an
- * IP, so it stays well above what one person needs.
- */
-const LOGIN_IP_RATE_LIMIT = 50;
+const CLIENT_LIMIT = RATE_LIMITS["sign-in-client"];
 
 /** Whether an attempt may go on, and if not, when the next one may. */
-export type AttemptAdmission = ReturnType<typeof checkRateLimit>;
+export type AttemptAdmission =
+  | {
+      readonly allowed: true;
+      /** To call once the password proved right: the attempt no longer counts, nor do the failures before it. */
+      readonly passed: () => Promise<void>;
+    }
+  | { readonly allowed: false; readonly retryAfterMs: number };
+
+function clientKey(ip: string): CounterKey {
+  return { scope: "sign-in-client", subject: ip };
+}
+
+/** An e-mail seen from one network. An address holds no space, so no two pairs read the same. */
+function fromNetwork(scope: string, email: string, ip: string): CounterKey {
+  return { scope, subject: `${ip} ${email}` };
+}
+
+function knownNetworkKey(email: string, ip: string): CounterKey {
+  return fromNetwork("sign-in-known-network", email, ip);
+}
 
 /**
- * Counts one password attempt and says whether it may go on.
+ * Counts one password attempt as failed and says whether it may go on.
  *
- * The IP is checked first: an attempt it refuses is not counted against the
- * address, so a client past its own limit cannot lock a player out.
+ * The client's address is checked first: an attempt it refuses is not counted
+ * against the e-mail, so a client past its own limit cannot slow a player.
  *
  * @param email - the account's address, trimmed and in lower case
- * @param request - the request that carries the attempt, for its client IP
+ * @param request - the request that carries the attempt, for its client address
  */
-export function admitPasswordAttempt(
+export async function admitPasswordAttempt(
   email: string,
   request: Request
-): AttemptAdmission {
+): Promise<AttemptAdmission> {
+  const store = sharedRateLimitStore();
   const ip = getClientIp(request);
-  if (ip !== UNKNOWN_CLIENT_IP) {
-    const fromIp = checkRateLimit(
-      `login-ip:${ip}`,
-      LOGIN_IP_RATE_LIMIT,
-      LOGIN_RATE_WINDOW
-    );
-    if (!fromIp.allowed) return fromIp;
+  const hasIp = ip !== UNKNOWN_CLIENT_IP;
+
+  if (hasIp) {
+    const fromClient = await store.hit(clientKey(ip), {
+      kind: "window",
+      requests: CLIENT_LIMIT.requests,
+      windowMs: CLIENT_LIMIT.windowMs,
+    });
+    if (!fromClient.allowed) return fromClient;
   }
-  return checkRateLimit(`login:${email}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW);
+
+  const isOwnNetwork =
+    hasIp && (await store.remembers(knownNetworkKey(email, ip)));
+  const failures = isOwnNetwork
+    ? fromNetwork("sign-in-own-network", email, ip)
+    : { scope: "sign-in-email", subject: email };
+  const forEmail = await store.hit(failures, PASSWORD_SLOWDOWN);
+  if (!forEmail.allowed) return forEmail;
+
+  return {
+    allowed: true,
+    passed: async () => {
+      await Promise.all([
+        store.clear(failures),
+        hasIp ? store.giveBack(clientKey(ip)) : undefined,
+      ]);
+    },
+  };
+}
+
+/**
+ * Remembers that the account signed in from this network, whose failures are
+ * counted apart from then on. Only for a sign-in that succeeded.
+ *
+ * @param email - the account's address, trimmed and in lower case
+ */
+export async function rememberSignInNetwork(
+  email: string,
+  request: Request
+): Promise<void> {
+  const ip = getClientIp(request);
+  if (ip === UNKNOWN_CLIENT_IP) return;
+  await sharedRateLimitStore().remember(
+    knownNetworkKey(email, ip),
+    KNOWN_NETWORK_MS
+  );
 }
 
 /**

@@ -5,7 +5,8 @@ import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
-import { withRequestLog } from "@/lib/api/route-kit";
+import { rateLimitResponse, withRequestLog } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { readOwnUsername } from "@/lib/social/own-username";
 import { usernameFilter } from "@/lib/social/username-filter";
 import {
@@ -72,6 +73,14 @@ async function updateUsername(request: Request): Promise<NextResponse> {
   try {
     const result = await requireAuth();
     if (result.error) return result.error;
+
+    const budget = await checkRateLimit(
+      "username-change",
+      result.session.user.id
+    );
+    if (!budget.allowed) {
+      return rateLimitResponse(budget, "Too many username changes");
+    }
 
     const jsonBody = await readJsonBody(request);
 

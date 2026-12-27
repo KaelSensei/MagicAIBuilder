@@ -13,12 +13,7 @@ import { NextResponse } from "next/server";
 import { deckComboQuerySchema } from "@/app/api/combos/deck-combo-request";
 import { readJsonBody } from "@/lib/api/json-body";
 import { rateLimitResponse, retryAfterHeaders } from "@/lib/api/route-kit";
-import {
-  COMBO_LOOKUPS_PER_CLIENT,
-  COMBO_LOOKUP_WINDOW_MS,
-  MAX_QUERY_BODY_BYTES,
-  type Combo,
-} from "@/modules/combos";
+import { MAX_QUERY_BODY_BYTES, type Combo } from "@/modules/combos";
 import {
   lookupDeckCombos,
   type DeckCombosFailure,
@@ -29,13 +24,11 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const UNAVAILABLE = { error: "Combo lookup unavailable" };
 
-function clientRateLimitResponse(request: Request): NextResponse | null {
+async function clientRateLimitResponse(
+  request: Request
+): Promise<NextResponse | null> {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(
-    `combos:${ip}`,
-    COMBO_LOOKUPS_PER_CLIENT,
-    COMBO_LOOKUP_WINDOW_MS
-  );
+  const limit = await checkRateLimit("combos", ip);
   if (limit.allowed) return null;
   return rateLimitResponse(limit, "Too many combo lookups");
 }
@@ -105,7 +98,7 @@ function lookupResponse(result: LookupDeckCombosResult): NextResponse {
  * or 504 when Spellbook fails or times out.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  const rateLimited = clientRateLimitResponse(request);
+  const rateLimited = await clientRateLimitResponse(request);
   if (rateLimited) return rateLimited;
 
   if (declaresOversizeBody(request)) {

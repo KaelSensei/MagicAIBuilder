@@ -790,17 +790,17 @@ Speed budgets, the availability objective, alert routing, the off-site database 
 
 ## Delivery slices
 
-Derived from the named milestones and the seventeenth-pass lines already in this spec. The shared store (M2) is still the open milestone. The route registry that M2's line asked for has merged.
+Derived from the named milestones and the seventeenth-pass lines already in this spec. The shared store (M2) and the route registry it asked for are built.
 
-| #   | Slice                                                                                                                                                                                                                    | Depends on |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| 1   | Write the shared Scryfall caches on the server only. Both cache routes answer GET, fill a miss from Scryfall, check the body and store under server keys. Done (#1322).                                                  | —          |
-| 2   | Validate `POST /api/ai/suggest` with a bounded schema (M1). Done (#1441).                                                                                                                                                | —          |
-| 3   | One route registry: every API route is declared limited or explicitly unlimited, and a test checks the registry against the route inventory. Done (#1615).                                                               | —          |
-| 4   | M2: keep rate limits in one shared store, and add a per-IP login limit. An edge rule stays a coarse outer guard and is not the limiter. The in-memory counters in `src/lib/rate-limit.ts` are still the store.           | 3          |
-| 5   | A strict script policy: scripts by nonce or by hash, never `unsafe-inline`, with the header asserted per route family. Measure I-71's budgets before and after, because a nonce turns a static page dynamic.             | —          |
-| 6   | A written advisory policy in `docs/engineering/`: response windows by severity, a withdrawn advisory closes its tracking item, and an advisory with no fix records a reason and a re-check date.                         | —          |
-| 7   | A quarantine for flaky tests, with an owner, an issue link and an expiry. This is an owner question; nothing changes until the owner answers, because it conflicts with the quality gate's rule against skipping a test. | — (owner)  |
+| #   | Slice                                                                                                                                                                                                                                                            | Depends on |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | Write the shared Scryfall caches on the server only. Both cache routes answer GET, fill a miss from Scryfall, check the body and store under server keys. Done (#1322).                                                                                          | —          |
+| 2   | Validate `POST /api/ai/suggest` with a bounded schema (M1). Done (#1441).                                                                                                                                                                                        | —          |
+| 3   | One route registry: every API route is declared limited or explicitly unlimited, and a test checks the registry against the route inventory. Done (#1615).                                                                                                       | —          |
+| 4   | M2: one store of rate limits shared by every server instance (PostgreSQL, ADR 0013), and a per-IP login limit. An edge rule stays a coarse outer guard and is not the limiter. Built 2026-12-26; its migration waits for the owner before it runs on production. | 3          |
+| 5   | A strict script policy: scripts by nonce or by hash, never `unsafe-inline`, with the header asserted per route family. Measure I-71's budgets before and after, because a nonce turns a static page dynamic.                                                     | —          |
+| 6   | A written advisory policy in `docs/engineering/`: response windows by severity, a withdrawn advisory closes its tracking item, and an advisory with no fix records a reason and a re-check date.                                                                 | —          |
+| 7   | A quarantine for flaky tests, with an owner, an issue link and an expiry. This is an owner question; nothing changes until the owner answers, because it conflicts with the quality gate's rule against skipping a test.                                         | — (owner)  |
 
 Slice 4 is the lowest that can start now. Slices 5 and 6 can start beside it. Scheduled agents must not pick slice 7.
 

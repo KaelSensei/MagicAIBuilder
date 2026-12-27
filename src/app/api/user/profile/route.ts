@@ -24,7 +24,8 @@ import {
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
-import { withRequestLog } from "@/lib/api/route-kit";
+import { rateLimitResponse, withRequestLog } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { deleteAccountHandler } from "./delete-account-handler";
 
 const COMPLETED = "Profile request completed";
@@ -81,6 +82,14 @@ async function updateProfile(request: Request): Promise<NextResponse> {
   try {
     const result = await requireAuth();
     if (result.error) return result.error;
+
+    const budget = await checkRateLimit(
+      "profile-change",
+      result.session.user.id
+    );
+    if (!budget.allowed) {
+      return rateLimitResponse(budget, "Too many profile changes");
+    }
 
     const jsonBody = await readJsonBody(request);
 

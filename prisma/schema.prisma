@@ -652,3 +652,18 @@ model AiMonthlySpend {
   periodStart   DateTime @id
   spentMicroUsd BigInt   @default(0)
 }
+
+/// One counter of a rate limit, shared by every server instance (I-05 slice 4).
+/// Written with raw SQL by `src/lib/rate-limit/postgres-store.ts`. It holds no
+/// personal data in clear, and requests delete the rows that have expired.
+model RateLimitCounter {
+  /// The limit's name, then the HMAC of the account, address or e-mail it counts.
+  id           String   @id
+  count        Int
+  /// When the next request may come, for a limit that slows down.
+  blockedUntil DateTime @db.Timestamptz(3)
+  /// When the row means nothing any more.
+  expiresAt    DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}

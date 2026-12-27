@@ -72,7 +72,7 @@ export function makeLookupDeckCombos(
     const cached = ports.cache.read(query);
     if (cached) return { status: "ok", combos: cached };
 
-    const budget = ports.budget.take();
+    const budget = await ports.budget.take();
     if (!budget.allowed) {
       return { status: "budget-exhausted", retryAfterMs: budget.retryAfterMs };
     }

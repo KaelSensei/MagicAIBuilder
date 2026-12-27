@@ -21,6 +21,7 @@ vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mockRequireAuth }));
 
 import { GET, PATCH } from "./route";
 import { logger } from "@/lib/logger";
+import { answerPastTheLimit } from "@/test/route-budget";
 import { findAccountByUsername } from "@/test/username-lookup-fake";
 
 function authed() {
@@ -34,6 +35,24 @@ function patch(body: string): Request {
     body,
   });
 }
+
+describe("the limit of PATCH /api/user/username", () => {
+  it("refuses a player who changes it too often, before any lookup, and nobody else", async () => {
+    const change = (userId: string) => {
+      mockRequireAuth.mockResolvedValueOnce({ session: { user: { id: userId } } });
+      return PATCH(patch("{"));
+    };
+
+    const refused = await answerPastTheLimit("user/username", () =>
+      change("restless")
+    );
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
+    expect(mockFindFirst).not.toHaveBeenCalled();
+    expect((await change("somebody-else")).status).toBe(400);
+  });
+});
 
 describe("GET /api/user/username", () => {
   beforeEach(() => {

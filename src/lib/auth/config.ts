@@ -16,7 +16,11 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
-import { admitPasswordAttempt, passwordMatches } from "./password-attempt";
+import {
+  admitPasswordAttempt,
+  passwordMatches,
+  rememberSignInNetwork,
+} from "./password-attempt";
 import { isNonEmptyString } from "@/lib/guards";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -48,9 +52,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const email = typedEmail.trim().toLowerCase();
 
-        if (!admitPasswordAttempt(email, request).allowed) {
-          return null;
-        }
+        const attempt = await admitPasswordAttempt(email, request);
+        if (!attempt.allowed) return null;
 
         const user = await prisma.user.findUnique({
           where: { email },
@@ -62,6 +65,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user || !isValid) {
           return null;
         }
+        await Promise.all([
+          attempt.passed(),
+          rememberSignInNetwork(email, request),
+        ]);
 
         return {
           id: user.id,

@@ -70,18 +70,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 
 **Overlap with I-38 and I-05**, by line in the docs as of 2026-11-10:
 
-| Where                                                    | What it says                                                                                   | Resolution                                                                                                                                                              |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [I-38 spec](i38-trust-safety-and-user-rights.md) line 5  | I-38 does not own "the API rate limit (I-05)"                                                  | Login, signup, reset and second-step limits are I-61's rules (group 8); the store is I-05's M2                                                                          |
-| I-38 lines 95–96 (6.1, 6.2) and roadmap line 2198        | Deletion after re-authentication; deletion ends the session, with a 7-day email tombstone      | I-61 supplies re-authentication (group 2) and server-side revocation (1.7); I-38 keeps the deletion flow. Once slice 2 ships, this spec proposes dropping the tombstone |
-| I-38 line 129 (8.1)                                      | Expired verification tokens are deleted daily                                                  | `AuthToken` follows that row; 10.3 adds rows for sessions and security events                                                                                           |
-| I-38 line 161                                            | `User` gains `lastSignInAt`                                                                    | Derived from `UserSession`; I-38 reads it for the inactive-account rule                                                                                                 |
-| I-38 lines 201 and 205 (slice 13)                        | The email sender, not to be picked before counsel answers                                      | Slices 11 to 14 depend on it; [open question 2](#open-questions) asks whether security mail may go first                                                                |
-| I-38 line 144 (10.1)                                     | Rights and safety controls are free on every plan                                              | Extended to every control here (11.1)                                                                                                                                   |
-| [Roadmap](i05-production-safety.md) line 824 | End the session when an account is deleted                                                     | Closed by slice 2 for every device                                                                                                                                      |
-| Roadmap line 826 (H1)                                    | Same-origin `callbackUrl` at sign-in                                                           | Stays with I-39 slice 2; re-authentication limits its damage (2.3)                                                                                                      |
-| Roadmap line 827 (H2)                                    | "The 409, email verification and linking Google from settings wait for an email sender (I-38)" | All three move here: 6.3, 6.2 and 10.1                                                                                                                                  |
-| Roadmap line 830 (M2)                                    | Shared store and a per-IP login limit                                                          | The store stays in I-05; the per-IP login rule is slice 1 here                                                                                                          |
+| Where                                                   | What it says                                                                                   | Resolution                                                                                                                                                              |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [I-38 spec](i38-trust-safety-and-user-rights.md) line 5 | I-38 does not own "the API rate limit (I-05)"                                                  | Login, signup, reset and second-step limits are I-61's rules (group 8); the store is I-05's M2                                                                          |
+| I-38 lines 95–96 (6.1, 6.2) and roadmap line 2198       | Deletion after re-authentication; deletion ends the session, with a 7-day email tombstone      | I-61 supplies re-authentication (group 2) and server-side revocation (1.7); I-38 keeps the deletion flow. Once slice 2 ships, this spec proposes dropping the tombstone |
+| I-38 line 129 (8.1)                                     | Expired verification tokens are deleted daily                                                  | `AuthToken` follows that row; 10.3 adds rows for sessions and security events                                                                                           |
+| I-38 line 161                                           | `User` gains `lastSignInAt`                                                                    | Derived from `UserSession`; I-38 reads it for the inactive-account rule                                                                                                 |
+| I-38 lines 201 and 205 (slice 13)                       | The email sender, not to be picked before counsel answers                                      | Slices 11 to 14 depend on it; [open question 2](#open-questions) asks whether security mail may go first                                                                |
+| I-38 line 144 (10.1)                                    | Rights and safety controls are free on every plan                                              | Extended to every control here (11.1)                                                                                                                                   |
+| [Roadmap](i05-production-safety.md) line 824            | End the session when an account is deleted                                                     | Closed by slice 2 for every device                                                                                                                                      |
+| Roadmap line 826 (H1)                                   | Same-origin `callbackUrl` at sign-in                                                           | Stays with I-39 slice 2; re-authentication limits its damage (2.3)                                                                                                      |
+| Roadmap line 827 (H2)                                   | "The 409, email verification and linking Google from settings wait for an email sender (I-38)" | All three move here: 6.3, 6.2 and 10.1                                                                                                                                  |
+| Roadmap line 830 (M2)                                   | Shared store and a per-IP login limit                                                          | The store stays in I-05; the per-IP login rule is slice 1 here                                                                                                          |
 
 ## Functional requirements
 
@@ -161,6 +161,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 8.6 A throttled attempt says so and names the wait, the passkey and the reset; it is the same for an unknown address. An unknown address still runs a dummy hash, so timing matches [13].
 8.7 No third-party CAPTCHA. Logs record the decision with a hashed address and no password.
 8.8 `docs/security/` documents every limit, its key and how it avoids malicious lockout (ASVS 6.1.1).
+
+**Built with I-05 slice 4 (2026-12-26):** 8.1, 8.2 for password attempts and sign-ups, the growing wait of 8.3, 8.4 for Google, and 8.8. **Still open in slice 1:** the stop at 100 failures, which needs the reset of slice 12 first; a throttled answer that names the wait (8.6). For 8.5, the network of a past sign-in stands in for the device cookie, which comes with slice 2.
 
 ### 9. Security notices
 
@@ -637,22 +639,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a player sees where their account is signed in and ends any session, signs in with a passkey, turns on two-step sign-in with recovery codes, changes or resets a password, and gets a notice when something changes. A forgotten password no longer means a lost account, and the throttle that slows an attacker never locks out the owner.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -706,6 +708,7 @@ An account will soon hold more than decks: trade proposals (I-44), loans (I-51),
 **User story.** As a player, I want to see my sessions and end one, and I want a long password to be stored in full, so that losing a laptop is not losing the account.
 
 **Acceptance.**
+
 - A password longer than 72 bytes is not silently truncated.
 - The sessions page lists devices and can revoke one.
 - Sign-out revokes the token that was used, not only the cookie on that browser.
@@ -727,4 +730,3 @@ An account will soon hold more than decks: trade proposals (I-44), loans (I-51),
 A player signs in on two devices, ends one session from Settings and sees its copied token refused everywhere; adds a passkey and signs in with it; turns on two-step sign-in and recovers with a code; a password longer than 72 bytes is checked in full; guesses from another network never lock the owner out; and, once the email sender ships, a forgotten password is reset by a link that ends every session.
 
 ---
-

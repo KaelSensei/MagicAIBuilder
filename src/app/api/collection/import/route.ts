@@ -13,18 +13,10 @@ import { collectionImportHandler } from "./handle-import";
 /** An import can write 20,000 rows; the store gives its transaction 45 seconds. */
 export const maxDuration = 60;
 
-const IMPORTS_PER_MINUTE = 10;
-const MINUTE_MS = 60_000;
-
 const importCollection = collectionImportHandler({
   requireAuth,
   store: collectionImportStore,
-  admit: (userId) =>
-    checkRateLimit(
-      `collection-import:${userId}`,
-      IMPORTS_PER_MINUTE,
-      MINUTE_MS
-    ),
+  admit: (userId) => checkRateLimit("collection-import", userId),
 });
 
 export async function POST(request: Request): Promise<Response> {
