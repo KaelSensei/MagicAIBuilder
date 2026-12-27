@@ -89,6 +89,23 @@ function registry(): InMemorySessionStore {
   return db.registry;
 }
 
+/**
+ * The request as Next.js gives it to a route: a proxy around it
+ * (`proxyNextRequest` in next/dist/server/route-modules/app-route/module.js).
+ * Node 22 still takes it for a `Request`; a later version does not, and
+ * `new NextRequest(request)` then throws "Failed to parse URL from [object
+ * Request]". This one is never taken for a `Request`, on any version.
+ */
+function asNextHandsIt(request: NextRequest): NextRequest {
+  return new Proxy(request, {
+    get(target, property) {
+      const value: unknown = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+    getPrototypeOf: () => Object.prototype,
+  });
+}
+
 /** One browser: its cookies, and what the site answers it. */
 class Browser {
   constructor(private readonly cookies = new Map<string, string>()) {}
@@ -135,7 +152,8 @@ class Browser {
       headers,
       body: form ? new URLSearchParams(form) : undefined,
     });
-    const response = await (form ? route.POST(request) : route.GET(request));
+    const handled = asNextHandsIt(request);
+    const response = await (form ? route.POST(handled) : route.GET(handled));
     for (const header of response.headers.getSetCookie()) {
       const [pair = ""] = header.split(";");
       const separator = pair.indexOf("=");

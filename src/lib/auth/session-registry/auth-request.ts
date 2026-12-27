@@ -79,7 +79,15 @@ function withCookies(
       .map(({ name, value }) => `${name}=${encodeURIComponent(value)}`)
       .join("; ")
   );
-  return new NextRequest(request, { headers });
+  // Next.js hands a route a proxy, which `new NextRequest(request)` cannot read:
+  // the copy is made from its parts, as Auth.js makes its own.
+  return new NextRequest(request.url, {
+    method: request.method,
+    headers,
+    body: request.body,
+    signal: request.signal,
+    duplex: "half",
+  });
 }
 
 /** The session cookie the answer sets, if it opens a session. */
