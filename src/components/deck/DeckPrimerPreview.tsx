@@ -3,7 +3,7 @@
  * The primer editor's preview pane: the draft rendered as the public deck page renders it.
  *
  * Context: deck building (ui), inside `DeckPrimerEditorDialog`. It parses with
- * `parsePrimer` and renders each block with `PrimerBlockView`, the pair `PublicDeckPrimer` uses,
+ * `parsePrimer` and renders the blocks with `PrimerBody`, the pair `PublicDeckPrimer` uses,
  * so the preview cannot disagree with the public page: same Markdown subset, same link
  * classification (#1417), same card mentions resolved against the same deck cards, same elements.
  * Below the rendered draft it lists the mentioned names the deck does not hold (I-36 requirement
@@ -13,13 +13,13 @@
  * @module deck/DeckPrimerPreview
  */
 import { useId, useMemo } from "react";
-import { keyPrimerBlocks, parsePrimer } from "@/lib/community/primer-markdown";
+import { parsePrimer } from "@/lib/community/primer-markdown";
 import {
   primerCardIndex,
   unresolvedPrimerCardNames,
   type PrimerDeckCard,
 } from "@/lib/community/primer-card-links";
-import { PrimerBlockView } from "@/components/profile/PrimerBlocks";
+import { PrimerBody } from "@/components/profile/PrimerBody";
 
 interface DeckPrimerPreviewProps {
   /** The draft as the owner is typing it. */
@@ -80,7 +80,6 @@ export function DeckPrimerPreview({
 }: DeckPrimerPreviewProps) {
   const labelId = useId();
   const blocks = useMemo(() => parsePrimer(markdown), [markdown]);
-  const keyedBlocks = useMemo(() => keyPrimerBlocks(blocks), [blocks]);
   const cardIndex = useMemo(() => primerCardIndex(cards), [cards]);
   const unresolved = useMemo(
     () => unresolvedPrimerCardNames(blocks, cardIndex),
@@ -98,14 +97,12 @@ export function DeckPrimerPreview({
       <div
         className={`rounded-md border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-2 ${bodyClassName}`}
       >
-        {keyedBlocks.length === 0 ? (
+        {blocks.length === 0 ? (
           <p className="text-xs italic text-[var(--text-secondary)]/70">
             {emptyText}
           </p>
         ) : (
-          keyedBlocks.map(({ key, node }) => (
-            <PrimerBlockView key={key} block={node} cards={cardIndex} />
-          ))
+          <PrimerBody blocks={blocks} cards={cardIndex} />
         )}
       </div>
       <UnresolvedCards names={unresolved} label={unresolvedLabel} />

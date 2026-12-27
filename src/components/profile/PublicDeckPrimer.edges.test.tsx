@@ -7,8 +7,7 @@
  * decides it: an http(s) URL on another host, in any case or protocol-relative, opens in a new
  * tab; a site path or a fragment opens in the same tab; anything else stays plain text.
  * The link tests state that policy. The block tests characterize what the parser does today,
- * before COM-19 moves it into the community domain, including the duplicate heading ids B2-22
- * will fix.
+ * before COM-19 moves it into the community domain.
  */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -176,16 +175,16 @@ describe("PublicDeckPrimer blocks (characterization)", () => {
     ]);
   });
 
-  it("currently gives two headings with the same text the same id, and the contents two links to it (pinned; see B2-22)", () => {
+  it("gives two headings with the same text an id each, and the contents a link to each", () => {
     renderPrimer(
       "## Ramp\n\nEarly.\n\n## Ramp\n\nLate.\n\n## Defense\n\n## Défense"
     );
 
     expect(headingIds()).toEqual([
       "primer-ramp",
-      "primer-ramp",
+      "primer-ramp-2",
       "primer-defense",
-      "primer-defense",
+      "primer-defense-2",
     ]);
     const contents = screen.getByRole("navigation", {
       name: "Primer contents",
@@ -196,9 +195,9 @@ describe("PublicDeckPrimer blocks (characterization)", () => {
       )
     ).toEqual([
       "#primer-ramp",
-      "#primer-ramp",
+      "#primer-ramp-2",
       "#primer-defense",
-      "#primer-defense",
+      "#primer-defense-2",
     ]);
   });
 
