@@ -6,7 +6,7 @@
  *
  * Opt-in. It runs only when `CONTRACT_TEST_DATABASE_URL` names a throwaway
  * database with every migration applied; otherwise it is skipped, as in the
- * default `pnpm test` and in CI today. It never reads `DATABASE_URL`, which
+ * default `pnpm test`; `lighthouse.yml` runs it. It never reads `DATABASE_URL`, which
  * may point at a shared or production database. It writes decks without an
  * owner and deletes exactly the decks it created (their cards go by cascade).
  *
