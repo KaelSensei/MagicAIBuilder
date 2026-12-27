@@ -35,6 +35,7 @@ const source: ForkSourceDeck = {
       isCommander: true,
       isPartner: false,
       zone: "main",
+      printingSource: "explicit",
     },
   ],
 };
@@ -59,6 +60,22 @@ describe("buildForkData", () => {
       isCommander: true,
       zone: "main",
     });
+  });
+
+  // I-57 3.3: a fork keeps the source's printings. "owned" says what the author owns.
+  it("keeps an explicit pick, and does not tell what the author owns", () => {
+    const [card] = source.cards;
+    if (!card) throw new Error("the source deck has a card");
+
+    const { cards } = buildForkData(
+      { ...source, cards: [card, { ...card, printingSource: "owned" }] },
+      "user-forker"
+    );
+
+    expect(cards.map((copy) => copy.printingSource)).toEqual([
+      "explicit",
+      "source",
+    ]);
   });
 
   it("does not copy the source sharing state", () => {

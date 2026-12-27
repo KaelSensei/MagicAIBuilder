@@ -70,6 +70,7 @@ const SOL_RING = {
   isPartner: false,
   notes: "Turn-one play",
   zone: "main",
+  printingSource: "owned",
 };
 
 /** The stored deck, with a value in every column a copy could carry. */
@@ -222,6 +223,7 @@ describe("POST /api/decks/[id]/duplicate", () => {
       isCommander: false,
       isPartner: false,
       zone: "main",
+      printingSource: "owned",
     });
   });
 

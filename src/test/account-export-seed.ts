@@ -113,6 +113,7 @@ function deckCardRow(
     isPartner: false,
     notes: null,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }

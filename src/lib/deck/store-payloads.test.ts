@@ -309,6 +309,7 @@ describe("the add-card request each action sends", () => {
         isCommander: false,
         isPartner: false,
         zone: "main",
+        printingSource: "legacy",
       },
     ]);
   });
@@ -338,6 +339,7 @@ describe("the add-card request each action sends", () => {
         isCommander: false,
         isPartner: false,
         zone: "sideboard",
+        printingSource: "legacy",
       },
     ]);
   });
@@ -395,6 +397,7 @@ describe("the add-card request each action sends", () => {
         isCommander: false,
         isPartner: false,
         zone: "sideboard",
+        printingSource: "legacy",
       },
     ]);
   });

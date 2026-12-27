@@ -26,6 +26,7 @@ import {
 } from "@/lib/db/deck-api-answer";
 import { createSnapshot } from "@/lib/db/snapshot-api";
 import { logger } from "@/lib/logger";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { BasicLandCount } from "./basic-land-split";
 import { fetchCardsByIdInBatches, fetchInBatches } from "./batch-fetch";
@@ -183,6 +184,8 @@ interface NewRow {
   readonly name: string;
   readonly quantity: number;
   readonly card: ScryfallCard | undefined;
+  /** `owned` for a proposed card, which the collection holds; a basic is found by name. */
+  readonly printingSource: PrintingSource;
 }
 
 /** Every new row, or the names of those Scryfall has no data for: never only a part of them. */
@@ -208,19 +211,23 @@ async function newRowsOf({
       name,
       quantity: 1,
       card: byId.get(scryfallId),
+      printingSource: "owned" as const,
     })),
     ...newBasics.map(({ name, count }) => ({
       name,
       quantity: count,
       card: byName.get(name),
+      printingSource: "legacy" as const,
     })),
   ];
   const names = rows.flatMap(({ name, card }) => (card ? [] : [name]));
   if (names.length > 0) return { kind: "noData", names };
   return {
     kind: "rows",
-    addCards: rows.flatMap(({ card, quantity }) =>
-      card ? [addCardPayload({ ...makeDeckCard(card), quantity })] : []
+    addCards: rows.flatMap(({ card, quantity, printingSource }) =>
+      card
+        ? [addCardPayload({ ...makeDeckCard(card), quantity, printingSource })]
+        : []
     ),
   };
 }

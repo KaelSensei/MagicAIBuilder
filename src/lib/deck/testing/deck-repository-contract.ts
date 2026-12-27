@@ -87,6 +87,7 @@ export function newDeckCard(
     isCommander: false,
     isPartner: false,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }
@@ -97,6 +98,7 @@ const OTHER_PRINTING = {
   imageUri: "https://img.test/other.webp",
   artCropUri: "https://img.test/other-art.webp",
   price: 4.5,
+  printingSource: "explicit",
 } as const;
 
 /** A bulk edit that changes nothing. */
@@ -117,7 +119,10 @@ function namesOf(cards: readonly StoredDeckCard[]): readonly string[] {
   return cards.map((card) => card.name).toSorted(compareCodeUnits);
 }
 
-const SIGNET = newDeckCard("Arcane Signet", { category: "ramp" });
+const SIGNET = newDeckCard("Arcane Signet", {
+  category: "ramp",
+  printingSource: "source",
+});
 const ATRAXA_IN_DECK = newDeckCard("Atraxa, Praetors' Voice", {
   category: "creature",
 });
@@ -136,7 +141,10 @@ const KENRITH_FIELDS = {
   pairingType: "none",
 } as const;
 const FOREST = newDeckCard("Forest", { quantity: 10, category: "land" });
-const SOL_RING = newDeckCard("Sol Ring", { category: "ramp" });
+const SOL_RING = newDeckCard("Sol Ring", {
+  category: "ramp",
+  printingSource: "owned",
+});
 const ISLAND = newDeckCard("Island", { category: "land" });
 
 /**

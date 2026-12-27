@@ -28,6 +28,19 @@ describe("addCardSchema", () => {
     if (result.success) expect(result.data.zone).toBe("main");
   });
 
+  // I-57 2.4: a tab older than the column sends no reason.
+  it("defaults the printing source to legacy", () => {
+    expect(addCardSchema.parse(validCard).printingSource).toBe("legacy");
+  });
+
+  it("rejects a printing source the app does not know", () => {
+    const result = addCardSchema.safeParse({
+      ...validCard,
+      printingSource: "guess",
+    });
+    expect(result.success).toBe(false);
+  });
+
   it("defaults category to other", () => {
     const result = addCardSchema.safeParse(validCard);
     if (result.success) expect(result.data.category).toBe("other");

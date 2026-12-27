@@ -61,6 +61,7 @@ export const DECK_CARD = {
   isCommander: true,
   isPartner: true,
   notes: true,
+  printingSource: true,
 } as const satisfies Prisma.DeckCardSelect;
 
 export const SNAPSHOT = {

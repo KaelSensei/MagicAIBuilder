@@ -123,7 +123,30 @@ describe("PATCH /api/decks/[id]/cards/[cardId]", () => {
         scryfallId: "123e4567-e89b-12d3-a456-426614174000",
         imageUri: "https://cards.example/normal.jpg",
         artCropUri: "https://cards.example/art.jpg",
+        // I-57 2.4: a tab older than the column names no reason for the new printing.
+        printingSource: "legacy",
       },
+    });
+  });
+
+  it("stores why the row takes its new printing", async () => {
+    await PATCH(
+      patchRequest({ ...SWAPPED_PRINTING, printingSource: "explicit" }),
+      params
+    );
+
+    expect(mocks.updateCard).toHaveBeenCalledWith({
+      where: { id: "card-1", deckId: "deck-1" },
+      data: { ...SWAPPED_PRINTING, printingSource: "explicit" },
+    });
+  });
+
+  it("keeps the row's reason when its printing does not change", async () => {
+    await PATCH(patchRequest({ category: "ramp" }), params);
+
+    expect(mocks.updateCard).toHaveBeenCalledWith({
+      where: { id: "card-1", deckId: "deck-1" },
+      data: { category: "ramp" },
     });
   });
 

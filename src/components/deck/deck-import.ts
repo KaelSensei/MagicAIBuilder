@@ -25,7 +25,7 @@ import {
 import type { CardAdditionResult } from "@/lib/deck/card-addition";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { DeckStore } from "@/lib/deck/store";
-import type { Deck, DeckZone, PrintingChoice } from "@/lib/deck/types";
+import type { Deck, DeckZone } from "@/lib/deck/types";
 import type { UrlImportCard } from "@/lib/import/url-import";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
@@ -49,13 +49,15 @@ export interface NewImportDeck {
 interface PlannedCommandZoneCard {
   readonly slot: CommandZoneSlot;
   readonly card: ScryfallCard;
+  /** `source` when the card is in the printing the list names. */
+  readonly printing?: "source";
 }
 
 /** A decklist line whose card Scryfall found. */
 interface PlannedLine {
   readonly card: ScryfallCard;
-  /** `explicit` when the card is in the printing the line names; `owned-first` when omitted. */
-  readonly printing?: PrintingChoice;
+  /** `source` when the card is in the printing the line names; `owned-first` when omitted. */
+  readonly printing?: "source";
   readonly quantity: number;
   readonly zone: DeckZone;
 }
@@ -138,12 +140,17 @@ interface ImportedCard {
 const SEAT_IN: Readonly<
   Record<
     CommandZoneSlot,
-    (actions: DeckImportActions, card: ScryfallCard) => Promise<void>
+    (
+      actions: DeckImportActions,
+      card: Pick<PlannedCommandZoneCard, "card" | "printing">
+    ) => Promise<void>
   >
 > = {
-  commander: (actions, card) => actions.setCommander(card),
-  partner: (actions, card) => actions.setPartner(card),
-  companion: (actions, card) => actions.setCompanion(card),
+  commander: (actions, { card, printing }) =>
+    actions.setCommander(card, printing),
+  partner: (actions, { card, printing }) => actions.setPartner(card, printing),
+  companion: (actions, { card, printing }) =>
+    actions.setCompanion(card, printing),
 };
 
 /** No printing found: every line goes by its name. */
@@ -169,7 +176,7 @@ function cardFinder(
   return (line) => {
     const inPrinting = printingOfLine(line, printings);
     if (inPrinting) {
-      return { card: frontOfReversible(inPrinting), printing: "explicit" };
+      return { card: frontOfReversible(inPrinting), printing: "source" };
     }
     const card = byName.get(normalizeImportedName(line.name));
     return card && { card: frontOfReversible(card) };
@@ -201,7 +208,7 @@ export function planTextImport(
       const name = parsed[slot];
       const printing = parsed.commandZonePrintings?.[slot];
       const found = name ? find({ name, printing }) : undefined;
-      return found ? [{ slot, card: found.card }] : [];
+      return found ? [{ slot, ...found }] : [];
     }),
     lines: parsed.cards.flatMap((line) => {
       const found = find(line);
@@ -243,7 +250,7 @@ export function planUrlImport(
     commandZone: COMMAND_ZONE_SLOTS.flatMap((slot) =>
       planned
         .filter((card) => card.slot === slot)
-        .map(({ found }) => ({ slot, card: found.card }))
+        .map(({ found }) => ({ slot, ...found }))
     ),
     lines: planned.flatMap(({ line, found, slot }) =>
       slot ? [] : [{ ...found, quantity: line.quantity, zone: line.zone }]
@@ -282,13 +289,13 @@ export async function importIntoDeck(
 
 /** Sets a command-zone card, then reads whether the slot holds it. */
 async function seat(
-  { slot, card }: PlannedCommandZoneCard,
+  { slot, ...planned }: PlannedCommandZoneCard,
   actions: DeckImportActions
 ): Promise<CardOutcome> {
-  await SEAT_IN[slot](actions, card);
+  await SEAT_IN[slot](actions, planned);
   const deck = actions.openDeck();
   if (!deck) return { kind: "no-open-deck" };
-  return deck[slot]?.name === card.name
+  return deck[slot]?.name === planned.card.name
     ? { kind: "added" }
     : { kind: "command-zone-unchanged" };
 }
