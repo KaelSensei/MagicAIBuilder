@@ -14,7 +14,6 @@ import type {
 } from "./completion-answer";
 import { alternativesIn, type CheckedProposal } from "./completion-combo-guard";
 import type { OwnedCopies } from "./completion-owned-share";
-import { heldBasicRows } from "./held-basics";
 import { playedDeckCards } from "./played-deck-cards";
 import {
   COMPLETION_RULE_VERSION,
@@ -57,7 +56,6 @@ export function completionAnswerOf({
     deck: answered,
     deckName: deck.name,
     deckVersion: version,
-    heldBasics: heldBasicRows(deck.cards, proposal.basicLands.basics),
     ruleVersion: COMPLETION_RULE_VERSION,
     bracket: deck.targetBracket,
     lines,

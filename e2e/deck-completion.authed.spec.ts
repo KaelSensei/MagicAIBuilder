@@ -1,7 +1,7 @@
 /**
  * Completing a deck from the collection (I-76): from the deck list, the page proposes an owned card
  * with its reason, and its button puts it in the deck. One button adds the whole proposal after
- * saving the deck, and takes it back as long as the deck has not changed since (8.1, 8.2). A card
+ * saving the deck, and takes it back without losing a later change, even after a reload (8.1, 8.2). A card
  * can be swapped for another owned one, or skipped, before anything is written (7.1).
  *
  * A player may ask for six proposals a minute and every test here is the same player, so a journey
@@ -167,9 +167,34 @@ test("adds the whole proposal at once, takes it back, and never drops a later ch
   await expect(
     page.getByText(/^The deck has changed since the cards were added/)
   ).toBeVisible();
+  await expect(page.getByText("Sol Ring: 1 → 0")).toBeVisible();
   expect(await storedRows(page.request, deckId)).toEqual(
     [...completed, "1 Added Elsewhere"].sort()
   );
+
+  // The add can still be taken back from a page opened later.
+  await page.reload();
+  const last = page.getByRole("region", {
+    name: /^Last cards added from your collection/,
+  });
+  await expect(last).toContainText(`Sol Ring, Island ×${islands}`);
+  await testInfo.attach("last add after a reload", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
+  });
+  await last
+    .getByRole("button", { name: "Take back this last addition" })
+    .click();
+  // The page names the version its own add left, so the later change is announced first.
+  await last.getByRole("button", { name: "Take these cards back" }).click();
+  await expect(
+    page.getByText(/^Undone: these cards are out of the deck/)
+  ).toBeVisible();
+  await expect(last).toBeHidden();
+  expect(await storedRows(page.request, deckId)).toEqual([
+    "1 Added Elsewhere",
+    "1 Talrand, Sky Summoner",
+  ]);
 });
 
 /** 97 Islands leave two slots: Solemn Simulacrum takes ramp, Counterspell takes removal. */

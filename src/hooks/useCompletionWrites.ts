@@ -51,8 +51,8 @@ export interface CompletionWrite {
   readonly version?: number;
 }
 
-/** The basic lands to give, and the rows of the deck that already hold some. */
-type BasicsToGive = Pick<CompletionReview, "basicLands" | "heldBasics">;
+/** The basic lands to give. */
+type BasicsToGive = CompletionReview["basicLands"];
 
 interface Progress {
   readonly version: number;
@@ -62,10 +62,10 @@ interface Progress {
 }
 
 const holdsABasic = (
-  { basicLands }: BasicsToGive,
+  { basics }: BasicsToGive,
   items: Iterable<string>
 ): boolean => {
-  const names = new Set<string>(basicLands.basics.map(({ name }) => name));
+  const names = new Set<string>(basics.map(({ name }) => name));
   return [...items].some((item) => names.has(item));
 };
 
@@ -75,6 +75,9 @@ const holdsABasic = (
  */
 const versionAfter = (known: number, answered: number | undefined) =>
   answered === known + 1 ? answered : known;
+
+/** The proposal the page shows, by what the server needs to know of it. */
+type ReviewedProposal = Pick<CompletionBatch, "deckVersion" | "ruleVersion">;
 
 /** What is added so far, what is left, and how a button reports its write. */
 export interface CompletionProgress {
@@ -87,12 +90,12 @@ export interface CompletionProgress {
 }
 
 /**
- * @param deckVersion - the version the proposal was made from; a new proposal needs a new mount, with
- *   nothing added yet
+ * @param proposal - the version it was made from and the rule that made it; a new proposal needs a
+ *   new mount, with nothing added yet
  * @param review - the proposal with the player's choices
  */
 export function useCompletionProgress(
-  deckVersion: number,
+  { deckVersion, ruleVersion }: ReviewedProposal,
   review: CompletionReview
 ): CompletionProgress {
   const [{ version, added, writtenBasics }, setProgress] = useState<Progress>({
@@ -101,12 +104,13 @@ export function useCompletionProgress(
     writtenBasics: null,
   });
   const isAdded = (item: string) => added.has(item);
-  const { basicLands, heldBasics } = writtenBasics ?? review;
+  const basicLands = writtenBasics ?? review.basicLands;
   return {
     isAdded,
     basicLands,
     left: {
       deckVersion: version,
+      ruleVersion,
       lines: review.slots
         .filter(
           ({ card, isSkipped }) => !isSkipped && !isAdded(card.scryfallId)
@@ -115,7 +119,6 @@ export function useCompletionProgress(
       basics: basicLands.basics.filter(
         ({ name, count }) => count > 0 && !isAdded(name)
       ),
-      heldBasics,
     },
     onAdded: ({ items, version: answered }) =>
       setProgress((before) => ({
@@ -123,7 +126,7 @@ export function useCompletionProgress(
         added: new Set([...before.added, ...items]),
         writtenBasics:
           before.writtenBasics ??
-          (holdsABasic(review, items) ? { basicLands, heldBasics } : null),
+          (holdsABasic(basicLands, items) ? basicLands : null),
       })),
     onTakenBack: ({ items, version: answered }) =>
       setProgress((before) => {

@@ -1,5 +1,5 @@
 /**
- * In-memory `Deck` and `DeckCard` tables with the commit rule of a Prisma
+ * In-memory `Deck`, `DeckCard`, `DeckSnapshot` and `DeckChangeSetApply` tables with the commit rule of a Prisma
  * interactive transaction, for the card routes under `/api/decks/[id]/cards`,
  * the command-zone route `/api/decks/[id]/command-zone`, and a snapshot
  * restore followed by a card write.
@@ -62,10 +62,34 @@ export const CARDS_DECK: FakeCardsDeck = {
 
 type Filter = Readonly<Record<string, unknown>>;
 
-/** The two tables. Writes replace a field, never mutate a row or an array. */
+/** A snapshot row, by the columns a change set reads back. */
+type FakeSnapshotRow = {
+  readonly id: string;
+  readonly deckId: string;
+  readonly name: string;
+  readonly cardList: unknown;
+};
+
+/** A `DeckChangeSetApply` row (I-58 slice 16). */
+type FakeChangeSetRow = {
+  readonly id: string;
+  readonly deckId: string;
+  readonly kind: string;
+  readonly reviewedVersion: number;
+  readonly appliedVersion: number;
+  readonly beforeSnapshotId: string | null;
+  readonly changeSet: unknown;
+  readonly inputsHash: string;
+  readonly appliedAt: Date;
+  readonly revertedAt: Date | null;
+};
+
+/** The tables. Writes replace a field, never mutate a row or an array. */
 interface Tables {
   deck: FakeCardsDeck;
   cards: readonly FakeDeckCard[];
+  snapshots: readonly FakeSnapshotRow[];
+  changeSets: readonly FakeChangeSetRow[];
 }
 
 /** Prisma's `{ in: [...] }` list filter on one column. */
@@ -139,7 +163,12 @@ interface VersionClaim {
  * @returns The Prisma-shaped client plus helpers to seed, break and inspect it.
  */
 function createDeckCardsDb() {
-  const stored: Tables = { deck: CARDS_DECK, cards: [] };
+  const stored: Tables = {
+    deck: CARDS_DECK,
+    cards: [],
+    snapshots: [],
+    changeSets: [],
+  };
   let failDeckTouch = false;
   let failCardWrite = false;
   let failCardInsert = false;
@@ -228,7 +257,8 @@ function createDeckCardsDb() {
           const card: FakeDeckCard = {
             ...deckCard(`created ${createdCount}`),
             ...data,
-            id: `card-created-${createdCount}`,
+            // A revert gives a row its old id back.
+            id: data.id ?? `card-created-${createdCount}`,
           };
           tables.cards = [...tables.cards, card];
           return card;
@@ -304,7 +334,96 @@ function createDeckCardsDb() {
     },
   });
 
-  const outside = delegatesOver(stored);
+  /** The delegates of a reviewed change set, over the same copy of the tables. */
+  const changeSetDelegatesOver = (tables: Tables) => {
+    const withSnapshot = (row: FakeChangeSetRow | undefined) =>
+      row
+        ? {
+            ...row,
+            beforeSnapshot:
+              tables.snapshots.find(({ id }) => id === row.beforeSnapshotId) ??
+              null,
+          }
+        : null;
+    return {
+      deckSnapshot: {
+        create: ({ data }: { readonly data: Omit<FakeSnapshotRow, "id"> }) =>
+          prismaQuery(() => {
+            const row = { ...data, id: `snap-${tables.snapshots.length + 1}` };
+            tables.snapshots = [...tables.snapshots, row];
+            return row;
+          }),
+      },
+      deckChangeSetApply: {
+        create: ({
+          data,
+        }: {
+          readonly data: Omit<
+            FakeChangeSetRow,
+            "id" | "appliedAt" | "revertedAt"
+          >;
+        }) =>
+          prismaQuery(() => {
+            const row: FakeChangeSetRow = {
+              ...data,
+              id: `change-set-${tables.changeSets.length + 1}`,
+              appliedAt: new Date("2026-12-27T09:00:00.000Z"),
+              revertedAt: null,
+            };
+            tables.changeSets = [...tables.changeSets, row];
+            return withSnapshot(row);
+          }),
+        findUnique: ({
+          where,
+        }: {
+          readonly where: { readonly deckId_reviewedVersion: Filter };
+        }) =>
+          Promise.resolve(
+            withSnapshot(
+              tables.changeSets.find((row) =>
+                matches(row, where.deckId_reviewedVersion)
+              )
+            )
+          ),
+        /** The newest match: every caller orders by version, or names an id. */
+        findFirst: ({ where }: { readonly where: Filter }) =>
+          Promise.resolve(
+            withSnapshot(
+              tables.changeSets.findLast((row) => matches(row, where))
+            )
+          ),
+        update: ({
+          where,
+          data,
+        }: {
+          readonly where: Filter;
+          readonly data: Pick<FakeChangeSetRow, "revertedAt">;
+        }) =>
+          prismaQuery(() => {
+            const current = tables.changeSets.find((row) =>
+              matches(row, where)
+            );
+            if (!current) throw new Error("Record to update not found.");
+            const next = { ...current, ...data };
+            tables.changeSets = tables.changeSets.map((row) =>
+              row === current ? next : row
+            );
+            return next;
+          }),
+      },
+    };
+  };
+
+  const everyDelegateOver = (tables: Tables) => {
+    const base = delegatesOver(tables);
+    return {
+      ...base,
+      ...changeSetDelegatesOver(tables),
+      deck: { ...base.deck, findUniqueOrThrow: base.deck.findUnique },
+    };
+  };
+
+  const outside = everyDelegateOver(stored);
 
   const prisma = {
     ...outside,
@@ -319,12 +438,11 @@ function createDeckCardsDb() {
     },
     /** Runs `run` on a draft and stores the draft only if `run` resolves. */
     $transaction: async <Result>(
-      run: (tx: ReturnType<typeof delegatesOver>) => Promise<Result>
+      run: (tx: ReturnType<typeof everyDelegateOver>) => Promise<Result>
     ): Promise<Result> => {
-      const draft: Tables = { deck: stored.deck, cards: stored.cards };
-      const result = await run(delegatesOver(draft));
-      stored.deck = draft.deck;
-      stored.cards = draft.cards;
+      const draft: Tables = { ...stored };
+      const result = await run(everyDelegateOver(draft));
+      Object.assign(stored, draft);
       return result;
     },
   };
@@ -344,6 +462,8 @@ function createDeckCardsDb() {
     ): void {
       stored.deck = deck;
       stored.cards = cards;
+      stored.snapshots = [];
+      stored.changeSets = [];
       failDeckTouch = false;
       failCardWrite = false;
       failCardInsert = false;

@@ -39,7 +39,6 @@ const answer: CompletionAnswer = {
   }),
   deckName: "Deck",
   deckVersion: 1,
-  heldBasics: [],
   ruleVersion: 5,
   bracket: 3,
   openSlots: 3,
