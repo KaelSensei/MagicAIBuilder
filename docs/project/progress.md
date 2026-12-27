@@ -35,6 +35,13 @@
 
 ### Latest delivery
 
+- 2026-12-27, #2417 to #2429, on `dev`, with three more migrations that production does not have:
+  - #2417, #2421 and #2428: a deck keeps several builds, created, opened and edited beside the main one (I-55 slices 2 and 3).
+  - #2418, #2420, #2422 and #2426: the printing rule everywhere, at a copy, in the selector, and pinned printings (I-57 slices 5, 6, 8, 11 and 12).
+  - #2419 and #2425: changing a password, and refusing a leaked one (I-61 slices 6 and 7).
+  - #2423: the releases that are new since the last visit (I-52 slice 7).
+  - #2424 and #2429: the help centre and its first ten articles (I-64 slices 1, 3 and 5).
+  - #2427: the OpenSSF Scorecard and stricter workflows.
 - 2026-12-27, #2402 to #2413, on `dev`, with six more migrations that production does not have:
   - #2402, #2404 and #2413: the player's printing rule, saved, followed and applied to a deck (I-57 slices 3, 4 and 9, 5 partly).
   - #2403 and #2406: a completion applied and taken back in one press, and an owned card in place of a missing one (I-58, I-76).

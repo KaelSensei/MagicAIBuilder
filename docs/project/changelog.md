@@ -9,7 +9,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Eleven additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event` and `add_bug_report_triage`. They go to production before the code.
+Fourteen additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen` and `add_printing_pin`. They go to production before the code.
+
+### 2026-12-27, evening: a deck keeps several builds, a printing can be pinned, leaked passwords are refused, and the site has a help centre
+
+- **Several builds of one deck** (I-55 slices 2 and 3, #2417, #2421, #2428). A player creates a build from the main deck, a version or a pasted list, and edits it beside the main build, which does not change: cards one by one, the whole list as text saved in full or not at all, printings, zones and the command zone, with undo. A build is private to the deck's owner. Statistics, legality, price, export and sharing still describe the main build only.
+- **Printings.** Every way to add a card follows the player's saved rule (I-57 slice 5, #2418), an import can follow it in place of the printings its list names (slice 6, #2422), and copying a deck or a card package asks which printings to take (slice 8, #2420). The printing selector shows each printing's number and price and marks the rule's pick (slice 12, #2422). A player pins a printing of a card: it goes before the rule in every deck (slice 11, #2426). A player with neither rule nor pin keeps the printings they had (D-46).
+- **Passwords.** A player changes their password in Settings → Security, and can sign their other devices out (I-61 slice 6, #2419). A password known from a public leak is refused at sign-up and at a change, and has to be replaced after a sign-in with it (slice 7, #2425). The check sends five characters of the password's hash to Have I Been Pwned, never the password.
+- **Help centre**: `/help` and ten articles in English and French (I-64 slices 1, 3 and 5, #2424, #2429). The French pages stay out of search engines until the owner has read them.
+- **What's new** marks the releases a signed-in player has not seen yet (I-52 slice 7, #2423).
 
 ### 2026-12-27: a player sets which printing their cards take, sees where they are signed in, keeps a deck's theme, swaps a missing card for one they own, and follows the problems they reported
 
