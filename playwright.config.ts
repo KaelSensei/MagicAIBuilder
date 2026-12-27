@@ -136,6 +136,12 @@ export default defineConfig({
   ],
   webServer: {
     command: WEB_SERVER_COMMAND,
+    // The suite never asks the real Pwned Passwords. Outside the Docker stack
+    // `fetch` refuses this port, and the list the site carries decides.
+    env: {
+      PWNED_PASSWORDS_API_BASE_URL:
+        process.env.PWNED_PASSWORDS_API_BASE_URL ?? "http://127.0.0.1:9",
+    },
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 300000,

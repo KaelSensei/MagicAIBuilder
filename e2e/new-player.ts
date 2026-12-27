@@ -20,6 +20,8 @@ interface Player {
   readonly email: string;
   /** The address they sign up from, one per spec: sign-ups are limited per address. */
   readonly address: string;
+  /** For a player who needs one of their own. */
+  readonly password?: string;
 }
 
 /**
@@ -29,16 +31,16 @@ interface Player {
  */
 export async function newPlayer(
   browser: Browser,
-  { name, email, address }: Player
+  { name, email, address, password = PASSWORD }: Player
 ): Promise<Page> {
   const context = await browser.newContext({ viewport: DESKTOP });
   const page = await context.newPage();
   const created = await page.request.post("/api/auth/signup", {
-    data: { name, email, password: PASSWORD },
+    data: { name, email, password },
     headers: { "x-real-ip": address },
   });
   expect(created.status(), await created.text()).toBe(201);
-  await signIn(page, email);
+  await signIn(page, email, password);
   await page.waitForURL(/\/decks$/);
   // No start panel over the pages of a new account.
   expect((await page.request.post("/api/user/onboarding")).ok()).toBe(true);
