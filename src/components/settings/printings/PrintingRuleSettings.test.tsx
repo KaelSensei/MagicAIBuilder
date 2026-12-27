@@ -180,7 +180,7 @@ describe("what the page claims", () => {
     expect(screen.getByText(/^It does not choose yet/)).toHaveTextContent(
       /commanders, partners and companions.*complete a deck.*another deck/
     );
-    expect(screen.getByText(/no card already in a deck changes/)).toBeVisible();
+    expect(screen.getByText(/cards already in a deck change only when you ask/)).toBeVisible();
   });
 
   it("says that the rule is the site's default until one is saved", async () => {

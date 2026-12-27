@@ -330,6 +330,8 @@ export interface DeckCardSeed {
   readonly imageUri?: string;
   /** The commander's art, which its deck's card shows on My Decks. */
   readonly artCropUri?: string;
+  /** Why the row holds its printing (`PRINTING_SOURCES`); no reason recorded when left out. */
+  readonly printingSource?: string;
 }
 
 /** A Commander deck to seed: its name and the card rows it holds (none when omitted). */

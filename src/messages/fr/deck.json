@@ -2161,6 +2161,78 @@
       "signedOut": "Votre session a expiré : rien n'a été échangé. Reconnectez-vous, puis revenez sur ce deck."
     }
   },
+  "printingRule": {
+    "title": "Appliquer ma règle d’édition",
+    "guest": "Une règle d’édition dit quelle version d’une carte vous préférez : la plus récente, la moins chère, un ancien cadre… Elle est enregistrée avec votre compte, puis vous pouvez l’appliquer à vos decks. Créez un compte ou connectez-vous pour en avoir une.",
+    "noRule": "Vous n’avez pas encore enregistré de règle d’édition. Choisissez-en une dans les paramètres, puis revenez ici pour l’appliquer à ce deck.",
+    "chooseRule": "Choisir ma règle d’édition",
+    "loading": "Recherche des éditions que votre règle choisit. La première fois, cela peut prendre quelques secondes.",
+    "intro": "Votre règle changerait l’édition de ces cartes. Les éditions que vous avez choisies, épinglées ou que vous possédez sont décochées au départ. Rien ne change avant que vous appuyiez sur le bouton du bas, et votre deck est d’abord sauvegardé dans son historique.",
+    "legacyNote": "Certaines cartes indiquent « raison non enregistrée » : elles ont été ajoutées avant que l’application note qui choisit l’édition. C’est peut-être vous. Décochez celles que vous voulez garder.",
+    "checkAll": "Tout cocher",
+    "uncheckAll": "Tout décocher",
+    "copies": "{name} ×{quantity}",
+    "now": "Maintenant",
+    "next": "Avec votre règle",
+    "notDescribed": "Scryfall n’a pas dit de quelle extension vient cette édition.",
+    "noPrice": "Prix inconnu",
+    "source": {
+      "explicit": "Vous avez choisi cette édition.",
+      "source": "La liste d’où vient cette carte précise cette édition.",
+      "pin": "Vous avez épinglé cette édition.",
+      "owned": "Cette édition est dans votre collection.",
+      "rule": "Choisie par votre règle.",
+      "fallback": "La meilleure qui reste pour votre règle.",
+      "legacy": "Raison non enregistrée."
+    },
+    "nothing": "Votre règle ne change rien dans ce deck.",
+    "following": "{count, plural, one {# carte a déjà l’édition que votre règle choisit.} other {# cartes ont déjà l’édition que votre règle choisit.}}",
+    "left": {
+      "unavailable": "Scryfall n’a pas répondu pour {count, plural, one {cette carte, qui reste comme elle est} other {ces cartes, qui restent comme elles sont}} : {names}.",
+      "none": "{count, plural, one {Cette carte n’a pas d’édition papier et reste comme elle est} other {Ces cartes n’ont pas d’édition papier et restent comme elles sont}} : {names}.",
+      "twin": "{count, plural, one {Cette carte reste comme elle est, car une autre ligne du deck a l’édition que votre règle choisit} other {Ces cartes restent comme elles sont, car une autre ligne du deck a l’édition que votre règle choisit}} : {names}.",
+      "overLimit": "Ce deck a plus de 300 cartes différentes. {count, plural, one {Celle-ci n’a pas été regardée} other {Celles-ci n’ont pas été regardées}} : {names}."
+    },
+    "lookAgain": "Regarder à nouveau",
+    "totals": {
+      "before": "Prix du deck maintenant",
+      "after": "Avec les cartes cochées",
+      "unknown": "Inconnu",
+      "source": "Le prix du deck compte le commandant et le deck principal, en dollars américains. Les prix de maintenant sont ceux enregistrés avec votre deck ; les nouveaux viennent de Scryfall et ont moins d’un jour.",
+      "unpriced": "Prix inconnu, donc non comptées : {names}.",
+      "unpricedBefore": "Prix inconnu maintenant, donc non comptées : {names}.",
+      "unpricedAfter": "Prix inconnu avec les cartes cochées, donc non comptées : {names}."
+    },
+    "apply": "{count, plural, =0 {Cochez au moins une carte} one {Changer # carte} other {Changer # cartes}}",
+    "applying": "Changement des éditions…",
+    "snapshotName": "Avant ma règle d’édition · {time} UTC",
+    "applied": "{count, plural, one {# carte a sa nouvelle édition.} other {# cartes ont leur nouvelle édition.}}",
+    "last": "Votre règle a été appliquée à ce deck le {date} : {count, plural, one {# carte changée} other {# cartes changées}}.",
+    "undo": {
+      "note": "Le deck d’avant est dans son historique sous le nom « {name} ». Annuler rend à ces cartes leur ancienne édition et garde vos autres changements.",
+      "button": "Annuler ce changement",
+      "confirm": "Rendre les anciennes éditions",
+      "pending": "Retour aux anciennes éditions…",
+      "done": "{count, plural, =0 {Annulé : les cartes ont retrouvé leur ancienne édition.} other {Annulé, sauf pour les cartes dont vous avez changé l’édition depuis : {names}.}}",
+      "changed": "{count, plural, =0 {Le deck a changé depuis, et il ne reste rien à annuler.} one {Le deck a changé depuis : rien n’est encore annulé. # carte retrouverait son ancienne édition, et vos autres changements resteraient.} other {Le deck a changé depuis : rien n’est encore annulé. # cartes retrouveraient leur ancienne édition, et vos autres changements resteraient.}}",
+      "kept": "Ces cartes restent comme elles sont, car vous avez changé leur édition depuis : {names}.",
+      "unsure": "Nous n’avons pas pu vérifier si le changement a été annulé : nous avons relu votre deck.",
+      "errors": {
+        "gone": "Ce changement n’est plus enregistré : rien n’a été annulé. Vous pouvez toujours revenir à une version dans l’historique du deck.",
+        "signedOut": "Votre session est terminée : rien n’a été annulé. Reconnectez-vous, puis revenez.",
+        "failed": "Le changement n’a pas pu être annulé. Réessayez."
+      }
+    },
+    "errors": {
+      "deckChanged": "Le deck a changé depuis cette liste : rien n’a été modifié. Regardez à nouveau pour voir le deck tel qu’il est.",
+      "refused": "Rien n’a été modifié : votre règle ne choisit plus cette édition pour {names}. Regardez à nouveau pour voir ce qu’elle choisit.",
+      "noData": "Rien n’a été modifié : Scryfall n’a pas répondu pour {names}. Réessayez, ou décochez ces cartes.",
+      "signedOut": "Votre session est terminée : rien n’a été modifié. Reconnectez-vous, puis revenez.",
+      "tooMany": "Cela fait beaucoup de demandes : rien n’a été modifié. Attendez une minute, puis réessayez.",
+      "failed": "Un problème est survenu : rien n’a été modifié. Réessayez.",
+      "unsure": "Nous n’avons pas pu vérifier si les éditions ont changé : nous avons relu votre deck. Le deck d’avant est peut-être dans son historique sous le nom « {name} »."
+    }
+  },
   "scryfallTotals": {
     "title": "Total en dollars et en euros",
     "loading": "Lecture des prix chez Scryfall…",

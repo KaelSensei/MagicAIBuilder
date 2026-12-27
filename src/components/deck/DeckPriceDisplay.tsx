@@ -6,6 +6,7 @@ import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
+import { PrintingRuleDialogSlot } from "./PrintingRuleDialogSlot";
 import { ScryfallTotalsSlot } from "./ScryfallTotalsSlot";
 
 interface DeckPriceDisplayProps {
@@ -18,7 +19,8 @@ interface DeckPriceDisplayProps {
  * price of what a player who owns a box of basics would really buy.
  * Says the price is unknown, rather than $0.00, when no played card has a
  * known price (I-01). A closed section under it reads Scryfall's dollar and
- * euro totals on demand (I-96). Renders nothing when the deck has no cards yet.
+ * euro totals on demand (I-96), and a button applies the player's printing rule, which changes
+ * these prices (I-57). Renders nothing when the deck has no cards yet.
  */
 export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
   const t = useTranslations("deck");
@@ -79,8 +81,9 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
         </div>
       )}
 
-      <div className="mt-3 border-t border-[var(--line)] pt-3">
+      <div className="mt-3 space-y-3 border-t border-[var(--line)] pt-3">
         <ScryfallTotalsSlot />
+        <PrintingRuleDialogSlot />
       </div>
     </div>
   );

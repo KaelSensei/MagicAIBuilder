@@ -2161,6 +2161,78 @@
       "signedOut": "Your session has ended, so nothing was swapped. Sign in again, then come back to this deck."
     }
   },
+  "printingRule": {
+    "title": "Apply my printing rule",
+    "guest": "A printing rule says which version of a card you like best: the newest, the cheapest, an old frame… It is saved with your account, then you can apply it to your decks. Create an account or sign in to have one.",
+    "noRule": "You have not saved a printing rule yet. Choose one in Settings, then come back here to apply it to this deck.",
+    "chooseRule": "Choose my printing rule",
+    "loading": "Looking for the printings your rule chooses. The first time, this can take a few seconds.",
+    "intro": "Your rule would change the printing of these cards. The printings you picked, pinned or own start unchecked. Nothing changes until you press the button at the bottom, and your deck is saved in its History first.",
+    "legacyNote": "Some cards say “reason not recorded”: they were added before the app noted who chose their printing, so you may have picked it yourself. Uncheck the ones you want to keep.",
+    "checkAll": "Check all",
+    "uncheckAll": "Uncheck all",
+    "copies": "{name} ×{quantity}",
+    "now": "Now",
+    "next": "With your rule",
+    "notDescribed": "Scryfall did not say which set this printing is from.",
+    "noPrice": "No known price",
+    "source": {
+      "explicit": "You picked this printing.",
+      "source": "The list this card came from names this printing.",
+      "pin": "You pinned this printing.",
+      "owned": "This printing is in your collection.",
+      "rule": "Chosen by your rule.",
+      "fallback": "The best one left for your rule.",
+      "legacy": "Reason not recorded."
+    },
+    "nothing": "Your rule changes nothing in this deck.",
+    "following": "{count, plural, one {# card already has the printing your rule chooses.} other {# cards already have the printing your rule chooses.}}",
+    "left": {
+      "unavailable": "Scryfall gave no answer for {count, plural, one {this card, which stays as it is} other {these cards, which stay as they are}}: {names}.",
+      "none": "{count, plural, one {This card has no paper printing and stays as it is} other {These cards have no paper printing and stay as they are}}: {names}.",
+      "twin": "{count, plural, one {This card stays as it is, because another line of the deck has the printing your rule chooses} other {These cards stay as they are, because another line of the deck has the printing your rule chooses}}: {names}.",
+      "overLimit": "This deck has more than 300 different cards. {count, plural, one {This one was not looked at} other {These ones were not looked at}}: {names}."
+    },
+    "lookAgain": "Look again",
+    "totals": {
+      "before": "Deck price now",
+      "after": "With the checked cards",
+      "unknown": "Unknown",
+      "source": "The deck price counts the commander and the main deck, in US dollars. The prices now are the ones saved with your deck; the new ones are Scryfall’s, less than a day old.",
+      "unpriced": "No known price, so not counted: {names}.",
+      "unpricedBefore": "No known price now, so not counted: {names}.",
+      "unpricedAfter": "No known price with the checked cards, so not counted: {names}."
+    },
+    "apply": "{count, plural, =0 {Check at least one card} one {Change # card} other {Change # cards}}",
+    "applying": "Changing the printings…",
+    "snapshotName": "Before my printing rule · {time} UTC",
+    "applied": "{count, plural, one {# card has its new printing.} other {# cards have their new printing.}}",
+    "last": "Your rule was applied to this deck on {date}: {count, plural, one {# card changed} other {# cards changed}}.",
+    "undo": {
+      "note": "The deck as it was is in its History as “{name}”. Undo gives these cards their former printing back and keeps your other changes.",
+      "button": "Undo",
+      "confirm": "Give the former printings back",
+      "pending": "Giving the former printings back…",
+      "done": "{count, plural, =0 {Undone: the cards have their former printing back.} other {Undone, except for the cards whose printing you have changed since: {names}.}}",
+      "changed": "{count, plural, =0 {The deck has changed since, and nothing is left to undo.} one {The deck has changed since, so nothing is undone yet. # card would get its former printing back, and your other changes would stay.} other {The deck has changed since, so nothing is undone yet. # cards would get their former printing back, and your other changes would stay.}}",
+      "kept": "These cards stay as they are, because you have changed their printing since: {names}.",
+      "unsure": "We could not check whether the change was undone, so we read your deck again.",
+      "errors": {
+        "gone": "This change is no longer on record, so nothing was undone. You can still go back to a version in the deck’s History.",
+        "signedOut": "Your session has ended, so nothing was undone. Sign in again, then come back.",
+        "failed": "The change could not be undone. Try again."
+      }
+    },
+    "errors": {
+      "deckChanged": "The deck has changed since this list was made, so nothing was written. Look again to see the deck as it is now.",
+      "refused": "Nothing was written: your rule no longer chooses this printing for {names}. Look again to see what it chooses now.",
+      "noData": "Nothing was written: Scryfall gave no answer for {names}. Try again, or uncheck them.",
+      "signedOut": "Your session has ended, so nothing was written. Sign in again, then come back.",
+      "tooMany": "That was a lot of requests, so nothing was written. Wait a minute, then try again.",
+      "failed": "Something went wrong, so nothing was written. Try again.",
+      "unsure": "We could not check whether the printings were changed, so we read your deck again. The deck as it was may be in its History as “{name}”."
+    }
+  },
   "scryfallTotals": {
     "title": "Total in dollars and euros",
     "loading": "Reading the prices from Scryfall…",

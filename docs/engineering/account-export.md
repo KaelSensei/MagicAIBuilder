@@ -44,7 +44,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `securityEvents`                  | The security log of the last 90 days: each sign-in and each session ended from Settings → Security, with where and when  |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
-A deck's `changeSets` are the cards added in one press from a reviewed proposal (I-58 slice 16): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
+A deck's `changeSets` are the cards added, resized, removed or given another printing in one press from a reviewed proposal (I-58 slice 16, I-57 slice 9): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
 
 A snapshot's `cardCount` is the cards it holds, counted as the deck list and the builder's history count them (`snapshotCardCopies` in `src/lib/deck/snapshot-card-count.ts`): every copy in the main zone, plus the commander and the partner; the sideboard, Considering and the companion stay out. It is read from the snapshot's `cardList`, so a snapshot saved when the database stored its row count exports its copies too. When the card list cannot be read, it is the stored number.
 
