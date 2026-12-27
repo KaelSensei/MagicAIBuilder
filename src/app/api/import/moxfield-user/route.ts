@@ -8,8 +8,6 @@ import { rateLimitResponse, withRequestLog } from "@/lib/api/route-kit";
 
 /** Defensive ceiling for profile pagination input. */
 const MAX_MOXFIELD_PAGE_NUMBER = 10_000;
-const RATE_LIMIT = 10;
-const RATE_WINDOW = 60_000;
 
 const bodySchema = z.object({
   username: z
@@ -39,7 +37,7 @@ export async function POST(request: Request) {
  * @returns The deck page, or a JSON error with the matching status.
  */
 async function importMoxfieldUserDecks(request: Request): Promise<NextResponse> {
-  const rl = checkRateLimit(`import:${getClientIp(request)}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("import", getClientIp(request));
   if (!rl.allowed) {
     return rateLimitResponse(
       rl,

@@ -17,7 +17,7 @@ import type { AccountCredentials, AccountStore } from "./account-store";
 export interface AccountDeletionPorts {
   readonly store: AccountStore;
   /** Counts one password attempt, with sign-in's counters, or refuses it. */
-  readonly admitAttempt: (email: string) => AttemptAdmission;
+  readonly admitAttempt: (email: string) => Promise<AttemptAdmission>;
   /** Compares a password with a stored hash, as sign-in does. */
   readonly passwordMatches: (
     password: string,
@@ -118,12 +118,14 @@ async function refusalOf(
   if (password === undefined) return { status: "password-required" };
 
   // Sign-in counts the address in this form.
-  const admission = ports.admitAttempt(email.toLowerCase());
+  const admission = await ports.admitAttempt(email.toLowerCase());
   if (!admission.allowed) {
     const { retryAfterMs } = admission;
     return { status: "too-many-attempts", retryAfterMs };
   }
-  return (await ports.passwordMatches(password, passwordHash))
-    ? null
-    : { status: "wrong-password" };
+  if (!(await ports.passwordMatches(password, passwordHash))) {
+    return { status: "wrong-password" };
+  }
+  await admission.passed();
+  return null;
 }

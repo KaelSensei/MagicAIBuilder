@@ -2,20 +2,14 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { logger } from "@/lib/logger";
 import { findDeckForViewer } from "@/lib/deck/deck-for-viewer";
-import {
-  PUBLIC_DECK_READ_WINDOW_MS,
-  PUBLIC_DECK_READS_PER_CLIENT,
-} from "@/lib/deck/public-read-policy";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { rateLimitResponse, type RouteParams } from "@/lib/api/route-kit";
 
 /** A 429 once this client has spent its read budget, otherwise null. */
-function readRateLimitResponse(request: Request): NextResponse | null {
-  const limit = checkRateLimit(
-    `deck-read:${getClientIp(request)}`,
-    PUBLIC_DECK_READS_PER_CLIENT,
-    PUBLIC_DECK_READ_WINDOW_MS
-  );
+async function readRateLimitResponse(
+  request: Request
+): Promise<NextResponse | null> {
+  const limit = await checkRateLimit("deck-read", getClientIp(request));
   if (limit.allowed) return null;
   return rateLimitResponse(limit, "Too many deck requests");
 }
@@ -28,12 +22,12 @@ function readRateLimitResponse(request: Request): NextResponse | null {
  * See {@link findDeckForViewer}.
  *
  * Anyone may call it without a key, so each client address gets
- * {@link PUBLIC_DECK_READS_PER_CLIENT} reads per minute, counted before the id
- * is checked or the deck is read. The limiter is in-memory and per instance
- * (`src/lib/rate-limit.ts`).
+ * `PUBLIC_DECK_READS_PER_CLIENT` reads per minute, counted before the id
+ * is checked or the deck is read. Each server
+ * instance counts alone (`src/lib/rate-limit/limits.ts`).
  */
 export async function GET(request: Request, { params }: RouteParams<"id">) {
-  const rateLimited = readRateLimitResponse(request);
+  const rateLimited = await readRateLimitResponse(request);
   if (rateLimited) return rateLimited;
 
   const { id } = await params;

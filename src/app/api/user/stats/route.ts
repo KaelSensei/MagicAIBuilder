@@ -25,10 +25,6 @@ import {
 
 const CONTEXT = "GET /api/user/stats";
 
-/** Reads per account per minute: far above a player switching years by hand. */
-const READS_PER_WINDOW = 30;
-const READ_WINDOW_MS = 60_000;
-
 /** GET /api/user/stats — the caller's statistics for one year, or over all their decks. */
 export async function GET(request: NextRequest) {
   return withRequestLog(
@@ -42,11 +38,7 @@ async function answerStats(request: NextRequest): Promise<NextResponse> {
   if (result.error) return result.error;
   const userId = result.session.user.id;
 
-  const budget = checkRateLimit(
-    `player-stats:${userId}`,
-    READS_PER_WINDOW,
-    READ_WINDOW_MS
-  );
+  const budget = await checkRateLimit("player-stats", userId);
   if (!budget.allowed) {
     return rateLimitResponse(budget, "Too many requests. Try again later.");
   }

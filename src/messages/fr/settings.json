@@ -69,6 +69,8 @@
       "saving": "Enregistrement…",
       "saved": "Votre nom d’utilisateur est {username}.",
       "viewPage": "Voir ma page publique",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}. Votre nom d’utilisateur n’a pas changé.",
+      "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard. Votre nom d’utilisateur n’a pas changé.",
       "refused": {
         "length": "Il faut de {min} à {max} caractères.",
         "characters": "Seulement des lettres sans accent, des chiffres, des tirets et des tirets bas.",

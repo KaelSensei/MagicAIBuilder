@@ -21,9 +21,6 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { rateLimitResponse, type RouteParams } from "@/lib/api/route-kit";
 
-const RATE_LIMIT = 30;
-const RATE_WINDOW = 60_000;
-
 const querySchema = z.object({
   source: z.enum(["edhrec", "tournament"]).default("edhrec"),
   // Exactly "true" or "false": `z.coerce.boolean()` read every non-empty
@@ -34,9 +31,11 @@ const querySchema = z.object({
     .transform((flag) => flag === "true"),
 });
 
-function metaRateLimitResponse(request: Request): NextResponse | null {
+async function metaRateLimitResponse(
+  request: Request
+): Promise<NextResponse | null> {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`meta:${ip}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("meta", ip);
   if (rl.allowed) return null;
   return rateLimitResponse(
     rl,
@@ -116,7 +115,7 @@ export async function GET(
   request: Request,
   { params }: RouteParams<"commanderSlug">
 ) {
-  const rateLimited = metaRateLimitResponse(request);
+  const rateLimited = await metaRateLimitResponse(request);
   if (rateLimited) return rateLimited;
 
   const { commanderSlug } = await params;

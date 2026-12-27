@@ -4,7 +4,7 @@
  *
  * Card catalog context. `ProxyExportModal` calls it once per image, because a
  * browser `fetch()` to cards.scryfall.io is blocked by CORS. Public: no
- * session needed, so each client IP has a request budget (`RATE_LIMIT`). The
+ * session needed, so each client IP has a request budget. The
  * route fetches only https URLs on cards.scryfall.io and never follows a
  * redirect, so it cannot be turned into a fetcher of other hosts (SSRF). It
  * answers images only, at most 5 MB each. Vercel's CDN keeps each image it
@@ -48,19 +48,6 @@ const CDN_LIFETIME_SECONDS = 365 * 24 * 60 * 60;
  * shorter lifetime of its own.
  */
 const BROWSER_LIFETIME_SECONDS = 24 * 60 * 60;
-
-/**
- * Requests one client may make per window, the app's own budget: Scryfall
- * sets none on `*.scryfall.io` (https://scryfall.com/docs/api/rate-limits,
- * read 2026-11-11).
- *
- * `ProxyExportModal` asks at once for the front image of every distinct
- * main-deck card, at most 100 for a Commander deck (`buildProxySlots`). 300 a
- * minute covers a full sheet, a retry and a second deck, and stops one client
- * from pulling the image CDN through this server in bulk.
- */
-const RATE_LIMIT = 300;
-const RATE_WINDOW_MS = 60_000;
 
 /**
  * True when `raw` is an https URL on the Scryfall card image CDN only (SSRF-safe).
@@ -153,11 +140,7 @@ function servedImage(image: ArrayBuffer, contentType: string): NextResponse {
  * @returns The image response, or a JSON error with the matching status.
  */
 async function proxyCardImage(request: Request): Promise<NextResponse> {
-  const rl = checkRateLimit(
-    `proxy-card-image:${getClientIp(request)}`,
-    RATE_LIMIT,
-    RATE_WINDOW_MS
-  );
+  const rl = await checkRateLimit("proxy-card-image", getClientIp(request));
   if (!rl.allowed) {
     return rateLimitResponse(rl, "Too many requests");
   }

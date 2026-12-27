@@ -69,7 +69,7 @@ function fakeBudget(calls: number): FakeBudget {
   let taken = 0;
   return {
     taken: () => taken,
-    take: (): BudgetDecision => {
+    take: async (): Promise<BudgetDecision> => {
       taken += 1;
       return taken <= calls
         ? { allowed: true }

@@ -70,14 +70,14 @@ answers of Scryfall, Commander Spellbook, Moxfield, Archidekt and any imported f
 the database are trusted. Only server code holds secrets.
 
 **Controls in place**, with their evidence: authentication and ownership checks on every
-mutating route, Zod input parsing, rate limits on sign-in, AI, import and provider proxies, bcrypt
+mutating route, Zod input parsing, rate limits shared by every server instance on sign-in, AI, imports and community writes, bcrypt
 with a constant-time dummy comparison, CSV formula escaping, an allowlisted image proxy that
 follows no redirect, security headers and a Content Security Policy
 ([security.md](security/security.md), [production-checklist.md](security/production-checklist.md)).
 
 **Known gaps before a public launch**
 ([production-checklist.md, follow-ups](security/production-checklist.md#follow-ups-not-in-this-change)):
-rate-limit counters live in each server instance's memory; no email is verified; `script-src`
+no email is verified; `script-src`
 keeps `'unsafe-inline'`; the database backup window is not chosen. Account recovery and second
 factors are [D-49](product/owner-decisions.md).
 

@@ -58,9 +58,6 @@ import { readSuggestReply } from "@/lib/ai/suggest-reply-validation";
 
 export const runtime = "nodejs";
 
-const RATE_LIMIT = 10; // max AI suggestion requests
-const RATE_WINDOW = 60_000; // per 60 seconds per user
-
 /**
  * Output-token cap for one suggestion reply.
  *
@@ -599,11 +596,7 @@ export async function POST(request: Request) {
   const auth = await requireAuth();
   if (auth.error) return auth.error;
 
-  const rl = checkRateLimit(
-    `ai-suggest:${auth.session.user.id}`,
-    RATE_LIMIT,
-    RATE_WINDOW
-  );
+  const rl = await checkRateLimit("ai-suggest", auth.session.user.id);
   if (!rl.allowed) {
     return NextResponse.json(
       {

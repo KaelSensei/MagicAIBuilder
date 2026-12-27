@@ -23,10 +23,6 @@ import {
   type ApiScope,
 } from "./keys";
 
-/** Requests per key per window. */
-const RATE_LIMIT = 120;
-const RATE_WINDOW_MS = 60_000;
-
 /**
  * How stale `lastUsedAt` may get before it is rewritten.
  *
@@ -175,7 +171,7 @@ export async function authenticateApiKey(request: Request): Promise<ApiAuthResul
   // Keyed on the key and not the IP: the quota belongs to the credential, so
   // one caller cannot spend another's by sharing an egress address, and moving
   // between addresses does not reset it.
-  const rl = checkRateLimit(`api-key:${key.id}`, RATE_LIMIT, RATE_WINDOW_MS);
+  const rl = await checkRateLimit("api-key", key.id);
   if (!rl.allowed) {
     const retrySec = Math.ceil(rl.retryAfterMs / 1000);
     return {

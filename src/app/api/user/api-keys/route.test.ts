@@ -23,6 +23,7 @@ vi.mock(import("@/lib/logger"), () => ({
 
 import { GET, POST } from "./route";
 import { isWellFormedApiKey } from "@/lib/api/keys";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 function postRequest(body: unknown) {
   return new Request("http://localhost/api/user/api-keys", {
@@ -31,9 +32,15 @@ function postRequest(body: unknown) {
   });
 }
 
+/** A player of each test's own: the route limits how many keys one account makes in a row. */
+let player = 0;
+let userId: string;
+
 beforeEach(() => {
   vi.clearAllMocks();
-  mockRequireAuth.mockResolvedValue({ session: { user: { id: "user-1" } } });
+  player += 1;
+  userId = `user-${player}`;
+  mockRequireAuth.mockResolvedValue({ session: { user: { id: userId } } });
   mockFindMany.mockResolvedValue([]);
   mockCount.mockResolvedValue(0);
   mockCreate.mockImplementation((args: { data: Record<string, unknown> }) =>
@@ -56,7 +63,7 @@ describe("GET /api/user/api-keys", () => {
 
   it("lists only the caller's keys", async () => {
     await GET();
-    expect(mockFindMany.mock.calls[0][0].where).toEqual({ userId: "user-1" });
+    expect(mockFindMany.mock.calls[0][0].where).toEqual({ userId });
   });
 });
 
@@ -137,7 +144,7 @@ describe("POST /api/user/api-keys", () => {
 
   it("counts only live keys against the cap, so revoking frees a slot", async () => {
     await POST(postRequest({ name: "CLI" }));
-    expect(mockCount.mock.calls[0][0].where).toEqual({ userId: "user-1", revokedAt: null });
+    expect(mockCount.mock.calls[0][0].where).toEqual({ userId, revokedAt: null });
   });
 
   it("returns 500 without leaking the database error", async () => {
@@ -146,5 +153,13 @@ describe("POST /api/user/api-keys", () => {
     expect(res.status).toBe(500);
     await expect(res.json()).resolves.toEqual({ error: "Could not create the API key" });
     expect(mockLogError).toHaveBeenCalled();
+  });
+
+  it("refuses a player who asks for key after key, before any read", async () => {
+    const refused = await answerPastTheLimit("user/api-keys", () => POST(postRequest({})));
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
+    expect(mockCount).not.toHaveBeenCalled();
   });
 });

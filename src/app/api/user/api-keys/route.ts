@@ -13,6 +13,8 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { API_SCOPES, DEFAULT_API_SCOPES, mintApiKey } from "@/lib/api/keys";
 
 /**
@@ -62,6 +64,9 @@ export async function GET() {
 export async function POST(request: Request) {
   const result = await requireAuth();
   if (result.error) return result.error;
+
+  const budget = await checkRateLimit("api-key-create", result.session.user.id);
+  if (!budget.allowed) return rateLimitResponse(budget, "Too many new API keys");
 
   const body = await readJsonBody(request);
   if (!body.ok) return body.response;

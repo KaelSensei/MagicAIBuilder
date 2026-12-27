@@ -13,7 +13,7 @@ Players reach it from **Settings → Account → Download my data** (`/settings/
 | Second export within the hour | `429 { "error": "…" }` with `Retry-After` in seconds                                                                                                                    |
 | Database failure              | `500 { "error": "Failed to export account" }`                                                                                                                           |
 
-The export is free on every plan: there is no plan check (I-38 requirement 10.1). The rate limit is one export per account per hour, through `checkRateLimit` in `src/lib/rate-limit.ts`, the same limiter every other route uses.
+The export is free on every plan: there is no plan check (I-38 requirement 10.1). The rate limit is one export per account per hour, through `checkRateLimit` (`account-export` in `src/lib/rate-limit/limits.ts`), counted for all server instances together.
 
 ## The schema
 
@@ -56,13 +56,14 @@ No credential leaves in the archive. The reader names its columns in a `select` 
 
 Some models are excluded on purpose, each with its reason in `src/lib/account-export/archive-coverage.ts`:
 
-| Excluded            | Why                                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------------------- |
-| `Account`           | OAuth links; the rows hold the provider's access, refresh and id tokens                         |
-| `Session`           | Session tokens; sessions are JWTs today, so the table is empty in practice                      |
-| `VerificationToken` | One-time sign-in tokens keyed by email                                                          |
-| `Report.reviewedBy` | A moderator's review of another player's report; decisions get their own model in I-38 slice 10 |
-| `DeckReport`        | Retired by `Report`, which holds its rows; a later release drops it                             |
+| Excluded            | Why                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `Account`           | OAuth links; the rows hold the provider's access, refresh and id tokens                          |
+| `Session`           | Session tokens; sessions are JWTs today, so the table is empty in practice                       |
+| `VerificationToken` | One-time sign-in tokens keyed by email                                                           |
+| `RateLimitCounter`  | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days |
+| `Report.reviewedBy` | A moderator's review of another player's report; decisions get their own model in I-38 slice 10  |
+| `DeckReport`        | Retired by `Report`, which holds its rows; a later release drops it                              |
 
 ## The guard
 

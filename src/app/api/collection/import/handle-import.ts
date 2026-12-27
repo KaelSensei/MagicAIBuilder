@@ -24,7 +24,6 @@ import {
   jsonError,
   logRouteFailure,
   rateLimitResponse,
-  type RateLimitDenial,
 } from "@/lib/api/route-kit";
 import {
   applyImport,
@@ -32,6 +31,7 @@ import {
 } from "@/lib/collection/import/apply-import";
 import { MAX_IMPORT_BODY_BYTES } from "@/lib/collection/import/import-changes";
 import type { CollectionImportStore } from "@/lib/collection/import/import-store";
+import type { RateLimitDecision } from "@/lib/rate-limit";
 import { COLLECTION_FULL } from "@/lib/validation/collection";
 import { importChangesSchema } from "@/lib/validation/collection-import";
 
@@ -47,11 +47,7 @@ export interface ImportHandlerPorts {
   >;
   readonly store: CollectionImportStore;
   /** Counts one import of a player, or refuses it for coming too soon. */
-  readonly admit: (
-    userId: string
-  ) =>
-    | { readonly allowed: true }
-    | ({ readonly allowed: false } & RateLimitDenial);
+  readonly admit: (userId: string) => Promise<RateLimitDecision>;
 }
 
 /** @returns the `POST` handler */
@@ -75,7 +71,7 @@ async function importFor(
   request: Request,
   { admit, store }: ImportHandlerPorts
 ): Promise<Response> {
-  const budget = admit(userId);
+  const budget = await admit(userId);
   if (!budget.allowed) return rateLimitResponse(budget, "Too many imports");
 
   const body = await readJsonBodyWithin(request, MAX_IMPORT_BODY_BYTES);

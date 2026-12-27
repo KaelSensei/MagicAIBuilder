@@ -19,10 +19,6 @@ import type {
   DeleteCommentResult,
   EditCommentResult,
 } from "@/lib/community/comment-use-cases";
-import {
-  SOCIAL_WRITE_WINDOW_MS,
-  SOCIAL_WRITES_PER_PLAYER,
-} from "@/lib/community/social-write-limits";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
@@ -84,11 +80,7 @@ export async function PATCH(request: Request, { params }: Params) {
     if (authResult.error) return authResult.error;
     const userId = authResult.session.user.id;
 
-    const budget = checkRateLimit(
-      `community-comment:${userId}`,
-      SOCIAL_WRITES_PER_PLAYER.comment,
-      SOCIAL_WRITE_WINDOW_MS
-    );
+    const budget = await checkRateLimit("community-comment", userId);
     if (!budget.allowed) return rateLimitResponse(budget, "Too many comments");
 
     const jsonBody = await readJsonBody(request);
