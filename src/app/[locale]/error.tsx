@@ -75,7 +75,7 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
         </ReportProblemLink>
 
         {error.digest && (
-          <p className="mt-6 text-xs text-[var(--text-secondary)] opacity-60">
+          <p className="mt-6 text-xs text-[var(--text-secondary)]">
             {t("reference")}: {error.digest}
           </p>
         )}

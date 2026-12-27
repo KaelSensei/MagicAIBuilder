@@ -10,7 +10,8 @@ describe("StarRating", () => {
   it("reads the average in French with a decimal comma", () => {
     renderWithIntl(<StarRating value={4.5} />, { locale: "fr" });
 
-    expect(screen.getByLabelText("4,5 sur 5")).toBeInTheDocument();
+    // As text: an aria-label on a plain div is not read out.
+    expect(screen.getByText("4,5 sur 5")).toBeInTheDocument();
   });
 
   it("names each star choice in French", () => {
@@ -70,11 +71,13 @@ describe("StarRating as an input", () => {
 
 describe("StarRating as a read-only average", () => {
   it("stays a row of small icons with no button to hit", () => {
-    renderWithProviders(<StarRating value={4} size="sm" />);
+    const { container } = renderWithProviders(
+      <StarRating value={4} size="sm" />
+    );
 
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    const average = screen.getByLabelText("4 out of 5");
-    const icons = average.querySelectorAll("svg");
+    expect(screen.getByText("4 out of 5")).toBeInTheDocument();
+    const icons = container.querySelectorAll("svg");
     expect(icons).toHaveLength(5);
     for (const icon of icons) {
       expect(icon).toHaveClass("w-3.5", "h-3.5");

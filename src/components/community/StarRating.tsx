@@ -38,7 +38,8 @@ export function StarRating({ value, onSelect, disabled, size = "md" }: StarRatin
 
   if (!onSelect) {
     return (
-      <div className="flex items-center gap-0.5" aria-label={t("average", { average: value })}>
+      <div className="flex items-center gap-0.5">
+        <span className="sr-only">{t("average", { average: value })}</span>
         {STARS.map((star) => (
           <Star key={star} className={`${starClass} ${starFill(star)}`} aria-hidden="true" />
         ))}
