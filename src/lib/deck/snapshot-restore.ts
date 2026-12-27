@@ -1,6 +1,10 @@
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import type { DeckZone } from "@/lib/deck/types";
 import { isNonEmptyString, isRecord } from "@/lib/guards";
+import {
+  printingSourceOf,
+  type PrintingSource,
+} from "@/lib/printing/printing-source";
 
 const DECK_ZONES: readonly DeckZone[] = ["main", "sideboard", "maybeboard"];
 
@@ -66,6 +70,8 @@ export interface RestoredDeckCard {
   readonly isPartner: boolean;
   readonly notes: string | null;
   readonly zone: DeckZone;
+  /** `legacy` for a snapshot saved before rows recorded it. */
+  readonly printingSource: PrintingSource;
 }
 
 /**
@@ -219,6 +225,7 @@ function restoredDeckCard(deckId: string, entry: unknown): RestoredDeckCard {
     isPartner: readBoolean(entry.isPartner),
     notes: readNullableString(entry.notes),
     zone: readZone(entry.zone),
+    printingSource: printingSourceOf(entry.printingSource),
   };
 }
 

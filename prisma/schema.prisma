@@ -414,6 +414,8 @@ model DeckCard {
   isPartner     Boolean  @default(false)
   notes         String?
   zone          String   @default("main") // "main" | "sideboard" | "maybeboard"
+  /// Why the row holds its printing: a PrintingSource (src/lib/printing/printing-source.ts)
+  printingSource String  @default("legacy")
 
   @@index([deckId])
 }

@@ -16,6 +16,7 @@ import {
 } from "@/lib/db/deck-api-answer";
 import { withRequestDeadline } from "@/lib/async/request-deadline";
 import type { DeckWriteTarget } from "@/lib/deck/deck-repository-port";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type {
   Deck,
   DeckCard,
@@ -411,6 +412,8 @@ export interface AddCardPayload {
   isCommander?: boolean;
   isPartner?: boolean;
   zone?: "main" | "sideboard" | "maybeboard"; // Target zone (defaults to "main")
+  /** Why the row holds its printing; absent is stored as `legacy`. */
+  printingSource?: PrintingSource;
   /** The private note of a removed card that comes back; a card added anew has none. */
   notes?: string | null;
 }
@@ -447,6 +450,7 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
     isCommander: payload.isCommander ?? false,
     isPartner: payload.isPartner ?? false,
     zone: payload.zone ?? "main",
+    printingSource: payload.printingSource,
   };
 }
 
@@ -576,6 +580,8 @@ export interface CardPrinting {
   readonly imageUri?: string;
   readonly artCropUri?: string;
   readonly price?: number | null;
+  /** Why the row takes this printing; absent is stored as `legacy`. */
+  readonly printingSource?: PrintingSource;
 }
 
 /** Swaps a row's printing. See {@link patchCard}. */
