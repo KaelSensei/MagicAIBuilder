@@ -181,6 +181,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   },
   "decks/[id]/command-zone": { PATCH: openWrite(OWN_ROWS) },
   "decks/[id]/completion": { GET: limited("deck-completion") },
+  "decks/[id]/completion/substitute": { POST: limited("deck-substitute") },
   "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },
   "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
   "decks/[id]/fork": { POST: openWrite(OWN_ROWS) },

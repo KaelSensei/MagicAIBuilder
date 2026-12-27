@@ -39,7 +39,7 @@ export type CompletionRead =
   | ScryfallBlocked;
 
 /** The part of the pool that was read. */
-interface PoolRead {
+export interface PoolRead {
   readonly candidates: readonly CompletionCandidate[];
   /** Every card the player owns, read or not. */
   readonly owned: readonly OwnedPoolCard[];
@@ -55,6 +55,23 @@ export async function readCompletion(
   userId: string,
   deckId: string
 ): Promise<CompletionRead> {
+  const read = await readCommanderDeck(deckId);
+  if (read.kind !== "read") return read;
+  const pool = await readPool(userId, read.deck);
+  return "kind" in pool
+    ? pool
+    : { kind: "proposed", answer: await answerOf(read, pool) };
+}
+
+/** A Commander deck with its commander and its stored version, or why it cannot be completed. */
+export type CommanderDeckRead =
+  | { readonly kind: "read"; readonly deck: Deck; readonly version: number }
+  | { readonly kind: "notFound" | "notCommander" | "noCommander" };
+
+/** @throws When the database cannot be read */
+export async function readCommanderDeck(
+  deckId: string
+): Promise<CommanderDeckRead> {
   const stored = await prisma.deck.findUnique({
     where: { id: deckId },
     // The version is read before the cards: a write in between leaves it behind the cards, so an
@@ -66,14 +83,15 @@ export async function readCompletion(
   const deck = currentDeckOf(columns, cards);
   if (deck?.format !== "commander") return { kind: "notCommander" };
   if (deck.commander === null) return { kind: "noCommander" };
-
-  const pool = await readPool(userId, deck);
-  return "kind" in pool
-    ? pool
-    : { kind: "proposed", answer: await answerOf({ deck, version }, pool) };
+  return { kind: "read", deck, version };
 }
 
-async function readPool(
+/**
+ * The cards a player owns, with their data, as candidates for one of their decks.
+ *
+ * @throws When the database cannot be read
+ */
+export async function readPool(
   userId: string,
   deck: Deck
 ): Promise<PoolRead | ScryfallBlocked> {

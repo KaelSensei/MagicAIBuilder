@@ -238,6 +238,96 @@ describe("POST /api/decks/[id]/change-sets", () => {
   });
 });
 
+describe("a swap for an owned card (I-76 requirement 9.3)", () => {
+  const DRAW = "Draw three cards.";
+  const INSIGHT = aScryfallCard({
+    id: "00000000-0000-4000-8000-000000000003",
+    name: "Insight",
+    type_line: "Sorcery",
+    oracle_text: DRAW,
+    legalities: { commander: "legal" },
+  });
+  const SWAP = {
+    kind: "substitute",
+    expectedVersion: 7,
+    snapshotName: "Before swap",
+    ruleVersion: 1,
+    cardId: "row-study",
+    scryfallId: INSIGHT.id,
+  };
+  const zones = () =>
+    deckCardsDb.cards().map(({ name, zone }) => `${name} ${zone}`);
+
+  beforeEach(() => {
+    const boss = {
+      ...deckCard("Boss"),
+      deckId: CARDS_DECK.id,
+      isCommander: true,
+      category: "commander",
+    };
+    const study = {
+      ...deckCard("Study"),
+      id: "row-study",
+      deckId: CARDS_DECK.id,
+      typeLine: "Enchantment",
+      oracleText: DRAW,
+      notes: "Best draw",
+      printingSource: "pin",
+    };
+    const deck = { ...CARDS_DECK, userId: player, targetBracket: 4 };
+    deckCardsDb.reset([boss, study], deck);
+    collection.mockResolvedValue([{ scryfallId: INSIGHT.id }]);
+    scryfallKnows(INSIGHT);
+  });
+
+  it("is one change set, sent twice or not, and its revert restores the row exactly", async () => {
+    const before = deckCardsDb.cards();
+
+    const response = await apply(SWAP);
+
+    expect(response.status).toBe(201);
+    const changeSet = await response.json();
+    expect(changeSet).toMatchObject({
+      kind: "substitute",
+      version: 8,
+      snapshotName: "Before swap",
+      lines: expect.arrayContaining([
+        { name: "Study", from: 1, to: 0 },
+        { name: "Study", from: 0, to: 1, inConsidering: true },
+        { name: "Insight", from: 0, to: 1 },
+      ]),
+    });
+    expect(zones()).toEqual(["Boss main", "Study maybeboard", "Insight main"]);
+    expect(deckCardsDb.cards().at(-1)).toMatchObject({
+      printingSource: "owned",
+    });
+    expect(await (await apply(SWAP)).json()).toEqual(changeSet);
+
+    const { id, version } = changeSet;
+    expect((await revert(id, { expectedVersion: version })).status).toBe(200);
+    expect(deckCardsDb.cards()).toEqual(before);
+  });
+
+  it("answers 422 with the printing when a rule refuses it", async () => {
+    scryfallKnows({ ...INSIGHT, oracle_text: "Flying" });
+
+    const response = await apply(SWAP);
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ items: [INSIGHT.id] });
+    expect(zones()).toEqual(["Boss main", "Study main"]);
+  });
+
+  it.each<[string, unknown]>([
+    ["no card", { ...SWAP, cardId: undefined }],
+    ["an id that is no printing", { ...SWAP, scryfallId: "opt" }],
+    ["the lines of a completion", { ...SWAP, cards: [INSIGHT.id] }],
+    ["card data", { ...SWAP, price: 1 }],
+  ])("answers 400 for a body with %s", async (_case, body) => {
+    expect((await apply(body)).status).toBe(400);
+  });
+});
+
 describe("GET /api/decks/[id]/change-sets", () => {
   it("answers null, then the applied change set with what a revert does now", async () => {
     expect(await (await newest()).json()).toEqual({ newest: null });

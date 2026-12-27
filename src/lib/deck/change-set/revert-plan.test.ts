@@ -39,7 +39,7 @@ function applied(
   const added = addCards.map((card) => ({
     ...aRow(card.name),
     ...card,
-    notes: null,
+    notes: card.notes ?? null,
     id: `new ${card.name}`,
   }));
   const lines = linesOfEdit(
@@ -142,6 +142,50 @@ describe("an unchanged deck", () => {
 
     expect(reverted(rows, undo)).toEqual(before);
   });
+});
+
+describe("a card swapped for another, and moved to Considering (I-76 requirement 9.3)", () => {
+  const before = [aRow("Study", { notes: "Best draw", category: "draw" })];
+  const swap = applied(before, {
+    removeCardIds: ["Study"],
+    addCards: [
+      newDeckCard("Study", {
+        zone: "maybeboard",
+        category: "draw",
+        notes: "Best draw",
+      }),
+      newDeckCard("Insight"),
+    ],
+  });
+
+  it("comes back to its place, and its copy leaves Considering with the note it carried", () => {
+    const undo = planRevert(
+      { lines: swap.lines, appliedVersion: 8 },
+      { ...DECK, cards: swap.rows }
+    );
+
+    expect(reverted(swap.rows, undo)).toEqual(before);
+    expect(undo.kept).toEqual([]);
+    expect(undo.moves).toEqual([
+      { name: "Study", from: 1, to: 0, inConsidering: true },
+      { name: "Insight", from: 1, to: 0 },
+      { name: "Study", from: 0, to: 1 },
+    ]);
+  });
+
+  it.each([["Another idea"], [null]])(
+    "leaves that copy in Considering once its note is %j",
+    (notes) => {
+      const now = swap.rows.map((row) =>
+        row.zone === "maybeboard" ? { ...row, notes } : row
+      );
+
+      const undo = plan(swap.lines, now);
+
+      expect(undo.kept).toEqual([{ name: "Study", why: "edited" }]);
+      expect(undo.returningRows).toHaveLength(1);
+    }
+  );
 });
 
 describe("a deck changed since", () => {
