@@ -9,6 +9,7 @@
  *
  * @module components/deck/AddedPrintingsNote
  */
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { AddedPrintings } from "@/lib/deck/added-printings";
 
@@ -27,10 +28,18 @@ const LISTED_SOURCES = [
 interface AddedPrintingsNoteProps {
   /** Nothing shows without it. */
   readonly printings: AddedPrintings | null | undefined;
+  /** The line of the cards in the printing their source names; "your list" unless the caller says. */
+  readonly sourceLine?: (count: number) => string;
+  /** What else the summary says, under its lines. */
+  readonly children?: ReactNode;
 }
 
 /** One line for each reason, with its number of cards. */
-export function AddedPrintingsNote({ printings }: AddedPrintingsNoteProps) {
+export function AddedPrintingsNote({
+  printings,
+  sourceLine,
+  children,
+}: AddedPrintingsNoteProps) {
   const t = useTranslations("deck.import.addedPrintings");
   return (
     // Empty, it leaves its column, so it adds no gap there.
@@ -44,15 +53,18 @@ export function AddedPrintingsNote({ printings }: AddedPrintingsNoteProps) {
               return (
                 from && (
                   <li key={source}>
-                    {t(source, {
-                      count: from.copies,
-                      names: from.names.join(", "),
-                    })}
+                    {source === "source" && sourceLine
+                      ? sourceLine(from.copies)
+                      : t(source, {
+                          count: from.copies,
+                          names: from.names.join(", "),
+                        })}
                   </li>
                 )
               );
             })}
           </ul>
+          {children}
         </div>
       )}
     </div>

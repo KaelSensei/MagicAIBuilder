@@ -400,15 +400,16 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "lib/deck/completion-change-set.ts":
     "basic lands follow it, owned cards keep their printing: completion-change-set.test.ts",
   "lib/deck/store.ts": "follows it: above",
+  "app/api/community/card-packages/[packageId]/apply/route.ts":
+    "follows it unless the player keeps the package's printings: copied-printings.test.ts",
   // An owned printing, which goes before the rule (2.1).
   "components/deck/DeckCompletionLine.tsx": "a printing the player owns",
   "lib/deck/swap-for-owned.ts": "a printing the player owns",
   // The printings of a source (3.3).
-  "app/api/community/card-packages/[packageId]/apply/route.ts":
-    "the package's printings, until slice 8",
   "app/api/community/card-packages/route.ts": "a package, not a deck",
   "app/api/decks/[id]/duplicate/route.ts": "the player's own deck",
-  "app/api/decks/[id]/fork/route.ts": "the forked deck",
+  "app/api/decks/[id]/fork/route.ts":
+    "the forked deck's, or the rule's when the player asks: copied-printings.test.ts",
   "lib/deck/guest-claim.ts": "the guest's own deck",
   "lib/deck/prisma-snapshot-store.ts": "a saved version of the deck",
   "lib/deck/builds/wanted-list.ts":

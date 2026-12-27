@@ -39,9 +39,10 @@ import { sharedDeckCurveCards } from "@/lib/deck/shared-deck-curve-cards";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { bracketTagClass } from "./bracket-badge-styles";
 import { ColorDistribution } from "./ColorDistribution";
-import { DeckActionFailure, ForkRefusalNotice } from "./DeckActionRefusal";
+import { DeckActionFailure } from "./DeckActionRefusal";
 import { DeckShowcase } from "./DeckShowcase";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
+import { ForkFollowUp } from "./ForkFollowUp";
 import { ManaCurve } from "./ManaCurve";
 import { TableViewLink } from "./TableViewLink";
 import { ViewerExportButton } from "./ViewerExportButton";
@@ -118,6 +119,8 @@ function ShareHeader({
 /** The button's label for each state of the copy; a refusal leaves it ready. */
 const FORK_LABEL = {
   idle: "forkThisDeck",
+  checking: "importing",
+  choosing: "forkThisDeck",
   copying: "importing",
   copied: "imported",
   refused: "forkThisDeck",
@@ -126,22 +129,27 @@ const FORK_LABEL = {
 /** Copies the deck into the reader's own decks and opens it, or says why not. */
 function ForkButton({ deckId }: { readonly deckId: string }) {
   const t = useTranslations("deck.share");
-  const { state, fork } = useDeckFork(deckId);
+  const { state, fork, stopChoosing } = useDeckFork(deckId);
   const Icon = state.status === "copied" ? Check : CopyPlus;
 
   return (
     <>
       <Button
         onClick={() => void fork()}
+        // Not `disabled` while checking: the dialog that may follow gives the focus back here.
+        aria-disabled={state.status === "checking"}
         disabled={state.status === "copying" || state.status === "copied"}
-        className={cn("w-full", TOUCH_MIN_HEIGHT)}
+        className={cn("w-full aria-disabled:opacity-50", TOUCH_MIN_HEIGHT)}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         {t(FORK_LABEL[state.status])}
       </Button>
-      {state.status === "refused" ? (
-        <ForkRefusalNotice reason={state.reason} className="mt-2" />
-      ) : null}
+      <ForkFollowUp
+        deckId={deckId}
+        state={state}
+        onStopChoosing={stopChoosing}
+        className="mt-2"
+      />
     </>
   );
 }

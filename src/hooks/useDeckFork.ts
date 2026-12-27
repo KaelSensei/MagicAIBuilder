@@ -8,6 +8,9 @@
  * as a reason the page words (`ForkRefusalNotice`). A refusal the reader can
  * understand is not an error of ours, so only the others are logged.
  *
+ * A player who saved a printing rule first chooses the printings of their copy, in
+ * `ForkPrintingsSlot`, which makes it (I-57 requirement 3.3). Nobody else sees a step more (D-46).
+ *
  * @module hooks/useDeckFork
  */
 import { useState } from "react";
@@ -18,10 +21,14 @@ import {
   type DeckRequestFailure,
 } from "@/lib/deck/deck-request-failure";
 import { logger } from "@/lib/logger";
+import { hasSavedPrintingRule } from "@/lib/printing/has-saved-rule";
 
-/** Where the copy stands. `copied` lasts until the builder replaces the page. */
+/**
+ * Where the copy stands. `checking` asks whether the player has a printing rule, `choosing` lasts
+ * while they choose the printings, and `copied` until the builder replaces the page.
+ */
 export type DeckForkState =
-  | { readonly status: "idle" | "copying" | "copied" }
+  | { readonly status: "idle" | "checking" | "choosing" | "copying" | "copied" }
   | { readonly status: "refused"; readonly reason: DeckRequestFailure };
 
 /** The copy's state, and the action of the button that asks for it. */
@@ -29,6 +36,8 @@ export interface DeckFork {
   readonly state: DeckForkState;
   /** Copies the deck, or records why not. Never rejects. */
   readonly fork: () => Promise<void>;
+  /** Ends `choosing`, without a copy. */
+  readonly stopChoosing: () => void;
 }
 
 /** What the page knows before it asks the server. */
@@ -60,6 +69,12 @@ export function useDeckFork(
       setState({ status: "refused", reason: "signed-out" });
       return;
     }
+    if (state.status === "checking") return;
+    setState({ status: "checking" });
+    if (await hasSavedPrintingRule()) {
+      setState({ status: "choosing" });
+      return;
+    }
     setState({ status: "copying" });
     try {
       const copy = await forkPublicDeck(deckId);
@@ -73,5 +88,5 @@ export function useDeckFork(
     }
   };
 
-  return { state, fork };
+  return { state, fork, stopChoosing: () => setState({ status: "idle" }) };
 }

@@ -196,6 +196,119 @@ describe("CardPackageLibrary — what an apply added", () => {
     ).toBeInTheDocument();
   });
 
+  describe("for a player who saved a printing rule", () => {
+    const sent: unknown[] = [];
+
+    /** Opens the preview of a player with a rule; `answers` are the apply's, in turn. */
+    async function openWithRule(
+      answers: readonly Response[],
+      locale: TestLocale = "en"
+    ): Promise<void> {
+      sent.length = 0;
+      server.use(
+        http.post(PREVIEW_URL, () =>
+          HttpResponse.json({
+            cards: [READY_CARD, { ...aBlockedCard(), status: "ready" }],
+            hasPrintingRule: true,
+          })
+        ),
+        http.post(APPLY_URL, async ({ request }) => {
+          sent.push(await request.json());
+          return answers[sent.length - 1];
+        })
+      );
+      await openPreview(locale);
+    }
+    const add = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: /Add 2 cards|Ajouter 2 cartes/ })
+      );
+
+    it("follows the rule at first, and says how it chose", async () => {
+      await openWithRule([
+        HttpResponse.json({
+          addedCount: 2,
+          blockedCount: 0,
+          printings: {
+            bySource: [
+              { source: "rule", copies: 1, names: ["Counterspell"] },
+              { source: "source", copies: 1, names: ["Demonic Tutor"] },
+            ],
+            undecided: [{ name: "Demonic Tutor", why: "none" }],
+          },
+        }),
+      ]);
+      expect(
+        screen.getByRole("radio", { name: "Use my printing rule" })
+      ).toBeChecked();
+      expect(
+        screen.getByRole("link", { name: "See my printing rule" })
+      ).toHaveAttribute("href", "/settings/printings");
+
+      add();
+
+      expect(
+        await screen.findByText("1 card: chosen by your printing rule.")
+      ).toBeVisible();
+      expect(
+        screen.getByText("1 card: the printing of the package.")
+      ).toBeVisible();
+      expect(
+        screen.getByText(/no paper printing.*: Demonic Tutor\./)
+      ).toBeVisible();
+      expect(sent).toMatchObject([{ printings: "rule" }]);
+    });
+
+    it("says in French that nothing was added when the printings are not known, and adds the package's", async () => {
+      await openWithRule(
+        [
+          new HttpResponse(null, { status: 424 }),
+          HttpResponse.json({ addedCount: 2, blockedCount: 0 }),
+        ],
+        "fr"
+      );
+
+      add();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /Aucune carte n’a été ajoutée/
+      );
+      fireEvent.click(
+        screen.getByRole("radio", { name: "Garder les éditions de ce paquet" })
+      );
+      add();
+
+      expect(
+        await screen.findByText("2 cartes ajoutées au deck principal.")
+      ).toBeVisible();
+      expect(sent).toMatchObject([
+        { printings: "rule" },
+        { printings: "source" },
+      ]);
+      expect(
+        screen.queryByText("Comment les éditions ont été choisies")
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("offers no choice, and sends none, for a player who saved no printing rule", async () => {
+    let sent: unknown;
+    server.use(
+      http.post(APPLY_URL, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ addedCount: 2, blockedCount: 0 });
+      })
+    );
+
+    await applyThePackage();
+    await screen.findByText("2 cards added to the main deck.");
+
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(sent).toEqual({
+      deckId: "deck-1",
+      acceptedScryfallIds: ["ready", "blocked"],
+    });
+  });
+
   it("still shows the existing error when the apply fails", async () => {
     answerApplyWith(
       HttpResponse.json(

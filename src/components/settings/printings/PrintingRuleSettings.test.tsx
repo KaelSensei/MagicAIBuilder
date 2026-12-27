@@ -178,7 +178,7 @@ describe("what the page claims", () => {
       /search, quick add, drag, a suggestion, Considering.*commander, partner or companion.*decklist.*Bulk Edit.*AI wizard.*basic lands.*another deck/
     );
     expect(screen.getByText(/^It does not choose for/)).toHaveTextContent(
-      /from your collection.*complete a deck or replace a card.*card packages/
+      /from your collection.*complete a deck or replace a card.*deck you copy keeps its printings.*card package follows your rule/
     );
     expect(screen.getByText(/cards already in a deck change only when you ask/)).toBeVisible();
   });

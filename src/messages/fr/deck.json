@@ -2169,6 +2169,34 @@
       "signedOut": "Votre session a expiré : rien n'a été échangé. Reconnectez-vous, puis revenez sur ce deck."
     }
   },
+  "copiedPrintings": {
+    "legend": "Quelles éditions voulez-vous ?",
+    "source": {
+      "deck": "Garder les éditions de ce deck",
+      "package": "Garder les éditions de ce paquet"
+    },
+    "rule": "Suivre ma règle d’édition",
+    "seeRule": "Voir ma règle d’édition",
+    "noAnswer": {
+      "deck": "Rien n’a été copié : Scryfall ne nous a pas donné toutes les éditions. Réessayez, ou gardez les éditions de ce deck.",
+      "package": "Aucune carte n’a été ajoutée : Scryfall ne nous a pas donné toutes les éditions. Réessayez, ou gardez les éditions de ce paquet."
+    },
+    "tooMany": {
+      "deck": "Cela fait beaucoup de demandes : rien n’a été copié. Attendez une minute puis réessayez, ou gardez les éditions de ce deck.",
+      "package": "Cela fait beaucoup de demandes : aucune carte n’a été ajoutée. Attendez une minute puis réessayez, ou gardez les éditions de ce paquet."
+    },
+    "kept": {
+      "deck": "{count, plural, one {# carte} other {# cartes}} : l’édition du deck que vous avez copié.",
+      "package": "{count, plural, one {# carte} other {# cartes}} : l’édition du paquet."
+    },
+    "fork": {
+      "title": "Copier ce deck",
+      "confirm": "Copier le deck",
+      "copying": "Copie en cours…",
+      "done": "Le deck est copié dans vos decks. Vous êtes la seule personne à le voir.",
+      "open": "Ouvrir ma copie"
+    }
+  },
   "printingRule": {
     "title": "Appliquer ma règle d’édition",
     "guest": "Une règle d’édition dit quelle version d’une carte vous préférez : la plus récente, la moins chère, un ancien cadre… Elle est enregistrée avec votre compte, puis vous pouvez l’appliquer à vos decks. Créez un compte ou connectez-vous pour en avoir une.",

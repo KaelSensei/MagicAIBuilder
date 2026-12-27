@@ -84,10 +84,13 @@ const API_DIR = join(SRC, "app", "api");
 
 const PASSWORD_ATTEMPT = "lib/auth/password-attempt.ts";
 const API_KEY = "lib/api/authenticate.ts";
+const RULE_FOR_COPY = "lib/api/rule-for-copy.ts";
 /** The routes that leave a check to another module, which is read as well. */
 const CHECKED_IN: Readonly<Record<string, string>> = {
   "auth/[...nextauth]": PASSWORD_ATTEMPT,
   "user/password": PASSWORD_ATTEMPT,
+  "community/card-packages/[packageId]/apply": RULE_FOR_COPY,
+  "decks/[id]/fork": RULE_FOR_COPY,
   "user/profile": PASSWORD_ATTEMPT,
   "user/reauth": PASSWORD_ATTEMPT,
   "v1/collection": API_KEY,

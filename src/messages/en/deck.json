@@ -2169,6 +2169,34 @@
       "signedOut": "Your session has ended, so nothing was swapped. Sign in again, then come back to this deck."
     }
   },
+  "copiedPrintings": {
+    "legend": "Which printings do you want?",
+    "source": {
+      "deck": "Keep this deck’s printings",
+      "package": "Keep this package’s printings"
+    },
+    "rule": "Use my printing rule",
+    "seeRule": "See my printing rule",
+    "noAnswer": {
+      "deck": "Nothing was copied: Scryfall did not give us all the printings. Try again, or keep this deck’s printings.",
+      "package": "No card was added: Scryfall did not give us all the printings. Try again, or keep this package’s printings."
+    },
+    "tooMany": {
+      "deck": "That was a lot of requests, so nothing was copied. Wait a minute and try again, or keep this deck’s printings.",
+      "package": "That was a lot of requests, so no card was added. Wait a minute and try again, or keep this package’s printings."
+    },
+    "kept": {
+      "deck": "{count, plural, one {# card} other {# cards}}: the printing of the deck you copied.",
+      "package": "{count, plural, one {# card} other {# cards}}: the printing of the package."
+    },
+    "fork": {
+      "title": "Copy this deck",
+      "confirm": "Copy the deck",
+      "copying": "Copying…",
+      "done": "The deck is copied to your decks. Only you can see it.",
+      "open": "Open my copy"
+    }
+  },
   "printingRule": {
     "title": "Apply my printing rule",
     "guest": "A printing rule says which version of a card you like best: the newest, the cheapest, an old frame… It is saved with your account, then you can apply it to your decks. Create an account or sign in to have one.",

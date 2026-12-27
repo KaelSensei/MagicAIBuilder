@@ -14,6 +14,8 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     deck: { findFirst: mockDeckFindFirst },
     cardPackage: { findFirst: mockPackageFindFirst },
+    // A player who saved no printing rule.
+    printingPreference: { findUnique: async () => null },
   });
 });
 
