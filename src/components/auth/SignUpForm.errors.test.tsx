@@ -159,7 +159,7 @@ describe("SignUpForm — JSON error answers", () => {
     [
       "a refused field",
       refusal(400, "Invalid input"),
-      "Vérifiez vos informations\u00a0: un nom de 100 caractères au plus, un e-mail comme vous@exemple.com et un mot de passe de 8 à 128 caractères.",
+      "Vérifiez vos informations\u00a0: un nom de 100 caractères au plus, un e-mail comme vous@exemple.com et un mot de passe de 12 à 128 caractères.",
     ],
     [
       "too many tries, with the wait",
@@ -197,7 +197,7 @@ describe("SignUpForm — JSON error answers", () => {
         HttpResponse.json(
           {
             error: "Invalid input",
-            details: ["Too small: expected string to have >=8 characters"],
+            details: ["Too small: expected string to have >=12 characters"],
           },
           { status: 400 }
         )
@@ -208,7 +208,7 @@ describe("SignUpForm — JSON error answers", () => {
     await submitValidAccount();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Check your details: a name of at most 100 characters, an email like you@example.com and a password of 8 to 128 characters."
+      "Check your details: a name of at most 100 characters, an email like you@example.com and a password of 12 to 128 characters."
     );
     expect(screen.queryByText(/expected string/)).not.toBeInTheDocument();
   });

@@ -12,6 +12,7 @@ import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
+import { PasswordField } from "./PasswordField";
 
 /**
  * The words for the `?error=` code Auth.js sends a refused sign-in back with
@@ -111,28 +112,14 @@ export function SignInForm() {
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-[var(--text-secondary)] mb-1"
-          >
-            {t("signIn.authInputLabel")}
-          </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={cn(
-              "w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] text-sm",
-              TOUCH_MIN_HEIGHT
-            )}
-            placeholder={t("signIn.authInputHint")}
-            minLength={8}
-          />
-        </div>
+        <PasswordField
+          id="password"
+          label={t("signIn.authInputLabel")}
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          busy={loading}
+        />
 
         <button
           type="submit"
