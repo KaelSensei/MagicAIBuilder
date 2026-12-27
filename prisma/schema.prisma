@@ -41,6 +41,7 @@ model User {
   aiUsage           AiUsage[]
   ruleZeroSheets    RuleZeroSheet[]
   usageCounters     UsageCounter[]
+  bugReports        BugReport[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -175,6 +176,7 @@ model Deck {
   acquisitionIntents AcquisitionIntent[]
   savedBy            SavedPublicDeck[]
   ruleZeroSheet      RuleZeroSheet?
+  bugReports         BugReport[]
   /// Client-chosen key that makes POST /api/decks safe to repeat: a retry with
   /// the same key returns this deck instead of writing a second one.
   idempotencyKey     String?
@@ -222,6 +224,34 @@ model DeckReport {
   @@unique([userId, deckId])
   @@index([deckId, status])
   @@index([status, createdAt])
+}
+
+/// What a player told the team about a bug, wrong data or an idea (I-52 slice 3).
+/// Not moderation. The id is the reference shown to the sender. The columns are
+/// the whole allowlist: no e-mail address, IP address or user-agent string.
+model BugReport {
+  id           String   @id
+  userId       String? // null for an anonymous report
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         String // bug, data or suggestion
+  description  String
+  expected     String?
+  deckId       String? // only when the sender ticked the box
+  deck         Deck?    @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  page         String // the route's template, never an address
+  locale       String
+  build        String
+  browser      String
+  browserMajor Int?
+  os           String
+  viewport     String
+  errorDigest  String?
+  errorEventId String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([deckId])
 }
 
 /// A private organizational container owned by one user.

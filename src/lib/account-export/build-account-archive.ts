@@ -56,6 +56,7 @@ export function buildAccountArchive(
     ),
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
+    problemReports: rows.bugReports.map(problemReportOf),
     aiUsage: aiUsageOf(rows),
   };
 }
@@ -235,6 +236,28 @@ function reportOf(
     reviewedAt: isoOrNull(report.reviewedAt),
     createdAt: report.createdAt.toISOString(),
     updatedAt: report.updatedAt.toISOString(),
+  };
+}
+
+function problemReportOf(
+  report: RowOf<"bugReports">
+): AccountArchive["problemReports"][number] {
+  return {
+    reference: report.id,
+    kind: report.kind,
+    description: report.description,
+    expected: report.expected,
+    deckId: report.deckId,
+    page: report.page,
+    locale: report.locale,
+    build: report.build,
+    browser: report.browser,
+    browserMajor: report.browserMajor,
+    os: report.os,
+    viewport: report.viewport,
+    errorDigest: report.errorDigest,
+    errorEventId: report.errorEventId,
+    createdAt: report.createdAt.toISOString(),
   };
 }
 

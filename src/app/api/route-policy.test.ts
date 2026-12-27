@@ -65,6 +65,8 @@ const ROUTE_POLICIES: Readonly<
   "ai/suggest": { POST: "session" },
   "auth/[...nextauth]": { GET: "public", POST: "public" },
   "auth/signup": { POST: "public" },
+  // Anyone may report a problem; a session links the report to its account.
+  "bug-reports": { POST: "optional-viewer" },
   "cache/cards": { GET: "public" },
   "cache/search": { GET: "public" },
   "cards/platform": { GET: "public" },

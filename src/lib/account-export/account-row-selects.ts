@@ -219,6 +219,25 @@ export const REPORT = {
   updatedAt: true,
 } as const satisfies Prisma.DeckReportSelect;
 
+/** A problem report the account sent to the team (I-52), whole. */
+export const BUG_REPORT = {
+  id: true,
+  kind: true,
+  description: true,
+  expected: true,
+  deckId: true,
+  page: true,
+  locale: true,
+  build: true,
+  browser: true,
+  browserMajor: true,
+  os: true,
+  viewport: true,
+  errorDigest: true,
+  errorEventId: true,
+  createdAt: true,
+} as const satisfies Prisma.BugReportSelect;
+
 export const USAGE_COUNTER = {
   key: true,
   periodStart: true,
@@ -298,6 +317,9 @@ export interface AccountRows {
   }>[];
   readonly reportsFiled: readonly Prisma.DeckReportGetPayload<{
     select: typeof REPORT;
+  }>[];
+  readonly bugReports: readonly Prisma.BugReportGetPayload<{
+    select: typeof BUG_REPORT;
   }>[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;

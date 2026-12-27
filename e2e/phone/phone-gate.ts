@@ -148,6 +148,15 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "report form",
+    path: "/report-problem",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+    // The form appears once the page has hydrated.
+    reach: (page) => page.getByRole("textbox").first().waitFor(),
+  },
+  {
     name: "API changelog",
     path: "/api-changelog",
     signedIn: false,

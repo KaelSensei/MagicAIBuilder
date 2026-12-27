@@ -1,0 +1,76 @@
+{
+  "title": "Report a problem",
+  "intro": "Tell us about a bug, a wrong card or rule, or an idea. You do not need an account.",
+  "noReply": "We cannot reply from here, so write everything we need to know.",
+  "loading": "Loading the form…",
+  "form": {
+    "kind": "What is it about?",
+    "kinds": {
+      "bug": "A bug",
+      "data": "Wrong card or rules data",
+      "suggestion": "An idea"
+    },
+    "description": "What went wrong?",
+    "idea": "What is your idea?",
+    "descriptionHint": "{max, number} characters at most. Do not write a password or personal details.",
+    "descriptionMissing": "Write a few words here first.",
+    "expected": "What did you expect? (optional)",
+    "attachDeck": "Attach this deck’s number, so that the team can look into it",
+    "send": "Send the report",
+    "sending": "Sending…"
+  },
+  "refused": {
+    "deckUnavailable": "This deck cannot be attached: it was deleted, or it is private. Untick the box, then send again.",
+    "tooMany": "You have sent several reports in a short time. Your text is still here: try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "The report was not sent. Your text is still here: try again in a moment."
+  },
+  "sent": {
+    "title": "What will be sent",
+    "intro": "This list is everything we store, with the time we receive it. E-mail addresses and secret codes are taken out of your text.",
+    "reference": "Reference",
+    "kind": "About",
+    "description": "Your text",
+    "expected": "Expected",
+    "deckId": "Deck number",
+    "page": "Page",
+    "locale": "Language",
+    "build": "Site version",
+    "browser": "Browser",
+    "browserMajor": "Browser version",
+    "os": "System",
+    "viewport": "Page width",
+    "signedIn": "Account",
+    "errorDigest": "Error reference",
+    "errorEventId": "Error record",
+    "other": "Not recognised",
+    "viewports": {
+      "small": "Under 640 px",
+      "medium": "640 to 1,024 px",
+      "large": "Over 1,024 px"
+    },
+    "account": {
+      "linked": "Linked to your account",
+      "anonymous": "None: the report is anonymous"
+    }
+  },
+  "received": {
+    "title": "Report received",
+    "reference": "Its reference is {reference}.",
+    "another": "Report another problem",
+    "home": "Back to the home page"
+  },
+  "inbox": {
+    "eyebrow": "For the team",
+    "title": "Problem reports",
+    "description": "What players reported about the site, newest first. Reports are only read here: nothing on this page changes them.",
+    "deckReports": "Deck reports",
+    "loading": "Loading the problem reports…",
+    "empty": "No problem report here.",
+    "unreadable": "The problem reports cannot be read right now. Try again in a moment.",
+    "receivedAt": "Received",
+    "fromAccount": "Sent from an account",
+    "fromVisitor": "Sent without an account",
+    "older": "Older reports",
+    "newest": "Newest reports"
+  }
+}

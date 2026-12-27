@@ -11,6 +11,7 @@
  */
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
+import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import type { TableDeck } from "@/lib/deck/table-deck";
@@ -56,6 +57,7 @@ export function TableDeckView({ deck, deckHref }: TableDeckViewProps) {
       <main id="main-content" className={DECK_PAGE_CLASS}>
         <TableDeckReader deck={deck} />
       </main>
+      <ReportProblemLine className="px-4 pb-8 md:px-6" />
     </div>
   );
 }

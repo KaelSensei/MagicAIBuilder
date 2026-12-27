@@ -6,6 +6,7 @@
  *   and the time zone pinned to UTC.
  * - TanStack Query, with a fresh client per render that never retries, so a failed request fails
  *   at once and no cache leaks from one test to the next.
+ * - The page's address, the home page's; a test about another path uses `AppRouter`.
  * - Auth.js's `SessionProvider`, only when the test passes `session`.
  *
  * `renderHookWithProviders` runs a hook inside the same providers. `renderWithIntl` stays for tests
@@ -21,6 +22,7 @@ import {
   type RenderResult,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { NextIntlClientProvider } from "next-intl";
@@ -89,10 +91,14 @@ function providersFor(options: RenderWithProvidersOptions): {
         </QueryClientProvider>
       </NextIntlClientProvider>
     );
-    return session === undefined ? (
-      app
-    ) : (
-      <SessionProvider session={session}>{app}</SessionProvider>
+    return (
+      <PathnameContext.Provider value="/">
+        {session === undefined ? (
+          app
+        ) : (
+          <SessionProvider session={session}>{app}</SessionProvider>
+        )}
+      </PathnameContext.Provider>
     );
   }
 
