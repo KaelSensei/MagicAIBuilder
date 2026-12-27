@@ -25,7 +25,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `schemaVersion`, `generatedAt`    | The archive version and when the export ran                                                                              |
 | `profile`                         | Id, username, display name, email, email verification date, avatar URL, onboarding and moderator flags, dates            |
-| `decks`                           | Each deck's settings, its cards with notes, zones and printing reasons, its snapshots, folder id and `plainText`         |
+| `decks`                           | Each deck's settings, cards (notes, zones, printing reasons), snapshots, `changeSets`, folder id and `plainText`         |
 | `deckFolders`                     | The account's deck folders                                                                                               |
 | `collection`                      | Collection cards: printing, quantity, foil, condition, acquisition date, price                                           |
 | `acquisitionIntents`              | How each missing printing of a deck will be acquired                                                                     |
@@ -41,6 +41,8 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `moderationDecisions`             | Moderators' decisions about the account's content: the item, the action, the ground, the facts and the date              |
 | `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
+
+A deck's `changeSets` are the cards added in one press from a reviewed proposal (I-58 slice 16): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
 
 A snapshot's `cardCount` is the cards it holds, counted as the deck list and the builder's history count them (`snapshotCardCopies` in `src/lib/deck/snapshot-card-count.ts`): every copy in the main zone, plus the commander and the partner; the sideboard, Considering and the companion stay out. It is read from the snapshot's `cardList`, so a snapshot saved when the database stored its row count exports its copies too. When the card list cannot be read, it is the stored number.
 

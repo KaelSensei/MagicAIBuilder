@@ -193,6 +193,7 @@ model Deck {
   folder             DeckFolder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
   cards              DeckCard[]
   snapshots          DeckSnapshot[]
+  changeSets         DeckChangeSetApply[]
   ratings            DeckRating[]
   votes              DeckVote[]
   playtests          PlaytestSession[]
@@ -403,8 +404,31 @@ model DeckSnapshot {
   cardCount Int
   createdAt DateTime          @default(now())
   playtests PlaytestSession[]
+  changeSets DeckChangeSetApply[]
 
   @@index([deckId])
+}
+
+/// A change set a player reviewed and applied to a deck in one press (I-58
+/// slice 16), kept so that one press takes it back.
+model DeckChangeSetApply {
+  id               String        @id @default(cuid())
+  deckId           String
+  deck             Deck          @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  kind             String // completion, manaBase or substitute
+  /// The Deck.version the player reviewed. A version takes one change set.
+  reviewedVersion  Int
+  /// The Deck.version once the lines were in.
+  appliedVersion   Int
+  beforeSnapshotId String? // null once the player deletes the snapshot
+  beforeSnapshot   DeckSnapshot? @relation(fields: [beforeSnapshotId], references: [id], onDelete: SetNull)
+  changeSet        Json // src/lib/deck/change-set/change-set.ts
+  inputsHash       String
+  appliedAt        DateTime      @default(now())
+  revertedAt       DateTime?
+
+  @@unique([deckId, reviewedVersion])
+  @@index([beforeSnapshotId])
 }
 
 model DeckCard {

@@ -75,6 +75,17 @@ export const SNAPSHOT = {
   createdAt: true,
 } as const satisfies Prisma.DeckSnapshotSelect;
 
+/** `inputsHash` and the deck versions are left out: they only stop a double write. */
+export const CHANGE_SET = {
+  id: true,
+  deckId: true,
+  kind: true,
+  appliedAt: true,
+  revertedAt: true,
+  beforeSnapshotId: true,
+  changeSet: true,
+} as const satisfies Prisma.DeckChangeSetApplySelect;
+
 /** A deck folder or a public deck folder: both have the same columns. */
 export const FOLDER = {
   id: true,
@@ -291,6 +302,9 @@ export interface AccountRows {
   }>[];
   readonly snapshots: readonly Prisma.DeckSnapshotGetPayload<{
     select: typeof SNAPSHOT;
+  }>[];
+  readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
+    select: typeof CHANGE_SET;
   }>[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{
     select: typeof FOLDER;

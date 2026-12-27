@@ -22,6 +22,7 @@ import {
   API_KEY,
   BUG_REPORT,
   CARD_PACKAGE,
+  CHANGE_SET,
   COLLECTION_CARD,
   COMMENT,
   DECK,
@@ -47,7 +48,7 @@ import {
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
   AccountRows,
-  "deckCards" | "snapshots" | "packageCards" | "handles"
+  "deckCards" | "snapshots" | "changeSets" | "packageCards" | "handles"
 >;
 
 /**
@@ -67,22 +68,31 @@ export async function readAccountRows(
   ];
   const deckIds = { in: owned.decks.map((deck) => deck.id) };
   const packageIds = { in: owned.cardPackages.map((pack) => pack.id) };
-  const [deckCards, snapshots, packageCards, handles] = await Promise.all([
-    prisma.deckCard.findMany({ where: { deckId: deckIds }, select: DECK_CARD }),
-    prisma.deckSnapshot.findMany({
-      where: { deckId: deckIds },
-      select: SNAPSHOT,
-    }),
-    prisma.cardPackageCard.findMany({
-      where: { packageId: packageIds },
-      select: PACKAGE_CARD,
-    }),
-    prisma.user.findMany({
-      where: { id: { in: otherPlayers } },
-      select: HANDLE,
-    }),
-  ]);
-  return { ...owned, deckCards, snapshots, packageCards, handles };
+  const [deckCards, snapshots, changeSets, packageCards, handles] =
+    await Promise.all([
+      prisma.deckCard.findMany({
+        where: { deckId: deckIds },
+        select: DECK_CARD,
+      }),
+      prisma.deckSnapshot.findMany({
+        where: { deckId: deckIds },
+        select: SNAPSHOT,
+      }),
+      prisma.deckChangeSetApply.findMany({
+        where: { deckId: deckIds },
+        select: CHANGE_SET,
+        orderBy: { appliedAt: "asc" },
+      }),
+      prisma.cardPackageCard.findMany({
+        where: { packageId: packageIds },
+        select: PACKAGE_CARD,
+      }),
+      prisma.user.findMany({
+        where: { id: { in: otherPlayers } },
+        select: HANDLE,
+      }),
+    ]);
+  return { ...owned, deckCards, snapshots, changeSets, packageCards, handles };
 }
 
 /** @returns the rows whose owning column is the account's id, or null with no account */
