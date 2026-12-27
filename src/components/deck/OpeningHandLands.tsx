@@ -38,7 +38,7 @@ const LANDS: DrawOddsTarget = { kind: "lands" };
 
 /** A small explanatory line, as under the panel's figure. */
 const NOTE_CLASS =
-  "mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70";
+  "mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)]";
 
 const TABLE_CLASS = "mt-2 w-full text-xs";
 const CAPTION_CLASS = "mb-1 text-left text-[var(--text-secondary)]";

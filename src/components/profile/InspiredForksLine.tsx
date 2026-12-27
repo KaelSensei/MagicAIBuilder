@@ -31,7 +31,7 @@ function InspiredForkLink({ fork }: InspiredForkLinkProps) {
   return (
     <Link
       href={`/deck/${fork.id}`}
-      className="rounded-sm font-medium text-[var(--accent-text)] underline underline-offset-2 hover:decoration-2"
+      className="inline-flex min-h-6 items-center rounded-sm font-medium text-[var(--accent-text)] underline underline-offset-2 hover:decoration-2"
     >
       {fork.author
         ? t("forkSource", { name: fork.name, author: fork.author })

@@ -208,7 +208,7 @@ function FormatStatsPanel({
           status={statusFromBenchmark(formatStats.interactionStatus)}
         />
       </div>
-      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)]">
         {t("stats.formatStatsHint")}
       </p>
     </div>
@@ -259,7 +259,7 @@ function ManaAlignmentPanel({
           />
         )}
       </div>
-      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)]">
         {t("stats.manaAlignmentHint")}
       </p>
     </div>
@@ -327,7 +327,7 @@ function TurnOnePanel({
           />
         ))}
       </div>
-      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)] opacity-70">
+      <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--text-secondary)]">
         {t("stats.turnOneHint", { oneDrops: playability.oneDrops })}
       </p>
     </div>
