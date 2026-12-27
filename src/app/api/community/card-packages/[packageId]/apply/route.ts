@@ -98,7 +98,12 @@ export async function POST(request: Request, context: RouteContext) {
       prisma.deckCard.createMany({
         data: readyCards.map((card) => ({
           // Scryfall's fields, as the builder saves them: the deck's checks read the row alone.
-          ...addCardPayload({ ...card.deckCard, zone: PACKAGE_ZONE }),
+          ...addCardPayload({
+            ...card.deckCard,
+            zone: PACKAGE_ZONE,
+            // The package names the printing: its author's choice, not this player's.
+            printingSource: "source",
+          }),
           deckId: body.data.deckId,
         })),
       }),

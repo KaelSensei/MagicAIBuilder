@@ -110,6 +110,8 @@ function toClaimCard(card: DeckCard, slot: CommandSlot): AddCardPayload {
     isCommander: slot === "commander" || slot === "partner",
     isPartner: slot === "partner",
     zone: card.zone,
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    printingSource: card.printingSource,
   };
 }
 

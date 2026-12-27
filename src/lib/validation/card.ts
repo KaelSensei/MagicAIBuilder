@@ -8,6 +8,7 @@ import { deckCardIdSchema, pairingTypeSchema } from "./deck";
 import { scryfallIdSchema } from "./scryfall-id";
 import { CARD_CATEGORIES } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
+import { PRINTING_SOURCES } from "@/lib/printing/printing-source";
 
 export const VALID_ZONES = ["main", "sideboard", "maybeboard"] as const;
 
@@ -22,6 +23,12 @@ const cardPriceSchema = z.number().min(0).max(100000).nullable();
  * default), so a row read back can be added again, as an undo does.
  */
 const addedCardImageSchema = z.url().max(500).or(z.literal(""));
+
+/**
+ * Why a row holds its printing (I-57 requirement 2.4). A browser tab older than
+ * the column sends none: the row then records that the reason is unknown.
+ */
+const printingSourceSchema = z.enum(PRINTING_SOURCES);
 
 // Schema for POST /api/decks/[id]/cards
 export const addCardSchema = z.object({
@@ -61,6 +68,7 @@ export const addCardSchema = z.object({
   isCommander: z.boolean().optional().default(false),
   isPartner: z.boolean().optional().default(false),
   zone: z.enum(VALID_ZONES).optional().default("main"),
+  printingSource: printingSourceSchema.optional().default("legacy"),
 });
 
 export type AddCardInput = z.infer<typeof addCardSchema>;
@@ -139,14 +147,24 @@ export const patchCardSchema = z.object({
   imageUri: z.url().max(500).optional(),
   artCropUri: z.url().max(500).optional(),
   price: cardPriceSchema.optional(),
+  printingSource: printingSourceSchema.optional(),
   notes: cardNotesSchema.optional(),
 });
 
 export type PatchCardInput = z.infer<typeof patchCardSchema>;
 
-/** Body of PATCH /api/decks/[id]/cards/[cardId]: the columns, and the version the writer read. */
-export const patchCardRequestSchema =
-  patchCardSchema.extend(expectedVersionField);
+/**
+ * Body of PATCH /api/decks/[id]/cards/[cardId]: the columns, and the version the writer read. A
+ * new printing sent without its reason is stored as `legacy`: the row's reason was about the
+ * printing it leaves.
+ */
+export const patchCardRequestSchema = patchCardSchema
+  .extend(expectedVersionField)
+  .transform((patch) =>
+    patch.scryfallId === undefined || patch.printingSource !== undefined
+      ? patch
+      : { ...patch, printingSource: "legacy" as const }
+  );
 
 /** Most rows one bulk edit may touch: the text parser reads at most 500 lines. */
 export const MAX_BULK_CARD_CHANGES = 500;
@@ -183,6 +201,7 @@ export const deckCardChangesSchema = z.object({
         imageUri: addedCardImageSchema,
         artCropUri: addedCardImageSchema,
         price: cardPriceSchema,
+        printingSource: printingSourceSchema.optional().default("legacy"),
       })
     )
     .max(MAX_BULK_CARD_CHANGES)

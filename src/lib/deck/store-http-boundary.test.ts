@@ -357,6 +357,7 @@ describe("the raw-fetch deck store actions", () => {
             imageUri: "https://img.test/sol-ring-ltc-grid.webp",
             artCropUri: "https://img.test/sol-ring-ltc-art.webp",
             price: 4.99,
+            printingSource: "explicit",
           },
         },
       ]);

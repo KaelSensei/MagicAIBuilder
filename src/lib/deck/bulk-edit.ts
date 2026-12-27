@@ -186,15 +186,13 @@ function printingChange(
   row: DeckCard,
   printing: ScryfallCard
 ): CardPrintingChange {
+  const { imageUri, artCropUri, price, printingSource = "legacy" } = row;
+  const scryfallId = printingIdOf(row);
   return {
     cardId: row.id,
-    from: {
-      scryfallId: printingIdOf(row),
-      imageUri: row.imageUri,
-      artCropUri: row.artCropUri,
-      price: row.price,
-    },
-    to: printingColumns(printing),
+    from: { scryfallId, imageUri, artCropUri, price, printingSource },
+    // The player wrote this printing in their own deck's text: a pick of theirs.
+    to: printingColumns(printing, "explicit"),
   };
 }
 

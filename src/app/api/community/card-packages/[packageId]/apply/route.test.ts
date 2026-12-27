@@ -270,6 +270,7 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         isCommander: false,
         isPartner: false,
         zone: "main",
+        printingSource: "source",
       }] });
     });
 

@@ -77,6 +77,7 @@ function cardRow(
     isPartner: false,
     notes: null,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }

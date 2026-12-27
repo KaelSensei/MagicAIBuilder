@@ -187,15 +187,18 @@ describe("printingColumns price", () => {
   // A printing swap writes the row's price with the new printing (I-57), and
   // the row is summed into the deck total, so it follows makeDeckCard's rule.
   it("stores no price, not NaN, when the new printing's price string is not a number", () => {
-    const columns = printingColumns({ ...solRing, prices: { usd: "N/A" } });
+    const columns = printingColumns(
+      { ...solRing, prices: { usd: "N/A" } },
+      "explicit"
+    );
 
     expect(columns.price).toBeNull();
   });
 
   it("keeps the new printing's USD price as a number", () => {
-    expect(printingColumns({ ...solRing, prices: { usd: "1.25" } }).price).toBe(
-      1.25
-    );
+    expect(
+      printingColumns({ ...solRing, prices: { usd: "1.25" } }, "explicit").price
+    ).toBe(1.25);
   });
 });
 

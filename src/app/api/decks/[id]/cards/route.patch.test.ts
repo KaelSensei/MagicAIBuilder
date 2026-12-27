@@ -45,6 +45,7 @@ const FOREST_ROW = deckCard("Forest", {
 const SIGNET_ROW = deckCard("Arcane Signet", {
   id: "signet-row",
   notes: "fixes",
+  printingSource: "owned",
 });
 const SAVED_CARDS = [FOREST_ROW, SIGNET_ROW];
 
@@ -190,7 +191,8 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
       quantityChanges: [],
       addCards: [],
       printingChanges: [
-        { cardId: "breya-row", ...reprint },
+        { cardId: "breya-row", ...reprint, printingSource: "explicit" },
+        // From a tab older than the column: the reason is unknown.
         { cardId: "signet-row", ...bare },
       ],
     });
@@ -198,8 +200,8 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
     expect(response.status).toBe(200);
     expect(deckCardsDb.cards()).toEqual([
       FOREST_ROW,
-      { ...SIGNET_ROW, ...bare },
-      { ...commander, ...reprint },
+      { ...SIGNET_ROW, ...bare, printingSource: "legacy" },
+      { ...commander, ...reprint, printingSource: "explicit" },
     ]);
     expect(deckCardsDb.deck()).toMatchObject({
       commanderId: BREYA_REPRINT,
