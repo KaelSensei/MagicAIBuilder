@@ -607,7 +607,7 @@
       "notFound": "This deck has no build at this address. It may have been deleted.",
       "cards": "{count, plural, one {# card} other {# cards}} (main build: {main, number})",
       "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
-      "mainOnly": "Statistics, legality, bracket, price, notes, printings, bulk edit, export, sharing and playtest are not available in a build yet. In the main build, they describe the main build only.",
+      "mainOnly": "Statistics, legality, bracket, price, notes, export, sharing and playtest are not available in a build yet. In the main build, they describe the main build only.",
       "add": "Add a card",
       "addTo": "Add to",
       "added": "Added {name} to the build “{build}” ({zone}).",
@@ -629,7 +629,15 @@
       "partner": "Partner",
       "companion": "Companion",
       "empty": "None",
-      "changed": "Different here. Main build: {name}"
+      "changed": "Different here. Main build: {name}",
+      "changePrinting": "Change printing",
+      "changePrintingNamed": "Change the printing of {name}",
+      "follows": "As in the main build",
+      "clear": "Leave empty",
+      "clearNamed": "{slot}: leave empty",
+      "follow": "As in the main build",
+      "followNamed": "{slot}: as in the main build",
+      "hint": "To choose another commander, partner or companion, open the “More actions” menu of a card in this build."
     },
     "line": {
       "add": "Added in this build",
@@ -639,7 +647,15 @@
       "addOne": "Add one {name}",
       "removeOne": "Remove one {name}",
       "follow": "As in the main build",
-      "followNamed": "{name}: as in the main build"
+      "followNamed": "{name}: as in the main build",
+      "more": "More actions for {name}",
+      "changePrinting": "Change printing",
+      "moveTo": "Move to: {zone}",
+      "seat": {
+        "commander": "Make it the commander",
+        "partner": "Make it the partner",
+        "companion": "Make it the companion"
+      }
     },
     "out": {
       "title": "Out of this build ({count, number})",
@@ -662,7 +678,9 @@
       "copyLimit": "The deck cannot have more copies of {name}.",
       "noSuchCard": "{name} is no longer in the main build or in this one.",
       "held": "The main build changed on {name}. Choose under “To check” first.",
-      "tooManyChanges": "A build can have at most {limit, number} differences from the main build. {name} was not changed."
+      "tooManyChanges": "A build can have at most {limit, number} differences from the main build. {name} was not changed.",
+      "noPair": "{name} cannot be the partner of this build’s commander.",
+      "noCompanion": "{name} cannot be the companion of this build."
     },
     "saving": {
       "saved": "All changes saved",
@@ -678,7 +696,16 @@
       "retry": "Try again",
       "save": "Save my changes",
       "drop": "Drop my changes",
-      "ok": "OK"
+      "ok": "OK",
+      "droppedTogether": "Changes you made at once, such as in Bulk Edit, are no longer possible, so none of them was kept. Because of: {names}"
+    },
+    "bulkEdit": {
+      "notSaved": "Nothing was saved. {reason}",
+      "tooManyChanges": "Nothing was saved: this list has too many differences from the main build. A build can have at most {limit, number}. A separate deck suits it better.",
+      "unreadLines": "Nothing was saved. Lines the site cannot read: {lines}",
+      "twoPrintings": "Nothing was saved: this list has {name} in two printings in the same zone. A build has one printing of a card per zone.",
+      "slotPrinting": "Nothing was saved: {name} is in the command zone of the main build too, so its printing is the main build’s. Change it there.",
+      "dropped": "Nothing was saved: this list is no longer possible, because the main build or this build changed in the meantime. Your text is kept here: check it, then save again."
     }
   }
 }

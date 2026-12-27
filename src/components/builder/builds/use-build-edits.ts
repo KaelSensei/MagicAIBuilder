@@ -8,25 +8,25 @@
  * @module builder/builds/use-build-edits
  */
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
 import { useToastStore } from "@/hooks/useToast";
 import { addToBuild } from "@/lib/deck/builds/add-to-build";
 import type { BuildAddress } from "@/lib/deck/builds/build-editor";
-import type { BuildEditRefusal } from "@/lib/deck/builds/build-edits";
-import { MAX_CHANGES_PER_BUILD } from "@/lib/deck/builds/build-limits";
+import type { BuildEdit, RefusedEdit } from "@/lib/deck/builds/build-edit";
 import type { HeldChange } from "@/lib/deck/builds/build-view";
-import { getOwnedPrinting } from "@/lib/deck/store";
-import { printingColumns } from "@/lib/deck/store-card-faces";
 import type { DeckCard, DeckZone } from "@/lib/deck/types";
 import { printingByRule } from "@/lib/printing/ask-printing-rule";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { pageBuilds } from "./builds-on-page";
+import { ownedPrinting } from "./card-printings";
+import { useRefusalText } from "./use-refusal-text";
 
 /** A line of the build. */
 type Line = Pick<DeckCard, "name" | "zone">;
 
 /** The edits of one build. */
 export interface BuildEdits {
+  /** Makes an edit, one step of the undo. */
+  readonly make: (edit: BuildEdit) => void;
   /** Gives a line that many copies; 0 leaves the card out. */
   readonly setQuantity: (line: Line, quantity: number) => void;
   /** Lets a line follow the main build again. */
@@ -38,66 +38,39 @@ export interface BuildEdits {
   readonly undo: () => void;
 }
 
-const REFUSALS = {
-  "copy-limit": "copyLimit",
-  "no-such-card": "noSuchCard",
-  held: "held",
-  "too-many-changes": "tooManyChanges",
-} as const satisfies Record<BuildEditRefusal, string>;
-
-const ownedPrinting = async (card: ScryfallCard) => {
-  const { other, printingSource } = await getOwnedPrinting(card);
-  return printingSource === "owned"
-    ? printingColumns(other ?? card, "owned")
-    : null;
-};
-
 /** @param address - the build the edits go to, whatever the page shows once they are sent */
 export function useBuildEdits(address: BuildAddress): BuildEdits {
-  const t = useTranslations("builder.builds.refused");
+  const textOf = useRefusalText();
   return useMemo(() => {
-    const tell = (refusal: BuildEditRefusal | null, name: string): boolean => {
-      if (refusal === null) return true;
-      useToastStore
-        .getState()
-        .add(
-          "warning",
-          t(REFUSALS[refusal], { name, limit: MAX_CHANGES_PER_BUILD })
-        );
+    const tell = (refused: RefusedEdit | null): boolean => {
+      if (refused === null) return true;
+      useToastStore.getState().add("warning", textOf(refused));
       return false;
     };
-    const follow = ({ name, zone }: Line) => {
-      const edit = { kind: "followMainLine", name, zone } as const;
-      tell(pageBuilds.edit(address, edit), name);
+    const make = (edit: BuildEdit) => {
+      tell(pageBuilds.edit(address, edit));
     };
+    const follow = ({ name, zone }: Line) =>
+      make({ kind: "followMainLine", name, zone });
     return {
+      make,
       follow,
-      setQuantity: ({ name, zone }, quantity) => {
-        const edit = {
-          kind: "setLine",
-          name,
-          zone,
-          quantity,
-          card: null,
-        } as const;
-        tell(pageBuilds.edit(address, edit), name);
-      },
-      dropHeld: (held) => {
-        if (held.target === "line") return follow(held);
-        const { slot } = held;
-        tell(pageBuilds.edit(address, { kind: "followMainSlot", slot }), slot);
-      },
+      setQuantity: ({ name, zone }, quantity) =>
+        make({ kind: "setLine", name, zone, quantity, card: null }),
+      dropHeld: (held) =>
+        held.target === "line"
+          ? follow(held)
+          : make({ kind: "followMainSlot", slot: held.slot }),
       add: async (card, zone) =>
         tell(
           await addToBuild(
             { address, card, zone },
             { editor: pageBuilds, ownedPrinting, printingByRule }
-          ),
-          card.name
+          )
         ),
       undo: () => {
         pageBuilds.undo(address);
       },
     };
-  }, [address, t]);
+  }, [address, textOf]);
 }

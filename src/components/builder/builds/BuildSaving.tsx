@@ -16,6 +16,7 @@ import type {
 } from "@/lib/deck/builds/build-editor";
 import { pageBuilds } from "./builds-on-page";
 import { SignInAgainLink } from "./SignInAgainLink";
+import { useEditSubject } from "./use-refusal-text";
 import { showBuild } from "./use-shown-build";
 
 interface BuildSavingProps {
@@ -26,7 +27,10 @@ interface BuildSavingProps {
 /** The notice of edits not saved, empty while saving works. */
 export function BuildSaving({ address, build }: BuildSavingProps) {
   const t = useTranslations("builder.builds.saving");
-  const { failure, dropped } = build;
+  const { failure, dropped, droppedTogether } = build;
+  const subjectOf = useEditSubject();
+  const listed = (subjects: readonly string[]) =>
+    subjects.map(subjectOf).join(", ");
   // Mounted at all times, so that a screen reader hears it fill.
   return (
     <div role="alert">
@@ -37,7 +41,12 @@ export function BuildSaving({ address, build }: BuildSavingProps) {
             <p>{t(failure)}</p>
             {dropped.length > 0 && (
               <p className="font-medium [overflow-wrap:anywhere]">
-                {t("dropped", { names: dropped.join(", ") })}
+                {t("dropped", { names: listed(dropped) })}
+              </p>
+            )}
+            {droppedTogether.length > 0 && (
+              <p className="font-medium [overflow-wrap:anywhere]">
+                {t("droppedTogether", { names: listed(droppedTogether) })}
               </p>
             )}
             <div className="flex flex-wrap gap-2">
@@ -69,7 +78,7 @@ function FailureActions({
       <Button
         onClick={() => {
           pageBuilds.forget(address);
-          showBuild(null);
+          showBuild(address.deckId, null);
         }}
       >
         {t("screen.toMain")}

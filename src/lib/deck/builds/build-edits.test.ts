@@ -6,13 +6,11 @@
 import { describe, expect, it } from "vitest";
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
-import {
-  editBuild,
-  editTakingBack,
-  type BuildEdit,
-  type EditableBuild,
-} from "./build-edits";
+import type { BuildEdit, EditableBuild, SingleBuildEdit } from "./build-edit";
+import { editTakingBack } from "./build-edit-undo";
+import { editBuild } from "./build-edits";
 import { MAX_CHANGES_PER_BUILD } from "./build-limits";
+import { inSlot } from "./build-moves";
 import { buildCardOf, changesBetween, type BuildCard } from "./build-rows";
 import { buildView, changesThatStand, type BuildCards } from "./build-view";
 
@@ -42,14 +40,14 @@ const setLine = (
   name: string,
   quantity: number,
   added: BuildCard | null = null
-): BuildEdit => ({
+): SingleBuildEdit => ({
   kind: "setLine",
   name,
   zone: "main",
   quantity,
   card: added,
 });
-const followMain = (name: string): BuildEdit => ({
+const followMain = (name: string): SingleBuildEdit => ({
   kind: "followMainLine",
   name,
   zone: "main",
@@ -145,7 +143,7 @@ describe("editing a build's cards", () => {
 
     expect(buildView(build).lines[0]).toMatchObject({
       card: { quantity: 5, scryfallId: "other", imageUri: "other.webp" },
-      marker: { kind: "quantity", mainQuantity: 6 },
+      marker: { kind: "quantity", mainQuantity: 6, isOtherPrinting: true },
     });
     expect(
       buildView(edited(aBuild(), setLine("Forest", 6, other))).lines[0]?.marker
@@ -375,7 +373,245 @@ describe("taking an edit back", () => {
 
     expect(editTakingBack(moved, followMain("Forest"))).toBeNull();
     expect(
-      editTakingBack(start, { kind: "followMainSlot", slot: "commander" })
+      editTakingBack(moved, {
+        kind: "together",
+        edits: [setLine("Mystic Remora", 0), followMain("Forest")],
+      })
     ).toBeNull();
+  });
+});
+
+const THRASIOS = card("Thrasios, Triton Hero", {
+  typeLine: "Legendary Creature — Merfolk Wizard",
+  oracleText: "Partner (You can have two commanders if both have partner.)",
+  isCommander: true,
+  category: "commander",
+});
+const TYMNA = card("Tymna the Weaver", {
+  typeLine: "Legendary Creature — Human Cleric",
+  oracleText: "Partner (You can have two commanders if both have partner.)",
+  isCommander: true,
+  isPartner: true,
+  category: "commander",
+});
+const LURRUS = card("Lurrus of the Dream-Den", {
+  typeLine: "Legendary Creature — Cat Nightmare",
+  oracleText: "Companion — Each permanent card in your starting deck…",
+  category: "companion",
+});
+const seat = (
+  slot: "commander" | "partner" | "companion",
+  held: BuildCard | null
+): SingleBuildEdit => ({ kind: "setSlot", slot, card: held });
+const slotNames = (build: BuildCards) =>
+  buildView(build).slots.map(({ slot, name }) => `${slot}: ${name}`);
+
+describe("the command zone of a build", () => {
+  it("holds another commander, and says what the main build has", () => {
+    const build = edited(aBuild(), seat("commander", THRASIOS));
+
+    expect(buildView(build).slots).toEqual([
+      {
+        slot: "commander",
+        name: THRASIOS.name,
+        card: THRASIOS,
+        isChanged: true,
+        mainName: ATRAXA.name,
+      },
+    ]);
+    expect(build.changes).toHaveLength(1);
+  });
+
+  it("keeps no change once it holds the main build's commander again", () => {
+    const build = edited(
+      aBuild(),
+      seat("commander", THRASIOS),
+      seat("commander", ATRAXA)
+    );
+
+    expect(build.changes).toEqual([]);
+  });
+
+  it("may be left empty", () => {
+    expect(slotNames(edited(aBuild(), seat("commander", null)))).toEqual([
+      "commander: null",
+    ]);
+  });
+
+  it("takes a partner that pairs with the build's own commander (CR 702.124)", () => {
+    expect(editBuild(aBuild(), [seat("partner", TYMNA)])).toEqual({
+      kind: "refused",
+      reason: "no-pair",
+      subject: TYMNA.name,
+    });
+
+    const build = edited(
+      aBuild(),
+      seat("commander", THRASIOS),
+      seat("partner", TYMNA)
+    );
+
+    expect(slotNames(build)).toEqual([
+      "commander: Thrasios, Triton Hero",
+      "partner: Tymna the Weaver",
+    ]);
+  });
+
+  it("refuses to follow a main commander that the build's partner cannot join", () => {
+    const build = edited(
+      aBuild(),
+      seat("commander", THRASIOS),
+      seat("partner", TYMNA)
+    );
+
+    expect(
+      editBuild(build, [{ kind: "followMainSlot", slot: "commander" }])
+    ).toMatchObject({ reason: "no-pair" });
+  });
+
+  it("leaves a pair the main build already has as it is, whatever it is", () => {
+    const main = [ATRAXA, TYMNA, FOREST];
+
+    expect(editBuild(aBuild(main, main), [setLine("Forest", 4)]).kind).toBe(
+      "edited"
+    );
+  });
+
+  it("takes a companion, not another card nor one its format refuses (CR 702.139a)", () => {
+    expect(slotNames(edited(aBuild(), seat("companion", LURRUS)))).toContain(
+      "companion: Lurrus of the Dream-Den"
+    );
+    expect(
+      editBuild(aBuild(), [
+        seat("companion", { ...STUDY, category: "companion" }),
+      ])
+    ).toMatchObject({ reason: "no-companion", subject: "Rhystic Study" });
+    expect(
+      editBuild({ ...aBuild(), format: "oathbreaker" }, [
+        seat("companion", LURRUS),
+      ])
+    ).toMatchObject({ reason: "no-companion" });
+  });
+
+  it("refuses a companion in a deck without a commander (CR 702.139b)", () => {
+    const main = [FOREST];
+
+    expect(
+      editBuild(aBuild(main, main), [seat("companion", LURRUS)])
+    ).toMatchObject({ reason: "no-companion" });
+  });
+
+  it("refuses to write over a slot the main build changed since", () => {
+    const build = edited(aBuild(), seat("commander", THRASIOS));
+    const moved = { ...build, main: [TYMNA_ALONE, FOREST, STUDY] };
+
+    expect(editBuild(moved, [seat("commander", ATRAXA)])).toEqual({
+      kind: "refused",
+      reason: "held",
+      subject: "commander",
+    });
+  });
+
+  it("counts a commander among the copies of its card (CR 903.5b)", () => {
+    expect(
+      editBuild(aBuild(), [
+        seat("commander", inSlot({ ...STUDY, quantity: 1 }, "commander")),
+      ])
+    ).toMatchObject({ reason: "copy-limit", subject: "Rhystic Study" });
+  });
+});
+
+const TYMNA_ALONE = card(TYMNA.name, {
+  isCommander: true,
+  category: "commander",
+});
+
+describe("several edits made together", () => {
+  const swap: BuildEdit = {
+    kind: "together",
+    edits: [
+      {
+        kind: "setLine",
+        name: "Rhystic Study",
+        zone: "sideboard",
+        quantity: 1,
+        card: { ...STUDY, zone: "sideboard" },
+      },
+      {
+        kind: "setLine",
+        name: "Rhystic Study",
+        zone: "main",
+        quantity: 0,
+        card: null,
+      },
+      {
+        kind: "setLine",
+        name: "Forest",
+        zone: "main",
+        quantity: 4,
+        card: null,
+      },
+      { kind: "setSlot", slot: "commander", card: THRASIOS },
+    ],
+  };
+
+  it("are judged by what they leave, not on the way there", () => {
+    expect(shown(edited(aBuild(), swap))).toEqual([
+      "4 Forest (quantity)",
+      "1 Rhystic Study (add)",
+      "out: 1 Rhystic Study",
+    ]);
+  });
+
+  it("change nothing when one of them cannot be made, and name it", () => {
+    expect(
+      editBuild(aBuild(), [
+        {
+          kind: "together",
+          edits: [
+            {
+              kind: "setLine",
+              name: "Forest",
+              zone: "main",
+              quantity: 4,
+              card: null,
+            },
+            {
+              kind: "setLine",
+              name: "Rhystic Study",
+              zone: "main",
+              quantity: 2,
+              card: null,
+            },
+          ],
+        },
+      ])
+    ).toEqual({
+      kind: "refused",
+      reason: "copy-limit",
+      subject: "Rhystic Study",
+    });
+  });
+
+  it("are taken back by one edit", () => {
+    const start = edited(aBuild(), setLine("Forest", 5));
+    const back = editTakingBack(start, swap);
+    if (!back) throw new Error("Cannot be taken back");
+
+    const after = edited(start, swap, back);
+
+    expect(shown(after).toSorted()).toEqual(shown(start).toSorted());
+    expect(slotNames(after)).toEqual(slotNames(start));
+  });
+
+  it("are taken back to another commander, and to an empty slot", () => {
+    const alone = edited(aBuild(), seat("commander", THRASIOS));
+    const empty = edited(aBuild(), seat("commander", null));
+    for (const start of [alone, empty]) {
+      const edit: BuildEdit = { kind: "followMainSlot", slot: "commander" };
+      const back = editTakingBack(start, edit);
+      if (!back) throw new Error("Cannot be taken back");
+      expect(edited(start, edit, back)).toEqual(start);
+    }
   });
 });

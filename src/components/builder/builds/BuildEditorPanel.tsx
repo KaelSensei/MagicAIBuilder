@@ -17,6 +17,7 @@ import {
   type OpenBuild,
 } from "@/lib/deck/builds/build-editor";
 import { buildView } from "@/lib/deck/builds/build-view";
+import { isDeckFormat } from "@/lib/deck/formats";
 import { BuildAddBar } from "./BuildAddBar";
 import { BuildBanner } from "./BuildBanner";
 import { BuildCommandZone } from "./BuildCommandZone";
@@ -40,6 +41,8 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
   const cards = useMemo(() => shownBuild(build), [build]);
   const view = useMemo(() => buildView(cards), [cards]);
   const edits = useBuildEdits(address);
+  // As the main build's editor reads a deck whose format it does not know.
+  const format = isDeckFormat(build.format) ? build.format : "commander";
   const names = useMemo(
     () => [
       ...new Set(
@@ -60,9 +63,10 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
         className="mx-auto w-full max-w-6xl space-y-5 px-3 py-4 text-sm text-[var(--text-primary)] md:px-6"
       >
         <BuildAddBar
+          address={address}
           build={build}
+          cards={cards}
           view={view}
-          main={cards.main}
           edits={edits}
         />
         <HeldChanges held={view.held} onDrop={edits.dropHeld} />
@@ -76,11 +80,16 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
           aria-label={t("show")}
           size="touch"
         />
-        <BuildCommandZone slots={view.slots} />
+        <BuildCommandZone
+          cards={cards}
+          format={format}
+          view={view}
+          edits={edits}
+        />
         <BuildLines
-          lines={view.lines}
+          view={view}
+          format={format}
           isDifferencesOnly={shows === "differences"}
-          hasDifferences={view.differences > 0}
           edits={edits}
         />
         <OutOfThisBuild lines={view.out} onPutBack={edits.follow} />

@@ -452,6 +452,8 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "lib/deck/add-to-other-deck-write.ts": "follows it: above",
   "lib/deck/builds/add-to-build.ts":
     "a card new to the deck follows it: add-to-build.test.ts",
+  "lib/deck/builds/build-bulk-edit.ts":
+    "a card new to the deck follows it: build-bulk-edit.test.ts",
   "lib/deck/builds/wanted-list.ts":
     "a card new to the deck follows it: wanted-list.test.ts",
   "lib/deck/bulk-edit-request.ts": "follows it: above",

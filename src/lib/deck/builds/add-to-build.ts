@@ -13,7 +13,7 @@ import { addCardPayload } from "@/lib/deck/store-factories";
 import type { DeckZone, PrintingColumns } from "@/lib/deck/types";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
 import type { ScryfallCard } from "@/lib/scryfall/types";
-import type { BuildEditRefusal } from "./build-edits";
+import type { RefusedEdit } from "./build-edit";
 import {
   buildKey,
   shownBuild,
@@ -62,7 +62,7 @@ function heldCard(build: BuildCards, name: string): BuildCard | undefined {
 export async function addToBuild(
   { address, card, zone }: BuildAddition,
   { editor, ownedPrinting, printingByRule }: AddToBuildPorts
-): Promise<BuildEditRefusal | null> {
+): Promise<RefusedEdit | null> {
   const before = buildAt(editor, address);
   if (!before) return null;
   const isHeld = heldCard(before, card.name) !== undefined;

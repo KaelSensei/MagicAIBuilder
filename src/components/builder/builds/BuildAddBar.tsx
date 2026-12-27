@@ -1,6 +1,6 @@
 "use client";
 /**
- * The bar over a build's cards: add a card, undo, and how many cards and differences it has.
+ * The bar over a build's cards: add a card, edit the list as text, undo, and how many cards and differences it has.
  *
  * Deck building (ui), loaded with `BuildScreen`. Cards are searched with the same quick-add palette
  * as in the main build (Ctrl+K), in the build's own command zone's colours.
@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/Button";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
-import type { OpenBuild } from "@/lib/deck/builds/build-editor";
-import type { BuildCard } from "@/lib/deck/builds/build-rows";
+import type { BuildAddress, OpenBuild } from "@/lib/deck/builds/build-editor";
+import type { EditableBuild } from "@/lib/deck/builds/build-edit";
 import { buildView, type BuildView } from "@/lib/deck/builds/build-view";
 import {
   BUILD_ZONES,
@@ -24,22 +24,30 @@ import {
   cardsInDeck,
 } from "@/lib/deck/builds/build-totals";
 import type { DeckZone } from "@/lib/deck/types";
+import { BuildBulkEditButton } from "./BuildBulkEditSlot";
 import type { BuildEdits } from "./use-build-edits";
 
 /** Props of {@link BuildAddBar}. */
 export interface BuildAddBarProps {
+  readonly address: BuildAddress;
   readonly build: OpenBuild;
+  /** Its cards as they show, the edits on their way included. */
+  readonly cards: EditableBuild;
   readonly view: BuildView;
-  readonly main: readonly BuildCard[];
   readonly edits: BuildEdits;
 }
 
 /** The bar. */
-export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
+export function BuildAddBar({
+  address,
+  build,
+  cards,
+  view,
+  edits,
+}: BuildAddBarProps) {
   const t = useTranslations("builder.builds");
   const [isAdding, setIsAdding] = useState(false);
   const [zone, setZone] = useState<DeckZone>("main");
-  const zoneId = useId();
   const canUndo = build.undo.length > 0;
   useUndoShortcut(edits.undo);
 
@@ -50,27 +58,12 @@ export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
           <Plus className="h-4 w-4" aria-hidden />
           {t("screen.add")}
         </Button>
-        <label
-          htmlFor={zoneId}
-          className="text-xs text-[var(--text-secondary)]"
-        >
-          {t("screen.addTo")}
-        </label>
-        <select
-          id={zoneId}
-          value={zone}
-          onChange={(event) => {
-            const chosen = BUILD_ZONES.find((id) => id === event.target.value);
-            if (chosen) setZone(chosen);
-          }}
-          className={cn(fieldShellClassName, TOUCH_MIN_HEIGHT, "px-2 py-1.5")}
-        >
-          {BUILD_ZONES.map((id) => (
-            <option key={id} value={id}>
-              {t(`zones.${id}`)}
-            </option>
-          ))}
-        </select>
+        <ZoneSelect zone={zone} onChange={setZone} />
+        <BuildBulkEditButton
+          address={address}
+          name={build.build.name}
+          cards={cards}
+        />
         <Button
           variant="ghost"
           // Not `disabled`: undoing the last edit would drop the focus of the button pressed.
@@ -85,7 +78,7 @@ export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
       <p className="text-xs text-[var(--text-secondary)]">
         {t("screen.cards", {
           count: cardsInDeck(view),
-          main: cardsInDeck(buildView({ main, changes: [] })),
+          main: cardsInDeck(buildView({ main: cards.main, changes: [] })),
         })}
         {" · "}
         {t("screen.differences", { count: view.differences })}
@@ -105,6 +98,40 @@ export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
         }
       />
     </div>
+  );
+}
+
+/** Where the cards added go. */
+function ZoneSelect({
+  zone,
+  onChange,
+}: {
+  readonly zone: DeckZone;
+  readonly onChange: (zone: DeckZone) => void;
+}) {
+  const t = useTranslations("builder.builds");
+  const zoneId = useId();
+  return (
+    <>
+      <label htmlFor={zoneId} className="text-xs text-[var(--text-secondary)]">
+        {t("screen.addTo")}
+      </label>
+      <select
+        id={zoneId}
+        value={zone}
+        onChange={(event) => {
+          const chosen = BUILD_ZONES.find((id) => id === event.target.value);
+          if (chosen) onChange(chosen);
+        }}
+        className={cn(fieldShellClassName, TOUCH_MIN_HEIGHT, "px-2 py-1.5")}
+      >
+        {BUILD_ZONES.map((id) => (
+          <option key={id} value={id}>
+            {t(`zones.${id}`)}
+          </option>
+        ))}
+      </select>
+    </>
   );
 }
 

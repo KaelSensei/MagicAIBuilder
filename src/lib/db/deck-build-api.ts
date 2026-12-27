@@ -8,7 +8,7 @@
  */
 import { withRequestDeadline } from "@/lib/async/request-deadline";
 import { DeckApiError } from "@/lib/db/deck-api-answer";
-import type { BuildEdit } from "@/lib/deck/builds/build-edits";
+import type { BuildEdit } from "@/lib/deck/builds/build-edit";
 import type {
   BuildCard,
   BuildChangeWithCard,

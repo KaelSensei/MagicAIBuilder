@@ -11,7 +11,13 @@ import { Minus, Plus } from "lucide-react";
 import { CardTooltip } from "@/components/card/CardTooltip";
 import { useLocalizedDeckName } from "@/components/card/LocalizedDeckTextContext";
 import { Button } from "@/components/ui/Button";
-import type { BuildViewLine, LineMarker } from "@/lib/deck/builds/build-view";
+import type {
+  BuildView,
+  BuildViewLine,
+  LineMarker,
+} from "@/lib/deck/builds/build-view";
+import type { DeckFormat } from "@/lib/deck/formats";
+import { BuildLineMenu } from "./BuildLineMenu";
 import type { BuildEdits } from "./use-build-edits";
 
 const STEP_CLASS = "size-7 shrink-0 p-0 [@media(pointer:coarse)]:size-11";
@@ -19,9 +25,13 @@ const STEP_CLASS = "size-7 shrink-0 p-0 [@media(pointer:coarse)]:size-11";
 /** The line. Its last copy taken out moves it to "Out of this build", or drops an added card. */
 export function BuildLine({
   line: { card, marker },
+  format,
+  view,
   edits,
 }: {
   readonly line: BuildViewLine;
+  readonly format: DeckFormat;
+  readonly view: BuildView;
   readonly edits: BuildEdits;
 }) {
   const t = useTranslations("builder.builds.line");
@@ -58,17 +68,30 @@ export function BuildLine({
         <CardTooltip card={card}>
           <span className="[overflow-wrap:anywhere]">{name}</span>
         </CardTooltip>
-        {marker && <Marker marker={marker} />}
+        {marker && (
+          <div className="flex flex-wrap items-center gap-x-2">
+            <Marker marker={marker} />
+            {marker.kind !== "add" && !isHeld && (
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t("followNamed", { name })}
+                onClick={() => edits.follow(card)}
+              >
+                {t("follow")}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
-      {marker && marker.kind !== "add" && !isHeld && (
-        <Button
-          variant="ghost"
-          className="shrink-0 px-2 py-1 text-xs"
-          aria-label={t("followNamed", { name })}
-          onClick={() => edits.follow(card)}
-        >
-          {t("follow")}
-        </Button>
+      {!isHeld && (
+        <BuildLineMenu
+          card={card}
+          name={name}
+          format={format}
+          view={view}
+          edits={edits}
+        />
       )}
     </li>
   );
@@ -78,10 +101,13 @@ export function BuildLine({
 function Marker({ marker }: { readonly marker: LineMarker }) {
   const t = useTranslations("builder.builds.line");
   return (
-    <span className="block text-xs text-[var(--accent-text)]">
+    <span className="text-xs text-[var(--accent-text)]">
       {marker.kind === "quantity"
         ? t("quantity", { main: marker.mainQuantity })
         : t(marker.kind)}
+      {marker.kind === "quantity" && marker.isOtherPrinting && (
+        <> · {t("printing")}</>
+      )}
     </span>
   );
 }

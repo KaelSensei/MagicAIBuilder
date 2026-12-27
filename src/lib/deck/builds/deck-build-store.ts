@@ -12,7 +12,7 @@
  * @module deck/builds/deck-build-store
  */
 import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
-import type { BuildEditResult, EditableBuild } from "./build-edits";
+import type { BuildEditResult, EditableBuild } from "./build-edit";
 import type { BuildChangeWithCard } from "./build-rows";
 
 /** A deck, as one player asks for it. */

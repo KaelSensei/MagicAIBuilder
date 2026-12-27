@@ -59,7 +59,7 @@ export function BuildsDialog({
 
   const show = (slug: string | null) => {
     onClose();
-    showBuild(slug);
+    showBuild(deckId, slug);
   };
   const onDeleted = ({ slug }: DeckBuildSummary) => {
     pageBuilds.forget({ deckId, slug });

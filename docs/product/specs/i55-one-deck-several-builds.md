@@ -188,9 +188,11 @@ DeckSnapshot     + buildId?   -- null: the main build
 - 4.4 refuses every edit while the build has a held change. Here an edit touches its own line only and never drops a held change, so only the held line itself refuses edits. The player reads what each side holds and may keep the main build's; keeping their own is the review of slice 6.
 - The switcher stands over the main build's cards, in a row every deck but the guest's has from its first paint. The title bar has no room for it in French.
 - The switcher shows each build's name and number of differences. The bracket and the legality mark wait for slice 5. Main's statistics, legality, bracket, price, export, sharing and playtest are not on the build's screen, which says so.
-- Editing covers the cards outside the command zone: copies, cards added, cards left out. A pasted list sets another commander.
 - A card new to the deck takes the printing the player's saved rule gives; without a rule, one they own, else the one found (I-57, D-46); a pasted list follows the rule too.
-- Left for a second part of the slice: Bulk Edit on a build (3.5), a printing, a zone and the command zone changed by hand, and the last build viewed remembered per deck (3.1).
+- Bulk Edit on a build (3.5) uses the main build's text format, dialog and messages. Its list is one edit, `together`, sent alone in its request (up to 300 lines and 768 KiB): stored whole or not at all, and undone in one step. It is judged by the build it leaves, so a list may swap two cards at the copy limit. The text is compared with the build it was typed over, so a card the main build gained meanwhile stays. A line that names no card refuses the list; the main build's Bulk Edit still skips such a line without a word.
+- A list with one card in two printings of one zone is refused by name (1.3), as is another printing of a commander or companion the main build has too.
+- By hand, a card's menu changes its printing (kept as the player's own choice), moves its copies to another zone, or seats it in the command zone by the main build's rules (CR 702.124, CR 702.139). Each is one step to undo. A commander's slot says whether it follows the main build, and may follow it again or stay empty; a partner the new commander cannot lead with leaves its slot.
+- The last build viewed (3.1) is kept in the browser's storage, for the 50 decks viewed last. A deck's plain address opens on it and then names it, `?build=<slug>`; an address that asks for something else opens the main build. Going to the main build, by the button or the browser's Back, forgets it, and so does its deletion. Signing out empties the memory, for a computer others use. Another device starts on the main build.
 - In French the interface says "configuration", the example of the open question below, until the owner chooses (D-75).
 
 ## Non-goals
@@ -223,7 +225,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566). | —                                              |
 | 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                 | 1                                              |
-| 3   | Build switcher, editing in a build, change markers, "Out of this build" Done. Left: bulk edit on a build (see As built)           | 2                                              |
+| 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build Done (see As built)                 | 2                                              |
 | 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots                                       | 2                                              |
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list         | 3                                              |
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer     | 3, 5                                           |
