@@ -40,6 +40,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |
 | `moderationDecisions`             | Moderators' decisions about the account's content: the item, the action, the ground, the facts and the date              |
 | `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
+| `sessions`                        | Each sign-in: how, on what browser and system, from what country, and its dates (I-61)                                   |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
 A deck's `changeSets` are the cards added in one press from a reviewed proposal (I-58 slice 16): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
@@ -54,6 +55,7 @@ No credential leaves in the archive. The reader names its columns in a `select` 
 
 - `User.password`: the password hash.
 - `ApiKey.tokenHash` and `ApiKey.displayPrefix`: the key's hash and the first characters of the key.
+- `UserSession.sid` and `UserSession.deviceId`: the name of the session a cookie holds, and a digest of the device cookie.
 - `Deck.shareToken`: the share link's secret. `shareEnabled` says whether a link is live.
 - Who decided or reported: a moderation decision names neither the moderator nor the players who sent reports.
 - Another player's email or any private field: a follow carries only their public username.
@@ -64,7 +66,7 @@ Some models are excluded on purpose, each with its reason in `src/lib/account-ex
 | Excluded             | Why                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------ |
 | `Account`            | OAuth links; the rows hold the provider's access, refresh and id tokens                          |
-| `Session`            | Session tokens; sessions are JWTs today, so the table is empty in practice                       |
+| `Session`            | Auth.js's own table: session tokens, and nothing writes it. `UserSession` is exported            |
 | `VerificationToken`  | One-time sign-in tokens keyed by email                                                           |
 | `RateLimitCounter`   | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days |
 | `Report.reviewedBy`  | A moderator's review of another player's report                                                  |

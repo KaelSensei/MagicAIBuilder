@@ -97,6 +97,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 1.8 After a password change, a passkey removal or a two-step change, the player is offered to end every other session, preselected (ASVS 7.4.3). A password reset always ends every session.
 1.9 The owner can end all sessions of one account with a script, for an incident (ASVS 7.4.5). Since 2026-11-10 the script becomes [I-69](i69-operator-console-support-moderation-and-kill-switches.md#6-account-lookup-and-support-actions)'s support action 6.2.
 
+**Built with slice 2 (2026-12-27):** 1.1 to 1.4, 1.7, and 10.3 for session rows ([ADR 0015](../../adr/0015-session-registry.md)). The browser and the system are two columns, `browser` and `os`, instead of `deviceLabel`, so that slice 4 can name them in the player's language. There is no `DeviceCookie` table: the cookie is random, not signed, and the server keeps it as an HMAC. By then there were 15 direct `auth()` call sites, not ten. `reauthenticatedAt` is written at the sign-in; slice 3 moves it. Slice 9 adds `secondFactor`.
+
 ### 2. Re-authentication before sensitive actions
 
 2.1 These actions need a re-authentication within the last 10 minutes on the current session: changing the password, adding or removing a passkey, turning two-step on or off, creating recovery codes, changing the email, linking or unlinking Google, ending sessions, creating an API key, deleting the account ([I-38 6.1](i38-trust-safety-and-user-rights.md#6-account-deletion)), and later billing changes (I-30).
@@ -164,7 +166,7 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 8.7 No third-party CAPTCHA. Logs record the decision with a hashed address and no password.
 8.8 `docs/security/` documents every limit, its key and how it avoids malicious lockout (ASVS 6.1.1).
 
-**Built with I-05 slice 4 (2026-12-26):** 8.1, 8.2 for password attempts and sign-ups, the growing wait of 8.3, 8.4 for Google, and 8.8. **Still open in slice 1:** the stop at 100 failures, which needs the reset of slice 12 first; a throttled answer that names the wait (8.6). For 8.5, the network of a past sign-in stands in for the device cookie, which comes with slice 2.
+**Built with I-05 slice 4 (2026-12-26):** 8.1, 8.2 for password attempts and sign-ups, the growing wait of 8.3, 8.4 for Google, and 8.8. **Still open in slice 1:** the stop at 100 failures, which needs the reset of slice 12 first; a throttled answer that names the wait (8.6). 8.5 came with slice 2: the browser of a past sign-in counts apart, and so does its network.
 
 ### 9. Security notices
 

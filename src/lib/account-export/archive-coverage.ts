@@ -38,6 +38,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "UsageCounter.user": "aiUsage",
     "UserFollow.follower": "following",
     "UserFollow.following": "followers",
+    "UserSession.user": "sessions",
   };
 
 /** The relations to `User` kept out of the archive on purpose, with the reason. */
@@ -45,7 +46,7 @@ export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
   "Account.user":
     "OAuth link: its rows hold the provider's access, refresh and id tokens, which are credentials. The provider name is not worth the risk of a select drifting.",
   "Session.user":
-    "Session rows hold session tokens, which are credentials. Sessions are JWTs today, so the table is empty in practice.",
+    "Session rows of Auth.js hold session tokens, which are credentials. Nothing writes the table: sessions are kept in UserSession, which is exported.",
   "DeckReport.user":
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
   "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",

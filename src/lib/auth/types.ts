@@ -11,5 +11,14 @@ declare module "next-auth" {
      * Google identity whose address is not the account's.
      */
     signedInAt?: number;
+    /**
+     * Which row of the session registry stands for this session. Only the
+     * server's `auth()` tells it; `/api/auth/session` never sends it. Null when
+     * the token names no session, which is then refused.
+     */
+    registration?: {
+      sid: string;
+      unregisteredUntil?: number;
+    } | null;
   }
 }

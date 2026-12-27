@@ -17,6 +17,12 @@ import "server-only";
 import type { Account, NextAuthConfig, Profile, User } from "next-auth";
 import Google from "next-auth/providers/google";
 import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
+import { INACTIVITY_LIMIT_MS } from "./session-registry/session-lifetime";
+import {
+  keepSessionName,
+  nameNewSession,
+  sessionEnd,
+} from "./session-registry/session-token";
 
 /** What Auth.js knows of a sign-in when it issues the token. */
 interface SignIn {
@@ -49,12 +55,13 @@ function provesOwnership({ user, account, profile }: SignIn): boolean {
  * Credentials provider is omitted here; it runs server-side in config.ts.
  */
 export const edgeAuthConfig = {
-  // Explicit expiry rather than the library default: a session lives 7 days
-  // and is re-issued on use once a day, so an active user stays signed in
-  // while an abandoned token dies within the week.
+  // Explicit expiry rather than the library default: a token lives 7 days and
+  // is issued again on use, so an abandoned one dies within the week. The
+  // session itself lives in the registry, which the Edge runtime cannot read:
+  // here a token only opens the page, never a player's data.
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: INACTIVITY_LIMIT_MS / 1000,
     updateAge: 24 * 60 * 60,
   },
   pages: {
@@ -76,6 +83,9 @@ export const edgeAuthConfig = {
         if (provesOwnership({ user, account, profile })) {
           token.signedInAt = Date.now();
         }
+        nameNewSession(token, Date.now());
+      } else {
+        keepSessionName(token);
       }
       return token;
     },
@@ -86,7 +96,7 @@ export const edgeAuthConfig = {
       if (typeof token?.signedInAt === "number") {
         session.signedInAt = token.signedInAt;
       }
-      return session;
+      return { ...session, expires: sessionEnd(token, session.expires) };
     },
     authorized({ auth: session, request: { nextUrl } }) {
       if (

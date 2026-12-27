@@ -8,7 +8,7 @@
  * status codes and the request log.
  */
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { logger } from "@/lib/logger";
 import { isUsername } from "@/lib/social/public-profile";
 import { findPublicProfile } from "@/lib/social/public-profile-lookup";
@@ -42,11 +42,7 @@ export async function GET(_req: Request, { params }: Params) {
   }
 
   try {
-    const session = await auth();
-    const profile = await findPublicProfile(
-      username,
-      session?.user?.id ?? null
-    );
+    const profile = await findPublicProfile(username, await readViewerId());
 
     if (!profile) {
       status = 404;

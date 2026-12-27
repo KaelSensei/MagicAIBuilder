@@ -11,9 +11,10 @@
  * - per client address, over all e-mails, so that one password cannot be tried
  *   on many accounts;
  * - per e-mail, whether or not an account has it: each failure in a row makes
- *   the next attempt wait longer. The networks the account signed in from in
- *   the last 30 days each have a counter of their own, so a stranger's failures
- *   never make the owner wait at home.
+ *   the next attempt wait longer. The browsers and the networks the account
+ *   signed in from in the last 30 days each have a counter of their own, so a
+ *   stranger's failures never make the owner wait there. The browser is known
+ *   by its cookie (`session-registry/device-cookie.ts`), on any network.
  *
  * An attempt counts as failed until it succeeds. Counting it only afterwards
  * would let many attempts sent at once all pass before the first one failed.
@@ -36,7 +37,11 @@ import {
   PASSWORD_SLOWDOWN,
   RATE_LIMITS,
 } from "@/lib/rate-limit/limits";
-import type { CounterKey } from "@/lib/rate-limit/rate-limit-store";
+import type {
+  CounterKey,
+  RateLimitStore,
+} from "@/lib/rate-limit/rate-limit-store";
+import { deviceCookieOf } from "./session-registry/device-cookie";
 
 const CLIENT_LIMIT = RATE_LIMITS["sign-in-client"];
 
@@ -53,13 +58,49 @@ function clientKey(ip: string): CounterKey {
   return { scope: "sign-in-client", subject: ip };
 }
 
-/** An e-mail seen from one network. An address holds no space, so no two pairs read the same. */
-function fromNetwork(scope: string, email: string, ip: string): CounterKey {
-  return { scope, subject: `${ip} ${email}` };
+/**
+ * An e-mail seen from one network or one browser. Neither an address nor a
+ * device cookie holds a space, so no two pairs read the same.
+ */
+function seenFrom(scope: string, email: string, place: string): CounterKey {
+  return { scope, subject: `${place} ${email}` };
 }
 
-function knownNetworkKey(email: string, ip: string): CounterKey {
-  return fromNetwork("sign-in-known-network", email, ip);
+/** The two counters of a place: that it is the account's own, and its failures. */
+const PLACES = {
+  device: { known: "sign-in-known-device", own: "sign-in-own-device" },
+  network: { known: "sign-in-known-network", own: "sign-in-own-network" },
+} as const;
+
+/** What the request says of where it comes from; null for what it does not say. */
+function placesOf(request: Request) {
+  const ip = getClientIp(request);
+  return {
+    device: deviceCookieOf(request),
+    network: ip === UNKNOWN_CLIENT_IP ? null : ip,
+  };
+}
+
+/** The counter of an attempt's failures: its place's when the account knows it. */
+async function failureCounter(
+  store: RateLimitStore,
+  email: string,
+  request: Request
+): Promise<CounterKey> {
+  const places = placesOf(request);
+  const ownAt = async (kind: keyof typeof PLACES) => {
+    const place = places[kind];
+    if (place === null) return null;
+    const { known, own } = PLACES[kind];
+    return (await store.remembers(seenFrom(known, email, place)))
+      ? seenFrom(own, email, place)
+      : null;
+  };
+  const [device, network] = await Promise.all([
+    ownAt("device"),
+    ownAt("network"),
+  ]);
+  return device ?? network ?? { scope: "sign-in-email", subject: email };
 }
 
 /**
@@ -88,11 +129,7 @@ export async function admitPasswordAttempt(
     if (!fromClient.allowed) return fromClient;
   }
 
-  const isOwnNetwork =
-    hasIp && (await store.remembers(knownNetworkKey(email, ip)));
-  const failures = isOwnNetwork
-    ? fromNetwork("sign-in-own-network", email, ip)
-    : { scope: "sign-in-email", subject: email };
+  const failures = await failureCounter(store, email, request);
   const forEmail = await store.hit(failures, PASSWORD_SLOWDOWN);
   if (!forEmail.allowed) return forEmail;
 
@@ -108,19 +145,24 @@ export async function admitPasswordAttempt(
 }
 
 /**
- * Remembers that the account signed in from this network, whose failures are
- * counted apart from then on. Only for a sign-in that succeeded.
+ * Remembers that the account signed in from this browser and this network,
+ * whose failures are counted apart from then on. Only for a sign-in that
+ * succeeded.
  *
  * @param email - the account's address, trimmed and in lower case
  */
-export async function rememberSignInNetwork(
+export async function rememberSignInPlace(
   email: string,
   request: Request
 ): Promise<void> {
-  const ip = getClientIp(request);
-  if (ip === UNKNOWN_CLIENT_IP) return;
-  await sharedRateLimitStore().remember(
-    knownNetworkKey(email, ip),
-    KNOWN_NETWORK_MS
-  );
+  const store = sharedRateLimitStore();
+  const { device, network } = placesOf(request);
+  const remember = (kind: keyof typeof PLACES, place: string | null) =>
+    place === null
+      ? undefined
+      : store.remember(
+          seenFrom(PLACES[kind].known, email, place),
+          KNOWN_NETWORK_MS
+        );
+  await Promise.all([remember("device", device), remember("network", network)]);
 }
