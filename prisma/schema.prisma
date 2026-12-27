@@ -329,6 +329,14 @@ model BugReport {
   errorEventId String?
   createdAt    DateTime @default(now())
 
+  /// Triage (slice 5). No default on `status`: Prisma would write it, and a
+  /// report could not be stored before the migration that adds the column.
+  status            String? // BUG_REPORT_STATUSES in src/lib/bug-report/triage.ts; null reads as "new"
+  answer            String? // what the sender reads; never set on an anonymous report
+  githubIssueNumber Int?
+  triagedAt         DateTime? // the last change of the four columns around it
+  closedAt          DateTime? // the retention period of requirement 3.6 will count from here
+
   @@index([createdAt])
   @@index([userId])
   @@index([deckId])
