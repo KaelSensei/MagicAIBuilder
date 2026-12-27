@@ -58,7 +58,7 @@ test("a player sets their printing rule and finds it again", async ({
   await expect(page).toHaveURL(/\/fr\/settings\/printings$/);
   await expect(
     page.getByRole("heading", {
-      name: "Vos decks ne suivent pas encore cette règle",
+      name: "Les cartes que vous ajoutez suivent cette règle",
     })
   ).toBeVisible();
   await expect(page.getByText(/celle du site par défaut/)).toBeVisible();

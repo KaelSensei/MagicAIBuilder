@@ -8,6 +8,7 @@
  * @module deck/bulk-edit-request
  */
 import type { DeckCardChanges } from "@/lib/db/deck-api";
+import { printingsByRule } from "@/lib/printing/ask-printing-rule";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { BulkEdit, CardPrintingChange } from "./bulk-edit";
 import { addCardPayload, commandCardPayload } from "./store-factories";
@@ -16,6 +17,8 @@ import { cardsFromZoneSource } from "./zone-source";
 
 /** What the store knows and an edit does not. */
 export interface CardAdditionRules {
+  /** The deck edited: a guest's follows no printing rule. */
+  readonly deckId: string;
   /** The row of a card in the printing it enters the deck in, flagged as `toRow` does. */
   readonly rowToAdd: (
     card: ScryfallCard,
@@ -30,17 +33,28 @@ export interface CardAdditionRules {
  *
  * @param edit - the edit, resolved
  * @param rules - how the store turns a card into a row
- * @returns the changes; a new card takes an owned printing when there is one, as a card added by
- *   hand does, unless its line names a printing
+ * @returns the changes; a new card takes the printing its line names, else the one the player's
+ *   saved rule gives (I-57 slice 5), else an owned one when there is one
  */
 export async function bulkEditRequest(
   edit: BulkEdit,
-  { rowToAdd, toRow }: CardAdditionRules
+  { deckId, rowToAdd, toRow }: CardAdditionRules
 ): Promise<DeckCardChanges> {
   const zone = edit.commandZone;
+  const unnamed = edit.additions.filter(({ printing }) => !printing);
+  const ruled =
+    unnamed.length > 0
+      ? await printingsByRule(
+          deckId,
+          unnamed.map(({ card }) => card.name)
+        )
+      : null;
   const additions = await Promise.all(
     edit.additions.map(async (addition) => ({
-      ...(await rowToAdd(addition.card, addition.printing ?? "owned-first")),
+      ...(await rowToAdd(
+        addition.card,
+        addition.printing ?? ruled?.get(addition.card.name) ?? "owned-first"
+      )),
       quantity: addition.quantity,
       zone: addition.zone,
     }))

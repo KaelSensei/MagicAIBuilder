@@ -6,6 +6,7 @@
  * @module components/deck/use-deck-import-actions
  */
 import type { DeckImportActions } from "@/components/deck/deck-import";
+import { printingsForOpenDeck } from "@/components/deck/printings-for-open-deck";
 import { useDeckStore } from "@/lib/deck/store";
 
 /** The open deck as the store holds it now, read after an import's command-zone setter settles. */
@@ -30,5 +31,6 @@ export function useDeckImportActions(): DeckImportActions {
     setPartner,
     setCompanion,
     openDeck: readOpenDeck,
+    printingsByRule: printingsForOpenDeck,
   };
 }
