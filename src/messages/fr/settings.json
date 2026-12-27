@@ -138,9 +138,11 @@
     "intro": "Une même carte existe en plusieurs éditions. Choisissez celle que vous voulez quand personne n’en a précisé une.",
     "open": "Choisir ma règle d’édition",
     "loading": "Chargement de votre règle d’édition…",
-    "notYet": {
-      "title": "Vos decks ne suivent pas encore cette règle",
-      "body": "Pour l’instant, cette page enregistre votre règle et montre ce qu’elle choisit. Les cartes que vous ajoutez ou importez gardent la même édition qu’aujourd’hui. Quand les decks suivront la règle, elle ne s’appliquera qu’aux cartes ajoutées à partir de là : aucune carte déjà dans un deck ne changera."
+    "reach": {
+      "title": "Les cartes que vous ajoutez suivent cette règle",
+      "follows": "Une fois votre règle enregistrée, elle choisit l’édition de chaque carte ajoutée par son seul nom : une carte à la fois (recherche, ajout rapide, glisser-déposer, suggestion, « À considérer »), une liste collée ou importée par un lien, « Modifier en texte », et un deck construit par l’assistant IA.",
+      "notYet": "Elle ne choisit pas encore pour les commandants, les partenaires et les compagnons, pour les cartes qui complètent un deck, ni pour une carte ajoutée à un autre deck. Les decks copiés, les préconstruits et les paquets de cartes gardent leurs éditions.",
+      "kept": "Une édition que vous ou une liste précisez n’est jamais remplacée, et aucune carte déjà dans un deck ne change."
     },
     "heading": "Ma règle",
     "says": {
@@ -157,10 +159,10 @@
         "borderless": "Une édition sans bordure s’il en existe une, sinon la plus récente",
         "fullArt": "Une édition pleine illustration s’il en existe une, sinon la plus récente"
       },
-      "fallback": "Une carte qui n’existe que dans ce que vous écartez reçoit quand même une édition, et nous le disons."
+      "fallback": "Une carte qui n’existe que dans ce que vous écartez reçoit quand même une édition."
     },
     "checkOnScryfall": "Vérifier cette règle sur Scryfall",
-    "isDefault": "Vous n’avez pas enregistré de règle : voici celle du site par défaut.",
+    "isDefault": "Vous n’avez pas enregistré de règle : voici celle du site par défaut. Vos decks ne la suivront qu’une fois enregistrée.",
     "groups": {
       "universesBeyond": "Universes Beyond",
       "secretLair": "Secret Lair",

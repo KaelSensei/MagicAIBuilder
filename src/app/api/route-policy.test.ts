@@ -151,6 +151,7 @@ const ROUTE_POLICIES: Readonly<
   "moderation/reports": { GET: "moderator", PATCH: "moderator" },
   "precons/lines/[line]/comparison": { GET: "public" },
   "printings/preview": { POST: "session" },
+  "printings/resolve": { POST: "session" },
   "proxy-card-image": { GET: "public" },
   reports: { POST: "session" },
   "rules/commander": { GET: "public" },

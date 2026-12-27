@@ -17,7 +17,7 @@
  * It never throws and never blocks an addition: a card it could not ask about is
  * `unavailable`, and its caller keeps the printing it has. Pins, owned copies and
  * the player's own picks are the caller's to put before the rule (requirement
- * 2.1). Nothing adds a card through it yet: that is slice 5.
+ * 2.1): `printings-for-player.ts` does it.
  *
  * @module printing/resolve-printings
  */

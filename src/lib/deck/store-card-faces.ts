@@ -5,13 +5,15 @@
  * (`lib/scryfall/faces.ts`); this module derives the rest of the deck card from
  * them, and rebuilds the faces of a stored row from its `Front // Back` fields.
  */
-import type { DeckCard, CardFace } from "./types";
+import type { DeckCard, CardFace, PrintingColumns } from "./types";
 import { categorizeDfcCard } from "./categories";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildCardFaces } from "@/lib/scryfall/faces";
 import { getCardImageUri, buildScryfallImageUrl } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import type { PrintingSource } from "@/lib/printing/printing-source";
+
+export type { PrintingColumns };
 
 /**
  * Keeps a printed power or toughness, treating an empty string as absent.
@@ -26,19 +28,6 @@ function printedStat(
 ): string | null {
   return (faceValue ?? cardValue ?? null) || null;
 }
-
-/**
- * The columns of a deck row that its printing decides: which printing, its
- * grid and art images, its USD price, and why the row holds it. A printing
- * swap writes them all in one write, so no total read from the row keeps the
- * previous printing's price (I-57 requirement 6.1), nor the row its reason.
- */
-export type PrintingColumns = Readonly<
-  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & {
-    scryfallId: string;
-    printingSource: PrintingSource;
-  }
->;
 
 /**
  * The printing columns of a row swapped to `printing`. The price follows the
@@ -60,6 +49,33 @@ export function printingColumns(
     artCropUri: getCardImageUri(printing, "art"),
     price: priceUsdOf(printing),
     printingSource,
+  };
+}
+
+/**
+ * A row in another printing. The faces of a double-faced card carry images of
+ * their own, which the screen shows in place of the row's: they change too.
+ *
+ * @param card - the row
+ * @param columns - the printing it changes to
+ * @returns the row, everything but its printing kept
+ */
+export function inPrinting(card: DeckCard, columns: PrintingColumns): DeckCard {
+  const { cardFaces, ...row } = card;
+  if (!cardFaces) return { ...row, ...columns };
+  const [front, back] = cardFaces;
+  const { scryfallId, imageUri, artCropUri } = columns;
+  return {
+    ...row,
+    ...columns,
+    cardFaces: [
+      { ...front, imageUri, artCropUri },
+      {
+        ...back,
+        imageUri: buildScryfallImageUrl(scryfallId, "grid", "back"),
+        artCropUri: buildScryfallImageUrl(scryfallId, "art", "back"),
+      },
+    ],
   };
 }
 

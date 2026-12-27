@@ -19,7 +19,7 @@
  *   precon, a card package, another player's deck.
  * - `pin`: the player's pin for this card (slice 11 writes the first ones).
  * - `owned`: a printing in the player's collection.
- * - `rule`: the player's printing rule chose it (slice 5 writes the first ones).
+ * - `rule`: the player's printing rule chose it (`printings-for-player.ts`).
  * - `fallback`: the rule's exclusions left no printing, so it ignored them.
  * - `legacy`: no reason was recorded: a row older than the column, or a card
  *   added by its name alone before the rule runs there.

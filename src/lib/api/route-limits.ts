@@ -213,6 +213,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "moderation/reports": { GET: OPEN_READ, PATCH: openWrite(MODERATOR) },
   "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
   "printings/preview": { POST: limited("printing-preview") },
+  "printings/resolve": { POST: limited("printing-resolve") },
   "proxy-card-image": { GET: limited("proxy-card-image") },
   reports: { POST: limited("community-report") },
   "rules/commander": { GET: OPEN_READ },
