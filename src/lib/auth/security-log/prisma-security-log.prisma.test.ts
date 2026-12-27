@@ -44,6 +44,15 @@ describe.skipIf(databaseUrl === "")("Prisma security log, contract", () => {
 
   it.each(SECURITY_LOG_CONTRACT_CASES)("$name", ({ run }) => run(harness));
 
+  it("leaves out a line whose type a later version of the site wrote", async () => {
+    const userId = await harness.seedAccount();
+    await counter.client.securityEvent.create({
+      data: { userId, type: "from-a-later-version" },
+    });
+
+    expect(await harness.log.latest(userId, new Date(0), 10)).toEqual([]);
+  });
+
   it("says that there is no log before the migration created it", async () => {
     const undo = new Error("undo");
 

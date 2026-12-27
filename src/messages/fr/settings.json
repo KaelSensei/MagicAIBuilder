@@ -250,8 +250,8 @@
   },
   "security": {
     "title": "Sécurité",
-    "intro": "Voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
-    "open": "Voir mes sessions",
+    "intro": "Changez votre mot de passe, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "open": "Ouvrir les réglages de sécurité",
     "loading": "Chargement de vos sessions…",
     "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
     "retry": "Réessayer",
@@ -262,6 +262,24 @@
       "unknownBrowser": "Navigateur inconnu",
       "unknownSystem": "système inconnu",
       "unknownCountry": "Pays inconnu"
+    },
+    "password": {
+      "heading": "Mot de passe",
+      "explain": "Pour changer de mot de passe, il vous faut l’actuel.",
+      "none": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à changer. Il n’est pas encore possible d’en ajouter un.",
+      "change": "Changer mon mot de passe",
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "endOthers": "Déconnecter tous mes autres appareils",
+      "apiKeys": "Vos clés d’API continuent de fonctionner après le changement. Si vous ne reconnaissez pas l’une d’elles, révoquez-la dans <link>Clés d’API</link>.",
+      "save": "Enregistrer le nouveau mot de passe",
+      "saving": "Enregistrement…",
+      "changed": "Votre mot de passe a été changé. Vos autres appareils restent connectés.",
+      "changedAndEnded": "Votre mot de passe a été changé. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "failure": {
+        "changedMeanwhile": "Votre compte a changé pendant la vérification : votre nouveau mot de passe n’a pas été enregistré. Réessayez. Si votre mot de passe actuel est refusé, c’est qu’il a été changé depuis un autre appareil.",
+        "failed": "Le site n’a pas confirmé le changement. Réessayez. Si votre mot de passe actuel est refusé, c’est que le nouveau est déjà enregistré."
+      }
     },
     "sessions": {
       "heading": "Où vous êtes connecté",
@@ -292,7 +310,7 @@
     },
     "events": {
       "heading": "Activité récente",
-      "explain": "Vos connexions, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
+      "explain": "Vos connexions, vos changements de mot de passe et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
       "unavailable": "L’activité de votre compte n’est pas encore enregistrée.",
       "empty": "Rien ces 90 derniers jours.",
       "signIn": {
@@ -301,6 +319,7 @@
         "unknown": "Connexion"
       },
       "sessionEnded": "Session déconnectée depuis cette page",
+      "passwordChanged": "Mot de passe changé",
       "showAll": "Afficher les {count} lignes",
       "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes."
     }

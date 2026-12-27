@@ -45,11 +45,19 @@ export async function newPlayer(
   return page;
 }
 
-/** Fills the sign-in form of an account made here, and sends it. */
-export async function signIn(page: Page, email: string): Promise<void> {
+/**
+ * Fills the sign-in form of an account made here, and sends it.
+ *
+ * @param password - for a player who changed theirs
+ */
+export async function signIn(
+  page: Page,
+  email: string,
+  password = PASSWORD
+): Promise<void> {
   await page.goto("/auth/signin");
   await page.fill("#email", email);
-  await page.fill("#password", PASSWORD);
+  await page.fill("#password", password);
   // By the keyboard: the button's words follow the language last visited.
   await page.press("#password", "Enter");
 }

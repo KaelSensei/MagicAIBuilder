@@ -250,8 +250,8 @@
   },
   "security": {
     "title": "Security",
-    "intro": "See where your account is signed in, and sign out a device you no longer use or do not know.",
-    "open": "See my sessions",
+    "intro": "Change your password, see where your account is signed in, and sign out a device you no longer use or do not know.",
+    "open": "Open security settings",
     "loading": "Loading your sessions…",
     "failed": "Your sessions could not be loaded. Check your connection, then try again.",
     "retry": "Retry",
@@ -262,6 +262,24 @@
       "unknownBrowser": "Unknown browser",
       "unknownSystem": "unknown system",
       "unknownCountry": "Unknown country"
+    },
+    "password": {
+      "heading": "Password",
+      "explain": "To change your password, you need the current one.",
+      "none": "You sign in with Google, so this account has no password to change. Adding one is not possible yet.",
+      "change": "Change my password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "endOthers": "Sign out all my other devices",
+      "apiKeys": "Your API keys keep working after the change. If you do not know one of them, revoke it in <link>API keys</link>.",
+      "save": "Save the new password",
+      "saving": "Saving…",
+      "changed": "Your password has been changed. Your other devices stay signed in.",
+      "changedAndEnded": "Your password has been changed. {count, plural, =0 {No other session was open.} one {# other session was signed out.} other {# other sessions were signed out.}} You stay signed in here.",
+      "failure": {
+        "changedMeanwhile": "Your account changed while we were checking, so your new password was not saved. Try again. If your current password is refused, it was changed from another device.",
+        "failed": "The site did not confirm the change. Try again. If your current password is refused, the new one is already saved."
+      }
     },
     "sessions": {
       "heading": "Where you are signed in",
@@ -292,7 +310,7 @@
     },
     "events": {
       "heading": "Recent activity",
-      "explain": "Your sign-ins, and the sessions signed out from this page. We delete each line after 90 days.",
+      "explain": "Your sign-ins, your password changes, and the sessions signed out from this page. We delete each line after 90 days.",
       "unavailable": "The activity of your account is not recorded yet.",
       "empty": "Nothing in the last 90 days.",
       "signIn": {
@@ -301,6 +319,7 @@
         "unknown": "Sign-in"
       },
       "sessionEnded": "Session signed out from this page",
+      "passwordChanged": "Password changed",
       "showAll": "Show all {count} lines",
       "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all."
     }

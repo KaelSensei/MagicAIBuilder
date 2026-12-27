@@ -6,8 +6,8 @@
  * adapter and `testing/in-memory-security-log.ts` the fake; both pass the
  * contract in `testing/security-log-contract.ts`.
  *
- * The specification also names failed second steps, changes of password, e-mail
- * and factors, and recovery codes. Nothing in the product does these yet.
+ * The specification also names failed second steps, changes of e-mail and
+ * factors, and recovery codes. Nothing in the product does these yet.
  *
  * @module auth/security-log/security-log
  */
@@ -26,10 +26,22 @@ export function oldestEventKept(now: Date): Date {
   return new Date(now.getTime() - EVENT_RETENTION_MS);
 }
 
+/**
+ * What a line can tell. `session-ended`: ended from Settings → Security, not by
+ * signing out.
+ */
+export const SECURITY_EVENT_TYPES = [
+  "sign-in",
+  "session-ended",
+  "password-changed",
+] as const;
+
+/** One of {@link SECURITY_EVENT_TYPES}. */
+export type SecurityEventType = (typeof SECURITY_EVENT_TYPES)[number];
+
 /** One line: what happened, when, and the session it happened to. */
 export interface SecurityEvent extends Omit<SignInPlace, "deviceId"> {
-  /** `session-ended`: ended from Settings → Security, not by signing out. */
-  readonly type: "sign-in" | "session-ended";
+  readonly type: SecurityEventType;
   /** How the player signed in; null for any other line. */
   readonly method: SignInMethod | null;
   readonly at: Date;

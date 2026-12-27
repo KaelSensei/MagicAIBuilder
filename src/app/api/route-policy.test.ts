@@ -175,6 +175,7 @@ const ROUTE_POLICIES: Readonly<
   "user/init": { GET: "session" },
   "user/notification-preferences": { GET: "session", PATCH: "session" },
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
+  "user/password": { PUT: "session" },
   "user/printing-preference": { GET: "session", PUT: "session" },
   "user/profile": { GET: "session", PATCH: "session", DELETE: "session" },
   "user/reauth": { POST: "session" },

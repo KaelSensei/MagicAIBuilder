@@ -50,7 +50,7 @@ Settings → Security (I-61 requirements 1.5, 1.6 and 9.1) lists the live sessio
 
 - **What the page gets.** The row's id, the browser, the system, the country, the sign-in method and dates. Never `sid`, `deviceId` or an IP address; the answer's schema is strict (`security-contract.ts`). What is not known is null and shown as unknown.
 - **Ending sessions** needs a recent proof ([below](#a-proof-before-a-sensitive-action)) and never ends the session that asks. Another player's session, an unknown one and one already over get the same 404. The sessions end and their lines are written in one statement.
-- **The log** is the table `SecurityEvent`. It holds two events: a sign-in, and a session ended from the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
+- **The log** is the table `SecurityEvent`. It holds three events: a sign-in, a session ended from the page, and a change of password. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
 - **When the log cannot be written**, a sign-in goes on and one log line says so (action `log`). Before its migration is applied, sessions still end, without a line, and the page says that activity is not recorded yet.
 - **A gap in the 7 days after the registry was released.** A session from before the registry that has opened no page since has no row: it is not in the list, and "Sign out everywhere else" cannot end it. It ends by itself in that time.
 
@@ -63,11 +63,24 @@ A session alone proves too little: a browser left open or a stolen cookie has on
 | Creating an API key   | A proof of the last 10 minutes in this session                                       |
 | Ending other sessions | The same                                                                             |
 | Deleting the account  | The password, each time; without a password, a Google sign-in of the last 10 minutes |
+| Changing the password | The current password, each time                                                      |
 
 - **What counts.** A sign-in, or the password given again to `POST /api/user/reauth`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
 - **An account without a password** signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.
 - **An account with a password** that signed in with Google a moment ago is proven too, but its deletion still asks for the password.
 - **When the session has no row to note the proof on**, the answer is 409 and the player is told to sign in again, which counts by itself.
+
+### Changing the password
+
+`PUT /api/user/password` (I-61 requirements 1.8 and 5.6), from Settings → Security. The use case is `src/lib/auth/password-change/`.
+
+- **The current password is always asked**, however recent the last proof. Wrong ones share sign-in's counters. The new one follows the sign-up rule, 12 to 128 characters; one that breaks it is refused before an attempt is counted.
+- **The other sessions** end with the change unless the player unticks the box. The session that asks stays, under the same name.
+- **One transaction** holds the new hash, the end of the sessions and the lines of the log. When one write fails, none stays. The hash is replaced only while it is the one the current password was checked against: of two requests at once, the second gets 409 and changes nothing.
+- **What stays valid:** API keys, share links and sign-in with Google. The form says so for API keys.
+- **An account without a password** gets 403 `no-password`, and the page says why there is nothing to change.
+- **Before the migrations of `UserSession` and `SecurityEvent` are applied**, a password cannot be changed: the answer is 500 and nothing is written.
+- **A gap of an instant.** A sign-in whose old password was checked just before the change can open its session just after it. That session is not ended; it is in the list, as any other.
 
 ## Rate limits
 

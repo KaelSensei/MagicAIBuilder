@@ -14,13 +14,13 @@ import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import { SecurityEventsSection } from "./SecurityEventsSection";
 import { SessionsSection } from "./SessionsSection";
-import { fetchAccountSecurity } from "./security-request";
+import { ACCOUNT_SECURITY_KEY, fetchAccountSecurity } from "./security-request";
 
 /** The two sections, or what stands in for them. */
 export function SecuritySettings() {
   const t = useTranslations("settings.security");
   const { data, isError, isFetching, refetch } = useQuery({
-    queryKey: ["account-security"],
+    queryKey: ACCOUNT_SECURITY_KEY,
     queryFn: fetchAccountSecurity,
     // An old list would show a session that has ended as open.
     staleTime: 0,

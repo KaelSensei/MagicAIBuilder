@@ -1,7 +1,8 @@
 "use client";
 /**
- * The account's security log on Settings → Security: its sign-ins and the
- * sessions its owner ended, for 90 days (I-61 requirement 9.1).
+ * The account's security log on Settings → Security: its sign-ins, its changes
+ * of password and the sessions its owner ended, for 90 days (I-61 requirement
+ * 9.1).
  *
  * @module components/settings/security/SecurityEventsSection
  */
@@ -50,9 +51,7 @@ export function SecurityEventsSection({ events }: SecurityEventsSectionProps) {
           // Two sessions ended together leave two lines alike.
           <li key={`${event.at}-${index}`} className="space-y-0.5 py-2">
             <p className="font-medium text-[var(--text-primary)]">
-              {event.type === "sign-in"
-                ? t(`signIn.${event.method ?? "unknown"}`)
-                : t("sessionEnded")}
+              <EventName event={event} />
             </p>
             <p className="text-xs">
               {moment(event.at)}
@@ -78,4 +77,21 @@ export function SecurityEventsSection({ events }: SecurityEventsSectionProps) {
       )}
     </section>
   );
+}
+
+/** What happened. */
+function EventName({ event }: { readonly event: ListedEvent }) {
+  const t = useTranslations("settings.security.events");
+  switch (event.type) {
+    case "sign-in":
+      return t(`signIn.${event.method ?? "unknown"}`);
+    case "session-ended":
+      return t("sessionEnded");
+    case "password-changed":
+      return t("passwordChanged");
+    default: {
+      const unhandled: never = event.type;
+      return unhandled;
+    }
+  }
 }

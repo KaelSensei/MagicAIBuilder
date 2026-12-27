@@ -111,7 +111,7 @@
     },
     "security": {
       "title": "Security",
-      "description": "See where your account is signed in, and sign out other devices"
+      "description": "Change your password, see where your account is signed in, and sign out other devices"
     }
   },
   "precons": {

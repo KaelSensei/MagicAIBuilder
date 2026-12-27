@@ -138,7 +138,9 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 5.6 Changing the password needs the current one (ASVS 6.2.3), or re-authentication by passkey, and offers to end other sessions (1.8).
 5.7 No password hints or security questions (ASVS 6.4.2).
 
-**Built with slice 5 (2026-12-27):** 5.1 and 5.5, and 5.2 on the sign-in and sign-up forms. A bcrypt hash is not replaced when the password typed has 72 bytes or more: bcrypt never checked what comes after them, and no reset exists to repair a slip ([ADR 0014](../../adr/0014-argon2id-password-hashes.md)). **Still open:** the suggestion of a longer password in Settings (5.1), which needs the change of password of slice 6; D-09, 12 or 15 characters.
+**Built with slice 5 (2026-12-27):** 5.1 and 5.5, and 5.2 on the sign-in and sign-up forms. A bcrypt hash is not replaced when the password typed has 72 bytes or more: bcrypt never checked what comes after them, and no reset exists to repair a slip ([ADR 0014](../../adr/0014-argon2id-password-hashes.md)). **Still open:** the suggestion of a longer password in Settings (5.1); D-09, 12 or 15 characters.
+
+**Built with slice 6 (2026-12-27):** 5.6 with the current password, 1.8 for a change of password (the box is ticked at first), the event `password-changed` of 9.1, and 5.2 on this form. The current password is asked each time, a stricter rule than 2.1. API keys stay valid, since nothing here asks to end them, and the form says so. A new password equal to the current one is not refused: no requirement asks for it.
 
 ### 6. Email verification
 
@@ -229,23 +231,23 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                               | Depends on      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| 1   | Login throttling of group 8 on the shared store: per-IP bucket, per-address backoff, 100-failure disable, same answers, dummy hash, `docs/security` page            | I-05 M2; 2      |
+| #   | Slice                                                                                                                                                                                          | Depends on      |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| 1   | Login throttling of group 8 on the shared store: per-IP bucket, per-address backoff, 100-failure disable, same answers, dummy hash, `docs/security` page                                       | I-05 M2; 2      |
 | 2   | Session registry: `UserSession`, `sid` in the JWT, one resolver for `requireAuth` and the ten `auth()` sites, sign-out and deletion revoke, timeouts, device cookie _(done 2026-12-27, #2405)_ | —               |
-| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion _(done 2026-12-27, #2410; the deletion asks for the password each time)_ | 2               |
-| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log _(done 2026-12-27, #2410)_                                                  | 2, 3            |
-| 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                         | —               |
-| 6   | Change password with the current one, and the offer to end other sessions                                                                                           | 3, 5            |
-| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list                                                           | 5, 6            |
-| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication                                                   | 3, 4            |
-| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                             | 3, 4            |
-| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                          | 3               |
-| 11  | Email verification at signup and the neutral signup answer                                                                                                          | I-63 slice 7    |
-| 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                      | 7, 11           |
-| 13  | Security notice emails, including new device and "This wasn't me"                                                                                                   | 4, I-63 slice 7 |
-| 14  | Change email with re-authentication, notice and revert link                                                                                                         | 3, 11           |
-| 15  | Google Cross-Account Protection receiver                                                                                                                            | 2               |
+| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion _(done 2026-12-27, #2410; the deletion asks for the password each time)_                  | 2               |
+| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log _(done 2026-12-27, #2410)_                                                                             | 2, 3            |
+| 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                                                    | —               |
+| 6   | Change password with the current one, and the offer to end other sessions _(built 2026-12-27)_                                                                                                 | 3, 5            |
+| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list                                                                                      | 5, 6            |
+| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication                                                                              | 3, 4            |
+| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                                                        | 3, 4            |
+| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                                                     | 3               |
+| 11  | Email verification at signup and the neutral signup answer                                                                                                                                     | I-63 slice 7    |
+| 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                                                 | 7, 11           |
+| 13  | Security notice emails, including new device and "This wasn't me"                                                                                                                              | 4, I-63 slice 7 |
+| 14  | Change email with re-authentication, notice and revert link                                                                                                                                    | 3, 11           |
+| 15  | Google Cross-Account Protection receiver                                                                                                                                                       | 2               |
 
 Slice 5 should go first: it fixes the truncation and needs nothing. Slices 2 to 10 and 15 ship without an email sender and without counsel. Slice 1 waits only for I-05's store, which I-05 already needs for the AI quota. Scheduled agents must not pick slices 11 to 14 before I-63 slice 7 is merged, which itself waits for the owner's provider choice (I-63 slice 0).
 
