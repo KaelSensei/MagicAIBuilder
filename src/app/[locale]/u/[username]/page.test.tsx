@@ -33,8 +33,9 @@ vi.stubGlobal("fetch", () =>
 vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
-    user: { findFirst: mockUserFindFirst },
+    user: { findFirst: mockUserFindFirst, findUnique: anyAccount },
     userFollow: { count: mockFollowCount, findUnique: mockFollowFindUnique },
     deckRating: { findMany: mockRatingFindMany },
   });

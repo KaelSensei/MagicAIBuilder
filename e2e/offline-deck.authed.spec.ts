@@ -14,6 +14,7 @@
  */
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { SHARED_ACCOUNT } from "./storage-state";
 
 const DECK = "Basement Game Night";
 const COMMANDER = "Krenko, Mob Boss";
@@ -194,6 +195,14 @@ test.describe("a saved deck on a shared device", () => {
     seededDeck,
   }, testInfo) => {
     await seededDeck.create({ name: DECK, cards: CARDS });
+    // Signing out ends the session for good, and the other specs hold the
+    // shared one: this test signs in to the same account on its own.
+    await context.clearCookies();
+    await page.goto("/auth/signin");
+    await page.fill("#email", SHARED_ACCOUNT.email);
+    await page.fill("#password", SHARED_ACCOUNT.password);
+    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.waitForURL(/\/decks$/);
     await saveDeck(page, testInfo);
     expect((await offlineTraces(page)).caches).toHaveLength(1);
 

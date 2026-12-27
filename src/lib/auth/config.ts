@@ -5,7 +5,11 @@
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
  * runtime cannot load: the Prisma adapter and the password check of the
  * credentials provider (`password-hash.ts`, whose attempts
- * `password-attempt.ts` limits). It also holds the Google client secret.
+ * `password-attempt.ts` limits), and the session registry. It also holds the
+ * Google client secret.
+ *
+ * `auth()` only decodes the cookie. Site code asks
+ * `session-registry/current-session.ts`, which also checks the session.
  *
  * @module auth/config
  */
@@ -16,16 +20,22 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
-import {
-  admitPasswordAttempt,
-  rememberSignInNetwork,
-} from "./password-attempt";
+import { admitPasswordAttempt, rememberSignInPlace } from "./password-attempt";
 import { passwordHasher } from "./password-hash";
 import {
   upgradePasswordHash,
   type PasswordUpgradePorts,
 } from "./password-upgrade";
 import { passwordHashStore } from "./prisma-password-hash-store";
+import {
+  endSession,
+  registerSignIn,
+  renewSession,
+} from "./session-registry/register-session";
+import { sessionRegistry } from "./session-registry/registry";
+import { signInPlaceOf } from "./session-registry/sign-in-place";
+import type { SignInMethod } from "./session-registry/session-store";
+import { sessionOfToken } from "./session-registry/session-token";
 import { isNonEmptyString } from "@/lib/guards";
 import { logger } from "@/lib/logger";
 
@@ -39,8 +49,58 @@ const passwordUpgrade: PasswordUpgradePorts = {
     }),
 };
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const { jwt: issueToken, session: describeSession } = edgeAuthConfig.callbacks;
+
+function signInMethodOf(provider: string | undefined): SignInMethod | null {
+  if (provider === "credentials") return "password";
+  return provider === "google" ? "google" : null;
+}
+
+/** The place a request signs in from, for the row of one account's session. */
+function placeOf(request: Request | undefined) {
+  return (userId: string) =>
+    signInPlaceOf(
+      request,
+      userId,
+      process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET
+    );
+}
+
+/** The session the cookie names, decoded and not checked: see the module's header. */
+export const { auth } = NextAuth({
   ...edgeAuthConfig,
+  callbacks: {
+    ...edgeAuthConfig.callbacks,
+    session: (params) => {
+      const session = describeSession(params);
+      return {
+        ...session,
+        registration: sessionOfToken(params.token),
+      };
+    },
+  },
+});
+
+export const { handlers, signIn, signOut } = NextAuth((request) => ({
+  ...edgeAuthConfig,
+  callbacks: {
+    ...edgeAuthConfig.callbacks,
+    jwt: (params) => {
+      const token = issueToken(params);
+      return params.user
+        ? registerSignIn(sessionRegistry, token, {
+            method: signInMethodOf(params.account?.provider),
+            placeFor: placeOf(request),
+          })
+        : renewSession(sessionRegistry, token, placeOf(request));
+    },
+  },
+  events: {
+    signOut: (message) =>
+      "token" in message
+        ? endSession(sessionRegistry, message.token, placeOf(request))
+        : undefined,
+  },
   adapter: PrismaAdapter(prisma),
   providers: [
     // No `allowDangerousEmailAccountLinking`: password sign-up does not verify
@@ -84,7 +144,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         await Promise.all([
           attempt.passed(),
-          rememberSignInNetwork(email, request),
+          rememberSignInPlace(email, request),
           upgradePasswordHash(passwordUpgrade, {
             userId: user.id,
             password,
@@ -101,4 +161,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-});
+}));

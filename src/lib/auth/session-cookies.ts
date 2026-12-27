@@ -5,9 +5,9 @@
  * Shared kernel, called by `DELETE /api/user/profile`. It mirrors Auth.js's
  * default cookie names: if `config.ts` or `edge-config.ts` ever sets
  * `cookies`, change the names here too.
- * Not responsible for other devices: they keep their token, which
- * `requireAuth` refuses once the user row is gone (#1319); revoking it on the
- * server is I-61 slice 2.
+ * Not responsible for other devices: they keep their token, which every server
+ * read refuses once its row in the session registry is gone or ended
+ * (`session-registry/current-session.ts`).
  *
  * @module auth/session-cookies
  */
@@ -18,7 +18,7 @@ import type { NextRequest, NextResponse } from "next/server";
  * a `__Secure-` cookie, and its expiry, only with `Secure`; a plain-HTTP
  * browser ignores any `Secure` cookie, so the unprefixed name goes without it.
  */
-const SECURE_PREFIX = "__Secure-";
+export const SECURE_PREFIX = "__Secure-";
 
 /**
  * The session cookie under both names Auth.js 5 gives it: unprefixed over
@@ -42,6 +42,13 @@ function isSessionChunk(cookieName: string): boolean {
     (name) =>
       cookieName.startsWith(name) &&
       CHUNK_SUFFIX.test(cookieName.slice(name.length))
+  );
+}
+
+/** Whether a cookie holds the Auth.js session, or one piece of it. */
+export function isSessionCookie(cookieName: string): boolean {
+  return (
+    SESSION_COOKIE_NAMES.includes(cookieName) || isSessionChunk(cookieName)
   );
 }
 

@@ -41,14 +41,14 @@ it.each([
 ])(
   "opens the public profile of a %s player who has a username",
   async (locale, address) => {
-    findAccount.mockResolvedValue({ username: "kael" });
+    findAccount.mockResolvedValue({ id: "player-1", username: "kael" });
 
     await expect(open(locale)).rejects.toThrow(`REDIRECT ${address}`);
   }
 );
 
 it("leads a player without a username to the place where they choose one", async () => {
-  findAccount.mockResolvedValue({ username: null });
+  findAccount.mockResolvedValue({ id: "player-1", username: null });
 
   await expect(open("fr")).rejects.toThrow(
     "REDIRECT /fr/settings/account#username"

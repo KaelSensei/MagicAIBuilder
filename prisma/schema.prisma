@@ -20,6 +20,7 @@ model User {
   password          String? // hashed password for credentials provider (null for OAuth-only users)
   accounts          Account[]
   sessions          Session[]
+  userSessions      UserSession[]
   decks             Deck[]
   deckFolders       DeckFolder[]
   collection        CollectionCard[]
@@ -148,6 +149,36 @@ model Session {
   expires      DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// One sign-in of an account on one browser (I-61 requirement 1.1). The Auth.js
+/// cookie names it by `sid`, and every server read of the session checks it here
+/// (`src/lib/auth/session-registry/`). It never holds an IP address, a user
+/// agent or the cookie. Rows go 30 days after `absoluteExpiresAt`, or with the
+/// account.
+model UserSession {
+  id                String    @id @default(cuid())
+  /// The name the encrypted cookie carries. It opens nothing by itself.
+  sid               String    @unique
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method            String? // "password" | "google"; null = opened before the registry
+  browser           String? // a family of lib/bug-report/device-summary.ts, such as "firefox"
+  os                String? // likewise, such as "windows"
+  country           String? // ISO 3166-1 alpha-2, from the host's header
+  /// HMAC of the browser's device cookie, different for each account.
+  deviceId          String?
+  createdAt         DateTime  @default(now())
+  /// Written at most once an hour.
+  lastSeenAt        DateTime  @default(now())
+  /// When the account's owner last proved to be there.
+  reauthenticatedAt DateTime?
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+  revokedReason     String? // "signed-out"
+
+  @@index([userId])
+  @@index([absoluteExpiresAt])
 }
 
 model VerificationToken {

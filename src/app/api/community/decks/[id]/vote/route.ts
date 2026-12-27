@@ -16,7 +16,7 @@
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
@@ -75,8 +75,7 @@ export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
 
   try {
-    const session = await auth();
-    const viewerId = session?.user?.id ?? null;
+    const viewerId = await readViewerId();
 
     return tallyResponse(
       await readVoteTally({ deckId: id, viewerId }, voteUseCasePorts)

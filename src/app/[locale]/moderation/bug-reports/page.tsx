@@ -12,7 +12,7 @@ import { Header } from "@/components/layout/Header";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { logRouteFailure } from "@/lib/api/route-kit";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { isModerator } from "@/lib/auth/is-moderator";
 import { REFERENCE_PATTERN } from "@/lib/bug-report/bug-report";
 import { readBugReports } from "@/lib/bug-report/bug-report-server";
@@ -26,8 +26,7 @@ interface BugReportsPageProps {
 export default async function BugReportsPage({
   searchParams,
 }: BugReportsPageProps) {
-  const session = await auth();
-  if (!(await isModerator(session?.user?.id ?? null))) notFound();
+  if (!(await isModerator(await readViewerId()))) notFound();
 
   const { before } = await searchParams;
   const after =

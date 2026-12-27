@@ -11,7 +11,7 @@
  */
 import "server-only";
 import { cache } from "react";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import {
   findDeckForViewer,
   type DeckForViewer,
@@ -28,8 +28,7 @@ import { findPublicForkSource } from "@/lib/deck/public-fork-source";
  */
 export const fetchDeckForViewer = cache(
   async (id: string): Promise<DeckForViewer | null> => {
-    const session = await auth();
-    return findDeckForViewer(id, session?.user?.id ?? null);
+    return findDeckForViewer(id, await readViewerId());
   }
 );
 
