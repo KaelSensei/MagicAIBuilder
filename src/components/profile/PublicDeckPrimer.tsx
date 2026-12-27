@@ -25,6 +25,7 @@ import {
   type PrimerDeckCard,
 } from "@/lib/community/primer-card-links";
 import { formatPrimerTimestamp } from "@/lib/community/primer-timestamp";
+import { useLinkedSection } from "@/hooks/useLinkedSection";
 import { PrimerBody } from "./PrimerBody";
 
 interface PrimerLabels {
@@ -147,6 +148,7 @@ export function PublicDeckPrimer({
   const blocks = useMemo(() => parsePrimer(description), [description]);
   const headings = useMemo(() => primerHeadings(blocks), [blocks]);
   const cardIndex = useMemo(() => primerCardIndex(cards), [cards]);
+  useLinkedSection(useMemo(() => headings.map(({ id }) => id), [headings]));
 
   return (
     <section className="border-t border-[var(--line)] pt-6">

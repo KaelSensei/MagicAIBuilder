@@ -54,7 +54,7 @@ test.describe("a public deck's primer", () => {
     page,
     request,
     seededDeck,
-  }) => {
+  }, testInfo) => {
     const deckId = await seededDeck.create(DECK);
     await publishDeckThroughApi(request, deckId);
     const described = await request.patch(`/api/decks/${deckId}`, {
@@ -89,6 +89,7 @@ test.describe("a public deck's primer", () => {
         "link[href*='youtube'], link[href*='ytimg'], script[src*='youtube']"
       )
     ).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("primer-video.png") });
 
     const player = video.getByTitle("Piloter le deck");
     // The page arrives drawn by the server: a press can land before React listens.
