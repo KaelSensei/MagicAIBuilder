@@ -244,6 +244,7 @@ model Deck {
   cards              DeckCard[]
   snapshots          DeckSnapshot[]
   changeSets         DeckChangeSetApply[]
+  builds             DeckBuild[]
   ratings            DeckRating[]
   votes              DeckVote[]
   playtests          PlaytestSession[]
@@ -490,6 +491,44 @@ model DeckChangeSetApply {
 
   @@unique([deckId, reviewedVersion])
   @@index([beforeSnapshotId])
+}
+
+/// A named build of a deck (I-55): only what sets it apart from the main build,
+/// the deck's own cards. Private: no public read selects it (slice 11 will).
+model DeckBuild {
+  id            String            @id @default(cuid())
+  deckId        String
+  deck          Deck              @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  /// Its address in the deck, made from the first name; a rename keeps it.
+  slug          String
+  name          String
+  description   String?
+  position      Int
+  targetBracket Int? // null = none of its own
+  manualBracket Int? // null = none of its own
+  changes       DeckBuildChange[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([deckId, slug])
+  @@unique([deckId, name])
+}
+
+/// One difference of a build from the main build, on one line (`zone`) or one
+/// command-zone slot (`slot`). Read by src/lib/deck/builds/stored-change.ts.
+model DeckBuildChange {
+  id       String    @id @default(cuid())
+  buildId  String
+  build    DeckBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  position Int
+  lineKey  String
+  zone     String?
+  slot     String?
+  cardName String
+  expected Json? // what main held when the change was made; null = nothing
+  value    Json? // what the build holds, with the card main lacks; null = nothing
+
+  @@unique([buildId, lineKey])
 }
 
 model DeckCard {

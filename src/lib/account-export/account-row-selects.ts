@@ -14,6 +14,7 @@
 import type { Prisma } from "@prisma/client";
 import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
 import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import type { DeckBuildChangeRow, DeckBuildRow } from "./archive-builds";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
@@ -255,6 +256,8 @@ export interface AccountRows {
   readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
     select: typeof CHANGE_SET;
   }>[];
+  readonly deckBuilds: readonly DeckBuildRow[];
+  readonly deckBuildChanges: readonly DeckBuildChangeRow[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{
     select: typeof FOLDER;
   }>[];

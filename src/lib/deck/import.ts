@@ -31,7 +31,8 @@ export interface ImportResult {
   errors: string[];
 }
 
-const MAX_LINES = 500;
+/** Most lines of a decklist that are read; those after them are not. */
+export const MAX_DECKLIST_LINES = 500;
 const MAX_NAME_LENGTH = 200;
 /** Most copies one decklist line may ask for. */
 export const MAX_QUANTITY = 99;
@@ -119,7 +120,7 @@ export function parseTextDecklist(text: string): ImportResult {
 
   const lines = text
     .split("\n")
-    .slice(0, MAX_LINES)
+    .slice(0, MAX_DECKLIST_LINES)
     .map((l) => l.trim())
     .filter(Boolean);
 

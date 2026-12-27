@@ -166,6 +166,15 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: openWrite(OWN_ROWS),
   },
   "decks/[id]/acquisition-intent": { GET: OPEN_READ, PUT: openWrite(OWN_ROWS) },
+  "decks/[id]/builds": {
+    GET: OPEN_READ,
+    POST: limited("deck-build", "deck-build-list"),
+  },
+  "decks/[id]/builds/[buildId]": {
+    GET: OPEN_READ,
+    PATCH: limited("deck-build"),
+    DELETE: limited("deck-build"),
+  },
   "decks/[id]/cards": {
     POST: openWrite(OWN_ROWS),
     PATCH: openWrite(OWN_ROWS),

@@ -92,6 +92,10 @@ export const RATE_LIMITS = {
   "deck-substitute": shared(12, MINUTE),
   /** Applying a reviewed change set and taking it back; an apply reads Scryfall and Spellbook. */
   "deck-change-set": shared(20, MINUTE),
+  /** Creating, renaming and deleting a deck's builds. */
+  "deck-build": shared(30, MINUTE),
+  /** A build made from a pasted list, which reads Scryfall as an import does. */
+  "deck-build-list": shared(6, MINUTE),
   /** I-38 requirement 7.3: "for example once an hour". */
   "account-export": shared(1, HOUR),
   /**

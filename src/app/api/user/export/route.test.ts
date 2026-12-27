@@ -90,6 +90,7 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain("Rival's secret deck");
     expect(text).not.toContain("Mana Crypt");
     expect(text).not.toContain("Rival's added card");
+    expect(text).not.toContain("Rival's build");
     expect(text).not.toContain("Jeweled Lotus");
     expect(text).not.toContain("Rival review");
     expect(text).not.toContain("Rival comment on your deck");
@@ -114,6 +115,36 @@ describe("GET /api/user/export", () => {
         countBasics: false,
       },
     });
+  });
+
+  it("carries each deck's builds with their changes as stored", async () => {
+    signInAs(PLAYER);
+
+    const { decks } = await (await GET()).json();
+
+    expect(decks[0].builds).toEqual([
+      {
+        id: "build-mine",
+        slug: "table-b2",
+        name: "Table B2",
+        description: "For the shop",
+        position: 0,
+        targetBracket: 2,
+        manualBracket: null,
+        createdAt: "2026-10-01T09:00:00.000Z",
+        updatedAt: "2026-10-01T09:00:00.000Z",
+        changes: [
+          {
+            position: 0,
+            zone: "main",
+            slot: null,
+            cardName: "Mystic Remora",
+            expected: null,
+            value: { quantity: 1, printing: "a-printing" },
+          },
+        ],
+      },
+    ]);
   });
 
   it("validates against the published schema, with a row in every section the caller has", async () => {

@@ -1,0 +1,40 @@
+// @vitest-environment node
+/**
+ * Builds are private until I-55 slice 11 lets the owner show one.
+ *
+ * Prisma answers a relation only when a query names it, so a page, a share link, a fork, a
+ * comparison, an embed or an export can send a build only from a file that names the tables or the
+ * relation. This suite lists those files. What the public reads really send is checked in
+ * `lib/deck/deck-theme-privacy.test.ts`, on a deck that has a build.
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const SRC = join(process.cwd(), "src");
+
+/** The delegates, the SQL table names and the relation of `Deck`. */
+const READS_BUILDS =
+  /\.deckBuild(?:Change)?\b|"DeckBuild(?:Change)?"|\bbuilds:\s*(?:true\b|\{)/;
+
+const ALLOWED = [
+  // The owner's own archive (I-38 requirement 7).
+  "lib/account-export/prisma-account-rows.ts",
+  "lib/deck/builds/prisma-deck-build-store.ts",
+];
+
+const sources = readdirSync(SRC, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
+  .map((entry) => relative(SRC, join(entry.parentPath, entry.name)))
+  .map((path) => path.split(sep).join("/"))
+  .filter((path) => !/\.test\.tsx?$/.test(path));
+
+describe("a deck's builds", () => {
+  it("are read by the owner's routes and archive, and by nothing public", () => {
+    const readers = sources.filter((path) =>
+      READS_BUILDS.test(readFileSync(join(SRC, path), "utf8"))
+    );
+
+    expect(readers.toSorted()).toEqual(ALLOWED);
+  });
+});

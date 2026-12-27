@@ -1,6 +1,6 @@
 /**
  * The deckbuilding sections of the account archive: decks with their cards,
- * snapshots, change sets and plain text, folders, and card packages (I-38 requirement 7.1
+ * snapshots, change sets, builds and plain text, folders, and card packages (I-38 requirement 7.1
  * and 7.2).
  *
  * Identity context, pure. Every field is copied by name, never spread from a
@@ -10,6 +10,7 @@
  */
 import type { AccountArchive } from "./archive-schema";
 import type { AccountRows, RowOf } from "./account-row-selects";
+import { buildOf } from "./archive-builds";
 import { deckPlainText } from "./deck-plain-text";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
 
@@ -29,13 +30,18 @@ function groupBy<Item>(
 }
 
 /**
- * @param rows - The account's rows; reads its decks, their cards, snapshots and change sets.
- * @returns Each deck with its cards, snapshots, change sets and plain-text list.
+ * @param rows - The account's rows; reads its decks and what belongs to them.
+ * @returns Each deck with its cards, snapshots, change sets, builds and plain-text list.
  */
 export function decksOf(rows: AccountRows): AccountArchive["decks"] {
   const cardsByDeck = groupBy(rows.deckCards, (card) => card.deckId);
   const snapshotsByDeck = groupBy(rows.snapshots, (shot) => shot.deckId);
   const changeSetsByDeck = groupBy(rows.changeSets, (set) => set.deckId);
+  const buildsByDeck = groupBy(rows.deckBuilds, (build) => build.deckId);
+  const changesByBuild = groupBy(
+    rows.deckBuildChanges,
+    (change) => change.buildId
+  );
   return rows.decks.map((deck) => {
     const cards = cardsByDeck.get(deck.id) ?? [];
     return {
@@ -63,6 +69,9 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       cards: cards.map(deckCardOf),
       snapshots: (snapshotsByDeck.get(deck.id) ?? []).map(snapshotOf),
       changeSets: (changeSetsByDeck.get(deck.id) ?? []).map(changeSetOf),
+      builds: (buildsByDeck.get(deck.id) ?? []).map((build) =>
+        buildOf(build, changesByBuild.get(build.id) ?? [])
+      ),
       plainText: deckPlainText(cards, deck.format),
     };
   });

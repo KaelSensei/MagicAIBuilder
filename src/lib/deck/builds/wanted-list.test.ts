@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { parseTextDecklist } from "@/lib/deck/import";
+import { matchLines } from "@/lib/deck/import-lookup";
+import { decklistLines, indexPrintings } from "@/lib/deck/import-printings";
+import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
+import { aScryfallCard } from "@/test/builders/scryfall";
+import { buildCardOf, buildListOf } from "./build-rows";
+import { wantedCards } from "./wanted-list";
+
+const row = (...args: Parameters<typeof newDeckCard>) =>
+  buildCardOf(newDeckCard(...args));
+
+const ATRAXA = "Atraxa, Praetors' Voice";
+const MAIN = [
+  row(ATRAXA, { isCommander: true, category: "commander" }),
+  row("Forest", { quantity: 6, scryfallId: "forest-unhinged" }),
+  row("Opt", { zone: "sideboard" }),
+  row("Ponder", { zone: "maybeboard" }),
+];
+
+const uuid = (last: number) =>
+  `00000000-0000-4000-8000-${String(last).padStart(12, "0")}`;
+const CARDS = [
+  ATRAXA,
+  "Forest",
+  "Opt",
+  "Mystic Remora",
+  "Thrasios, Triton Hero",
+  "Tymna the Weaver",
+  "Lurrus of the Dream-Den",
+].map((name, index) => aScryfallCard({ id: uuid(index + 1), name }));
+const FOREST_LEA = aScryfallCard({
+  id: uuid(90),
+  name: "Forest",
+  set: "lea",
+  collector_number: "294",
+});
+
+function wantedOf(text: string) {
+  const list = parseTextDecklist(text);
+  const lookup = matchLines(
+    decklistLines(list),
+    CARDS,
+    indexPrintings([FOREST_LEA])
+  );
+  const { commandZone, lines } = buildListOf(wantedCards(MAIN, list, lookup));
+  return {
+    commandZone,
+    lines: lines.map(
+      ({ quantity, name, zone, printing }) =>
+        `${quantity} ${name} ${zone} ${printing}`
+    ),
+  };
+}
+
+const KEPT = [
+  "1 Opt sideboard scryfall-opt",
+  "1 Ponder maybeboard scryfall-ponder",
+];
+
+describe("wantedCards", () => {
+  it("keeps main's printing of a card, and takes the found one of a new card", () => {
+    expect(wantedOf("4 Forest\n1 Mystic Remora").lines).toEqual([
+      "4 Forest main forest-unhinged",
+      `1 Mystic Remora main ${uuid(4)}`,
+      ...KEPT,
+    ]);
+  });
+
+  it("takes the printing a line names", () => {
+    expect(wantedOf("4 Forest (LEA) 294").lines).toContain(
+      `4 Forest main ${uuid(90)}`
+    );
+  });
+
+  it("keeps the printing of a card that changes zone", () => {
+    expect(wantedOf("1 Opt\n\nSideboard\n1 Forest").lines).toEqual([
+      "1 Forest sideboard forest-unhinged",
+      "1 Opt main scryfall-opt",
+      "1 Ponder maybeboard scryfall-ponder",
+    ]);
+  });
+
+  it("leaves main's commander in its place when the list heads none, whether or not it lists it", () => {
+    for (const text of ["1 Forest", `1 ${ATRAXA}\n1 Forest`]) {
+      const { commandZone, lines } = wantedOf(text);
+
+      expect(commandZone.commander).toBe(ATRAXA);
+      expect(lines.some((line) => line.includes("Atraxa"))).toBe(false);
+    }
+  });
+
+  it("takes the commanders and the companion the list heads", () => {
+    const { commandZone, lines } = wantedOf(
+      `Commander\n1 Thrasios, Triton Hero\n1 Tymna the Weaver\n\nCompanion\n1 Lurrus of the Dream-Den\n\nDeck\n1 ${ATRAXA}`
+    );
+
+    expect(commandZone).toEqual({
+      commander: "Thrasios, Triton Hero",
+      partner: "Tymna the Weaver",
+      companion: "Lurrus of the Dream-Den",
+    });
+    expect(lines[0]).toBe(`1 ${ATRAXA} main scryfall-atraxa-praetors-voice`);
+  });
+});
