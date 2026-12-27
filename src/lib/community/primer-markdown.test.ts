@@ -64,6 +64,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-title",
           text: "Title",
+          startSeconds: null,
           content: [text("Title")],
         },
         {
@@ -71,6 +72,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-plan",
           text: "Plan",
+          startSeconds: null,
           content: [text("Plan")],
         },
         {
@@ -78,6 +80,7 @@ describe("parsePrimer blocks", () => {
           level: 3,
           id: "primer-detail",
           text: "Detail",
+          startSeconds: null,
           content: [text("Detail")],
         },
         paragraph(text("#### Deeper")),
@@ -93,6 +96,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-plan",
           text: "Plan",
+          startSeconds: null,
           content: [text("Plan")],
         },
         paragraph(text("Win.")),
@@ -182,6 +186,7 @@ describe("parsePrimer blocks", () => {
           level: 2,
           id: "primer-see-the-guide-https-example-com",
           text: "See [the guide](https://example.com)",
+          startSeconds: null,
           content: [
             text("See "),
             external("the guide", "https://example.com/"),
@@ -225,6 +230,96 @@ describe("parsePrimer blocks", () => {
     const brackets = "[".repeat(100_000);
 
     expect(parseInline(brackets)).toEqual([text(brackets)]);
+  });
+});
+
+describe("parsePrimer headings", () => {
+  it("gives headings with the same text ids of their own, the first one keeping its id", () => {
+    const headings = primerHeadings(
+      parsePrimer("## Ramp\n## Ramp\n### Défense\n## Defense\n## 除去\n## 除去")
+    );
+
+    expect(headings.map(({ id }) => id)).toEqual([
+      "primer-ramp",
+      "primer-ramp-2",
+      "primer-defense",
+      "primer-defense-2",
+      "primer-section",
+      "primer-section-2",
+    ]);
+  });
+
+  it("takes a closing {t=…} out of the heading and its id, and keeps its seconds", () => {
+    expect(parsePrimer("## Combo with [[Sol Ring]] {t=1:02:03}")).toEqual([
+      {
+        kind: "heading",
+        level: 2,
+        id: "primer-combo-with-sol-ring",
+        text: "Combo with [[Sol Ring]]",
+        startSeconds: 3723,
+        content: [text("Combo with "), card("Sol Ring")],
+      },
+    ]);
+  });
+
+  it("keeps a {t=…} that is no time in the heading's words", () => {
+    expect(primerHeadings(parsePrimer("## Turn {t=four}"))).toMatchObject([
+      { text: "Turn {t=four}", startSeconds: null },
+    ]);
+  });
+});
+
+describe("parsePrimer videos", () => {
+  const video = (caption: string | null, startSeconds = 0): PrimerBlock => ({
+    kind: "video",
+    video: { host: "youtube", id: "dQw4w9WgXcQ", startSeconds },
+    caption,
+  });
+
+  it.each<[string, string, readonly PrimerBlock[]]>([
+    [
+      "an address alone on its line",
+      "https://youtu.be/dQw4w9WgXcQ",
+      [video(null)],
+    ],
+    [
+      "a link alone on its line, its label as the caption",
+      "[Piloting the deck](https://youtu.be/dQw4w9WgXcQ?t=30)",
+      [video("Piloting the deck", 30)],
+    ],
+    [
+      "a video between two lines of text",
+      "Before.\n  https://youtu.be/dQw4w9WgXcQ  \nAfter.",
+      [paragraph(text("Before.")), video(null), paragraph(text("After."))],
+    ],
+    [
+      "an address within a sentence as text",
+      "See https://youtu.be/dQw4w9WgXcQ",
+      [paragraph(text("See https://youtu.be/dQw4w9WgXcQ"))],
+    ],
+    [
+      "a link within a sentence as a link",
+      "[This](https://youtu.be/dQw4w9WgXcQ).",
+      [paragraph(external("This", "https://youtu.be/dQw4w9WgXcQ"), text("."))],
+    ],
+    [
+      "a video of another host as the link it is",
+      "[Piloting](https://vimeo.com/76979871)",
+      [paragraph(external("Piloting", "https://vimeo.com/76979871"))],
+    ],
+    [
+      "an iframe as literal text",
+      '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>',
+      [
+        paragraph(
+          text(
+            '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>'
+          )
+        ),
+      ],
+    ],
+  ])("parses %s", (_case, description, blocks) => {
+    expect(parsePrimer(description)).toEqual(blocks);
   });
 });
 
@@ -345,6 +440,8 @@ describe("primerHeadingId", () => {
     ["", "primer-section"],
     ["Phase Ⅱ", "primer-phase-ii"],
     ["Ramp²", "primer-ramp2"],
+    ["Le cœur du deck", "primer-le-coeur-du-deck"],
+    ["ŒUVRE & Æther", "primer-oeuvre-aether"],
   ])("gives %j the id %s", (heading, id) => {
     expect(primerHeadingId(heading)).toBe(id);
   });

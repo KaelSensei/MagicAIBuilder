@@ -61,6 +61,14 @@ it("saves a deck for offline through a dynamic import, on the owner's page only 
   expect(dynamicTargetsOf(sharedPage ?? new Map()).has(dialog)).toBe(false);
 });
 
+it("leaves the player of a primer's video to a dynamic import (I-36 slice 8)", () => {
+  const player = "src/components/profile/PrimerVideoPlayer.tsx";
+  const deckPage = staticGraphOf("src/app/[locale]/deck/[id]/page.tsx");
+
+  expect(deckPage.has(player)).toBe(false);
+  expect(dynamicTargetsOf(deckPage).has(player)).toBe(true);
+});
+
 describe.each([...PAGES, ...VIEWS])("%s", (entry) => {
   it("reaches nothing that edits a deck", () => {
     const reached = staticGraphOf(entry);

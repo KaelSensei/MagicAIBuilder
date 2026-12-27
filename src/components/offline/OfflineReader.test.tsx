@@ -98,6 +98,19 @@ describe("the saved deck without a connection", () => {
     ).toBeVisible();
   });
 
+  it("shows a primer's video as a link: no player, no play button", async () => {
+    device.deck = anApiDeck({
+      description: "[Piloting](https://youtu.be/dQw4w9WgXcQ)",
+    });
+    await saveAndDisconnect();
+    openPage();
+
+    expect(
+      await screen.findByRole("link", { name: "Piloting" })
+    ).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(screen.queryByRole("button", { name: /Play/ })).toBeNull();
+  });
+
   it("offers no way to edit: the search box is the only field", async () => {
     await saveAndDisconnect();
     openPage();
