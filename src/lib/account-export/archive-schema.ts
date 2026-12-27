@@ -295,6 +295,14 @@ const problemReport = z.strictObject({
   errorDigest: z.string().nullable(),
   errorEventId: z.string().nullable(),
   createdAt: instant,
+  /** `BUG_REPORT_STATUSES`; null while nobody has looked at the report. */
+  status: z.string().nullable(),
+  /** What the team answered. */
+  answer: z.string().nullable(),
+  /** The address of the public GitHub issue that follows the report. */
+  issue: z.string().nullable(),
+  triagedAt: instant.nullable(),
+  closedAt: instant.nullable(),
 });
 
 const aiUsage = z.strictObject({

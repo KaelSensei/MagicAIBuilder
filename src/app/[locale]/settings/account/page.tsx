@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { MyReportsLink } from "@/components/bug-report/MyReportsLink";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
 import { ModerationDecisionsSection } from "@/components/settings/ModerationDecisionsSection";
@@ -59,6 +60,7 @@ export default async function AccountSettingsPage() {
         <SettingsLinkCard page="security" />
         <SettingsLinkCard page="printings" />
         <AccountDataSection />
+        <MyReportsLink />
         <AccountDeletionSection
           accountId={user.id}
           email={user.email ?? ""}

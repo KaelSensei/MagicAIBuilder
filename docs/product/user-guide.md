@@ -649,10 +649,15 @@ from the page shown after an error.
 - E-mail addresses and secret codes are taken out of your text.
 - From a deck, a box lets you attach the deck's number. It is empty until you tick it, and only your own
   decks and public ones can be attached.
-- Once the report is received, the page gives its reference. The team cannot answer from there.
+- Once the report is received, the page gives its reference.
 - If it cannot be sent, the page says so and keeps your text.
 
-With an account, your reports are in your data export, and deleting the account deletes them.
+**Follow a report.** Open **Account → My reports**. Each report you sent while signed in shows its state in
+plain words, the team's answer if there is one, and a link to the public GitHub issue when the work is
+followed there. An issue never holds your words, your name or anything sent with your report. A report sent
+while signed out is anonymous: nobody can follow it.
+
+With an account, your reports and the answers are in your data export, and deleting the account deletes them.
 
 ---
 

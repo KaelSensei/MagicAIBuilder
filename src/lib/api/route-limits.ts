@@ -214,6 +214,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "import/url": { POST: limited("import") },
   "meta/[commanderSlug]": { GET: limited("meta") },
   "meta/[commanderSlug]/history": { GET: limited("meta-history") },
+  "moderation/bug-reports": { PATCH: openWrite(MODERATOR) },
   "moderation/decisions": { GET: OPEN_READ, POST: openWrite(MODERATOR) },
   "moderation/reports": { GET: OPEN_READ, PATCH: openWrite(MODERATOR) },
   "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },

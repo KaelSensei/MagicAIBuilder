@@ -39,7 +39,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
 | `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |
 | `moderationDecisions`             | Moderators' decisions about the account's content: the item, the action, the ground, the facts and the date              |
-| `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the attached deck id if any, and the listed context      |
+| `problemReports`                  | Problem reports the account sent to the team (I-52): the texts, the deck id if any, the context, the state, the answer   |
 | `sessions`                        | Each sign-in: how, on what browser and system, from what country, and its dates (I-61)                                   |
 | `securityEvents`                  | The security log of the last 90 days: each sign-in and each session ended from Settings → Security, with where and when  |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
