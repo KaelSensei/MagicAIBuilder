@@ -1766,6 +1766,15 @@
     "downloadPrimer": "Download primer",
     "primerTemplateContent": "## Game plan\n\nDescribe the deck's main plan.\n\n## Mulligan guide\n\nExplain what an opening hand needs.\n\n## Sequencing guide\n\nDescribe the first turns, priority decisions and when to hold interaction.\n\n## Win conditions\n\nList the primary and backup paths to win.\n\n## Key interactions\n\nHighlight important synergies and sequencing.\n\n## Budget alternatives\n\nNote accessible replacements.",
     "editorHelp": "{count}/{max} · Ctrl+Enter to save · Esc to cancel",
+    "videoHelp": "A YouTube or Twitch video address alone on its line becomes a player. End a heading with '{t=12:30}' to start the first video at that time.",
+    "video": {
+      "untitled": "{host} video",
+      "play": "Play the video",
+      "notice": "Nothing is loaded from {host} until you press play. {host} then receives your IP address and may store data in your browser.",
+      "openPage": "Watch on {host}",
+      "watchFrom": "Watch from {time} on {host}",
+      "opensAt": "The {host} player opens at {time}."
+    },
     "save": "Save",
     "empty": "No description. Click to add one."
   },

@@ -42,6 +42,17 @@ const IMAGE_HOSTS = [
 ] as const;
 
 /**
+ * What a page may show in a frame: the site's own deck embed, in the dialog that gives its code,
+ * and the players of a primer's videos, which load only after a press (I-36 requirement 4.6;
+ * their addresses are built in `lib/community/primer-video-player.ts`).
+ */
+const FRAME_SOURCES = [
+  "'self'",
+  "https://www.youtube-nocookie.com",
+  "https://player.twitch.tv",
+] as const;
+
+/**
  * Builds the Content-Security-Policy value.
  *
  * @param options - environment flags
@@ -61,6 +72,7 @@ export function buildContentSecurityPolicy({ isDev }: SecurityHeadersOptions): s
     // Sentry Replay runs its compression worker from a blob: URL.
     "worker-src 'self' blob:",
     "media-src 'self'",
+    `frame-src ${FRAME_SOURCES.join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://accounts.google.com",

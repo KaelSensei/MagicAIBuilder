@@ -36,6 +36,12 @@ describe("buildContentSecurityPolicy", () => {
     expect(directive(prod, "form-action")).toContain("https://accounts.google.com");
   });
 
+  it("frames the site's own pages and the players of a primer's two video hosts, and nothing else", () => {
+    expect(directive(prod, "frame-src")).toBe(
+      "frame-src 'self' https://www.youtube-nocookie.com https://player.twitch.tv"
+    );
+  });
+
   it("never allows eval in production", () => {
     expect(directive(prod, "script-src")).not.toContain("'unsafe-eval'");
   });

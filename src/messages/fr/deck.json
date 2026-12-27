@@ -1766,6 +1766,15 @@
     "downloadPrimer": "Télécharger le primer",
     "primerTemplateContent": "## Plan de jeu\n\nDécrivez le plan principal du deck.\n\n## Guide de mulligan\n\nExpliquez ce qu’une main de départ doit contenir.\n\n## Guide de séquençage\n\nDécrivez les premiers tours, les décisions prioritaires et quand conserver vos interactions.\n\n## Conditions de victoire\n\nListez les moyens principaux et secondaires de gagner.\n\n## Interactions clés\n\nPrésentez les synergies et séquences importantes.\n\n## Alternatives budget\n\nIndiquez les remplacements accessibles.",
     "editorHelp": "{count}/{max} · Ctrl+Entrée pour enregistrer · Échap pour annuler",
+    "videoHelp": "L’adresse d’une vidéo YouTube ou Twitch, seule sur sa ligne, devient un lecteur. Terminez un titre par '{t=12:30}' pour lancer la première vidéo à ce moment.",
+    "video": {
+      "untitled": "Vidéo {host}",
+      "play": "Lire la vidéo",
+      "notice": "Rien n’est chargé depuis {host} tant que vous ne lancez pas la vidéo. {host} reçoit alors votre adresse IP et peut enregistrer des données dans votre navigateur.",
+      "openPage": "Regarder sur {host}",
+      "watchFrom": "Regarder à partir de {time} sur {host}",
+      "opensAt": "Le lecteur {host} s’ouvre à {time}."
+    },
     "save": "Enregistrer",
     "empty": "Aucune description. Cliquez pour en ajouter une."
   },
