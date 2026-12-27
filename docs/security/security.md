@@ -75,12 +75,26 @@ A session alone proves too little: a browser left open or a stolen cookie has on
 `PUT /api/user/password` (I-61 requirements 1.8 and 5.6), from Settings → Security. The use case is `src/lib/auth/password-change/`.
 
 - **The current password is always asked**, however recent the last proof. Wrong ones share sign-in's counters. The new one follows the sign-up rule, 12 to 128 characters; one that breaks it is refused before an attempt is counted.
+- **A new password known from a public leak** is refused with 422, after the current one proved right ([below](#leaked-passwords)).
 - **The other sessions** end with the change unless the player unticks the box. The session that asks stays, under the same name.
 - **One transaction** holds the new hash, the end of the sessions and the lines of the log. When one write fails, none stays. The hash is replaced only while it is the one the current password was checked against: of two requests at once, the second gets 409 and changes nothing.
 - **What stays valid:** API keys, share links and sign-in with Google. The form says so for API keys.
 - **An account without a password** gets 403 `no-password`, and the page says why there is nothing to change.
 - **Before the migrations of `UserSession` and `SecurityEvent` are applied**, a password cannot be changed: the answer is 500 and nothing is written.
 - **A gap of an instant.** A sign-in whose old password was checked just before the change can open its session just after it. That session is not ended; it is in the list, as any other.
+
+### Leaked passwords
+
+A password known from a public leak is refused at sign-up and at a change, and has to be replaced after a sign-in with it (I-61 requirements 5.3 and 5.4; OWASP ASVS 5.0, 6.2.4 and 6.2.12). The code is `src/lib/auth/leaked-passwords/`.
+
+- **What leaves the server.** The first five of the 40 characters of the password's SHA-1 hash, to `api.pwnedpasswords.com`, with `Add-Padding: true` and `MagicAIBuilder` as user agent ([documentation](https://haveibeenpwned.com/API/v3#PwnedPasswords), read 2026-12-27). Never the password, the whole hash, an e-mail address or anything of the player. The service sees the server's address, not theirs. The answer is compared here and not kept.
+- **When it does not answer** within 2 seconds, or answers something else than hashes, a list in the code decides: the 10,000 most common passwords, and the 31,000 of at least 12 characters among the million most common. One log line gives the error's class. When the list fails too, the password is accepted: an outage locks nobody out.
+- **The list** is `common-passwords.json`, 0.6 MB, loaded on the server at its first use. It comes from [Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public) (MIT, 2020). `pnpm passwords:common` writes it again from a pinned commit whose SHA-256 is checked.
+- **Sign-up** checks the password before it looks up the address, so a leaked password gets the same answer for an address that has an account and one that has none.
+- **Sign-in** checks only after the password proved right. A wrong password is answered as before, and takes as long.
+- **After a sign-in with a leaked password**, the session opens `/auth/change-password`, the sign-in pages and the report form. The middleware sends every other page there, `requireAuth` answers 403 `password-change-required`, and a public route takes the player for a visitor. Only `PUT /api/user/password` is open to such a session. The limit is a mark of the stored hash in the encrypted cookie: it ends, on every device, as soon as the account has another hash.
+- **What the limit leaves alone.** Sessions already open, sign-in with Google and API keys. And where the change could not be stored, before the migration of `SecurityEvent`, no session is limited.
+- **Sentry** receives `/range/[prefix]` in place of the address asked (`src/lib/telemetry/scrub-url.ts`).
 
 ## Rate limits
 
@@ -106,6 +120,7 @@ Every CSV download builds its text cells with `src/lib/csv.ts`: the acquisition 
 - **Scryfall JSON API**: Called directly from the browser for search/collection where applicable
 - **Scryfall card images**: Proxied via `GET /api/proxy-card-image?url=…` for print/proxy export only — browser `fetch()` to `cards.scryfall.io` is blocked by CORS; the route only allows `https://cards.scryfall.io/*`, never follows a redirect (no open SSRF), and gives each client IP 300 requests a minute
 - **Commander Spellbook**: `POST /api/combos` takes one deck's card list (at most 2 commanders and 250 main-deck names) and makes one `find-my-combos` call for it — no free-form proxying. Results are cached server-side for 6 hours by a hash of the normalized list; each client address gets 30 lookups per minute, and each server instance makes at most 60 Spellbook calls per minute (Spellbook's guide calls 80 safe)
+- **Pwned Passwords**: called by the server only, with five characters of a hash; see [Leaked passwords](#leaked-passwords)
 - **EDHREC**: If added in future phases, MUST be proxied via a Next.js API route — do not call directly from browser
 
 ## LLM Integration (Phase 4)
