@@ -127,6 +127,8 @@ const ROUTE_POLICIES: Readonly<
   "decks/[id]/completion/substitute": { POST: "deck-owner" },
   "decks/[id]/legality": { GET: "deck-owner" },
   "decks/[id]/playtest-sessions": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/printings/apply": { POST: "deck-owner" },
+  "decks/[id]/printings/preview": { POST: "deck-owner" },
   "decks/[id]/rule-zero": {
     GET: "deck-owner",
     POST: "deck-owner",

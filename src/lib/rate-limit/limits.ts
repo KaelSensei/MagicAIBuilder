@@ -106,6 +106,11 @@ export const RATE_LIMITS = {
    * tab never goes past it.
    */
   "printing-resolve": shared(20, MINUTE),
+  /**
+   * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
+   * that day, and a few collection reads.
+   */
+  "deck-printings": shared(6, MINUTE),
   "bug-report-account": shared(5, QUARTER_HOUR),
   /** Stops a script that tries names to learn which are taken, or holds many in turn. */
   "username-change": shared(20, QUARTER_HOUR),

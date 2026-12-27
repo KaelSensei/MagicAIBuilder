@@ -1,6 +1,7 @@
 /**
  * The printings a player's saved rule gives to cards that enter a deck by their
- * name alone (I-57 slice 5, requirements 2.1 to 2.3).
+ * name alone (I-57 slice 5, requirements 2.1 to 2.3), and to the cards of a deck
+ * the rule is applied to (slice 9).
  *
  * Deck building, server only. Gathers the rule, the player's own printings and
  * Scryfall's, and leaves the choice to `choosePrinting`: an owned printing first
@@ -12,6 +13,7 @@
  * @module printing/printings-for-player
  */
 import "server-only";
+import { forEachSequential } from "@/lib/async/sequential";
 import { prisma } from "@/lib/db/prisma";
 import { printingColumns } from "@/lib/deck/store-card-faces";
 import { isScryfallCard } from "@/lib/scryfall/guards";
@@ -20,8 +22,8 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { choosePrinting, type PrintingDecision } from "./choose-printing";
 import { readPrintingRule } from "./printing-preference-store";
 import type { PrintingRule } from "./printing-rule";
-import { resolvePrintings } from "./resolve-printings";
-import type { RuledPrintingsAnswer } from "./ruled-printing";
+import { resolvePrintings, type PrintingResolution } from "./resolve-printings";
+import { MAX_RULED_NAMES, type RuledPrintingsAnswer } from "./ruled-printing";
 
 /**
  * Most owned printings compared in one call: four Scryfall requests of 75 ids
@@ -79,6 +81,66 @@ async function decideByCollection(
   return { decided, unknown };
 }
 
+/** What the rule gives to at most `MAX_RULED_NAMES` cards, the player's own copies first if it says so. */
+async function decideUnder(
+  userId: string,
+  names: readonly string[],
+  rule: PrintingRule
+): Promise<ReadonlyMap<string, PrintingResolution>> {
+  const { decided, unknown } = rule.ownedFirst
+    ? await decideByCollection(userId, names, rule)
+    : { decided: new Map<string, Decision>(), unknown: new Set<string>() };
+  const byRule = await resolvePrintings(
+    names.filter((name) => !decided.has(name) && !unknown.has(name)),
+    rule
+  );
+  return new Map<string, PrintingResolution>([
+    ...decided,
+    ...byRule,
+    ...[...unknown].map((name) => [name, { kind: "unavailable" }] as const),
+  ]);
+}
+
+/**
+ * What the player's rule gives to the cards of a deck.
+ *
+ * The cards are asked `MAX_RULED_NAMES` at a time, each time within the
+ * resolver's own limit of searches, and kept a day: a Commander deck takes one
+ * round. The rounds stop when one brings nothing, because Scryfall is then
+ * silent; its cards and the next ones are `unavailable`.
+ *
+ * @param userId - the signed-in player
+ * @param names - Scryfall's English card names, each once
+ * @returns what each card came to, by name; null when the player saved no rule
+ * @throws when the rule or the collection cannot be read
+ */
+export async function printingDecisions(
+  userId: string,
+  names: readonly string[]
+): Promise<ReadonlyMap<string, PrintingResolution> | null> {
+  const rule = await readPrintingRule(userId);
+  if (!rule) return null;
+
+  const decisions = new Map<string, PrintingResolution>(
+    names.map((name) => [name, { kind: "unavailable" }])
+  );
+  let isSilent = false;
+  const rounds = Array.from(
+    { length: Math.ceil(names.length / MAX_RULED_NAMES) },
+    (_, round) =>
+      names.slice(round * MAX_RULED_NAMES, (round + 1) * MAX_RULED_NAMES)
+  );
+  await forEachSequential(rounds, async (asked) => {
+    if (isSilent) return;
+    const decided = await decideUnder(userId, asked, rule);
+    for (const [name, resolution] of decided) decisions.set(name, resolution);
+    isSilent = [...decided.values()].every(
+      ({ kind }) => kind === "unavailable"
+    );
+  });
+  return decisions;
+}
+
 /**
  * @param userId - the signed-in player
  * @param names - Scryfall's English card names, at most `MAX_RULED_NAMES`
@@ -92,16 +154,10 @@ export async function printingsForPlayer(
   const rule = await readPrintingRule(userId);
   if (!rule) return { hasRule: false, printings: [] };
 
-  const { decided, unknown } = rule.ownedFirst
-    ? await decideByCollection(userId, names, rule)
-    : { decided: new Map<string, Decision>(), unknown: new Set<string>() };
-  const byRule = await resolvePrintings(
-    names.filter((name) => !decided.has(name) && !unknown.has(name)),
-    rule
-  );
+  const decisions = await decideUnder(userId, names, rule);
   return {
     hasRule: true,
-    printings: [...decided, ...byRule].flatMap(([name, decision]) =>
+    printings: [...decisions].flatMap(([name, decision]) =>
       decision.kind === "chosen"
         ? [
             {
