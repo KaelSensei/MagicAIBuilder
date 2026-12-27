@@ -60,6 +60,7 @@ import type {
   updateCardQuantity,
   updateCardZone,
   updateDeck,
+  updateDeckTheme,
 } from "@/lib/db/deck-api";
 import {
   commandSlotIdsOf,
@@ -124,6 +125,7 @@ type FetchDecks = Answers<[page: number, limit: number], ApiDeckListResponse>;
 type FetchDeck = Answering<typeof fetchDeck>;
 type CreateDeck = Answering<typeof createDeck>;
 type UpdateDeck = Answering<typeof updateDeck>;
+type UpdateDeckTheme = Answering<typeof updateDeckTheme>;
 type DeleteDeck = Answering<typeof deleteDeck>;
 type DuplicateDeck = Answering<typeof duplicateDeck>;
 type AddCard = Answering<typeof addCard>;
@@ -146,6 +148,7 @@ export interface DeckApiOperations {
   readonly fetchDeck: Mock<FetchDeck>;
   readonly createDeck: Mock<CreateDeck>;
   readonly updateDeck: Mock<UpdateDeck>;
+  readonly updateDeckTheme: Mock<UpdateDeckTheme>;
   readonly deleteDeck: Mock<DeleteDeck>;
   readonly duplicateDeck: Mock<DuplicateDeck>;
   readonly addCard: Mock<AddCard>;
@@ -398,6 +401,14 @@ export function createInMemoryDeckApi(): InMemoryDeckApi {
         if (!deck) return Object.assign(emptyApiDeck(deckId), patch);
         Object.assign(deck, patch);
         return structuredClone(deck);
+      })
+    ),
+    updateDeckTheme: vi.fn<UpdateDeckTheme>((target, theme) =>
+      prismaQuery(() => {
+        const version = claimVersion(target);
+        const deck = held(target.deckId);
+        if (deck) deck.theme = structuredClone(theme);
+        return { version };
       })
     ),
     deleteDeck: vi.fn<DeleteDeck>((deckId: string) =>

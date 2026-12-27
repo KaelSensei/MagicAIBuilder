@@ -57,6 +57,7 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       forkedFromDeckName: deck.forkedFromDeckName,
       forkedFromUserName: deck.forkedFromUserName,
       folderId: deck.folderId,
+      theme: deck.theme,
       createdAt: deck.createdAt.toISOString(),
       updatedAt: deck.updatedAt.toISOString(),
       cards: cards.map(deckCardOf),

@@ -241,6 +241,9 @@ model Deck {
   /// (src/lib/deck/deck-repository.ts). A writer that sends the version it
   /// read is refused with 409 when another write landed in between.
   version            Int               @default(0)
+  /// The owner's theme (I-102), a `DeckTheme` read by src/lib/deck/stored-theme.ts;
+  /// null for none. Private: no public read selects it.
+  theme              Json?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 

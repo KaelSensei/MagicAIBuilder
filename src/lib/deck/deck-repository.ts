@@ -17,7 +17,7 @@
  * `PATCH /api/decks/[id]/command-zone`, whose row changes and deck fields
  * used to be three browser requests that could each fail on their own, and
  * the bulk edit `PATCH /api/decks/[id]/cards`, which used to keep its own
- * transaction outside the version. Two whole-deck writes outside this
+ * transaction outside the version, and the theme, `PUT /api/decks/[id]/theme`. Two whole-deck writes outside this
  * repository move the version too, unconditionally, through
  * {@link deckVersionStep}: the snapshot restore and the card package apply.
  * A reviewed change set (`change-set/prisma-change-set-store.ts`) writes its
@@ -30,9 +30,10 @@
  * @module deck/deck-repository
  */
 import "server-only";
-import type { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 import { forEachSequential } from "@/lib/async/sequential";
+import { toJsonPayload } from "@/lib/db/json-payload";
 import { prisma } from "@/lib/db/prisma";
 import {
   COMMAND_SLOT_ROWS,
@@ -328,6 +329,15 @@ export function prismaDeckRepository(client: PrismaClient): DeckRepository {
       versionedWrite(client, target, (tx) =>
         applyBulkEdit(tx, target.deckId, edit)
       ).catch(missingRowIsStale),
+    writeTheme: (target, theme) =>
+      versionedWrite(client, target, async (tx) => {
+        await tx.deck.update({
+          where: { id: target.deckId },
+          // A plain `null` is ambiguous on a Json column; `DbNull` empties it.
+          data: { theme: theme ? toJsonPayload(theme) : Prisma.DbNull },
+        });
+        return theme;
+      }),
   };
 }
 

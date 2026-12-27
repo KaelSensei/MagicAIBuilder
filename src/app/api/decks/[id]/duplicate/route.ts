@@ -87,6 +87,8 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
         partnerId: original.partnerId,
         companionId: original.companionId,
         pairingType: original.pairingType,
+        // Copied as stored, even one this version cannot read. No theme leaves the column empty.
+        theme: original.theme ?? undefined,
         userId: ownership.userId,
         // Don't copy share settings — new deck starts private
         cards: {

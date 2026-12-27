@@ -4,7 +4,7 @@
  * Who may see what is decided by the deck visibility policy
  * (`canViewDeck` in `@/lib/community/deck-visibility-policy`), applied here
  * through `decideDeckView`. This module owns the two shapes: the owner gets
- * their whole deck, public or private, except its share token; a reader gets
+ * their whole deck, public or private, except its share token and its theme; a reader gets
  * a public deck through the {@link PUBLIC_DECK_SELECT} allowlist. A private or
  * missing deck yields null either way, so a stranger cannot tell a private
  * deck from a missing one. Both shapes carry the deck's two stored dates as
@@ -55,11 +55,14 @@ function withIsoDates<Row extends StoredDeckDates>(
   };
 }
 
-/** The owner's deck, whole except for its share token. */
+/**
+ * The owner's deck, whole except for its share token and its theme, which the
+ * public page shows to no one yet, its owner included (I-102 requirement 7.1).
+ */
 function findOwnedDeck(id: string) {
   return prisma.deck.findUnique({
     where: { id },
-    omit: { shareToken: true },
+    omit: { shareToken: true, theme: true },
     include: { cards: true, user: { select: PUBLIC_DECK_AUTHOR_SELECT } },
   });
 }

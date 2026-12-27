@@ -1903,6 +1903,7 @@
       "targetBracket": "the target bracket",
       "manualBracket": "the manual bracket",
       "budget": "the budget",
+      "theme": "the theme",
       "tags": "the tags",
       "format": "the format",
       "commandZone": "the command zone"
@@ -1923,6 +1924,7 @@
     "targetBracketFailed": "Could not save target bracket. Please retry.",
     "manualBracketFailed": "Could not save manual bracket. Please retry.",
     "budgetFailed": "Could not save deck budget. Please retry.",
+    "themeFailed": "Could not save deck theme. Please retry.",
     "cardRemovalFailed": "Could not remove card. Please retry.",
     "commanderFailed": "Could not save commander. Try again.",
     "partnerFailed": "Could not save partner. Try again.",

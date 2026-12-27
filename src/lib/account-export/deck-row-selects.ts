@@ -29,6 +29,7 @@ export const DECK = {
   forkedFromDeckName: true,
   forkedFromUserName: true,
   folderId: true,
+  theme: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.DeckSelect;

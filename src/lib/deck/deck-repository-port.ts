@@ -1,8 +1,8 @@
 /**
  * The deck repository port: how the deck-building context writes a deck's
- * card rows under the deck's optimistic lock.
+ * card rows, and its theme, under the deck's optimistic lock.
  *
- * Every write runs as one unit of work: the card change and the move of
+ * Every write runs as one unit of work: the change and the move of
  * `Deck.version` (and `updatedAt`) are stored together or not at all. A
  * writer may name the version it last read (`expectedVersion`); when another
  * write landed in between, nothing is stored and the result is `stale`
@@ -21,6 +21,7 @@
  * @module deck/deck-repository-port
  */
 import type { CommandSlot } from "@/lib/deck/bulk-edit-command-zone";
+import type { DeckTheme } from "@/lib/deck/theme-match";
 import type { CommanderPairingType } from "@/lib/deck/types";
 
 /**
@@ -173,7 +174,7 @@ export type DeckWriteResult<Value> =
   | { readonly kind: "not-found" };
 
 /**
- * Writes a deck's card rows, one unit of work per call.
+ * Writes a deck's card rows and its theme, one unit of work per call.
  *
  * Each method moves the deck's version by exactly one when it saves, and
  * refreshes the deck's `updatedAt`, which orders the deck lists and dates the
@@ -235,4 +236,12 @@ export interface DeckRepository {
     target: DeckWriteTarget,
     edit: BulkEditWrite
   ) => Promise<DeckWriteResult<readonly StoredDeckCard[]>>;
+  /**
+   * Stores the owner's theme (I-102), or removes it with `null`; the card rows
+   * stay as they are. `value` is the theme written.
+   */
+  readonly writeTheme: (
+    target: DeckWriteTarget,
+    theme: DeckTheme | null
+  ) => Promise<DeckWriteResult<DeckTheme | null>>;
 }

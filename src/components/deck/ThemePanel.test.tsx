@@ -71,6 +71,8 @@ async function openPanel(deck: Deck, locale: TestLocale = "en") {
   const user = userEvent.setup();
   const view = renderWithProviders(<ThemePanel deck={deck} />, { locale });
   await user.click(screen.getByRole("button", { name: PANEL_BUTTON }));
+  // The editor's code arrives on the first opening.
+  await screen.findByRole("combobox", { name: /1$/ });
   return { user, view };
 }
 
@@ -286,9 +288,7 @@ describe("ThemePanel", () => {
     );
 
     expect(
-      screen.getByText(
-        "Ce thème n’est pas encore enregistré avec le deck. Il reste tant que l’éditeur est ouvert."
-      )
+      screen.getByText("Aucun thème n’est enregistré avec ce deck.")
     ).toBeInTheDocument();
 
     await user.selectOptions(
@@ -329,9 +329,7 @@ describe("ThemePanel", () => {
     await setFirstHandle(user, "Creature type", "Dragon");
 
     expect(
-      screen.getByText(
-        "This theme is not saved with the deck yet. It stays while the builder is open."
-      )
+      screen.getByText("Your changes are not saved yet.")
     ).toBeInTheDocument();
     expect(screen.getByText("1 of 2 cards on theme")).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
