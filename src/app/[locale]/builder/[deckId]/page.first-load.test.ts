@@ -136,6 +136,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "once the player chooses Text view, in the deck's toolbar",
   },
   {
+    file: "src/components/deck/SubstituteDialog.tsx",
+    loadedBy: "src/components/deck/SubstituteDialogSlot.tsx",
+    shown: "after a deck row asks for an owned card in its place",
+  },
+  {
     file: "src/components/deck/AddToOtherDeckDialog.tsx",
     loadedBy: "src/components/deck/AddToOtherDeckDialogSlot.tsx",
     shown: "after a press on Add to another deck, in a row's More actions menu",

@@ -101,10 +101,16 @@ export async function addCompletion(
     };
   } catch (error) {
     logger.error("Proposal not added", "addCompletion", error);
-    if (isStaleDeckRefusal(error)) return { kind: "deckChanged" };
-    if (isSignedOutRefusal(error)) return { kind: "signedOut" };
-    return mayHaveBeenSaved(error)
-      ? { kind: "unsure", snapshotName }
-      : { kind: "failed" };
+    const kind = applyFailureOf(error);
+    return kind === "unsure" ? { kind, snapshotName } : { kind };
   }
+}
+
+/** What an apply that threw means for the player; see {@link AddCompletionOutcome}. */
+export function applyFailureOf(
+  error: unknown
+): "deckChanged" | "signedOut" | "unsure" | "failed" {
+  if (isStaleDeckRefusal(error)) return "deckChanged";
+  if (isSignedOutRefusal(error)) return "signedOut";
+  return mayHaveBeenSaved(error) ? "unsure" : "failed";
 }

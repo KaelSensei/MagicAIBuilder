@@ -261,7 +261,8 @@
     "retry": "Retry",
     "saving": "Adding…",
     "atLimit": "{deck} already holds the most copies allowed",
-    "addedToDeck": "Added {name} to {deck} ({zone})"
+    "addedToDeck": "Added {name} to {deck} ({zone})",
+    "replaceWithOwned": "Replace with a card I own…"
   },
   "guest": {
     "title": "Guest deck.",
