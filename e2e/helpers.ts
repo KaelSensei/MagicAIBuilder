@@ -330,6 +330,8 @@ export interface DeckCardSeed {
   readonly imageUri?: string;
   /** The commander's art, which its deck's card shows on My Decks. */
   readonly artCropUri?: string;
+  /** Why the row holds its printing (`PRINTING_SOURCES`); no reason recorded when left out. */
+  readonly printingSource?: string;
 }
 
 /** A Commander deck to seed: its name and the card rows it holds (none when omitted). */
@@ -428,19 +430,21 @@ export function fixtureCards(count: number): readonly DeckCardSeed[] {
 }
 
 /**
- * Creates an empty Commander deck owned by the Playwright user.
+ * Creates an empty deck owned by the Playwright user.
  *
  * @param request Playwright API context bound to the app's baseURL.
  * @param name The deck name shown in the builder and the deck list.
+ * @param format The deck's format; a singleton one keeps one copy of a card across its zones.
  * @returns The new deck's id.
  * @throws Error when the API refuses the deck or answers without an id.
  */
 export async function createDeckThroughApi(
   request: APIRequestContext,
-  name: string
+  name: string,
+  format: "commander" | "modern" = "commander"
 ): Promise<string> {
   const created = await request.post("/api/decks", {
-    data: { name, format: "commander" },
+    data: { name, format },
   });
   if (!created.ok()) {
     throw new Error(

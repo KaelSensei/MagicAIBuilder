@@ -62,6 +62,14 @@ const SEED: readonly SeedRow[] = [
   }),
 ];
 
+const NEW_PRINTING = {
+  scryfallId: "a-new-printing",
+  imageUri: "https://img.test/new.jpg",
+  artCropUri: "https://img.test/new-art.jpg",
+  price: null,
+  printingSource: "rule",
+};
+
 const byName = (cards: readonly StoredDeckCard[]) =>
   cards.toSorted((a, b) => (a.name < b.name ? -1 : 1));
 
@@ -99,6 +107,18 @@ export function describeChangeSetStoreContract(
       addCards: [newDeckCard("Opt"), newDeckCard("Island", { quantity: 10 })],
     },
     ...overrides,
+  });
+  /** One row in another printing, as a printing rule changes it (I-57 slice 9). */
+  const reprint = (
+    cardId = idOf("Cut Card")
+  ): Pick<ApplyCommand, "kind" | "edit"> => ({
+    kind: "printingRule",
+    edit: {
+      removeCardIds: [],
+      quantityChanges: [],
+      addCards: [],
+      printingChanges: [{ cardId, ...NEW_PRINTING }],
+    },
   });
   const apply = async (
     overrides?: Partial<ApplyCommand>
@@ -162,6 +182,33 @@ export function describeChangeSetStoreContract(
       for (const { id: _, ...card } of before.cards) {
         expect(saved).toContainEqual(card);
       }
+    });
+
+    it("gives a row its new printing and leaves its other columns", async () => {
+      const changeSet = await apply(reprint());
+
+      const now = await deckNow();
+      const cut = before.cards.find(({ name }) => name === "Cut Card");
+      expect(now.cards.find(({ name }) => name === "Cut Card")).toEqual({
+        ...cut,
+        ...NEW_PRINTING,
+      });
+      expect(changeSet.lines).toMatchObject([
+        {
+          action: "reprint",
+          name: "Cut Card",
+          from: { scryfallId: "an-old-printing", price: 12.5 },
+          to: { scryfallId: "a-new-printing", printingSource: "rule" },
+        },
+      ]);
+    });
+
+    it("stores nothing when a new printing names a row that is gone", async () => {
+      const result = await harness.store.apply(command(reprint("gone")));
+
+      expect(result).toEqual({ kind: "stale" });
+      expect((await deckNow()).version).toBe(before.version);
+      expect(await harness.snapshots()).toEqual([]);
     });
 
     it("stores nothing for a deck that moved on", async () => {
@@ -281,6 +328,14 @@ export function describeChangeSetStoreContract(
       expect(byName(now.cards)).toEqual(byName(before.cards));
       const record = await harness.store.find(harness.deckId, changeSet.id);
       expect(record?.revertedAt).toBeInstanceOf(Date);
+    });
+
+    it("gives a changed printing back, images, price and reason included", async () => {
+      const changeSet = await apply(reprint());
+
+      await revert(changeSet);
+
+      expect(byName((await deckNow()).cards)).toEqual(byName(before.cards));
     });
 
     it("stores nothing for a deck that moved on", async () => {

@@ -16,6 +16,7 @@ import {
   addRows,
   missingRowIsStale,
   removeRows,
+  reprintRows,
   resizeRows,
   versionedWrite,
 } from "@/lib/deck/deck-repository";
@@ -104,6 +105,7 @@ export function prismaChangeSetStore(client: PrismaClient): ChangeSetStore {
           });
           await removeRows(tx, deckId, plan.removeCardIds);
           await resizeRows(tx, deckId, plan.quantityChanges);
+          await reprintRows(tx, deckId, plan.printingChanges);
           await forEachSequential(plan.returningRows, (row) =>
             tx.deckCard.create({ data: row })
           );
@@ -132,6 +134,7 @@ async function applyIn(
   });
   await removeRows(tx, deckId, edit.removeCardIds);
   await resizeRows(tx, deckId, edit.quantityChanges);
+  await reprintRows(tx, deckId, edit.printingChanges ?? []);
   const added = await addRows(tx, deckId, edit.addCards);
   const lines = linesOfEdit(edit, { before: deck.cards, added });
   return tx.deckChangeSetApply.create({

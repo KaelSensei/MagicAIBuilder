@@ -49,7 +49,9 @@ export function DeckCompletionLastAdd({
       return <LastAdd key={changeSet.id} {...last} />;
     case "substitute":
       return <LastSwap key={changeSet.id} {...last} />;
+    // The printing rule's own dialog takes it back.
     case "manaBase":
+    case "printingRule":
       return null;
     default: {
       const unknown: never = changeSet.kind;

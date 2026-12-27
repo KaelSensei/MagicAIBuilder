@@ -189,6 +189,8 @@ export const ROUTE_LIMITS: RouteLimits = {
   "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
   "decks/[id]/fork": { POST: openWrite(OWN_ROWS) },
   "decks/[id]/legality": { GET: OPEN_READ },
+  "decks/[id]/printings/apply": { POST: limited("deck-change-set") },
+  "decks/[id]/printings/preview": { POST: limited("deck-printings") },
   "decks/[id]/playtest-sessions": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
   "decks/[id]/rule-zero": {
     GET: OPEN_READ,

@@ -192,6 +192,16 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Shopping list, in the collection panel",
   },
   {
+    file: "src/components/deck/PrintingRuleDialog.tsx",
+    loadedBy: "src/components/deck/PrintingRuleDialogSlot.tsx",
+    shown: "after a press on Apply my printing rule, in the Deck Price panel",
+  },
+  {
+    file: "src/lib/deck/change-set-undo.ts",
+    loadedBy: "src/lib/deck/store.ts",
+    shown: "after an undo of a reviewed change set",
+  },
+  {
     file: "src/components/deck/DeckPrimerEditorDialog.tsx",
     loadedBy: "src/components/deck/DeckPrimerEditorDialogSlot.tsx",
     shown: "after a press on the deck's description, in Deck details",

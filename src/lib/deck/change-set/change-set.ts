@@ -10,16 +10,18 @@
  */
 import { z } from "zod";
 import type {
+  DeckCardReprint,
   DeckCardResize,
   NewDeckCard,
   StoredDeckCard,
 } from "@/lib/deck/deck-repository-port";
 
-/** What proposed the change: I-76's completion, I-58's mana base, I-76's substitute. */
+/** What proposed the change: I-76's completion, I-58's mana base, I-76's substitute, I-57's rule. */
 export const CHANGE_SET_KINDS = [
   "completion",
   "manaBase",
   "substitute",
+  "printingRule",
 ] as const;
 
 /** What proposed a change set. */
@@ -58,6 +60,21 @@ const changeSetLineSchema = z.discriminatedUnion("action", [
     /** The whole `DeckCard` row, read back by `restoredDeckCards`. */
     row: z.unknown(),
   }),
+  z.object({
+    action: z.literal("reprint"),
+    cardId: z.string(),
+    name: z.string(),
+    quantity: copies,
+    /** Every column a printing decides, as `DeckCardReprint` writes them. */
+    from: z.object({
+      scryfallId: z.string(),
+      imageUri: z.string(),
+      artCropUri: z.string(),
+      price: z.number().nullable(),
+      printingSource: z.string(),
+    }),
+    to: z.object({ scryfallId: z.string(), printingSource: z.string() }),
+  }),
 ]);
 
 /** One applied line of a change set. */
@@ -85,6 +102,8 @@ export interface ChangeSetEdit {
   readonly removeCardIds: readonly string[];
   readonly quantityChanges: readonly DeckCardResize[];
   readonly addCards: readonly NewDeckCard[];
+  /** Rows that change printing; none when left out. A row is not also named above. */
+  readonly printingChanges?: readonly DeckCardReprint[];
 }
 
 /** The rows an edit was written on, and the rows it added. */
@@ -96,12 +115,15 @@ interface WrittenRows {
 /**
  * The lines of an edit once it is written.
  *
- * @param edit - its removals and resizes
+ * @param edit - its removals, resizes and new printings
  * @param rows - every row of the deck before it, and the rows it added
  * @throws when the edit names a row the deck did not hold
  */
 export function linesOfEdit(
-  edit: Pick<ChangeSetEdit, "removeCardIds" | "quantityChanges">,
+  edit: Pick<
+    ChangeSetEdit,
+    "removeCardIds" | "quantityChanges" | "printingChanges"
+  >,
   { before, added }: WrittenRows
 ): ChangeSetLine[] {
   const rows = new Map(before.map((row) => [row.id, row]));
@@ -121,6 +143,25 @@ export function linesOfEdit(
       const { name, quantity: from } = rowOf(cardId);
       return { action: "resize", cardId, name, from, to: quantity };
     }),
+    ...(edit.printingChanges ?? []).map(
+      ({ cardId, scryfallId, printingSource }): ChangeSetLine => {
+        const { name, quantity, ...row } = rowOf(cardId);
+        return {
+          action: "reprint",
+          cardId,
+          name,
+          quantity,
+          from: {
+            scryfallId: row.scryfallId,
+            imageUri: row.imageUri,
+            artCropUri: row.artCropUri,
+            price: row.price,
+            printingSource: row.printingSource,
+          },
+          to: { scryfallId, printingSource },
+        };
+      }
+    ),
     ...added.map(
       ({
         id,
@@ -144,7 +185,10 @@ export function linesOfEdit(
   ];
 }
 
-/** How many copies of a card a change leaves, from how many. */
+/**
+ * How many copies of a card a change leaves, from how many. The same number on both sides is a card
+ * that only changes printing.
+ */
 export interface CopiesMove {
   readonly name: string;
   readonly from: number;
@@ -171,6 +215,8 @@ export function copiesMoveOf(line: ChangeSetLine): CopiesMove {
       return { name, from: line.from, to: line.to };
     case "remove":
       return { name, from: line.quantity, to: 0 };
+    case "reprint":
+      return { name, from: line.quantity, to: line.quantity };
     default: {
       const unknown: never = line;
       return unknown;
