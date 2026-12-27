@@ -26,8 +26,10 @@ export interface AuthenticatedSession {
     createdAt: Date;
     onboardingDone: boolean;
   };
-  /** When the owner last signed in on this device; see `Session.signedInAt`. */
-  signedInAt?: number;
+  /** The session's name in the registry. A secret of the server's: never in an answer. */
+  sid?: string;
+  /** When the owner last proved to be there, in milliseconds since 1970; see `CurrentSession`. */
+  provenAt?: number;
 }
 
 /** The identity the Playwright bypass signs an anonymous caller in as. */
@@ -83,8 +85,8 @@ export async function requireAuth(): Promise<
 > {
   const current = await readCurrentSession();
   if (current.kind === "signed-in") {
-    const { user, signedInAt } = current;
-    return { session: { user, signedInAt } };
+    const { user, sid, provenAt } = current;
+    return { session: { user, sid, provenAt } };
   }
   if (current.kind === "unknown") throw current.cause;
 

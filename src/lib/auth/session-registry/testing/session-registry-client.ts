@@ -6,6 +6,7 @@
  * @module auth/session-registry/testing/session-registry-client
  */
 import type { PrismaStubMembers } from "@/test/prisma-stub";
+import type { StoredEvent } from "@/lib/auth/security-log/testing/in-memory-security-log";
 import type {
   NewSession,
   RevocationReason,
@@ -20,7 +21,7 @@ export interface Outage {
 
 /** @returns the stub's members; each rejects while `outage` is on */
 export function sessionRegistryClient(
-  { store }: InMemorySessionStore,
+  { store, eventLog }: InMemorySessionStore,
   outage: Outage = { isDown: false }
 ) {
   const answer = async <T>(call: () => Promise<T>): Promise<T> => {
@@ -41,6 +42,7 @@ export function sessionRegistryClient(
           lastSeenAt: null,
           absoluteExpiresAt: null,
           revokedAt: null,
+          reauthenticatedAt: null,
         };
         return [{ ...found.account, ...(found.record ?? none) }];
       }),
@@ -51,19 +53,39 @@ export function sessionRegistryClient(
         where,
         data,
       }: {
-        readonly where: SessionKey;
+        readonly where:
+          | SessionKey
+          | {
+              readonly userId: string;
+              readonly deviceId: string;
+              readonly sid: { readonly not: string };
+            };
         readonly data:
           | { readonly lastSeenAt: Date }
+          | { readonly reauthenticatedAt: Date }
           | {
               readonly revokedAt: Date;
               readonly revokedReason: RevocationReason;
             };
       }) =>
-        answer(() =>
-          "revokedAt" in data
+        answer(async () => {
+          if ("deviceId" in where) {
+            const { userId, deviceId, sid } = where;
+            if (!("revokedAt" in data)) throw new Error("Not a replacement");
+            return store.replace(
+              { userId, sid: sid.not },
+              deviceId,
+              data.revokedAt
+            );
+          }
+          if ("reauthenticatedAt" in data) {
+            const noted = await store.prove(where, data.reauthenticatedAt);
+            return { count: noted ? 1 : 0 };
+          }
+          return "revokedAt" in data
             ? store.revoke(where, data.revokedReason, data.revokedAt)
-            : store.touch(where, data.lastSeenAt)
-        ),
+            : store.touch(where, data.lastSeenAt);
+        }),
       deleteMany: ({
         where,
       }: {
@@ -71,6 +93,18 @@ export function sessionRegistryClient(
           readonly absoluteExpiresAt: { readonly lt: Date };
         };
       }) => answer(() => store.forgetExpired(where.absoluteExpiresAt.lt)),
+    },
+    securityEvent: {
+      create: ({
+        data: { userId, createdAt, ...event },
+      }: {
+        readonly data: Omit<StoredEvent, "at"> & { readonly createdAt: Date };
+      }) => answer(() => eventLog.record(userId, { ...event, at: createdAt })),
+      deleteMany: ({
+        where,
+      }: {
+        readonly where: { readonly createdAt: { readonly lt: Date } };
+      }) => answer(() => eventLog.forget(where.createdAt.lt)),
     },
   } satisfies PrismaStubMembers;
 }

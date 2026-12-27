@@ -31,8 +31,13 @@ export type CurrentSession =
   | {
       readonly kind: "signed-in";
       readonly user: SessionAccount;
-      /** When the owner last signed in on this device; see `Session.signedInAt`. */
-      readonly signedInAt: number | undefined;
+      /** The session's name in the registry; undefined when nothing names it. */
+      readonly sid: string | undefined;
+      /**
+       * When the owner last proved to be there, in milliseconds since 1970:
+       * at the sign-in, or with their password since. Undefined when unknown.
+       */
+      readonly provenAt: number | undefined;
     }
   /** The browser holds no session. */
   | { readonly kind: "guest" }
@@ -54,10 +59,7 @@ export const readCurrentSession = cache(async (): Promise<CurrentSession> => {
   if (!session?.user) return { kind: "guest" };
 
   try {
-    const user = await findLiveAccount(session);
-    return user === null
-      ? { kind: "ended" }
-      : { kind: "signed-in", user, signedInAt: session.signedInAt };
+    return (await findLiveSession(session)) ?? { kind: "ended" };
   } catch (cause) {
     return { kind: "unknown", cause };
   }
@@ -75,11 +77,12 @@ export async function readViewerId(): Promise<string | null> {
   return current.kind === "signed-in" ? current.user.id : null;
 }
 
-/** The account of a session that still stands, or null. */
-async function findLiveAccount({
+/** What a session that still stands says, or null. */
+async function findLiveSession({
   user,
   registration,
-}: Session): Promise<SessionAccount | null> {
+  signedInAt,
+}: Session): Promise<Extract<CurrentSession, { kind: "signed-in" }> | null> {
   if (!user.id) return null;
 
   // A token that names no session is not one Auth.js issued.
@@ -87,14 +90,33 @@ async function findLiveAccount({
   // `auth()` always says which session it read (`session-token.ts`). A caller
   // that stands in for it, as the route tests do, may name an account only.
   if (registration === undefined) {
-    return prisma.user.findUnique({
+    const account = await prisma.user.findUnique({
       where: { id: user.id },
       select: SESSION_ACCOUNT_SELECT,
     });
+    return (
+      account && {
+        kind: "signed-in",
+        user: account,
+        sid: undefined,
+        provenAt: signedInAt,
+      }
+    );
   }
   const standing = await checkSession(sessionRegistry, {
     userId: user.id,
     ...registration,
   });
-  return standing.kind === "over" ? null : standing.account;
+  if (standing.kind === "over") return null;
+  return {
+    kind: "signed-in",
+    user: standing.account,
+    sid: registration.sid,
+    // The row knows of a password given since; without one, the token says when
+    // the player signed in.
+    provenAt:
+      standing.kind === "registered"
+        ? standing.record.reauthenticatedAt?.getTime()
+        : signedInAt,
+  };
 }

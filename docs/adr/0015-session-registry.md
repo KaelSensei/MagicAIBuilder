@@ -94,13 +94,17 @@ The specification has a signed cookie and a `DeviceCookie` table. Neither is nee
 the value only as an HMAC under its secret, different for each account and each use, so a forged value is
 a browser it has never seen. The rows also cannot tell that two accounts share a browser.
 
+### A browser that signs in again
+
+Added with slice 4. A browser holds one session cookie, so a new sign-in leaves the row of the old one with nothing to name it but a copy. The sign-in ends that row, found by the same account and the same device cookie (`replaced`). Without it, every Google round trip that proves who is there would add a line to the player's list. If two sign-ins of one browser cross, the last answer can hold the session the other just ended, and the player signs in once more.
+
 ### Consequences
 
 - Good, because an ended session is refused everywhere at the next request, with no delay to explain.
 - Good, because a copied cookie of an ended session can no longer link a Google account: Auth.js checks
   only the token there, so the route takes such a cookie off the request.
 - Bad, because a page that read the cookie alone costs one more statement when its visitor is signed in.
-  So does `/api/auth/session`, which read nothing. A sign-in costs up to four more short statements.
+  So does `/api/auth/session`, which read nothing. A sign-in costs up to seven more short statements.
   A visitor without a session costs nothing more.
 - Bad, because an active player signs in again every 30 days.
 - Bad, because the API is refused during an outage even for a session that was checked a second before.

@@ -21,6 +21,7 @@ model User {
   accounts          Account[]
   sessions          Session[]
   userSessions      UserSession[]
+  securityEvents    SecurityEvent[]
   decks             Deck[]
   deckFolders       DeckFolder[]
   collection        CollectionCard[]
@@ -175,10 +176,28 @@ model UserSession {
   reauthenticatedAt DateTime?
   absoluteExpiresAt DateTime
   revokedAt         DateTime?
-  revokedReason     String? // "signed-out"
+  revokedReason     String? // "signed-out" | "ended-by-player" | "replaced"
 
   @@index([userId])
   @@index([absoluteExpiresAt])
+}
+
+/// One line of the security log an account's owner reads in Settings → Security
+/// (I-61 requirement 9.1). It never holds an IP address, a user agent or the
+/// name of a session. Rows go after 90 days, or with the account.
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // "sign-in" | "session-ended"
+  method    String? // of a sign-in: "password" | "google"
+  browser   String? // of the session that opened or ended, as in UserSession
+  os        String?
+  country   String? // ISO 3166-1 alpha-2
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 model VerificationToken {

@@ -11,7 +11,6 @@
  * @module components/settings/AccountDeletionSection
  */
 import { useCallback, useRef, useState } from "react";
-import { signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -21,9 +20,9 @@ import { StatusIcon, STATUS_TEXT_CLASS } from "@/components/ui/StatusIcon";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import type { OwnershipProof } from "@/lib/account-deletion/delete-account";
-import { afterOfflinePurge } from "@/lib/offline/purge";
 import { DOWNLOAD_BUTTON_ID } from "./AccountDataSection";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { leaveForGoogle } from "./reauth/google-proof";
 
 /** Props of {@link AccountDeletionSection}. */
 export interface AccountDeletionSectionProps {
@@ -149,10 +148,7 @@ function GoogleProof({ email }: { readonly email: string }) {
 
   const signInAgain = () => {
     setFailed(false);
-    const callbackUrl = window.location.pathname;
-    void afterOfflinePurge(() => signIn("google", { callbackUrl })).catch(() =>
-      setFailed(true)
-    );
+    leaveForGoogle().catch(() => setFailed(true));
   };
 
   return (

@@ -35,6 +35,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "Report.reporter": "reportsFiled",
     "RuleZeroSheet.owner": "ruleZeroSheets",
     "SavedPublicDeck.user": "savedDecks",
+    "SecurityEvent.user": "securityEvents",
     "UsageCounter.user": "aiUsage",
     "UserFollow.follower": "following",
     "UserFollow.following": "followers",
