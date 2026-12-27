@@ -157,6 +157,12 @@ const SHARED_PRIVATE_DECK: Deck = {
   folderId: "folder-private",
   // Set, so the allowlist tests also prove the guest import key stays private.
   idempotencyKey: "guest-import-key",
+  // Set, so the allowlist tests also prove the theme stays private (I-102 7.1).
+  theme: {
+    handles: [{ kind: "creatureType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   // Non-zero, so the allowlist tests also prove the optimistic-lock counter stays private.
   version: 12,
   createdAt: new Date("2026-03-21T00:00:00Z"),

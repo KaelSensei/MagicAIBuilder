@@ -101,6 +101,21 @@ describe("GET /api/user/export", () => {
     expect(text).not.toContain(RIVAL);
   });
 
+  it("carries each deck's theme as it is stored", async () => {
+    signInAs(PLAYER);
+
+    const { decks } = await (await GET()).json();
+
+    expect(decks[0]).toMatchObject({
+      name: "Atraxa superfriends",
+      theme: {
+        handles: [{ kind: "cardType", value: "Planeswalker" }],
+        match: "any",
+        countBasics: false,
+      },
+    });
+  });
+
   it("validates against the published schema, with a row in every section the caller has", async () => {
     signInAs(PLAYER);
 

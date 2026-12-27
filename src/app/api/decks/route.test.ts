@@ -728,6 +728,43 @@ describe("POST /api/decks with cards and an idempotency key", () => {
     );
   });
 
+  it("keeps the theme a guest deck brings, trimmed and without unknown keys", async () => {
+    authed();
+
+    await POST(
+      createRequest({
+        name: "Guest Deck",
+        cards: [SOL_RING],
+        theme: {
+          handles: [{ kind: "creatureType", value: " Dragon ", rank: 1 }],
+          match: "any",
+          countBasics: false,
+        },
+      })
+    );
+
+    expect(mockCreate.mock.calls[0][0].data.theme).toEqual({
+      handles: [{ kind: "creatureType", value: "Dragon" }],
+      match: "any",
+      countBasics: false,
+    });
+  });
+
+  it("creates the deck without its theme when the theme cannot be read", async () => {
+    authed();
+
+    const response = await POST(
+      createRequest({
+        name: "Guest Deck",
+        cards: [SOL_RING],
+        theme: { handles: [{ kind: "artist", value: "Guay" }], match: "any" },
+      })
+    );
+
+    expect(response.status).toBe(201);
+    expect(mockCreate.mock.calls[0][0].data.theme).toBeUndefined();
+  });
+
   it("returns the deck an earlier request with the same key wrote, without writing", async () => {
     authed();
     mockFindFirst.mockResolvedValueOnce(EXISTING);

@@ -454,7 +454,18 @@
   },
   "theme": {
     "title": "Theme",
-    "notSaved": "This theme is not saved with the deck yet. It stays while the builder is open.",
+    "handleWithoutValue": "Handle {number} has no value. Fill it in or remove it.",
+    "save": "Save theme",
+    "discard": "Discard changes",
+    "state": {
+      "none": "No theme is saved with this deck.",
+      "unreadable": "This deck has a theme this version cannot read. It stays as it is until you save another.",
+      "saved": "This theme is saved with the deck.",
+      "savedHere": "This theme is kept with your deck in this browser.",
+      "changed": "Your changes are not saved yet.",
+      "removed": "The theme is still saved with the deck. Save to remove it.",
+      "saving": "Saving…"
+    },
     "handlesLegend": "Handles a card can match",
     "kindLabel": "Kind of handle {number}",
     "valueLabel": "Value of handle {number}",

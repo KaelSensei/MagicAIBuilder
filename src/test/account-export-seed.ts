@@ -82,6 +82,14 @@ function deckRow(id: string, userId: string, name: string): TableRow {
     userId,
     folderId: userId === PLAYER ? "folder-mine" : null,
     idempotencyKey: null,
+    theme:
+      userId === PLAYER
+        ? {
+            handles: [{ kind: "cardType", value: "Planeswalker" }],
+            match: "any",
+            countBasics: false,
+          }
+        : null,
     version: 0,
     ...dates,
   };
