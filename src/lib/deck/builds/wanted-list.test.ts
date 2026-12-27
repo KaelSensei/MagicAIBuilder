@@ -36,14 +36,14 @@ const FOREST_LEA = aScryfallCard({
   collector_number: "294",
 });
 
-function wantedOf(text: string) {
+function wantedOf(text: string, main = MAIN) {
   const list = parseTextDecklist(text);
   const lookup = matchLines(
     decklistLines(list),
     CARDS,
     indexPrintings([FOREST_LEA])
   );
-  const { commandZone, lines } = buildListOf(wantedCards(MAIN, list, lookup));
+  const { commandZone, lines } = buildListOf(wantedCards(main, list, lookup));
   return {
     commandZone,
     lines: lines.map(
@@ -101,5 +101,50 @@ describe("wantedCards", () => {
       companion: "Lurrus of the Dream-Den",
     });
     expect(lines[0]).toBe(`1 ${ATRAXA} main scryfall-atraxa-praetors-voice`);
+  });
+
+  describe("with a pair of commanders", () => {
+    const THRASIOS = "Thrasios, Triton Hero";
+    const TYMNA = "Tymna the Weaver";
+    const PAIR = [
+      row(THRASIOS, { isCommander: true, category: "commander" }),
+      row(TYMNA, { isCommander: true, isPartner: true, category: "commander" }),
+      row("Forest", { quantity: 6 }),
+    ];
+
+    it("keeps both when the list heads none, even written among the cards", () => {
+      const { commandZone, lines } = wantedOf(
+        `1 ${THRASIOS}\n1 ${TYMNA}\n6 Forest`,
+        PAIR
+      );
+
+      expect(commandZone).toMatchObject({
+        commander: THRASIOS,
+        partner: TYMNA,
+      });
+      expect(lines).toEqual(["6 Forest main scryfall-forest"]);
+    });
+
+    it("drops the partner when the list heads a commander alone", () => {
+      const { commandZone } = wantedOf(
+        `Commander\n1 ${ATRAXA}\n\nDeck\n6 Forest`,
+        PAIR
+      );
+
+      expect(commandZone).toEqual({
+        commander: ATRAXA,
+        partner: null,
+        companion: null,
+      });
+    });
+
+    it("counts only one copy as the commander, and only in the main deck", () => {
+      expect(
+        wantedOf(`3 ${THRASIOS}\n\nSideboard\n1 ${TYMNA}`, PAIR).lines
+      ).toEqual([
+        `2 ${THRASIOS} main scryfall-thrasios-triton-hero`,
+        `1 ${TYMNA} sideboard scryfall-tymna-the-weaver`,
+      ]);
+    });
   });
 });

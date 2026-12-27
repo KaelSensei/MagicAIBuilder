@@ -78,6 +78,43 @@ describe("a stored build change", () => {
     );
   });
 
+  it("keeps a command slot that the build empties, and one that it fills", () => {
+    const [atraxa, ...rest] = MAIN;
+    const emptied = stored(rest);
+    const companion = row("Lurrus of the Dream-Den", { category: "companion" });
+    const filled = stored([...MAIN, companion]);
+
+    expect(emptied.map(({ change }) => change)).toEqual([
+      {
+        target: "commandSlot",
+        slot: "commander",
+        expected: atraxa.name,
+        value: null,
+      },
+    ]);
+    expect(filled).toEqual([
+      {
+        change: {
+          target: "commandSlot",
+          slot: "companion",
+          expected: null,
+          value: companion.name,
+        },
+        card: companion,
+      },
+    ]);
+  });
+
+  it("names each line and slot once in its key, which PostgreSQL text can hold", () => {
+    const keys = changesBetween(MAIN, WANTED)
+      .map(changeColumns)
+      .map(({ lineKey }) => lineKey);
+
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toContain("commandZone/commander");
+    expect(keys).toContain("sideboard/opt");
+  });
+
   it("stores nothing for the same cards in other rows", () => {
     const [atraxa, forest, ...rest] = MAIN;
     const split = [

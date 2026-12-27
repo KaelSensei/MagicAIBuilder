@@ -329,6 +329,36 @@ describe("a creation that is refused stores nothing", () => {
     });
   });
 
+  it.each([
+    ["an unknown card alone", "6 Forest\n1 Nonesuch", ["Nonesuch"], 0],
+    ["an unreadable line alone", "6 Forest\n2 <b>", [], 1],
+    ["nothing but unreadable lines", "2 <b>", [], 1],
+  ])("for %s", async (_what, text, unknownCards, unreadLines) => {
+    const { status, body } = await refused({ source: pasted(text) });
+
+    expect(status).toBe(422);
+    expect(body).toMatchObject({ reason: "unread-lines", unknownCards });
+    expect(body.unreadLines).toHaveLength(unreadLines);
+  });
+
+  it("without asking Scryfall when the fingerprint is already stale", async () => {
+    let asked = 0;
+    scryfall.use(
+      http.post("https://api.scryfall.com/cards/collection", () => {
+        asked++;
+        return HttpResponse.json({ data: KNOWN, not_found: [] });
+      })
+    );
+
+    const answer = await refused({
+      mainFingerprint: "0".repeat(64),
+      source: pasted("6 Forest"),
+    });
+
+    expect(answer.status).toBe(409);
+    expect(asked).toBe(0);
+  });
+
   it("when the main build changed since the player saw it", async () => {
     const mainFingerprint = await fingerprint();
     deck.setCards(stored([ATRAXA, FOREST]));
