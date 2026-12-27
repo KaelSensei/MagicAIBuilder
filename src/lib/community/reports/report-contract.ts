@@ -136,6 +136,8 @@ export interface ReportedItem {
   readonly text: string | null;
   /** Its author's username; null when they have none or are gone. */
   readonly author: string | null;
+  /** Its author's name and username (`playerLabelOf`); null when they are gone. */
+  readonly authorLabel: string | null;
   /** The page that shows it, without a locale; null when no page does. */
   readonly path: string | null;
   /** Whether a visitor can still meet it. */
@@ -153,7 +155,7 @@ export interface CaseReport {
   readonly explanation: string;
   /** ISO 8601. */
   readonly createdAt: string;
-  /** Null when the reporter has no username or deleted their account. */
+  /** The reporter's name and username (`playerLabelOf`); null once their account is deleted. */
   readonly reporter: string | null;
 }
 
@@ -196,6 +198,7 @@ export function isReportedItem(value: unknown): value is ReportedItem {
     typeof value.name === "string" &&
     isStringOrNull(value.text) &&
     isStringOrNull(value.author) &&
+    isStringOrNull(value.authorLabel) &&
     isStringOrNull(value.path) &&
     typeof value.isPublic === "boolean" &&
     typeof value.isHidden === "boolean"

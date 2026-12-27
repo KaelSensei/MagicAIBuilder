@@ -145,6 +145,7 @@ describe("describing an item to a moderator", () => {
       name: "Atraxa",
       text: "Rude words",
       author: "ben",
+      authorLabel: "ben",
       path: "/deck/deck-1#comment-comment-1",
       isPublic: true,
       isHidden: false,
@@ -152,7 +153,14 @@ describe("describing an item to a moderator", () => {
     expect(await describeOne({ type: "deck", id: "deck-1" })).toMatchObject({
       text: "My primer.",
       author: "ana",
+      authorLabel: "Ana (@ana)",
     });
+  });
+
+  it("names an author who has no username", async () => {
+    expect(
+      await describeOne({ type: "profile", id: "nameless" })
+    ).toMatchObject({ author: null, authorLabel: "No profile" });
   });
 
   it("cuts a long text short", async () => {
@@ -167,6 +175,7 @@ describe("describing an item to a moderator", () => {
       name: "Secret brew",
       text: null,
       author: "ana",
+      authorLabel: "Ana (@ana)",
       path: null,
       isPublic: false,
       isHidden: false,
@@ -178,6 +187,7 @@ describe("describing an item to a moderator", () => {
       name: "Secret brew",
       text: "Hidden words",
       author: "ben",
+      authorLabel: "ben",
       path: null,
       isPublic: false,
       isHidden: false,
@@ -195,6 +205,7 @@ describe("describing an item to a moderator", () => {
       name: "Atraxa",
       text: "Gone",
       author: "ben",
+      authorLabel: "ben",
       path: "/deck/deck-1#comment-comment-3",
       isPublic: false,
       isHidden: true,

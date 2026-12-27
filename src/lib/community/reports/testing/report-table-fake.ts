@@ -140,6 +140,7 @@ export function reportTable() {
           .map((row) => ({
             ...row,
             reporter: row.reporterId && {
+              name: null,
               username: `name-of-${row.reporterId}`,
             },
           })),
