@@ -5,7 +5,7 @@
  * can be swapped for another owned one, or skipped, before anything is written (7.1).
  *
  * A player may ask for six proposals a minute and every test here is the same player, so a journey
- * checks several things on one proposal.
+ * checks several things on one proposal. The last test presses "Try again" until the minute is over.
  *
  * Scryfall is the stand-in: every card named here is in its recorded cards.
  *
@@ -297,6 +297,7 @@ test("fits a phone in French, a slot's choices open", async ({
   seededDeck,
   seededCollection,
 }, testInfo) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const deckId = await seededDeck.create({
     name: `Phone ${testInfo.testId}`,
@@ -306,9 +307,14 @@ test("fits a phone in French, a slot's choices open", async ({
   await suppressOnboarding(page);
 
   await page.goto(`/fr/decks/${deckId}/complete`);
-  await expect(
-    page.getByRole("button", { name: "Ajouter Solemn Simulacrum" })
-  ).toBeVisible();
+  const ramp = page.getByRole("button", { name: "Ajouter Solemn Simulacrum" });
+  const retry = page.getByRole("button", { name: "Réessayer" });
+  // The tests before this one may have spent the player's six proposals of the minute.
+  await expect(async () => {
+    await expect(ramp.or(retry)).toBeVisible();
+    if (await retry.isVisible()) await retry.click();
+    await expect(ramp).toBeVisible({ timeout: 3_000 });
+  }).toPass({ intervals: [10_000], timeout: 80_000 });
   await expect(
     page.getByRole("button", { name: "Ajouter Island ×35" })
   ).toBeVisible();
