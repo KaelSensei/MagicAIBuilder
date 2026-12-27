@@ -195,19 +195,31 @@ export function resizeRows(
   });
 }
 
-/** Gives each row its new printing. @throws MissingRowError when a row is not in this deck */
-function reprintRows(
+/**
+ * Gives each row its new printing, and records it on the deck for a row of the command zone.
+ *
+ * @throws MissingRowError when a row is not in this deck
+ */
+export async function reprintRows(
   tx: Transaction,
   deckId: string,
   changes: readonly DeckCardReprint[]
 ): Promise<void> {
-  return forEachSequential(changes, async ({ cardId, ...printing }) => {
+  if (changes.length === 0) return;
+  await forEachSequential(changes, async ({ cardId, ...printing }) => {
     const reprinted = await tx.deckCard.updateMany({
       where: { id: cardId, deckId },
       data: printing,
     });
     if (reprinted.count !== 1) throw new MissingRowError("reprint");
   });
+  const rows = await tx.deckCard.findMany({
+    where: { deckId, id: { in: changes.map(({ cardId }) => cardId) } },
+  });
+  const slotIds = commandSlotIdsOf(rows);
+  if (Object.keys(slotIds).length > 0) {
+    await tx.deck.update({ where: { id: deckId }, data: slotIds });
+  }
 }
 
 /** Adds the rows one by one, so the stored rows come back in the order given. */
@@ -262,13 +274,7 @@ async function applyBulkEdit(
   await writeCommandZone(tx, deckId, edit);
   await resizeRows(tx, deckId, edit.quantityChanges);
   await reprintRows(tx, deckId, edit.printingChanges);
-  const rows = await tx.deckCard.findMany({ where: { deckId } });
-  const reprinted = new Set(edit.printingChanges.map(({ cardId }) => cardId));
-  const slotIds = commandSlotIdsOf(rows.filter((row) => reprinted.has(row.id)));
-  if (Object.keys(slotIds).length > 0) {
-    await tx.deck.update({ where: { id: deckId }, data: slotIds });
-  }
-  return rows;
+  return tx.deckCard.findMany({ where: { deckId } });
 }
 
 /**

@@ -19,6 +19,27 @@ describe("a stored change set", () => {
     expect(() => readChangeSet(stored)).toThrow();
   });
 
+  it("is still read when it was stored before a line could change a printing", () => {
+    const stored = {
+      ruleVersion: 5,
+      lines: [
+        {
+          action: "add",
+          cardId: "a",
+          name: "Opt",
+          quantity: 1,
+          scryfallId: "opt",
+          category: "draw",
+          zone: "main",
+        },
+        { action: "resize", cardId: "b", name: "Plains", from: 4, to: 12 },
+        { action: "remove", cardId: "c", name: "Cut", quantity: 1, row: {} },
+      ],
+    };
+
+    expect(readChangeSet(stored)).toEqual(stored);
+  });
+
   it("names only rows the deck held", () => {
     expect(() =>
       linesOfEdit(
