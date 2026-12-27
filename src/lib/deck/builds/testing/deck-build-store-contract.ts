@@ -1,0 +1,296 @@
+/**
+ * The shared contract of the deck build port (ADR 0005): what every `DeckBuildStore` must do, on
+ * the fake and on PostgreSQL.
+ *
+ * Callers: `deck-build-store.test.ts` and `prisma-deck-build-store.prisma.test.ts`.
+ *
+ * @module deck/builds/testing/deck-build-store-contract
+ */
+import { beforeEach, describe, expect, it } from "vitest";
+import { MAX_BUILDS_PER_DECK } from "@/lib/deck/builds/build-limits";
+import {
+  buildCardOf,
+  changesBetween,
+  type BuildCard,
+} from "@/lib/deck/builds/build-rows";
+import type {
+  DeckBuildStore,
+  NewBuild,
+  PlayerBuild,
+  PlayerDeck,
+} from "@/lib/deck/builds/deck-build-store";
+import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
+import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
+import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
+
+/** One deck in a store of its own. */
+export interface DeckBuildHarness {
+  readonly store: DeckBuildStore;
+  readonly deck: PlayerDeck;
+  /** Replaces the deck's cards, as another write would. */
+  readonly setCards: (cards: readonly NewDeckCard[]) => Promise<void>;
+  /** @returns the id of a snapshot of this deck */
+  readonly addSnapshot: (cardList: readonly NewDeckCard[]) => Promise<string>;
+}
+
+/** The main build of the contract. */
+export const MAIN: readonly NewDeckCard[] = [
+  newDeckCard("Atraxa, Praetors' Voice", {
+    isCommander: true,
+    category: "commander",
+  }),
+  newDeckCard("Forest", { quantity: 6 }),
+  newDeckCard("Rhystic Study", { isGameChanger: true }),
+];
+
+const REMORA = newDeckCard("Mystic Remora", {
+  price: 4.25,
+  colorIdentity: ["U"],
+});
+
+const details = (name: string) => ({
+  name,
+  description: null,
+  targetBracket: null,
+  manualBracket: null,
+});
+
+const cardsOf = (rows: readonly NewDeckCard[]): readonly BuildCard[] =>
+  rows.map(buildCardOf);
+
+/** One card out, one card in, four Forests in place of six. */
+const CHANGES = changesBetween(
+  cardsOf(MAIN),
+  cardsOf([MAIN[0], { ...MAIN[1], quantity: 4 }, REMORA])
+);
+
+/**
+ * Registers the contract cases.
+ *
+ * @param seed - stores a new deck of a new player with these cards
+ */
+export function describeDeckBuildStoreContract(
+  seed: (cards: readonly NewDeckCard[]) => Promise<DeckBuildHarness>
+): void {
+  let harness: DeckBuildHarness;
+  let elsewhere: readonly (readonly [string, PlayerDeck])[];
+
+  beforeEach(async () => {
+    harness = await seed(MAIN);
+    elsewhere = [
+      ["another player", { ...harness.deck, userId: "somebody-else" }],
+      ["a deck that does not exist", { ...harness.deck, deckId: "no-deck" }],
+    ];
+  });
+
+  const create = (name: string, overrides: Partial<NewBuild> = {}) =>
+    harness.store.create(harness.deck, {
+      details: details(name),
+      changes: CHANGES,
+      mainFingerprint: mainFingerprint(MAIN),
+      ...overrides,
+    });
+  const created = async (name: string): Promise<PlayerBuild> => {
+    const result = await create(name);
+    if (result.kind !== "created") throw new Error(result.kind);
+    return { ...harness.deck, buildId: result.summary.id };
+  };
+  const names = async () =>
+    (await harness.store.list(harness.deck))?.builds.map(({ name }) => name);
+
+  describe("create", () => {
+    it("stores a build that reads back with the same changes and cards", async () => {
+      const result = await create("Table B2", {
+        details: {
+          name: "Table B2",
+          description: "For the shop",
+          targetBracket: 2,
+          manualBracket: null,
+        },
+      });
+
+      expect(result).toMatchObject({
+        kind: "created",
+        summary: {
+          name: "Table B2",
+          slug: "table-b2",
+          description: "For the shop",
+          targetBracket: 2,
+          manualBracket: null,
+          position: 0,
+          changeCount: CHANGES.length,
+        },
+      });
+      if (result.kind !== "created") throw new Error("Not created");
+      const { summary } = result;
+      const build = { ...harness.deck, buildId: summary.id };
+      const found = await harness.store.find(build);
+      expect(found?.summary).toEqual(summary);
+      expect(found?.changes).toEqual(CHANGES);
+      expect(found?.main.cards.map(({ name }) => name).toSorted()).toEqual(
+        MAIN.map(({ name }) => name).toSorted()
+      );
+      expect((await harness.store.list(harness.deck))?.builds).toEqual([
+        summary,
+      ]);
+    });
+
+    it("puts each build after the others, at an address of its own", async () => {
+      await create("Table B2");
+      await create("Table: B2");
+
+      const list = await harness.store.list(harness.deck);
+
+      expect(
+        list?.builds.map(({ slug, position }) => [slug, position])
+      ).toEqual([
+        ["table-b2", 0],
+        ["table-b2-2", 1],
+      ]);
+    });
+
+    it("refuses a build computed against another main build", async () => {
+      await harness.setCards([...MAIN, REMORA]);
+
+      expect(await create("Table B2")).toEqual({ kind: "stale" });
+      expect(await names()).toEqual([]);
+    });
+
+    it("stores one build of a name, however many ask at once", async () => {
+      const results = await Promise.all(
+        Array.from({ length: 4 }, () => create("Table B2"))
+      );
+
+      expect(results.map(({ kind }) => kind).toSorted()).toEqual([
+        "created",
+        "name-taken",
+        "name-taken",
+        "name-taken",
+      ]);
+      expect(await names()).toEqual(["Table B2"]);
+    });
+
+    it("never passes the limit of builds, however many ask at once", async () => {
+      const upTo = Array.from({ length: MAX_BUILDS_PER_DECK - 1 }, (_, i) => i);
+      for (const index of upTo) await create(`Build ${index}`);
+
+      const results = await Promise.all(
+        ["One", "Two", "Three"].map((name) => create(name))
+      );
+
+      expect(results.map(({ kind }) => kind).toSorted()).toEqual([
+        "created",
+        "too-many-builds",
+        "too-many-builds",
+      ]);
+      expect(await names()).toHaveLength(MAX_BUILDS_PER_DECK);
+    });
+  });
+
+  describe("another player's deck and one that does not exist", () => {
+    it("answer the same to every call", async () => {
+      const { buildId } = await created("Table B2");
+      const snapshotId = await harness.addSnapshot(MAIN);
+      const { store } = harness;
+
+      for (const [whose, deck] of elsewhere) {
+        const build = { ...deck, buildId };
+        expect(
+          {
+            main: await store.readMain(deck),
+            snapshot: await store.readSnapshot(deck, snapshotId),
+            list: await store.list(deck),
+            found: await store.find(build),
+            created: await store.create(deck, {
+              details: details("Mine now"),
+              changes: [],
+              mainFingerprint: mainFingerprint(MAIN),
+            }),
+            edited: await store.edit(build, { name: "Mine now" }),
+            removed: await store.remove(build),
+          },
+          whose
+        ).toEqual({
+          main: null,
+          snapshot: null,
+          list: null,
+          found: null,
+          created: { kind: "not-found" },
+          edited: "not-found",
+          removed: "not-found",
+        });
+      }
+      expect(await names()).toEqual(["Table B2"]);
+    });
+
+    it("read a snapshot of this deck only", async () => {
+      const snapshotId = await harness.addSnapshot([REMORA]);
+      const { store, deck } = harness;
+
+      expect(await store.readSnapshot(deck, snapshotId)).toMatchObject({
+        cardList: [{ name: "Mystic Remora" }],
+      });
+      expect(await store.readSnapshot(deck, "no-snapshot")).toBeNull();
+    });
+  });
+
+  describe("edit", () => {
+    it("writes the details given and keeps the others, the address and the changes", async () => {
+      const build = await created("Table B2");
+
+      const edited = await harness.store.edit(build, {
+        name: "Shop night",
+        targetBracket: 2,
+      });
+
+      expect(edited).toBe("edited");
+      const found = await harness.store.find(build);
+      expect(found?.summary).toMatchObject({
+        name: "Shop night",
+        slug: "table-b2",
+        description: null,
+        targetBracket: 2,
+      });
+      expect(found?.changes).toEqual(CHANGES);
+    });
+
+    it("refuses the name of another build, not its own", async () => {
+      const build = await created("Table B2");
+      await created("Budget");
+
+      expect(await harness.store.edit(build, { name: "Budget" })).toBe(
+        "name-taken"
+      );
+      expect(await harness.store.edit(build, { name: "Table B2" })).toBe(
+        "edited"
+      );
+      expect(await names()).toEqual(["Table B2", "Budget"]);
+    });
+  });
+
+  describe("remove", () => {
+    it("removes the build alone, once", async () => {
+      const build = await created("Table B2");
+      await created("Budget");
+
+      expect(await harness.store.remove(build)).toBe("removed");
+      expect(await harness.store.remove(build)).toBe("not-found");
+
+      expect(await names()).toEqual(["Budget"]);
+      const main = await harness.store.readMain(harness.deck);
+      expect(main && mainFingerprint(main.cards)).toBe(mainFingerprint(MAIN));
+    });
+  });
+
+  it("keeps a build as it is when the main build changes", async () => {
+    const build = await created("Table B2");
+
+    await harness.setCards([REMORA]);
+
+    const found = await harness.store.find(build);
+    expect(found?.changes).toEqual(CHANGES);
+    expect(found?.main.cards.map(({ name }) => name)).toEqual([
+      "Mystic Remora",
+    ]);
+  });
+}

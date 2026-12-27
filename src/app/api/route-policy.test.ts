@@ -111,6 +111,12 @@ const ROUTE_POLICIES: Readonly<
     DELETE: "deck-owner",
   },
   "decks/[id]/acquisition-intent": { GET: "deck-owner", PUT: "deck-owner" },
+  "decks/[id]/builds": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/builds/[buildId]": {
+    GET: "deck-owner",
+    PATCH: "deck-owner",
+    DELETE: "deck-owner",
+  },
   "decks/[id]/cards": {
     POST: "deck-owner",
     PATCH: "deck-owner",
@@ -229,6 +235,7 @@ const SHARE_TOKEN = "live-share-token";
 /** The value each dynamic path segment takes in a request. */
 const SAMPLE_PARAMS: Readonly<Record<string, string | readonly string[]>> = {
   id: DECK_ID,
+  buildId: "build-1",
   cardId: "card-1",
   commanderSlug: "atraxa-praetors-voice",
   commentId: "comment-1",
@@ -677,10 +684,15 @@ describe("a caller with no session", () => {
  * deck. Most answer 403: `requireDeckOwner`, and the inline checks in
  * `decks/[id]`. Three answer 404: the folder move, whose ownership check sits
  * in its query, and the playtest routes, whose own `findOwnedDeck` treats
- * someone else's deck as missing. B2-57 (owner decision OD-08) makes them all
+ * someone else's deck as missing. So do the build routes (I-55). B2-57 (owner decision OD-08) makes them all
  * answer 404.
  */
 const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
+  "GET /api/decks/[id]/builds (deck-owner)": 404,
+  "POST /api/decks/[id]/builds (deck-owner)": 404,
+  "GET /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "DELETE /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
   "PATCH /api/decks/[id]/folder (deck-owner)": 404,
   "GET /api/decks/[id]/playtest-sessions (deck-owner)": 404,
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": 404,
@@ -692,6 +704,12 @@ const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
  * before ownership is looked at.
  */
 const VALID_BODIES: Readonly<Record<string, unknown>> = {
+  "POST /api/decks/[id]/builds (deck-owner)": {
+    name: "Table B2",
+    source: { kind: "main" },
+    mainFingerprint: "0".repeat(64),
+  },
+  "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": { name: "Table B2" },
   "PATCH /api/decks/[id]/folder (deck-owner)": { folderId: null },
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": {
     result: "win",

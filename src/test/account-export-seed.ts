@@ -219,6 +219,36 @@ function seedAccountsAndDecks(tables: InMemoryTables): void {
     changeSetRow("change-set-mine", "deck-mine", "Arcane Signet"),
     changeSetRow("change-set-theirs", "deck-theirs", "Rival's added card"),
   ]);
+  const buildRow = (id: string, deckId: string, name: string) => ({
+    id,
+    deckId,
+    slug: "table-b2",
+    name,
+    description: "For the shop",
+    position: 0,
+    targetBracket: 2,
+    manualBracket: null,
+    ...dates,
+  });
+  tables.set("deckBuild", [
+    buildRow("build-mine", "deck-mine", "Table B2"),
+    buildRow("build-theirs", "deck-theirs", "Rival's build"),
+  ]);
+  const buildChangeRow = (buildId: string, cardName: string) => ({
+    id: `change-of-${buildId}`,
+    buildId,
+    position: 0,
+    lineKey: `main/${cardName.toLowerCase()}`,
+    zone: "main",
+    slot: null,
+    cardName,
+    expected: null,
+    value: { quantity: 1, printing: "a-printing" },
+  });
+  tables.set("deckBuildChange", [
+    buildChangeRow("build-mine", "Mystic Remora"),
+    buildChangeRow("build-theirs", "Rival's build card"),
+  ]);
   tables.set("deckFolder", [
     {
       id: "folder-mine",

@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * A deck's theme reaches no one through a public read (I-102 requirement 7.1,
- * until slice 8 lets the owner share it).
+ * A deck's theme and its builds reach no one through a public read (I-102
+ * requirement 7.1, until slice 8 lets the owner share it; I-55 9.1, until
+ * slice 11 lets the owner show one).
  *
  * The stub database holds one public, shared deck with a theme and answers a
  * query the way Prisma does: the columns `select` names, or every column but
@@ -13,6 +14,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const THEME_WORD = "Zubera";
+const BUILD_WORD = "Table B2";
 const OWNER = "owner-1";
 
 const db = vi.hoisted(() => ({
@@ -141,6 +143,7 @@ const DECK_RELATIONS: Row = {
   user: PLAYER,
   ratings: [],
   votes: [],
+  builds: [{ id: "build-1", name: BUILD_WORD }],
   _count: { cards: 1, likes: 0, comments: 0 },
 };
 
@@ -192,7 +195,7 @@ beforeEach(() => {
   });
 });
 
-describe("a deck's theme in what others can read", () => {
+describe("a deck's theme and builds in what others can read", () => {
   it.each([
     ["the public page, to a visitor", () => findDeckForViewer("deck-1", null)],
     ["the public page, to its owner", () => findDeckForViewer("deck-1", OWNER)],
@@ -215,12 +218,14 @@ describe("a deck's theme in what others can read", () => {
       "the public API's list",
       async () => bodyOf(await listApiDecks(apiRequest())),
     ],
-  ])("is left out of %s", async (_surface, read) => {
+  ])("are left out of %s", async (_surface, read) => {
     const sent = JSON.stringify(await read());
 
-    // The deck was read, so the theme's absence means something.
+    // The deck was read, so what is absent means something.
     expect(sent).toMatch(/Spirits of Kamigawa|Atraxa/);
     expect(sent).not.toContain(THEME_WORD);
     expect(sent).not.toContain('"theme"');
+    expect(sent).not.toContain(BUILD_WORD);
+    expect(sent).not.toContain('"builds"');
   });
 });

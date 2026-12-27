@@ -1,0 +1,136 @@
+/**
+ * The deck build store in memory, for the use case and route tests.
+ *
+ * Deck building, test kit. It passes the contract of the Prisma adapter. A test changes the deck
+ * itself through `setCards`, as a card write or a snapshot restore would.
+ *
+ * @module deck/builds/testing/in-memory-deck-build-store
+ */
+import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import { MAX_BUILDS_PER_DECK } from "@/lib/deck/builds/build-limits";
+import type { BuildChangeWithCard } from "@/lib/deck/builds/build-rows";
+import { buildSlug } from "@/lib/deck/builds/build-slug";
+import type {
+  BuildSummary,
+  DeckBuildStore,
+  MainBuild,
+  PlayerBuild,
+  PlayerDeck,
+} from "@/lib/deck/builds/deck-build-store";
+import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
+
+interface StoredBuild {
+  readonly summary: BuildSummary;
+  readonly changes: readonly BuildChangeWithCard[];
+}
+
+interface StoredDeck extends PlayerDeck {
+  main: MainBuild;
+  readonly snapshots: Map<string, unknown>;
+  builds: readonly StoredBuild[];
+}
+
+/** The store, and what a test does to the deck beside it. */
+export interface InMemoryDeckBuilds {
+  readonly store: DeckBuildStore;
+  readonly setCards: (cards: readonly StoredDeckCard[]) => void;
+  /** @returns the snapshot's id */
+  readonly addSnapshot: (cardList: unknown) => string;
+}
+
+/** @param deck - the only deck there is */
+export function inMemoryDeckBuildStore(
+  deck: PlayerDeck & MainBuild
+): InMemoryDeckBuilds {
+  const { userId, deckId, format, cards } = deck;
+  const held: StoredDeck = {
+    userId,
+    deckId,
+    main: { format, cards },
+    snapshots: new Map(),
+    builds: [],
+  };
+  let ids = 0;
+  const owned = (asked: PlayerDeck) =>
+    asked.userId === held.userId && asked.deckId === held.deckId ? held : null;
+  const buildOf = (asked: PlayerBuild) =>
+    owned(asked)?.builds.find(({ summary }) => summary.id === asked.buildId);
+  const isNameTaken = (name: string | undefined, but?: string) =>
+    held.builds.some(
+      ({ summary }) => summary.name === name && summary.id !== but
+    );
+
+  const store: DeckBuildStore = {
+    readMain: async (asked) => owned(asked)?.main ?? null,
+    readSnapshot: async (asked, snapshotId) =>
+      owned(asked) && held.snapshots.has(snapshotId)
+        ? { cardList: held.snapshots.get(snapshotId) }
+        : null,
+    list: async (asked) =>
+      owned(asked) && {
+        main: held.main,
+        builds: held.builds.map(({ summary }) => summary),
+      },
+    find: async (asked) => {
+      const build = buildOf(asked);
+      return build ? { main: held.main, ...build } : null;
+    },
+    create: async (asked, { details, changes, mainFingerprint: expected }) => {
+      if (!owned(asked)) return { kind: "not-found" };
+      if (mainFingerprint(held.main.cards) !== expected) {
+        return { kind: "stale" };
+      }
+      if (held.builds.length >= MAX_BUILDS_PER_DECK) {
+        return { kind: "too-many-builds" };
+      }
+      if (isNameTaken(details.name)) return { kind: "name-taken" };
+      const others = held.builds.map(({ summary }) => summary);
+      const now = new Date();
+      const summary: BuildSummary = {
+        ...details,
+        id: `build-${++ids}`,
+        slug: buildSlug(
+          details.name,
+          others.map(({ slug }) => slug)
+        ),
+        position: (others.at(-1)?.position ?? -1) + 1,
+        changeCount: changes.length,
+        createdAt: now,
+        updatedAt: now,
+      };
+      held.builds = [...held.builds, { summary, changes }];
+      return { kind: "created", summary };
+    },
+    edit: async (asked, details) => {
+      const edited = buildOf(asked);
+      if (!edited) return "not-found";
+      if (isNameTaken(details.name, asked.buildId)) return "name-taken";
+      held.builds = held.builds.map((build) =>
+        build === edited
+          ? {
+              ...build,
+              summary: { ...build.summary, ...details, updatedAt: new Date() },
+            }
+          : build
+      );
+      return "edited";
+    },
+    remove: async (asked) => {
+      const removed = buildOf(asked);
+      if (!removed) return "not-found";
+      held.builds = held.builds.filter((build) => build !== removed);
+      return "removed";
+    },
+  };
+  return {
+    store,
+    setCards: (rows) => {
+      held.main = { ...held.main, cards: rows };
+    },
+    addSnapshot: (cardList) => {
+      const id = `snapshot-${held.snapshots.size + 1}`;
+      held.snapshots.set(id, cardList);
+      return id;
+    },
+  };
+}

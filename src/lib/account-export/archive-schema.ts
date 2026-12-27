@@ -16,6 +16,7 @@
  * @module account-export/archive-schema
  */
 import { z } from "zod";
+import { archivedBuild } from "./archive-builds";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 
 /** The version of the archive this code writes. */
@@ -102,6 +103,7 @@ const deck = z.strictObject({
   cards: z.array(deckCard),
   snapshots: z.array(deckSnapshot),
   changeSets: z.array(deckChangeSet),
+  builds: z.array(archivedBuild),
   /** The deck as the builder's plain-text export writes it, for another deckbuilder. */
   plainText: z.string(),
 });

@@ -42,12 +42,19 @@ import {
   type AccountRows,
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import { DECK_BUILD, DECK_BUILD_CHANGE } from "./archive-builds";
 import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
   AccountRows,
-  "deckCards" | "snapshots" | "changeSets" | "packageCards" | "handles"
+  | "deckCards"
+  | "snapshots"
+  | "changeSets"
+  | "deckBuilds"
+  | "deckBuildChanges"
+  | "packageCards"
+  | "handles"
 >;
 
 /**
@@ -67,7 +74,7 @@ export async function readAccountRows(
   ];
   const deckIds = { in: owned.decks.map((deck) => deck.id) };
   const packageIds = { in: owned.cardPackages.map((pack) => pack.id) };
-  const [deckCards, snapshots, changeSets, packageCards, handles] =
+  const [deckCards, snapshots, changeSets, builds, packageCards, handles] =
     await Promise.all([
       prisma.deckCard.findMany({
         where: { deckId: deckIds },
@@ -82,6 +89,7 @@ export async function readAccountRows(
         select: CHANGE_SET,
         orderBy: { appliedAt: "asc" },
       }),
+      readBuildRows(deckIds),
       prisma.cardPackageCard.findMany({
         where: { packageId: packageIds },
         select: PACKAGE_CARD,
@@ -91,7 +99,35 @@ export async function readAccountRows(
         select: HANDLE,
       }),
     ]);
-  return { ...owned, deckCards, snapshots, changeSets, packageCards, handles };
+  return {
+    ...owned,
+    deckCards,
+    snapshots,
+    changeSets,
+    ...builds,
+    packageCards,
+    handles,
+  };
+}
+
+/** @returns the builds of these decks, and the changes of those builds */
+async function readBuildRows(deckIds: {
+  in: string[];
+}): Promise<Pick<AccountRows, "deckBuilds" | "deckBuildChanges">> {
+  const deckBuilds = await noneBeforeTheTable(
+    prisma.deckBuild.findMany({
+      where: { deckId: deckIds },
+      select: DECK_BUILD,
+      orderBy: { position: "asc" },
+    })
+  );
+  if (deckBuilds.length === 0) return { deckBuilds, deckBuildChanges: [] };
+  const deckBuildChanges = await prisma.deckBuildChange.findMany({
+    where: { buildId: { in: deckBuilds.map(({ id }) => id) } },
+    select: DECK_BUILD_CHANGE,
+    orderBy: { position: "asc" },
+  });
+  return { deckBuilds, deckBuildChanges };
 }
 
 /** @returns the rows whose owning column is the account's id, or null with no account */

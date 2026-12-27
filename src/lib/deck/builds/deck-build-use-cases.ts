@@ -1,0 +1,260 @@
+/**
+ * Creating a deck's builds and reading them back (I-55 slice 2, requirements 2.1, 2.2, 2.5, 4.8).
+ *
+ * Deck building, application, on the `DeckBuildStore` port and a card lookup. A creation names the
+ * main build the player saw, by its fingerprint; it is checked before Scryfall is asked and again
+ * when the build is stored. Nothing here changes the main build.
+ *
+ * Not responsible for: editing a build's cards (slice 3), its legality and bracket estimate
+ * (slice 5) or what to do with held changes (slice 6), whose status is only read.
+ *
+ * @module deck/builds/deck-build-use-cases
+ */
+import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
+import {
+  buildChangeKind,
+  resolveBuild,
+  type BuildChange,
+  type BuildChangeKind,
+  type BuildChangeStatus,
+  type BuildList,
+} from "@/lib/deck/deck-build";
+import { decklistAsItsFormatReadsIt } from "@/lib/deck/decklist-command-zone";
+import { isDeckFormat } from "@/lib/deck/formats";
+import { parseTextDecklist } from "@/lib/deck/import";
+import type { PreviewedList } from "@/lib/deck/import-corrections";
+import type { DecklistLookup } from "@/lib/deck/import-lookup";
+import { decklistLines, printedLineText } from "@/lib/deck/import-printings";
+import { restoredDeck } from "@/lib/deck/snapshot-restore";
+import { MAX_CHANGES_PER_BUILD } from "./build-limits";
+import {
+  buildCardOf,
+  buildListOf,
+  changesBetween,
+  type BuildCard,
+} from "./build-rows";
+import type {
+  BuildDetails,
+  BuildNotCreated,
+  BuildSummary,
+  DeckBuildStore,
+  PlayerBuild,
+  PlayerDeck,
+} from "./deck-build-store";
+import { mainFingerprint } from "./main-fingerprint";
+import { wantedCards } from "./wanted-list";
+
+/** What a new build starts as. */
+export type BuildSource =
+  | { readonly kind: "main" }
+  | { readonly kind: "snapshot"; readonly snapshotId: string }
+  /** `locale` is the page's: names printed in its language are read too (I-11). */
+  | { readonly kind: "list"; readonly text: string; readonly locale: string };
+
+/** A build to create. */
+export interface CreateBuildRequest {
+  readonly deck: PlayerDeck;
+  readonly details: BuildDetails;
+  readonly source: BuildSource;
+  /** The main build the player saw. */
+  readonly mainFingerprint: string;
+}
+
+/** What the use cases reach through. */
+export interface DeckBuildPorts {
+  readonly store: DeckBuildStore;
+  /** The importer's own lookup. @throws {CardLookupError} when Scryfall does not answer */
+  readonly lookUpList: <List extends PreviewedList>(
+    list: List,
+    locale: string
+  ) => Promise<{ readonly list: List; readonly lookup: DecklistLookup }>;
+}
+
+/** Why the cards asked for make no build. Nothing is stored. */
+export type BuildRefusal =
+  | { readonly kind: "snapshot-not-found" }
+  | { readonly kind: "empty-list" }
+  /** The names no single card answers, and the lines that name none, as pasted. */
+  | {
+      readonly kind: "unread-lines";
+      readonly unknownCards: readonly string[];
+      readonly unreadLines: readonly string[];
+    }
+  | { readonly kind: "too-many-changes"; readonly changes: number };
+
+/** How a creation ended; only `created` stored something. */
+export type CreateBuildResult =
+  | {
+      readonly kind: "created";
+      readonly build: BuildSummary;
+      /** Lines whose printing Scryfall does not have: the card is in, in another printing. */
+      readonly printingsNotFound: readonly string[];
+    }
+  | { readonly kind: BuildNotCreated }
+  | BuildRefusal;
+
+/** The main build, its rows read as a build's cards. */
+interface MainCards extends PlayerDeck {
+  readonly format: string;
+  readonly cards: readonly BuildCard[];
+}
+
+/** The cards the build should hold. */
+interface Wanted {
+  readonly kind: "wanted";
+  readonly cards: readonly BuildCard[];
+  readonly printingsNotFound: readonly string[];
+}
+
+/** @throws when the store fails or Scryfall does not answer; nothing is then stored */
+export async function createDeckBuild(
+  { deck, details, source, mainFingerprint: seen }: CreateBuildRequest,
+  ports: DeckBuildPorts
+): Promise<CreateBuildResult> {
+  const stored = await ports.store.readMain(deck);
+  if (stored === null) return { kind: "not-found" };
+  if (mainFingerprint(stored.cards) !== seen) return { kind: "stale" };
+
+  const main = { ...deck, ...stored, cards: stored.cards.map(buildCardOf) };
+  const wanted = await cardsWanted(source, main, ports);
+  if (wanted.kind !== "wanted") return wanted;
+  const changes = changesBetween(main.cards, wanted.cards);
+  if (changes.length > MAX_CHANGES_PER_BUILD) {
+    return { kind: "too-many-changes", changes: changes.length };
+  }
+  const created = await ports.store.create(deck, {
+    details,
+    changes,
+    mainFingerprint: seen,
+  });
+  if (created.kind !== "created") return created;
+  const { printingsNotFound } = wanted;
+  return { kind: "created", build: created.summary, printingsNotFound };
+}
+
+async function cardsWanted(
+  source: BuildSource,
+  main: MainCards,
+  { store, lookUpList }: DeckBuildPorts
+): Promise<Wanted | BuildRefusal> {
+  switch (source.kind) {
+    case "main":
+      return { kind: "wanted", cards: main.cards, printingsNotFound: [] };
+    case "snapshot": {
+      const snapshot = await store.readSnapshot(main, source.snapshotId);
+      return snapshot
+        ? cardsOfSnapshot(snapshot.cardList, main)
+        : { kind: "snapshot-not-found" };
+    }
+    case "list":
+      return cardsOfList(source, main, lookUpList);
+    default: {
+      const unknown: never = source;
+      return unknown;
+    }
+  }
+}
+
+/** A snapshot says what the deck held, but one without categories cannot say which companion. */
+function cardsOfSnapshot(cardList: unknown, main: MainCards): Wanted {
+  const { cards, companion } = restoredDeck("", cardList);
+  const mainCompanion =
+    companion.kind === "unrecorded"
+      ? main.cards.filter((row) => commandSlotOf(row) === "companion")
+      : [];
+  return {
+    kind: "wanted",
+    cards: [...cards.map(buildCardOf), ...mainCompanion],
+    printingsNotFound: [],
+  };
+}
+
+async function cardsOfList(
+  { text, locale }: Extract<BuildSource, { kind: "list" }>,
+  main: MainCards,
+  lookUpList: DeckBuildPorts["lookUpList"]
+): Promise<Wanted | BuildRefusal> {
+  const pasted = parseTextDecklist(text);
+  const parsed = isDeckFormat(main.format)
+    ? decklistAsItsFormatReadsIt(pasted, main.format)
+    : pasted;
+  if (decklistLines(parsed).length === 0 && parsed.errors.length === 0) {
+    return { kind: "empty-list" };
+  }
+  const { list, lookup } = await lookUpList(parsed, locale);
+  if (lookup.missingNames.length > 0 || parsed.errors.length > 0) {
+    return {
+      kind: "unread-lines",
+      unknownCards: lookup.missingNames,
+      unreadLines: parsed.errors,
+    };
+  }
+  return {
+    kind: "wanted",
+    cards: wantedCards(main.cards, list, lookup),
+    printingsNotFound: lookup.fallbacks.map(printedLineText),
+  };
+}
+
+/** A change as it stands against the main build now. */
+export interface StandingChange {
+  readonly change: BuildChange;
+  readonly kind: BuildChangeKind;
+  readonly status: BuildChangeStatus;
+  /** The whole card, when the main build did not hold it in that printing. */
+  readonly card: BuildCard | null;
+}
+
+/** A build, resolved against the main build now (I-55 4.1). */
+export interface ResolvedDeckBuild {
+  readonly build: BuildSummary;
+  readonly mainFingerprint: string;
+  readonly list: BuildList;
+  readonly changes: readonly StandingChange[];
+}
+
+/** @returns null when no deck of the player has this build */
+export async function readDeckBuild(
+  build: PlayerBuild,
+  store: DeckBuildStore
+): Promise<ResolvedDeckBuild | null> {
+  const stored = await store.find(build);
+  if (stored === null) return null;
+  const { main, summary, changes } = stored;
+  const cardOf = new Map(changes.map(({ change, card }) => [change, card]));
+  const { list, statuses } = resolveBuild(
+    buildListOf(main.cards.map(buildCardOf)),
+    changes.map(({ change }) => change)
+  );
+  return {
+    build: summary,
+    mainFingerprint: mainFingerprint(main.cards),
+    list,
+    changes: statuses.map(({ change, status }) => ({
+      change,
+      kind: buildChangeKind(change),
+      status,
+      card: cardOf.get(change) ?? null,
+    })),
+  };
+}
+
+/** The builds of a deck, and the fingerprint the next creation has to name. */
+export interface DeckBuildList {
+  readonly mainFingerprint: string;
+  readonly builds: readonly BuildSummary[];
+}
+
+/** @returns null when the player has no such deck */
+export async function listDeckBuilds(
+  deck: PlayerDeck,
+  store: DeckBuildStore
+): Promise<DeckBuildList | null> {
+  const stored = await store.list(deck);
+  return (
+    stored && {
+      mainFingerprint: mainFingerprint(stored.main.cards),
+      builds: stored.builds,
+    }
+  );
+}

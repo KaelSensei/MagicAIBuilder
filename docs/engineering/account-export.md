@@ -25,7 +25,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `schemaVersion`, `generatedAt`    | The archive version and when the export ran                                                                              |
 | `profile`                         | Id, username, display name, email, email verification date, avatar URL, onboarding and moderator flags, dates            |
-| `decks`                           | Each deck's settings, theme, cards (notes, zones, printing reasons), snapshots, `changeSets`, folder id and `plainText`  |
+| `decks`                           | Each deck's settings, folder id, theme, cards (notes, zones, printings), snapshots, `changeSets`, `builds`, `plainText`  |
 | `deckFolders`                     | The account's deck folders                                                                                               |
 | `collection`                      | Collection cards: printing, quantity, foil, condition, acquisition date, price                                           |
 | `acquisitionIntents`              | How each missing printing of a deck will be acquired                                                                     |
@@ -45,6 +45,8 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
 A deck's `changeSets` are the cards added, resized, removed or given another printing in one press from a reviewed proposal (I-58 slice 16, I-57 slice 9): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
+
+A deck's `builds` are its named builds (I-55): what the owner says of each, and its changes to the deck's own cards as stored, each with what the deck held (`expected`) and what the build holds (`value`).
 
 A snapshot's `cardCount` is the cards it holds, counted as the deck list and the builder's history count them (`snapshotCardCopies` in `src/lib/deck/snapshot-card-count.ts`): every copy in the main zone, plus the commander and the partner; the sideboard, Considering and the companion stay out. It is read from the snapshot's `cardList`, so a snapshot saved when the database stored its row count exports its copies too. When the card list cannot be read, it is the stored number.
 
