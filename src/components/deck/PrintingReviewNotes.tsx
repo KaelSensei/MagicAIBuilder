@@ -14,6 +14,7 @@ import {
   deckTotals,
   type DeckTotal,
   type PrintingReview,
+  type UndecidedCard,
   type UndecidedReason,
 } from "@/lib/deck/printing-review-answer";
 
@@ -75,7 +76,30 @@ const REASONS: readonly UndecidedReason[] = [
   "overLimit",
 ];
 
-/** The rows that follow the rule already, and the cards it could not settle, by name. */
+/** The cards the rule could not settle, by name, one line for each reason. */
+export function UndecidedCards({
+  undecided,
+}: {
+  readonly undecided: readonly UndecidedCard[];
+}) {
+  const t = useTranslations("deck.printingRule");
+  const byReason = Map.groupBy(undecided, ({ why }) => why);
+  return REASONS.map((why) => {
+    const cards = byReason.get(why);
+    return (
+      cards && (
+        <p key={why}>
+          {t(`left.${why}`, {
+            count: cards.length,
+            names: cards.map(({ name }) => name).join(", "),
+          })}
+        </p>
+      )
+    );
+  });
+}
+
+/** The rows that follow the rule already, and the cards it could not settle. */
 export function LeftAlone({
   review: { undecided, followingCount },
   onReviewAgain,
@@ -84,24 +108,11 @@ export function LeftAlone({
   readonly onReviewAgain: () => void;
 }) {
   const t = useTranslations("deck.printingRule");
-  const byReason = Map.groupBy(undecided, ({ why }) => why);
   return (
     <div className="space-y-2 break-words">
       {followingCount > 0 && <p>{t("following", { count: followingCount })}</p>}
-      {REASONS.map((why) => {
-        const cards = byReason.get(why);
-        return (
-          cards && (
-            <p key={why}>
-              {t(`left.${why}`, {
-                count: cards.length,
-                names: cards.map(({ name }) => name).join(", "),
-              })}
-            </p>
-          )
-        );
-      })}
-      {byReason.has("unavailable") && (
+      <UndecidedCards undecided={undecided} />
+      {undecided.some(({ why }) => why === "unavailable") && (
         <Button variant="secondary" onClick={onReviewAgain}>
           {t("lookAgain")}
         </Button>

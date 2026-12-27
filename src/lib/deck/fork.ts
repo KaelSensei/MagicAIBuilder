@@ -2,6 +2,8 @@ import {
   forkedPrintingSource,
   type PrintingSource,
 } from "@/lib/printing/printing-source";
+import { commandSlotIdsOf } from "./bulk-edit-command-zone";
+import type { RuledCopy } from "./ruled-copy";
 import type { DeckZone } from "./types";
 
 /** Minimal public deck shape needed to create an attributed fork. */
@@ -140,5 +142,27 @@ export function buildForkData(source: ForkSourceDeck, userId: string): ForkData 
       zone: card.zone,
       printingSource: forkedPrintingSource(card.printingSource),
     })),
+  };
+}
+
+/**
+ * The same copy, in the printings the forker's own rule chose (I-57 requirement 3.3). The deck's
+ * record of its command zone follows the rows that changed.
+ *
+ * @param fork - the copy, in the source's printings
+ * @param ruled - what the rule gave to its cards, by index
+ */
+export function forkInPrintings(
+  fork: ForkData,
+  { columns }: Pick<RuledCopy, "columns">
+): ForkData {
+  const cards = fork.cards.map((card, index) => ({
+    ...card,
+    ...columns.get(index),
+  }));
+  return {
+    ...fork,
+    ...commandSlotIdsOf(cards.filter((_, index) => columns.has(index))),
+    cards,
   };
 }

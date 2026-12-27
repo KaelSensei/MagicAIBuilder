@@ -15,6 +15,7 @@ import {
   type VersionedAnswer,
 } from "@/lib/db/deck-api-answer";
 import { withRequestDeadline } from "@/lib/async/request-deadline";
+import type { CopiedPrintingsChoice } from "@/lib/deck/copied-printings";
 import type { DeckWriteTarget } from "@/lib/deck/deck-repository-port";
 import type { PrintingSource } from "@/lib/printing/printing-source";
 import type {
@@ -408,10 +409,22 @@ export async function duplicateDeck(
   return res.json();
 }
 
-export async function forkPublicDeck(id: string): Promise<ApiDeck> {
+/**
+ * Copies a public deck into the player's own decks.
+ *
+ * @param id - the deck to copy
+ * @param printings - its own printings, or those of the player's saved rule
+ * @returns the copy; under a rule `copiedPrintingsOf` reads how its printings were chosen
+ * @throws DeckApiError when the server refuses, 424 when Scryfall did not give the printings
+ */
+export async function forkPublicDeck(
+  id: string,
+  printings: CopiedPrintingsChoice = "source"
+): Promise<ApiDeck> {
   const res = await fetch(`/api/decks/${id}/fork`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ printings }),
   });
   if (!res.ok) await handleApiError(res, "forkPublicDeck");
   return res.json();

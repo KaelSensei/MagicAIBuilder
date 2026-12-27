@@ -1,6 +1,8 @@
 /**
  * Card package preview API
  * POST /api/community/card-packages/:packageId/preview — which package cards a deck can take, and why the others are blocked
+ *
+ * `hasPrintingRule` tells the page whether to offer the player's printing rule (I-57 slice 8).
  */
 
 import { NextResponse } from "next/server";
@@ -13,6 +15,7 @@ import { verifyPackageCards } from "@/lib/community/verified-package-cards";
 import { prisma } from "@/lib/db/prisma";
 import { ALL_FORMATS } from "@/lib/deck/formats";
 import { logger } from "@/lib/logger";
+import { readPrintingRule } from "@/lib/printing/printing-preference-store";
 
 const PreviewRequestSchema = z.object({ deckId: z.string().min(1).max(50) });
 const DeckFormatSchema = z.enum(ALL_FORMATS);
@@ -86,12 +89,14 @@ export async function POST(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Card package not found" }, { status: 404 });
     }
 
-    return NextResponse.json(
-      previewCardPackage(
-        await verifyPackageCards(cardPackage.cards, format.data),
-        packagePreviewContextOf(format.data, deck.cards)
-      )
-    );
+    const [cards, rule] = await Promise.all([
+      verifyPackageCards(cardPackage.cards, format.data),
+      readPrintingRule(userId),
+    ]);
+    return NextResponse.json({
+      ...previewCardPackage(cards, packagePreviewContextOf(format.data, deck.cards)),
+      hasPrintingRule: rule !== null,
+    });
   } catch (error) {
     logger.error("Unexpected error", "POST /api/community/card-packages/:packageId/preview", error);
     return NextResponse.json({ error: "Failed to preview card package" }, { status: 500 });

@@ -119,7 +119,10 @@ export const ROUTE_LIMITS: RouteLimits = {
     GET: OPEN_READ,
     POST: limited("community-package"),
   },
-  "community/card-packages/[packageId]/apply": { POST: openWrite(OWN_ROWS) },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "community/card-packages/[packageId]/apply": {
+    POST: limited("deck-printings"),
+  },
   "community/card-packages/[packageId]/preview": { POST: openWrite(OWN_ROWS) },
   "community/commanders/[slug]/decks": { GET: OPEN_READ },
   "community/deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
@@ -196,7 +199,8 @@ export const ROUTE_LIMITS: RouteLimits = {
   "decks/[id]/completion/substitute": { POST: limited("deck-substitute") },
   "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },
   "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
-  "decks/[id]/fork": { POST: openWrite(OWN_ROWS) },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "decks/[id]/fork": { POST: limited("deck-printings") },
   "decks/[id]/legality": { GET: OPEN_READ },
   "decks/[id]/printings/apply": { POST: limited("deck-change-set") },
   "decks/[id]/printings/preview": { POST: limited("deck-printings") },

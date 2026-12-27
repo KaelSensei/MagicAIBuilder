@@ -37,7 +37,13 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
 
 const FORK_ROUTE = "*/api/decks/deck-1/fork";
 
-const server = setupMsw();
+/** Asked before a copy; a signed-out reader gets a 401, which changes nothing. */
+const server = setupMsw(
+  http.get(
+    "*/api/user/printing-preference",
+    () => new HttpResponse(null, { status: 401 })
+  )
+);
 
 const deck: ApiSharedDeck = {
   id: "deck-1",

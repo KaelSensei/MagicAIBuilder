@@ -19,8 +19,8 @@ import { Link } from "@/i18n/navigation";
 import {
   AccountRequired,
   DeckActionFailure,
-  ForkRefusalNotice,
 } from "@/components/deck/DeckActionRefusal";
+import { ForkFollowUp } from "@/components/deck/ForkFollowUp";
 import { TableViewLink } from "@/components/deck/TableViewLink";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
@@ -125,11 +125,15 @@ export function PublicDeckActions({
   exportAction,
 }: PublicDeckActionsProps) {
   const t = useTranslations("deck");
-  const { state: forkState, fork } = useDeckFork(deckId, {
-    isSignedOut: !isSignedIn,
-  });
-  const forking =
+  const {
+    state: forkState,
+    fork,
+    stopChoosing,
+  } = useDeckFork(deckId, { isSignedOut: !isSignedIn });
+  const checking = forkState.status === "checking";
+  const copying =
     forkState.status === "copying" || forkState.status === "copied";
+  const forking = checking || copying;
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const saving = saveStatus === "saving";
   const saved = saveStatus === "saved";
@@ -181,16 +185,20 @@ export function PublicDeckActions({
       {forkCredit ? <ForkCreditLine credit={forkCredit} /> : null}
       <Button
         onClick={() => void fork()}
-        disabled={forking}
+        // Not `disabled` while checking: the dialog that may follow gives the focus back here.
+        aria-disabled={checking}
+        disabled={copying}
         aria-label={forking ? t("public.forkingDeck") : t("public.forkDeck")}
-        className={TOUCH_MIN_HEIGHT}
+        className={cn("aria-disabled:opacity-50", TOUCH_MIN_HEIGHT)}
       >
         <CopyPlus className="h-4 w-4" aria-hidden="true" />
         {forking ? t("public.forking") : t("public.fork")}
       </Button>
-      {forkState.status === "refused" ? (
-        <ForkRefusalNotice reason={forkState.reason} />
-      ) : null}
+      <ForkFollowUp
+        deckId={deckId}
+        state={forkState}
+        onStopChoosing={stopChoosing}
+      />
       {/* Beside the commander, a phone leaves the row 164 px: saving takes a line of its own. */}
       <div className="flex flex-wrap gap-2 sm:flex-nowrap">
         <Button
