@@ -10,7 +10,7 @@
  * @module e2e/printing-selector
  */
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, forwardScryfallToStandIn, test } from "./fixtures";
 import {
   addCardsThroughApi,
   createDeckThroughApi,
@@ -79,6 +79,8 @@ test("the printing selector shows number and price, and marks the pick of a save
     email: `printing-selector-${Date.now()}@test.local`,
     address: "203.0.113.76",
   });
+  // The list of printings is the browser's own request.
+  await forwardScryfallToStandIn(page.context());
   const deckId = await createDeckThroughApi(page.request, "Printing selector");
   await addCardsThroughApi(page.request, deckId, [
     {
