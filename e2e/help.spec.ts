@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { suppressOnboarding } from "./helpers";
 
 /**
- * The help centre (I-64 slice 3) on the built app: a visitor reaches the index
+ * The help centre (I-64 slices 3 and 5) on the built app: a visitor reaches the index
  * from the landing page's footer and opens an article, with the keyboard, in
  * English and in French. The gate's test-mode auth bypass lets every page
  * through, so this spec does not prove the pages are public;
@@ -17,6 +17,8 @@ const READERS = [
     article: "Share a deck",
     section: "Send a link",
     copyLink: "Copy link",
+    mulligan: "When is the first mulligan free?",
+    account: "Your account",
     isIndexed: true,
   },
   {
@@ -27,6 +29,8 @@ const READERS = [
     article: "Partager un deck",
     section: "Envoyer un lien",
     copyLink: "Copier le lien",
+    mulligan: /^Quand le premier mulligan est-il gratuit\s\?$/,
+    account: "Votre compte",
     // Until the owner has read the French (I-34 requirement 5.3).
     isIndexed: false,
   },
@@ -75,11 +79,15 @@ for (const reader of READERS) {
 
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
-      for (const [name, path] of [
-        ["index", reader.index],
-        ["article", `${reader.index}/import-a-deck`],
+      for (const [name, path, title] of [
+        ["index", reader.index, reader.help],
+        ["mulligan", `${reader.index}/free-mulligan`, reader.mulligan],
+        ["account", `${reader.index}/your-account`, reader.account],
       ] as const) {
         await page.goto(path);
+        await expect(
+          page.getByRole("heading", { level: 1, name: title })
+        ).toBeVisible();
         await page.screenshot({
           path: testInfo.outputPath(
             `help-${name}-${reader.language}-${width}.png`
@@ -122,7 +130,12 @@ test("an article the help centre does not have is not found", async ({
   expect(response?.status()).toBe(404);
 });
 
-for (const path of ["/fr/help", "/fr/help/import-a-deck"]) {
+for (const path of [
+  "/fr/help",
+  "/fr/help/import-a-deck",
+  "/fr/help/export-a-deck",
+  "/fr/help/your-account",
+]) {
   test(`${path} fits a 320 px screen, without a sideways scroll`, async ({
     page,
   }) => {

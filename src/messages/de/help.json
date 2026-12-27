@@ -2,9 +2,14 @@
   "title": "Help",
   "intro": "Short answers about MagicAIBuilder and the words of Commander.",
   "areas": {
-    "import": "Importing",
+    "start": "Getting started",
     "brackets": "Brackets",
-    "sharing": "Sharing"
+    "collection": "Collection and printings",
+    "playtest": "Playtesting",
+    "import": "Importing and exporting",
+    "sharing": "Sharing",
+    "account": "Account",
+    "troubleshooting": "Problems"
   },
   "reference": {
     "title": "Words and figures",

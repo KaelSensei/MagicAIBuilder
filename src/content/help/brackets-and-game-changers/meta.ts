@@ -38,7 +38,7 @@ export const BRACKETS_AND_GAME_CHANGERS: HelpArticle = {
       fr: "Revenir au bracket estimé",
     },
   },
-  related: ["import-a-deck"],
+  related: ["getting-started", "import-a-deck"],
   sources: [
     COMMANDER_FORMAT,
     BRACKETS,

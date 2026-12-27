@@ -15,6 +15,8 @@ import { METHODS_CONTENT } from "@/content/methods/methods";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/routing";
 import { withFrenchSpaces } from "@/i18n/french-spaces";
 import { isPageTemplate } from "@/lib/bug-report/page-template";
+import { EXPORT_TARGETS } from "@/lib/deck/exports/contract";
+import { ALL_FORMATS, getFormatConfig } from "@/lib/deck/formats";
 import { parseTextDecklist } from "@/lib/deck/import";
 import {
   localizeArticle,
@@ -25,39 +27,22 @@ import { articleProblems, type CheckedSite } from "@/lib/help/article-check";
 import { helpFacts } from "@/lib/help/help-facts";
 import { HELP_SLUGS } from "@/lib/help/help-paths";
 import { METHODS_PATH } from "@/lib/methods/method";
-import enBuilder from "@/messages/en/builder.json";
-import enCommon from "@/messages/en/common.json";
+import { offersMultiplayerChoice } from "@/lib/playtest/free-mulligan";
 import enDeck from "@/messages/en/deck.json";
 import enGlossary from "@/messages/en/glossary.json";
-import enLanding from "@/messages/en/landing.json";
-import frBuilder from "@/messages/fr/builder.json";
-import frCommon from "@/messages/fr/common.json";
 import frDeck from "@/messages/fr/deck.json";
 import frGlossary from "@/messages/fr/glossary.json";
-import frLanding from "@/messages/fr/landing.json";
+import { loadComprehensiveRules } from "@/modules/rules-reference/server";
+import { testMessages } from "@/test/intl-catalogs";
 import { helpArticle, HELP_ARTICLES } from "./articles";
 import { DECKLIST_SAMPLE } from "./import-a-deck/decklist-sample";
 
-type SiteMessages = Pick<
-  Messages,
-  "builder" | "common" | "deck" | "glossary" | "landing"
->;
+/** What the facts are worded with. */
+type FactMessages = Pick<Messages, "deck" | "glossary">;
 
-const MESSAGES: Readonly<Record<SupportedLocale, SiteMessages>> = {
-  en: {
-    builder: enBuilder,
-    common: enCommon,
-    deck: enDeck,
-    glossary: enGlossary,
-    landing: enLanding,
-  },
-  fr: {
-    builder: frBuilder,
-    common: frCommon,
-    deck: frDeck,
-    glossary: frGlossary,
-    landing: frLanding,
-  },
+const FACT_MESSAGES: Readonly<Record<SupportedLocale, FactMessages>> = {
+  en: { deck: enDeck, glossary: enGlossary },
+  fr: { deck: frDeck, glossary: frGlossary },
 };
 
 const SPECS = readdirSync(join(process.cwd(), "docs/product/specs"));
@@ -79,7 +64,7 @@ function messageAt(messages: object, key: string): string | undefined {
 }
 
 const SITE: CheckedSite = {
-  label: (locale, key) => messageAt(MESSAGES[locale], key),
+  label: (locale, key) => messageAt(testMessages(locale), key),
   source: (file) => {
     const path = join(process.cwd(), file);
     return existsSync(path) ? readFileSync(path, "utf8") : undefined;
@@ -97,20 +82,28 @@ const SITE: CheckedSite = {
 };
 
 function factsIn(locale: SupportedLocale) {
-  const messages = MESSAGES[locale];
+  const messages = FACT_MESSAGES[locale];
   return helpFacts(locale, {
-    bracket: createTranslator<SiteMessages, "deck.bracket">({
+    bracket: createTranslator<FactMessages, "deck.bracket">({
       locale,
       messages,
       namespace: "deck.bracket",
     }),
-    glossary: createTranslator<SiteMessages, "glossary.brackets">({
+    glossary: createTranslator<FactMessages, "glossary.brackets">({
       locale,
       messages,
       namespace: "glossary.brackets",
     }),
   });
 }
+
+/** The Comprehensive Rules the site shows, by rule number. */
+const RULES = new Map(
+  loadComprehensiveRules()
+    .sections.flatMap(({ chapters }) => chapters)
+    .flatMap(({ paragraphs }) => paragraphs)
+    .map(({ ref, text }) => [ref, text])
+);
 
 function textsOfBlock(block: LocalizedBlock): readonly string[] {
   switch (block.kind) {
@@ -138,7 +131,9 @@ function textsOfBlock(block: LocalizedBlock): readonly string[] {
 /** The words of a control as the page shows them, no-break spaces included. */
 function shownLabel(locale: SupportedLocale, key: string): string {
   const messages =
-    locale === "fr" ? withFrenchSpaces(MESSAGES.fr) : MESSAGES[locale];
+    locale === "fr"
+      ? withFrenchSpaces(testMessages(locale))
+      : testMessages(locale);
   return messageAt(messages, key) ?? key;
 }
 
@@ -227,6 +222,57 @@ describe("what the articles quote from the code", () => {
       ],
       errors: [],
     });
+  });
+
+  it("is the limits of an account, as each language writes numbers", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(factsIn(locale)).toMatchObject({
+        minPassword: "12",
+        maxPassword: "128",
+        idleSessionDays: "7",
+        longestSessionDays: "30",
+        securityLogDays: "90",
+        minUsername: "3",
+        maxUsername: "30",
+      });
+    }
+    const account = sentencesOf(helpArticle("your-account"), "en").join("\n");
+    expect(account).toContain("12 to 128 characters");
+    expect(account).toContain("7 days without using the site");
+    expect(account).toContain("30 days after you signed in");
+  });
+
+  it("is one entry per export the dialog offers", () => {
+    const { sections } = helpArticle("export-a-deck").texts.en;
+    const entries = sections.flatMap(({ blocks }) =>
+      blocks.flatMap((block) => (block.kind === "entries" ? block.entries : []))
+    );
+
+    expect(entries).toHaveLength(EXPORT_TARGETS.length);
+  });
+
+  it("is the formats whose playtest asks how many players there are", () => {
+    // The free mulligan's article names these three: read it again when the list changes.
+    expect(
+      ALL_FORMATS.filter(offersMultiplayerChoice).map(
+        (format) => getFormatConfig(format).label
+      )
+    ).toEqual(["Commander", "Brawl", "Oathbreaker"]);
+    expect(
+      sentencesOf(helpArticle("free-mulligan"), "en").join("\n")
+    ).toContain("In Commander, Brawl and Oathbreaker");
+  });
+
+  it("is rules the Comprehensive Rules have", () => {
+    const cited = HELP_ARTICLES.flatMap(({ sources }) =>
+      sources.flatMap((source) => (source.kind === "rule" ? [source.rule] : []))
+    );
+
+    expect(cited).not.toEqual([]);
+    expect(cited.filter((rule) => !RULES.has(rule))).toEqual([]);
+    expect(RULES.get("103.5c")).toContain(
+      "In a multiplayer game and in any Brawl game, the first mulligan a player takes doesn’t count"
+    );
   });
 
   it("is headings the import knows in French", () => {

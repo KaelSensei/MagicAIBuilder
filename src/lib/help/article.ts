@@ -25,7 +25,16 @@ import type { RichText } from "./rich-text";
  * The parts of the index, in the order it shows them (I-64 requirement 3.2).
  * An area joins the list with its first article.
  */
-export const HELP_AREAS = ["import", "brackets", "sharing"] as const;
+export const HELP_AREAS = [
+  "start",
+  "brackets",
+  "collection",
+  "playtest",
+  "import",
+  "sharing",
+  "account",
+  "troubleshooting",
+] as const;
 
 /** One part of the index. */
 export type HelpArea = (typeof HELP_AREAS)[number];

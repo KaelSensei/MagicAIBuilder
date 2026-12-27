@@ -53,7 +53,7 @@ export const IMPORT_A_DECK: HelpArticle = {
       fr: "Importer",
     },
   },
-  related: ["share-a-deck", "brackets-and-game-changers"],
+  related: ["export-a-deck", "share-a-deck", "brackets-and-game-changers"],
   sources: [
     { kind: "code", file: "src/lib/deck/import.ts", initiative: "I-10" },
     { kind: "code", file: "src/lib/import/url-import.ts", initiative: "I-10" },

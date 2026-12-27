@@ -85,7 +85,9 @@ describe("the help index", () => {
       locale: "fr",
     });
 
-    const importing = within(screen.getByRole("region", { name: "Importer" }));
+    const importing = within(
+      screen.getByRole("region", { name: "Importer et exporter" })
+    );
     const link = importing.getByRole("link", { name: "Import a deck" });
     expect(link).toHaveAttribute("lang", "en");
     expect(link).toHaveAttribute("hreflang", "en");

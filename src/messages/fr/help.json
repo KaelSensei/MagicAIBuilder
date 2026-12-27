@@ -2,9 +2,14 @@
   "title": "Aide",
   "intro": "Des réponses courtes sur MagicAIBuilder et les mots du Commander.",
   "areas": {
-    "import": "Importer",
+    "start": "Bien commencer",
     "brackets": "Les brackets",
-    "sharing": "Partager"
+    "collection": "Collection et éditions",
+    "playtest": "Tester un deck",
+    "import": "Importer et exporter",
+    "sharing": "Partager",
+    "account": "Compte",
+    "troubleshooting": "En cas de problème"
   },
   "reference": {
     "title": "Mots et chiffres",

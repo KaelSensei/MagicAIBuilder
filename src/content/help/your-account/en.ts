@@ -1,0 +1,115 @@
+/**
+ * The account, in English. How to change it: `../articles.ts`.
+ *
+ * @module content/help/your-account/en
+ */
+import type { ArticleText } from "@/lib/help/article";
+import { fact, link, text, ui } from "@/lib/help/rich-text";
+
+export const en: ArticleText = {
+  title: "Your account",
+  summary:
+    "Sign in, change your password, see where you are signed in, download your data or delete your account.",
+  checkedOn: "2026-12-27",
+  sections: [
+    {
+      id: "create-an-account",
+      title: "Create an account",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Open ${link("/auth/signup", "the sign-up page")}. Press ${ui("auth.google.continueWith")}, or give a name, an email address and a password of ${fact("minPassword")} to ${fact("maxPassword")} characters. A few words in a row work well.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Come back the same way each time: an account made with a password cannot be opened with Google.`,
+        },
+      ],
+    },
+    {
+      id: "how-long-you-stay-signed-in",
+      title: "How long you stay signed in",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Until you press ${ui("auth.userMenu.signOut")} in your account menu, behind your picture at the top of the page. On a small screen, it is in the main menu.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`You must also sign in again after ${fact("idleSessionDays")} days without using the site, and in any case ${fact("longestSessionDays")} days after you signed in.`,
+        },
+      ],
+    },
+    {
+      id: "choose-a-username",
+      title: "Choose a username",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`In your account menu, press ${ui("auth.userMenu.account")}. A username has ${fact("minUsername")} to ${fact("maxUsername")} characters: letters without accents, digits, hyphens and underscores. It gives you a public page that lists your public decks. If you change it, links to the old page stop working.`,
+        },
+      ],
+    },
+    {
+      id: "change-your-password",
+      title: "Change your password",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            text`On the ${ui("auth.userMenu.account")} page, press ${ui("settings.security.open")}.`,
+            text`Press ${ui("settings.security.password.change")}, then type the current password and the new one.`,
+            text`${ui("settings.security.password.endOthers")} is ticked. Untick it to stay signed in everywhere.`,
+            text`Press ${ui("settings.security.password.save")}.`,
+          ],
+        },
+        {
+          kind: "paragraph",
+          text: text`Your API keys keep working after the change. If you sign in with Google, your account here has no password to change.`,
+        },
+      ],
+    },
+    {
+      id: "see-where-you-are-signed-in",
+      title: "See where you are signed in",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`${link("/settings/security", "The security page")} lists each browser where you signed in, with its system, its country and when it was last used. We do not keep your IP address there. Press ${ui("settings.security.sessions.end")} beside a line you do not know, or ${ui("settings.security.sessions.endOthers")}. The site may ask you to prove again that it is you.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`The same page shows your sign-ins and your password changes. Each line is deleted after ${fact("securityLogDays")} days.`,
+        },
+      ],
+    },
+    {
+      id: "download-your-data",
+      title: "Download your data",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`On the ${ui("auth.userMenu.account")} page, press ${ui("settings.account.data.button")}. You get one JSON file with what is tied to your account, such as your decks and your collection. It is free, and you can ask for it once an hour.`,
+        },
+      ],
+    },
+    {
+      id: "delete-your-account",
+      title: "Delete your account",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            text`Download your data first if you want a copy: you cannot do it afterwards.`,
+            text`At the bottom of the ${ui("auth.userMenu.account")} page, read what is deleted and what stays.`,
+            text`Press ${ui("settings.account.deletion.button")} and confirm with your password. If you sign in with Google, sign in with it again just before.`,
+          ],
+        },
+        {
+          kind: "paragraph",
+          text: text`The deletion takes effect at once, and we cannot undo it. Your decks, their share links and your collection are deleted. The copies that other players made of your decks stay, and so do the decks made without an account in this browser.`,
+        },
+      ],
+    },
+  ],
+};

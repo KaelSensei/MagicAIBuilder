@@ -61,7 +61,7 @@ export const SHARE_A_DECK: HelpArticle = {
       fr: "Copier le code",
     },
   },
-  related: ["import-a-deck"],
+  related: ["export-a-deck", "import-a-deck"],
   sources: [
     {
       kind: "code",

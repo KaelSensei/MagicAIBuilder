@@ -22,14 +22,28 @@
 import type { HelpArticle } from "@/lib/help/article";
 import type { HelpSlug } from "@/lib/help/help-paths";
 import { BRACKETS_AND_GAME_CHANGERS } from "./brackets-and-game-changers/meta";
+import { CARDS_YOU_OWN } from "./cards-you-own/meta";
+import { CHOOSE_A_PRINTING } from "./choose-a-printing/meta";
+import { EXPORT_A_DECK } from "./export-a-deck/meta";
+import { FREE_MULLIGAN } from "./free-mulligan/meta";
+import { GETTING_STARTED } from "./getting-started/meta";
 import { IMPORT_A_DECK } from "./import-a-deck/meta";
 import { SHARE_A_DECK } from "./share-a-deck/meta";
+import { TROUBLESHOOTING } from "./troubleshooting/meta";
+import { YOUR_ACCOUNT } from "./your-account/meta";
 
 /** Each article by its slug: one that is missing does not compile. */
 const BY_SLUG: Readonly<Record<HelpSlug, HelpArticle>> = {
-  "import-a-deck": IMPORT_A_DECK,
+  "getting-started": GETTING_STARTED,
   "brackets-and-game-changers": BRACKETS_AND_GAME_CHANGERS,
+  "cards-you-own": CARDS_YOU_OWN,
+  "choose-a-printing": CHOOSE_A_PRINTING,
+  "free-mulligan": FREE_MULLIGAN,
+  "import-a-deck": IMPORT_A_DECK,
+  "export-a-deck": EXPORT_A_DECK,
   "share-a-deck": SHARE_A_DECK,
+  "your-account": YOUR_ACCOUNT,
+  troubleshooting: TROUBLESHOOTING,
 };
 
 /** Every article, in the order an area of the index lists its own. */

@@ -111,6 +111,7 @@ describe("an article's page", () => {
       '{"kind":"label","text":"Copier le lien"}'
     );
     expect(props?.related.map((card) => card.title)).toEqual([
+      "Exporter un deck",
       "Importer un deck",
     ]);
     // Without it the page would render per request instead of at build time.
