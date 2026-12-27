@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import type {
-  BugReportPage,
   BugReportStore,
+  SentBugReport,
   TriageChange,
 } from "@/lib/bug-report/bug-report-store";
 import { aBugReport } from "./a-bug-report";
@@ -27,8 +27,11 @@ function fixed(change: Partial<TriageChange> = {}): TriageChange {
   };
 }
 
-const referencesOf = ({ reports }: Pick<BugReportPage, "reports">) =>
-  reports.map(({ reference }) => reference);
+const referencesOf = ({
+  reports,
+}: {
+  readonly reports: readonly SentBugReport[];
+}) => reports.map(({ reference }) => reference);
 
 /** The accounts the contract sends from; a real database needs their rows. */
 export const CONTRACT_SENDERS = ["ada", "ben"] as const;
