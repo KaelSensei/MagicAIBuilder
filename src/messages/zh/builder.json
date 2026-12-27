@@ -576,7 +576,7 @@
       "fromMain": "The cards of the main build",
       "fromList": "A list I paste",
       "list": "Card list",
-      "listHint": "One card per line, such as “1 Sol Ring”. The cards of the main build that the list leaves out are left out of the build. A sideboard or a commander the list does not mention stays as in the main build.",
+      "listHint": "One card per line, such as “1 Sol Ring”. The cards of the main build that the list leaves out are left out of the build. A sideboard or a commander the list does not mention stays as in the main build. You can also paste a swap list copied from “Compare”: it then changes only the cards it names.",
       "submit": "Create the build",
       "creating": "Creating…",
       "mainSaving": "The main build is still being saved. You can create a build once it is.",
@@ -592,7 +592,8 @@
       "nothingCreated": "Nothing was created, because part of the list could not be read.",
       "unknownCards": "Cards the site does not know: {names}",
       "unreadLines": "Lines the site cannot read: {lines}",
-      "printingsNotFound": "The build “{name}” is created. These printings were not found, so the cards are in it in another printing: {names}"
+      "printingsNotFound": "The build “{name}” is created. These printings were not found, so the cards are in it in another printing: {names}",
+      "swapsDoNotFit": "Nothing was created: the main build does not have the cards or the room for these lines of the swap list: {lines}"
     },
     "screen": {
       "editing": "You are editing the build “{name}”",
@@ -706,6 +707,41 @@
       "twoPrintings": "Nothing was saved: this list has {name} in two printings in the same zone. A build has one printing of a card per zone.",
       "slotPrinting": "Nothing was saved: {name} is in the command zone of the main build too, so its printing is the main build’s. Change it there.",
       "dropped": "Nothing was saved: this list is no longer possible, because the main build or this build changed in the meantime. Your text is kept here: check it, then save again."
+    },
+    "compare": {
+      "open": "Compare",
+      "title": "Compare two lists of this deck",
+      "from": "From",
+      "to": "To",
+      "builds": "Builds",
+      "versions": "Saved versions",
+      "version": "{name} ({date})",
+      "loading": "Loading the cards…",
+      "notRead": "These lists cannot be compared yet.",
+      "sameChoice": "Choose two different lists to compare them.",
+      "count": "{count, plural, =0 {These two lists have the same cards.} one {# difference} other {# differences}}",
+      "copy": "Copy the swap list",
+      "copied": "Copied",
+      "download": "Download as CSV",
+      "groups": {
+        "out": "Out ({count, number})",
+        "in": "In ({count, number})",
+        "move": "Moved ({count, number})",
+        "quantity": "Number of copies ({count, number})",
+        "printing": "Printing ({count, number})",
+        "commandZone": "Command zone ({count, number})",
+        "held": "To check in {name} ({count, number})"
+      },
+      "heldNote": "The main build changed on these cards, so these changes are set aside. They are not counted in the differences, and the swap list and the CSV leave them out.",
+      "printingNote": "Same card in another printing. The CSV names both printings; the swap list leaves these cards out.",
+      "otherPrinting": "another printing",
+      "copies": "{before, number} before, {after, number} after",
+      "moved": "{from}, then {to}",
+      "slot": "{slot}: {before} before, {after} after",
+      "choicesFailed": "Some builds or saved versions of this deck could not be loaded.",
+      "gone": "“{name}” no longer exists.",
+      "loadFailed": "The cards of “{name}” could not be loaded.",
+      "retry": "Try again"
     }
   }
 }

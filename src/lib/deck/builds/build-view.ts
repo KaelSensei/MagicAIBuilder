@@ -199,6 +199,15 @@ export function buildView(build: BuildCards): BuildView {
   };
 }
 
+/** Every card the build holds, as rows of a deck, to compare it with another list. */
+export const cardsOfView = ({
+  slots,
+  lines,
+}: BuildView): readonly BuildCard[] => [
+  ...slots.flatMap(({ name, card }) => (name !== null && card ? [card] : [])),
+  ...lines.map(({ card }) => card),
+];
+
 function heldLine(
   { name, zone, value }: LineChange,
   main: BuildCard | undefined

@@ -195,6 +195,19 @@ DeckSnapshot     + buildId?   -- null: the main build
 - The last build viewed (3.1) is kept in the browser's storage, for the 50 decks viewed last. A deck's plain address opens on it and then names it, `?build=<slug>`; an address that asks for something else opens the main build. Going to the main build, by the button or the browser's Back, forgets it, and so does its deletion. Signing out empties the memory, for a computer others use. Another device starts on the main build.
 - In French the interface says "configuration", the example of the open question below, until the owner chooses (D-75).
 
+**As built (slice 4, 2026-12-27).**
+
+- A build's screen has a Compare button. It opens a dialog with two lists to choose, "From" and "To", among the main build, every build and every saved version (snapshot) of the deck. It starts on the main build and the build on screen, with edits not saved yet included. All builds are resolved against the main build on screen.
+- The groups are Command zone, Out, In, Moved, Number of copies and Printing, each with its count; Moved is added to those of 3.6 for 3.8. Copies that change zone are a move; only the copies left over are out or in. A card in the command zone is said once, in its slot's line. A Game Changer that goes out or comes in is marked.
+- Of 3.6, the price difference, the legality and the bracket before and after wait for slice 5, which computes them per build.
+- A held change is not part of the difference, the text or the CSV. The dialog lists it apart, under the name of its build (4.3).
+- One rule finds the differences, `diffBuild`; one rule pairs the copies that moved, `splitMoves`. `compareDeckCards`, the engine of I-08, uses the second, so the comparison of two decks on `/decks` names the cards moved between zones. Public decks send no zone, and the precon and playtest comparisons read the played deck only: they are unchanged.
+- The swap list writes `OUT`, `IN` and `MOVE 1 Sol Ring > Sideboard`. The main deck's lines come first without a heading; the other places follow under theirs (`Commander`, `Partner`, `Companion`, `Sideboard`, `Considering`). It is in English in every language, like the other exports. It names no printing: a card that only changes printing is in the CSV alone, by its Scryfall ids, and the dialog says so.
+- A swap list pasted in the new build's form changes only the cards it names, against the main build. It is made whole or not at all: a line whose cards or whose room the main build lacks refuses it, and is named. A card that moves keeps its printing; a new one follows the player's rule.
+- The CSV starts with a UTF-8 mark, so that Excel reads accents. Names that a spreadsheet would run as a formula are written as text.
+- There is no `swap-list` route: the page writes both formats from what it shows. `GET /api/decks/[id]/snapshots/[snapshotId]/cards` answers a version's cards with their zones, to the owner only and without private notes, once the version is chosen.
+- As in a build (1.3), another printing of a card in the command zone is not a difference.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -226,7 +239,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566). | —                                              |
 | 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                 | 1                                              |
 | 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build Done (see As built)                 | 2                                              |
-| 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots                                       | 2                                              |
+| 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots Done (see As built)                   | 2                                              |
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list         | 3                                              |
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer     | 3, 5                                           |
 | 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore                     | 6                                              |

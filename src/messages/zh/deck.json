@@ -328,7 +328,14 @@
       "protection": "Protection",
       "winCondition": "Win conditions"
     },
-    "error": "The decks could not be compared. Try again."
+    "error": "The decks could not be compared. Try again.",
+    "moved": "Moved to another zone",
+    "movedFromTo": "{from}, then {to}",
+    "zones": {
+      "main": "Main deck",
+      "sideboard": "Sideboard",
+      "maybeboard": "Considering"
+    }
   },
   "controls": {
     "grid": "Grid",

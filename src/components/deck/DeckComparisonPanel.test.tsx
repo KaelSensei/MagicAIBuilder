@@ -32,6 +32,29 @@ describe("DeckComparisonPanel", () => {
     expect(screen.queryByText("0 shared cards")).toBeNull();
   });
 
+  it("names a card the second deck holds in another zone, and no zone otherwise", async () => {
+    const decks = [
+      { id: "deck-a", name: "Control" },
+      { id: "deck-b", name: "Midrange" },
+    ];
+    mockFetchDeck
+      .mockResolvedValueOnce({ cards: [aDeckCard({ name: "Sol Ring" })] })
+      .mockResolvedValueOnce({
+        cards: [aDeckCard({ name: "Sol Ring", zone: "sideboard" })],
+      })
+      .mockResolvedValue({ cards: [aDeckCard({ name: "Sol Ring" })] });
+    renderWithIntl(<DeckComparisonPanel decks={decks} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compare decks" }));
+    expect(await screen.findByText("Moved to another zone")).toBeDefined();
+    expect(screen.getByText("Main deck, then Sideboard")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Compare decks" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Moved to another zone")).toBeNull()
+    );
+  });
+
   it("ignores a comparison response after the selected deck changes", async () => {
     let resolvePending: ((value: { cards: [] }) => void) | undefined;
     mockFetchDeck

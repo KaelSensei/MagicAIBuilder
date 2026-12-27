@@ -1,6 +1,6 @@
 "use client";
 /**
- * The bar over a build's cards: add a card, edit the list as text, undo, and how many cards and differences it has.
+ * The bar over a build's cards: add a card, edit the list as text, compare, undo, and how many cards and differences it has.
  *
  * Deck building (ui), loaded with `BuildScreen`. Cards are searched with the same quick-add palette
  * as in the main build (Ctrl+K), in the build's own command zone's colours.
@@ -25,6 +25,7 @@ import {
 } from "@/lib/deck/builds/build-totals";
 import type { DeckZone } from "@/lib/deck/types";
 import { BuildBulkEditButton } from "./BuildBulkEditSlot";
+import { CompareBuildsButton } from "./CompareBuildsSlot";
 import type { BuildEdits } from "./use-build-edits";
 
 /** Props of {@link BuildAddBar}. */
@@ -60,6 +61,11 @@ export function BuildAddBar({
         </Button>
         <ZoneSelect zone={zone} onChange={setZone} />
         <BuildBulkEditButton
+          address={address}
+          name={build.build.name}
+          cards={cards}
+        />
+        <CompareBuildsButton
           address={address}
           name={build.build.name}
           cards={cards}

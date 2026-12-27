@@ -31,6 +31,7 @@ import {
   readBuild,
 } from "@/app/api/decks/[id]/builds/builds-handler";
 import { buildBulkEditCode } from "@/components/builder/builds/BuildBulkEditSlot";
+import { compareBuildsCode } from "@/components/builder/builds/CompareBuildsSlot";
 import { buildScreenCode } from "@/components/builder/builds/BuildScreenSlot";
 import { buildsDialogCode } from "@/components/builder/builds/BuildSwitcher";
 import { pageBuilds } from "@/components/builder/builds/builds-on-page";
@@ -169,6 +170,7 @@ beforeAll(async () => {
   await buildScreenCode.load();
   await quickAddPaletteCode.load();
   await buildBulkEditCode.load();
+  await compareBuildsCode.load();
   await printingSelectorModalCode.load();
 });
 
@@ -849,6 +851,50 @@ describe("a change the main build overtook", () => {
     await user.click(button("Drop my change"));
     await waitFor(async () => expect(await storedChanges()).toEqual([]));
     expect(button("Remove one Forest")).toBeInTheDocument();
+  });
+});
+
+describe("comparing a build", () => {
+  it("counts an edit that is still on its way, and gives the focus back", async () => {
+    server.use(
+      http.get("/api/decks/:id/snapshots", () => HttpResponse.json([]))
+    );
+    const user = await openNewBuild();
+    await user.click(button("Remove one Forest"));
+    await user.click(button("Compare"));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Compare two lists of this deck",
+    });
+    expect(within(dialog).getByText("1 difference")).toBeInTheDocument();
+    expect(within(dialog).getByText("6 before, 5 after")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(button("Compare")).toHaveFocus());
+  });
+
+  it("makes a build from a swap list, and says which lines do not fit", async () => {
+    const user = userEvent.setup();
+    openPage();
+    await user.click(await switcher());
+    const dialog = await screen.findByRole("dialog");
+    await user.type(await within(dialog).findByLabelText("Name"), "Budget");
+    await user.click(within(dialog).getByLabelText("A list I paste"));
+    const list = within(dialog).getByLabelText("Card list");
+    await user.click(list);
+    await user.paste("OUT 7 Forest");
+    const create = within(dialog).getByRole("button", {
+      name: "Create the build",
+    });
+    await user.click(create);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      /these lines of the swap list: OUT 7 Forest$/
+    );
+
+    await user.clear(list);
+    await user.paste("OUT 2 Forest\nOUT 1 Sol Ring");
+    await user.click(create);
+    await banner("Budget");
+    expect(await storedChanges()).toEqual(["4 Forest", "0 Sol Ring"]);
   });
 });
 

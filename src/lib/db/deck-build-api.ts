@@ -64,6 +64,11 @@ export type CreateRefusal =
       readonly reason: "unread-lines";
       readonly unknownCards: readonly string[];
       readonly unreadLines: readonly string[];
+    }
+  /** The lines of a swap list the main build cannot follow. */
+  | {
+      readonly reason: "swaps-do-not-fit";
+      readonly lines: readonly string[];
     };
 
 /** A build just created. */

@@ -46,6 +46,8 @@ import type {
   PlayerDeck,
 } from "./deck-build-store";
 import { mainFingerprint } from "./main-fingerprint";
+import { parseSwapList, type SwapList } from "./swap-list-parse";
+import { listToLookUp, swappedCards, type SwappedCards } from "./swapped-cards";
 import { inRuledPrintings, namesForTheRule, wantedCards } from "./wanted-list";
 
 /** What a new build starts as. */
@@ -89,6 +91,8 @@ export type BuildRefusal =
       readonly unknownCards: readonly string[];
       readonly unreadLines: readonly string[];
     }
+  /** The lines of a swap list the main build cannot follow, as pasted (3.7). */
+  | Exclude<SwappedCards, { readonly kind: "swapped" }>
   | { readonly kind: "too-many-changes"; readonly changes: number };
 
 /** How a creation ended; only `created` stored something. */
@@ -164,6 +168,27 @@ async function cardsWanted(
   }
 }
 
+/**
+ * The cards of a saved version, to compare with a build (3.8): the ones a build made from it would
+ * hold.
+ *
+ * @returns null when this deck of the player has no such version
+ * @throws when the stored list cannot be read
+ */
+export async function readVersionCards(
+  deck: PlayerDeck,
+  snapshotId: string,
+  store: Pick<DeckBuildStore, "readMain" | "readSnapshot">
+): Promise<readonly BuildCard[] | null> {
+  const [main, snapshot] = await Promise.all([
+    store.readMain(deck),
+    store.readSnapshot(deck, snapshotId),
+  ]);
+  if (!main || !snapshot) return null;
+  const cards = main.cards.map(buildCardOf);
+  return cardsOfSnapshot(snapshot.cardList, { ...deck, ...main, cards }).cards;
+}
+
 /** A snapshot says what the deck held, but one without categories cannot say which companion. */
 function cardsOfSnapshot(cardList: unknown, main: MainCards): Wanted {
   const { cards, companion } = restoredDeck("", cardList);
@@ -181,8 +206,10 @@ function cardsOfSnapshot(cardList: unknown, main: MainCards): Wanted {
 async function cardsOfList(
   { text, locale }: Extract<BuildSource, { kind: "list" }>,
   main: MainCards,
-  { lookUpList, printingsByRule }: DeckBuildPorts
+  ports: DeckBuildPorts
 ): Promise<Wanted | BuildRefusal> {
+  const swapList = parseSwapList(text);
+  if (swapList) return cardsOfSwapList({ ...swapList, locale }, main, ports);
   const pasted = parseTextDecklist(text);
   const parsed = isDeckFormat(main.format)
     ? decklistAsItsFormatReadsIt(pasted, main.format)
@@ -190,7 +217,7 @@ async function cardsOfList(
   if (decklistLines(parsed).length === 0 && parsed.errors.length === 0) {
     return { kind: "empty-list" };
   }
-  const { list, lookup } = await lookUpList(parsed, locale);
+  const { list, lookup } = await ports.lookUpList(parsed, locale);
   if (lookup.missingNames.length > 0 || parsed.errors.length > 0) {
     return {
       kind: "unread-lines",
@@ -199,6 +226,34 @@ async function cardsOfList(
     };
   }
   const cards = wantedCards(main.cards, list, lookup);
+  return wantedByRule(cards, { main, lookup }, ports);
+}
+
+/** The main build with the swaps of a swap list made (3.7). */
+async function cardsOfSwapList(
+  { swaps, unreadLines, locale }: SwapList & { readonly locale: string },
+  main: MainCards,
+  ports: DeckBuildPorts
+): Promise<Wanted | BuildRefusal> {
+  const found = await ports.lookUpList(listToLookUp(swaps), locale);
+  const { missingNames: unknownCards } = found.lookup;
+  if (unknownCards.length > 0 || unreadLines.length > 0) {
+    return { kind: "unread-lines", unknownCards, unreadLines };
+  }
+  const swapped = swappedCards(main.cards, swaps, found);
+  if (swapped.kind !== "swapped") return swapped;
+  return wantedByRule(swapped.cards, { main, lookup: found.lookup }, ports);
+}
+
+/** The cards of a pasted text, those new to the deck in the printing the player's rule gives. */
+async function wantedByRule(
+  cards: readonly BuildCard[],
+  {
+    main,
+    lookup,
+  }: { readonly main: MainCards; readonly lookup: DecklistLookup },
+  { printingsByRule }: DeckBuildPorts
+): Promise<Wanted> {
   const names = namesForTheRule(main.cards, cards);
   return {
     kind: "wanted",

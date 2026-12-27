@@ -6,24 +6,18 @@
  *
  * @module builder/builds/BuildsDialog
  */
-import {
-  useQuery,
-  useQueryClient,
-  type UseQueryResult,
-} from "@tanstack/react-query";
+import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { Modal } from "@/components/ui/Modal";
-import {
-  fetchDeckBuilds,
-  type DeckBuildSummary,
-} from "@/lib/db/deck-build-api";
+import type { DeckBuildSummary } from "@/lib/db/deck-build-api";
 import { BuildRow } from "./BuildRow";
-import { mainBuildSaved, pageBuilds } from "./builds-on-page";
+import { pageBuilds } from "./builds-on-page";
 import { NewBuildForm } from "./NewBuildForm";
 import { failureKind } from "./request-failure";
+import { deckBuildsKey, useDeckBuilds } from "./use-deck-builds";
 import { showBuild } from "./use-shown-build";
 
 /** Props of {@link BuildsDialog}. */
@@ -44,18 +38,9 @@ export function BuildsDialog({
 }: BuildsDialogProps) {
   const t = useTranslations("builder.builds.dialog");
   const queries = useQueryClient();
-  const queryKey = ["deck-builds", deckId];
-  const list = useQuery({
-    queryKey,
-    queryFn: async () => {
-      // Else a creation would name a main build older than the one on screen.
-      await mainBuildSaved();
-      return fetchDeckBuilds(deckId);
-    },
-    enabled: open,
-    staleTime: 0,
-  });
-  const refresh = () => queries.invalidateQueries({ queryKey });
+  const list = useDeckBuilds(deckId, open);
+  const refresh = () =>
+    queries.invalidateQueries({ queryKey: deckBuildsKey(deckId) });
 
   const show = (slug: string | null) => {
     onClose();

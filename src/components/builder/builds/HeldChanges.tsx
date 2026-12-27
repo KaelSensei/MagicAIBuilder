@@ -10,12 +10,12 @@
  */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useLocalizedDeckLookup } from "@/components/card/LocalizedDeckTextContext";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { HeldChange } from "@/lib/deck/builds/build-view";
 import { FOCUS_PLACE } from "./use-focus-in-place";
+import { heldKey, useHeldText } from "./use-held-text";
 
 /** Props of {@link HeldChanges}. */
 export interface HeldChangesProps {
@@ -23,31 +23,11 @@ export interface HeldChangesProps {
   readonly onDrop: (held: HeldChange) => void;
 }
 
-const keyOf = (held: HeldChange): string =>
-  held.target === "line" ? `${held.zone}/${held.name}` : held.slot;
-
 /** Nothing while every change stands. Dropping one cannot be undone, so it is asked first. */
 export function HeldChanges({ held, onDrop }: HeldChangesProps) {
   const t = useTranslations("builder.builds");
-  const lookUp = useLocalizedDeckLookup();
+  const { nameOf, inWords } = useHeldText();
   const [asked, setAsked] = useState<HeldChange | null>(null);
-  const nameOf = (change: HeldChange) =>
-    change.target === "line"
-      ? (lookUp(change.name)?.name ?? change.name)
-      : t(`slots.${change.slot}`);
-  const inWords = (change: HeldChange) =>
-    change.target === "line"
-      ? t("held.line", {
-          name: nameOf(change),
-          zone: t(`zones.${change.zone}`),
-          wanted: change.wantedQuantity,
-          main: change.mainQuantity,
-        })
-      : t("held.slot", {
-          slot: nameOf(change),
-          wanted: change.wantedName ?? t("slots.empty"),
-          main: change.mainName ?? t("slots.empty"),
-        });
 
   if (held.length === 0) return null;
   return (
@@ -65,7 +45,10 @@ export function HeldChanges({ held, onDrop }: HeldChangesProps) {
       </p>
       <ul className="space-y-2">
         {held.map((change) => (
-          <li key={keyOf(change)} className="flex flex-wrap items-center gap-2">
+          <li
+            key={heldKey(change)}
+            className="flex flex-wrap items-center gap-2"
+          >
             <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">
               {inWords(change)}
             </span>

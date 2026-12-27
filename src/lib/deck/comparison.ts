@@ -14,6 +14,7 @@ import { playedDeckCards } from "./played-deck-cards";
 import { groupPrice, type GroupPrice } from "./price-breakdown";
 import { partitionApiCards } from "./store-factories";
 import type { CardCategory, DeckZone } from "./types";
+import { splitMoves } from "./zone-moves";
 
 export interface ComparableDeckCard {
   readonly scryfallId?: string;
@@ -21,6 +22,8 @@ export interface ComparableDeckCard {
   readonly quantity: number;
   /** The card's colour identity (CR 903.4), in the symbols W, U, B, R, G; empty for a colourless card. */
   readonly colorIdentity: readonly string[];
+  /** Absent reads as the main deck, the column's default. */
+  readonly zone?: DeckZone;
 }
 
 /**
@@ -33,7 +36,6 @@ export interface ComparableDeckProfileCard extends ComparableDeckCard {
   readonly cmc: number;
   readonly price: number | null;
   readonly category: CardCategory;
-  readonly zone?: DeckZone;
   readonly isCommander?: boolean;
   readonly isPartner?: boolean;
 }
@@ -74,12 +76,27 @@ export interface SharedDeckComparisonCard {
   readonly rightQuantity: number;
 }
 
+/** Copies both decks hold, in another zone in the second (I-55 3.8). */
+export interface MovedDeckComparisonCard extends DeckComparisonCard {
+  readonly from: DeckZone;
+  readonly to: DeckZone;
+}
+
 export interface DeckCardComparison {
   readonly shared: readonly SharedDeckComparisonCard[];
   readonly onlyLeft: readonly DeckComparisonCard[];
   readonly onlyRight: readonly DeckComparisonCard[];
   readonly quantityChanges: readonly SharedDeckComparisonCard[];
+  /** Shared cards of which some copies change zone. */
+  readonly moved: readonly MovedDeckComparisonCard[];
 }
+
+/** The zones, in the order copies are paired in. */
+const ZONES = [
+  "main",
+  "sideboard",
+  "maybeboard",
+] as const satisfies readonly DeckZone[];
 
 interface AggregatedCard {
   readonly normalizedName: string;
@@ -87,6 +104,7 @@ interface AggregatedCard {
   readonly name: string;
   readonly colorIdentity: readonly string[];
   quantity: number;
+  readonly copiesIn: Map<DeckZone, number>;
 }
 
 function normalizeCardName(name: string): string {
@@ -100,8 +118,13 @@ function aggregateCards(
   for (const card of cards) {
     const normalizedName = normalizeCardName(card.name);
     const existing = result.get(normalizedName);
+    const zone = card.zone ?? "main";
     if (existing) {
       existing.quantity += card.quantity;
+      existing.copiesIn.set(
+        zone,
+        (existing.copiesIn.get(zone) ?? 0) + card.quantity
+      );
       continue;
     }
     result.set(normalizedName, {
@@ -110,9 +133,29 @@ function aggregateCards(
       name: card.name.trim().replaceAll(/\s+/g, " "),
       colorIdentity: card.colorIdentity,
       quantity: card.quantity,
+      copiesIn: new Map([[zone, card.quantity]]),
     });
   }
   return result;
+}
+
+function movedCopies(
+  left: AggregatedCard,
+  right: AggregatedCard
+): readonly MovedDeckComparisonCard[] {
+  const gained = ZONES.map(
+    (zone) =>
+      [
+        zone,
+        (right.copiesIn.get(zone) ?? 0) - (left.copiesIn.get(zone) ?? 0),
+      ] as const
+  );
+  return splitMoves(new Map(gained)).moves.map((move) => ({
+    key: `${comparisonKey(left, right)}/${move.from}/${move.to}`,
+    name: left.name,
+    colorIdentity: left.colorIdentity,
+    ...move,
+  }));
 }
 
 function comparisonKey(left: AggregatedCard, right?: AggregatedCard): string {
@@ -273,7 +316,9 @@ export function compareDeckProfiles(
  *
  * @param left Cards in the first deck.
  * @param right Cards in the second deck.
- * @returns Stable groups for shared cards, exclusive cards, and quantity changes.
+ * @returns Stable groups for shared cards, exclusive cards, quantity changes and moves between
+ *   zones. A card moved to the sideboard is still shared; two lists of the deck you play, as the
+ *   precon and the playtest changes compare, have one zone and so no move.
  */
 export function compareDeckCards(
   left: readonly ComparableDeckCard[],
@@ -284,6 +329,7 @@ export function compareDeckCards(
   const shared: SharedDeckComparisonCard[] = [];
   const onlyLeft: DeckComparisonCard[] = [];
   const onlyRight: DeckComparisonCard[] = [];
+  const moved: MovedDeckComparisonCard[] = [];
 
   for (const [normalizedName, leftCard] of leftCards) {
     const rightCard = rightCards.get(normalizedName);
@@ -296,6 +342,7 @@ export function compareDeckCards(
       });
       continue;
     }
+    moved.push(...movedCopies(leftCard, rightCard));
     shared.push({
       key: comparisonKey(leftCard, rightCard),
       name: leftCard.name,
@@ -319,6 +366,7 @@ export function compareDeckCards(
   shared.sort(byName);
   onlyLeft.sort(byName);
   onlyRight.sort(byName);
+  moved.sort(byName);
 
   return {
     shared,
@@ -327,5 +375,6 @@ export function compareDeckCards(
     quantityChanges: shared.filter(
       (card) => card.leftQuantity !== card.rightQuantity
     ),
+    moved,
   };
 }

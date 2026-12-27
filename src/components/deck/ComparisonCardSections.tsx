@@ -2,14 +2,17 @@
 
 /**
  * The card sections of a deck comparison: the cards only one deck holds, the
- * quantity changes and the shared cards, with a copy button for each list a
+ * quantity changes, the cards moved to another zone and the shared cards, with a copy button for each list a
  * player may take elsewhere (I-08, US-08-14-02).
  *
  * @module components/deck/ComparisonCardSections
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { DeckCardComparison } from "@/lib/deck/comparison";
+import type {
+  DeckCardComparison,
+  MovedDeckComparisonCard,
+} from "@/lib/deck/comparison";
 import {
   filterComparisonByColors,
   hiddenCardCount,
@@ -89,11 +92,44 @@ export function ComparisonCardSections({
           cards={shown.quantityChanges}
           showQuantities
         />
+        <MovedCards cards={shown.moved} />
         <div className="flex flex-wrap items-center gap-1 text-sm text-[var(--text-secondary)] md:col-span-3">
           <p>{t("shared", { count: shown.shared.length })}</p>
           <ComparisonCopyButton label={t("copyShared")} rows={sharedCopies} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Nothing for two lists whose shared cards sit in the same zones, or that name no zone. */
+function MovedCards({
+  cards,
+}: {
+  readonly cards: readonly MovedDeckComparisonCard[];
+}) {
+  const t = useTranslations("deck.comparison");
+  if (cards.length === 0) return null;
+  return (
+    <div className="md:col-span-3">
+      <h3 className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
+        {t("moved")}
+      </h3>
+      <ul className="space-y-1 text-sm text-[var(--text-primary)]">
+        {cards.map(({ key, name, quantity, from, to }) => (
+          <li key={key} className="flex flex-wrap justify-between gap-x-3">
+            <span>
+              {quantity} {name}
+            </span>
+            <span className="text-[var(--text-secondary)]">
+              {t("movedFromTo", {
+                from: t(`zones.${from}`),
+                to: t(`zones.${to}`),
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
