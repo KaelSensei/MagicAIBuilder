@@ -60,7 +60,6 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
         className="mx-auto w-full max-w-6xl space-y-5 px-3 py-4 text-sm text-[var(--text-primary)] md:px-6"
       >
         <BuildAddBar
-          address={address}
           build={build}
           view={view}
           main={cards.main}

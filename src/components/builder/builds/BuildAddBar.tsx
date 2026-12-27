@@ -1,7 +1,6 @@
 "use client";
 /**
- * The bar over a build's cards: add a card, undo, how many cards and differences, and whether they
- * are saved.
+ * The bar over a build's cards: add a card, undo, and how many cards and differences it has.
  *
  * Deck building (ui), loaded with `BuildScreen`. Cards are searched with the same quick-add palette
  * as in the main build (Ctrl+K), in the build's own command zone's colours.
@@ -16,7 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
-import type { BuildAddress, OpenBuild } from "@/lib/deck/builds/build-editor";
+import type { OpenBuild } from "@/lib/deck/builds/build-editor";
 import type { BuildCard } from "@/lib/deck/builds/build-rows";
 import { buildView, type BuildView } from "@/lib/deck/builds/build-view";
 import {
@@ -29,7 +28,6 @@ import type { BuildEdits } from "./use-build-edits";
 
 /** Props of {@link BuildAddBar}. */
 export interface BuildAddBarProps {
-  readonly address: BuildAddress;
   readonly build: OpenBuild;
   readonly view: BuildView;
   readonly main: readonly BuildCard[];
@@ -91,8 +89,6 @@ export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
         })}
         {" · "}
         {t("screen.differences", { count: view.differences })}
-        {" · "}
-        <output>{t(`saving.${savingState(build)}`)}</output>
       </p>
       <QuickAddPaletteHost
         open={isAdding}
@@ -110,14 +106,6 @@ export function BuildAddBar({ build, view, main, edits }: BuildAddBarProps) {
       />
     </div>
   );
-}
-
-function savingState({
-  waiting,
-  failure,
-}: OpenBuild): "saved" | "saving" | "notSaved" {
-  if (waiting.length === 0) return "saved";
-  return failure === null ? "saving" : "notSaved";
 }
 
 /** Ctrl+Z or ⌘Z takes the last edit back, except in a field, where it undoes the typing. */

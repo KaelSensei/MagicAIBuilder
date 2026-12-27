@@ -13,11 +13,17 @@ import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import type { BuildAddress } from "@/lib/deck/builds/build-editor";
-import type { BuildScreenProps } from "./BuildScreenSlot";
 import { BuildEditorPanel } from "./BuildEditorPanel";
 import { enterBuildScreen, pageBuilds, useBuildEntry } from "./builds-on-page";
 import { SignInAgainLink } from "./SignInAgainLink";
 import { showBuild } from "./use-shown-build";
+
+/** Props of the screen of one build. */
+export interface BuildScreenProps {
+  readonly deckId: string;
+  /** The build's address in its deck. */
+  readonly slug: string;
+}
 
 /** The build at that address, or why there is none to show. */
 export function BuildScreen({ deckId, slug }: BuildScreenProps) {
@@ -34,7 +40,7 @@ export function BuildScreen({ deckId, slug }: BuildScreenProps) {
       <Header />
       <main
         id="main-content"
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+        className="flex min-h-0 flex-1 scroll-pt-16 flex-col overflow-y-auto"
       >
         {entry?.kind === "open" ? (
           <BuildEditorPanel address={address} build={entry.build} />

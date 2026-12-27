@@ -11,18 +11,12 @@ import { useTranslations } from "next-intl";
 import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
 import { useOnDemandPart } from "@/hooks/useOnDemandPart";
 import { onDemandPart } from "@/lib/async/on-demand-part";
+import type { BuildScreenProps } from "./BuildScreen";
 
 /** The screen's code, in a chunk of its own. */
 export const buildScreenCode = onDemandPart("BuildScreen", () =>
   import("./BuildScreen").then((module) => module.BuildScreen)
 );
-
-/** Props of the screen of one build. */
-export interface BuildScreenProps {
-  readonly deckId: string;
-  /** The build's address in its deck. */
-  readonly slug: string;
-}
 
 /** The build's screen, loaded on demand. */
 export function BuildScreenSlot(props: BuildScreenProps) {
