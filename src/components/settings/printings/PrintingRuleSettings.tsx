@@ -3,8 +3,9 @@
  * Settings → Printings: the player reads, changes, checks and saves their
  * printing rule (I-57 slice 4).
  *
- * The preview follows the choices on screen; only "Save" keeps them. The notice
- * says what the rule does today: nothing adds a card through it until slice 5.
+ * The preview follows the choices on screen; only "Save" keeps them. The first
+ * box lists what follows the rule and what does not (slice 5): an entry point
+ * that starts to follow it moves from one sentence to the other.
  *
  * @module components/settings/printings/PrintingRuleSettings
  */
@@ -65,11 +66,13 @@ export function PrintingRuleSettings(props: PrintingPreferenceAnswer) {
     <>
       <div className={PANEL_CLASS}>
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
-          {t("notYet.title")}
+          {t("reach.title")}
         </h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("notYet.body")}
-        </p>
+        {(["follows", "notYet", "kept"] as const).map((part) => (
+          <p key={part} className="text-sm text-[var(--text-secondary)]">
+            {t(`reach.${part}`)}
+          </p>
+        ))}
       </div>
       <form
         onSubmit={(event) => void save(event)}

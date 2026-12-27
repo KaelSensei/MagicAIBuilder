@@ -2,8 +2,8 @@
  * The signed-in player's printing rule (I-57 slice 4, requirements 1.1 and 1.6).
  *
  * Deck building. A thin adapter over `lib/printing`: it parses, calls the store
- * and maps the answer to HTTP. It only keeps the rule: nothing adds a card
- * through it yet (slice 5).
+ * and maps the answer to HTTP. It only keeps the rule: cards added by name
+ * follow it through `api/printings/resolve` (slice 5).
  *
  * @module api/user/printing-preference
  */

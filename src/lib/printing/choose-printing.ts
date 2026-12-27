@@ -4,7 +4,6 @@
  * Deck building, pure and deterministic: the same rule, printings and prices
  * give the same printing (requirement 2.5). It reads what it is given; finding a
  * card's printings, the player's pins and collection is the caller's work.
- * Nothing calls it yet: slice 5 routes the entry points through it.
  *
  * @module printing/choose-printing
  */

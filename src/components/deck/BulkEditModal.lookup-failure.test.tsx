@@ -21,6 +21,7 @@ import { apiDeckToStoreDeck } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import { BulkEditOpener } from "./testing/bulk-edit-opener";
 
@@ -118,6 +119,7 @@ function collectionAnswer(names: readonly string[]) {
 let patches: string[] = [];
 
 const server = setupMsw(
+  noPrintingRule,
   http.post(COLLECTION_URL, async ({ request }) => {
     const { identifiers } = CollectionBody.parse(await request.json());
     return HttpResponse.json(

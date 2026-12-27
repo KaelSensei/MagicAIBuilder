@@ -69,6 +69,7 @@ import type {
 import type { TestLocale } from "@/test/intl-catalogs";
 import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import { DeckWizard } from "./DeckWizard";
 
@@ -545,7 +546,7 @@ const UNRECORDED_CARDS: readonly CardEvent[] = Array.from(
 );
 
 describe("DeckWizard flow (characterization)", () => {
-  const server = setupMsw(...handlers);
+  const server = setupMsw(noPrintingRule, ...handlers);
 
   /** Scryfall fails the collection lookup of every batch, or only of the batch that asks for `batchWith`. */
   function failCardLookups(

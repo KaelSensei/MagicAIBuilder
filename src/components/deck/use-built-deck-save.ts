@@ -45,6 +45,7 @@ import {
   tryResolveCommander,
   type CardImportReport,
 } from "./built-deck-import";
+import { printingsForOpenDeck } from "./printings-for-open-deck";
 
 /** A finished build and the name its deck is stored under. */
 export interface BuiltDeck {
@@ -320,6 +321,7 @@ async function fillCreatedDeck(
     progress.start(countCopies(result.cards));
     return await importCardsInBatches(collapseEntries(result.cards), {
       addDeckCard,
+      printingsByRule: printingsForOpenDeck,
       onProgress: progress.setImportedCount,
       mayWrite: claim.owns,
     });

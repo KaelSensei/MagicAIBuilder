@@ -17,7 +17,8 @@
  *
  * Every card keeps only the fields the app's `ScryfallCard` type declares, with the values and
  * key order Scryfall sent; `prices` keeps `usd`, `usd_foil` and `eur`, and `legalities` keeps
- * `commander` and `brawl`. Nothing else was edited.
+ * `commander` and `brawl`. The two Grizzly Bears gained `released_at` on 2026-12-27, from
+ * `GET /cards/<id>`. Nothing else was edited.
  *
  * @module scryfall/fixtures/e2e-stand-in-v1
  */
@@ -121,6 +122,7 @@ export const GRIZZLY_BEARS_PRINTINGS_RECORDED: readonly ScryfallCard[] = [
     set: "slz",
     collector_number: "319",
     set_name: "The Zeta Set",
+    released_at: "2026-09-02",
     rarity: "common",
     artist: "MSCHF",
     prices: {
@@ -172,6 +174,7 @@ export const GRIZZLY_BEARS_PRINTINGS_RECORDED: readonly ScryfallCard[] = [
     set: "10e",
     collector_number: "268",
     set_name: "Tenth Edition",
+    released_at: "2007-07-13",
     rarity: "common",
     flavor_text:
       '"We cannot forget that among all of Dominaria\'s wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power."\n—Jolrael, empress of beasts',
