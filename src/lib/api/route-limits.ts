@@ -3,7 +3,7 @@
  *
  * Production safety (I-05). The edge middleware does not see `/api`, so the
  * limit a handler checks is the only one it has. This list is the declaration
- * and `routeLimitGaps` compares it with the route files: a route or a verb
+ * and `route-limit-gaps.ts` compares it with the route files: a route or a verb
  * missing here fails the test, and so does a write that is open without a
  * reason. The numbers are in `lib/rate-limit/limits.ts`.
  *
@@ -44,28 +44,6 @@ export type VerbLimit = LimitedVerb | OpenRead | OpenWrite;
 export type RouteLimits = Readonly<
   Record<string, Readonly<Partial<Record<HttpVerb, VerbLimit>>>>
 >;
-
-/** A route file as the inventory read it. */
-export interface RouteOnDisk {
-  readonly route: string;
-  readonly verbs: readonly HttpVerb[];
-  /** The limits the file checks, or the module it leaves that to. */
-  readonly checkedLimits: readonly string[];
-}
-
-/** One way the declaration and the route files disagree. */
-export type RouteLimitGap =
-  | {
-      readonly kind:
-        "missing-declaration" | "unknown-verb" | "write-without-reason";
-      readonly route: string;
-      readonly verb: HttpVerb;
-    }
-  | {
-      readonly kind: "limit-not-declared" | "declared-limit-not-checked";
-      readonly route: string;
-      readonly limit: string;
-    };
 
 const OPEN_READ: OpenRead = { kind: "open-read" };
 
@@ -290,31 +268,6 @@ export const ROUTE_LIMITS: RouteLimits = {
   "v1/openapi": { GET: OPEN_READ },
 };
 
-/**
- * Where the declaration and the route files disagree.
- *
- * @param routes - the route files on disk
- * @param declared - the declaration, usually {@link ROUTE_LIMITS}
- * @returns the gaps, in the order of the files, then the declarations with no file
- */
-export function routeLimitGaps(
-  routes: readonly RouteOnDisk[],
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  const onDisk = new Map(routes.map((file) => [file.route, file.verbs]));
-  return [
-    ...routes.flatMap((file) => [
-      ...verbGaps(file, declared),
-      ...limitGaps(file, declared),
-    ]),
-    ...Object.entries(declared).flatMap(([route, verbs]) =>
-      declaredVerbs(verbs)
-        .filter((verb) => !onDisk.get(route)?.includes(verb))
-        .map((verb) => ({ kind: "unknown-verb", route, verb }) as const)
-    ),
-  ];
-}
-
 /** The limits a route declares over all its verbs, each once. */
 export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
   const limits = declaredVerbs(verbs).flatMap((verb) => {
@@ -324,38 +277,7 @@ export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
   return [...new Set(limits)];
 }
 
-function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
+/** The verbs a route declares, reads first. */
+export function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
   return HTTP_VERBS.filter((verb) => verbs[verb] !== undefined);
-}
-
-function verbGaps(
-  { route, verbs }: RouteOnDisk,
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  return verbs.flatMap((verb): readonly RouteLimitGap[] => {
-    const declaration = declared[route]?.[verb];
-    if (!declaration) return [{ kind: "missing-declaration", route, verb }];
-    return verb !== "GET" && declaration.kind === "open-read"
-      ? [{ kind: "write-without-reason", route, verb }]
-      : [];
-  });
-}
-
-function limitGaps(
-  { route, checkedLimits }: RouteOnDisk,
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  const expected = new Set<string>(limitsOf(declared[route] ?? {}));
-  const checked = new Set(checkedLimits);
-  return [
-    ...[...checked]
-      .filter((limit) => !expected.has(limit))
-      .map((limit) => ({ kind: "limit-not-declared", route, limit }) as const),
-    ...[...expected]
-      .filter((limit) => !checked.has(limit))
-      .map(
-        (limit) =>
-          ({ kind: "declared-limit-not-checked", route, limit }) as const
-      ),
-  ];
 }
