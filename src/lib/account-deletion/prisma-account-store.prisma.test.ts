@@ -188,4 +188,27 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
 
     expect([...(await harness.commentsOn(deckId)).keys()]).toEqual([reply]);
   });
+
+  it("ends every session with the account, and none when the deletion fails", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const leaver = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.userSession.createMany({
+      data: [leaver, leaver, other].map((userId) => ({
+        userId,
+        sid: randomUUID(),
+        absoluteExpiresAt: new Date("2099-01-01T00:00:00.000Z"),
+      })),
+    });
+    const sessionsOf = (userId: string) =>
+      client.userSession.count({ where: { userId } });
+
+    await harness.failErasing(leaver);
+    await expect(harness.store.erase(leaver)).rejects.toThrow();
+    expect(await sessionsOf(leaver)).toBe(2);
+
+    await client.$executeRaw`DELETE FROM "RefusedDeletion" WHERE "id" = ${leaver}`;
+    await harness.store.erase(leaver);
+    expect([await sessionsOf(leaver), await sessionsOf(other)]).toEqual([0, 1]);
+  });
 });

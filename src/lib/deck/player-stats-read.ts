@@ -99,7 +99,7 @@ const COMMANDER_ROWS = {
 
 /** What the caller asks for. */
 export interface PlayerStatsQuery {
-  /** The signed-in account's id, as `requireAuth` or `auth()` resolved it */
+  /** The signed-in account's id, as `requireAuth` or `readViewerId` resolved it */
   readonly userId: string;
   /** The `scope` query value: which decks to count, or null for a year's active decks */
   readonly scope: string | null;

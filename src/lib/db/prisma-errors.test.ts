@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUniqueViolation } from "./prisma-errors";
+import { isMissingTable, isUniqueViolation } from "./prisma-errors";
 
 describe("isUniqueViolation", () => {
   it("recognises a rejection carrying Prisma's unique-constraint code", () => {
@@ -28,4 +28,29 @@ describe("isUniqueViolation", () => {
       expect(isUniqueViolation(reason)).toBe(false);
     }
   );
+});
+
+describe("isMissingTable", () => {
+  it.each([
+    ["a model's call", { code: "P2021" }],
+    ["a raw statement", { code: "P2010", meta: { code: "42P01" } }],
+  ])("recognises %s on a table that does not exist", (_call, error) => {
+    expect(isMissingTable(error)).toBe(true);
+  });
+
+  it.each([
+    [
+      "another failure of a raw statement",
+      { code: "P2010", meta: { code: "57014" } },
+    ],
+    ["a raw failure without details", { code: "P2010" }],
+    [
+      "PostgreSQL's code outside a raw failure",
+      { code: "P1001", meta: { code: "42P01" } },
+    ],
+    ["a database that does not answer", { code: "P1001" }],
+    ["no reason", undefined],
+  ])("rejects %s", (_reason, error) => {
+    expect(isMissingTable(error)).toBe(false);
+  });
 });

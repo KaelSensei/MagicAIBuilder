@@ -46,9 +46,15 @@ vi.mock("@/lib/auth/edge-config", () => ({
 vi.mock("next-auth", () => {
   // Capture the config to extract authorize fn
   return {
-    default: (config: Record<string, unknown>) => {
+    default: (
+      config:
+        | Record<string, unknown>
+        | ((request: undefined) => Record<string, unknown>)
+    ) => {
       // Store config for test access
-      (globalThis as Record<string, unknown>).__nextAuthConfig = config;
+      // The instance behind the routes comes last, built for each request.
+      (globalThis as Record<string, unknown>).__nextAuthConfig =
+        typeof config === "function" ? config(undefined) : config;
       return {
         handlers: {},
         auth: vi.fn(),
@@ -333,6 +339,56 @@ describe("Credentials authorize", () => {
 
       expect(await signInAs("owner@test.com", requestFrom("203.0.113.21"))).toBe(false);
       expect(await signInAs("owner@test.com", home)).toBe(true);
+    });
+
+    // The device cookie of requirement 8.5 recognises the browser on any network.
+    it("lets the owner in from their own browser on a new network while a stranger is slowed", async () => {
+      const device = "a".repeat(32);
+      const from = (ip: string, cookie?: string) =>
+        new Request(SIGN_IN_URL, {
+          method: "POST",
+          headers: {
+            "x-real-ip": ip,
+            ...(cookie ? { cookie: `mab.device=${cookie}` } : {}),
+          },
+        });
+      expect(
+        await signInAs("traveller@test.com", from("198.51.100.30", device))
+      ).toBe(true);
+      await fail(
+        FREE_FAILURES,
+        "traveller@test.com",
+        requestFrom("203.0.113.30")
+      );
+
+      expect(
+        await signInAs(
+          "traveller@test.com",
+          from("203.0.113.31", "b".repeat(32))
+        )
+      ).toBe(false);
+      expect(
+        await signInAs("traveller@test.com", from("203.0.113.32", "forged"))
+      ).toBe(false);
+      expect(
+        await signInAs("traveller@test.com", from("203.0.113.33", device))
+      ).toBe(true);
+    });
+
+    it("slows guesses from the owner's browser too", async () => {
+      const from = (ip: string) =>
+        new Request(SIGN_IN_URL, {
+          method: "POST",
+          headers: { "x-real-ip": ip, cookie: `mab.device=${"c".repeat(32)}` },
+        });
+      expect(await signInAs("borrowed@test.com", from("198.51.100.31"))).toBe(
+        true
+      );
+      await fail(FREE_FAILURES, "borrowed@test.com", from("198.51.100.32"));
+
+      expect(await signInAs("borrowed@test.com", from("198.51.100.33"))).toBe(
+        false
+      );
     });
 
     it("slows guesses from the owner's network too", async () => {

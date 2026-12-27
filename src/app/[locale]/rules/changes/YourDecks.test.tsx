@@ -11,6 +11,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   findMany: vi.fn(),
   findDecks: vi.fn(),
+  findUser: vi.fn(),
 }));
 
 vi.mock(import("@/lib/auth/config"), () => ({ auth: fake.auth }));
@@ -19,6 +20,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     deckCard: { findMany: fake.findMany },
     deck: { findMany: fake.findDecks },
+    user: { findUnique: fake.findUser },
   });
 });
 
@@ -59,6 +61,7 @@ async function renderYourDecks(locale: TestLocale = "en") {
 beforeEach(() => {
   vi.resetAllMocks();
   fake.auth.mockResolvedValue({ user: { id: "player-1" } });
+  fake.findUser.mockResolvedValue({ id: "player-1" });
   fake.findMany.mockResolvedValue([]);
   fake.findDecks.mockResolvedValue([]);
 });
@@ -114,6 +117,21 @@ describe("YourDecks", () => {
 
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(fake.findMany).not.toHaveBeenCalled();
+  });
+
+  it("says the decks could not be checked when the session cannot be, and reads none", async () => {
+    fake.findUser.mockRejectedValue(new Error("offline"));
+    await renderYourDecks();
+
+    expect(screen.getByRole("region", { name: "Your decks" })).toBeVisible();
+    expect(fake.findMany).not.toHaveBeenCalled();
+  });
+
+  it("shows nothing to a session whose account is gone", async () => {
+    fake.findUser.mockResolvedValue(null);
+    await renderYourDecks();
+
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
   it("says the decks could not be checked when the read fails", async () => {

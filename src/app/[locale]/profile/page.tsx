@@ -7,7 +7,7 @@
  * the username. Private, like `/settings` (`public-paths.ts` does not list it).
  */
 import { redirect } from "@/i18n/navigation";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { redirectToSignIn } from "@/lib/auth/redirect-to-sign-in";
 import { readOwnUsername } from "@/lib/social/own-username";
 
@@ -20,8 +20,7 @@ const CHOOSE_USERNAME_PATH = "/settings/account#username";
 
 export default async function ProfilePage({ params }: Params): Promise<never> {
   const { locale } = await params;
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await readViewerId();
   const account = userId ? await readOwnUsername(userId) : null;
   if (!account) return redirectToSignIn("/profile", locale);
 
