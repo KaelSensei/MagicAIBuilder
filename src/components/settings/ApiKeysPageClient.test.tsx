@@ -446,10 +446,7 @@ describe("a proof that the owner is there", () => {
     screen.findByRole("dialog", { name: "Confirm that it is you" });
 
   async function submitKey() {
-    await userEvent.type(
-      screen.getByLabelText("What is this key for?"),
-      "CLI"
-    );
+    await userEvent.type(screen.getByLabelText("What is this key for?"), "CLI");
     await userEvent.click(screen.getByRole("button", { name: "Create key" }));
   }
 
