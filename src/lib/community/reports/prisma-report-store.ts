@@ -156,6 +156,15 @@ export function prismaReportStore(
       return casesOf(groups, rows);
     },
 
+    async targetsOf(reportIds) {
+      const rows = await client.report.findMany({
+        where: { id: { in: [...reportIds] } },
+        distinct: ["targetType", "targetId"],
+        select: { targetType: true, targetId: true },
+      });
+      return rows.flatMap((row) => targetOf(row) ?? []);
+    },
+
     async close({ reportIds, decision, moderatorId }) {
       const closed = await client.report.updateMany({
         where: { id: { in: [...reportIds] }, status: PENDING },

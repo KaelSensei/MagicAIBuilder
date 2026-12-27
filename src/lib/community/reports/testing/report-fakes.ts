@@ -12,6 +12,7 @@ import type {
 } from "@/lib/community/reports/report-contract";
 import {
   targetKey,
+  type DescribedItem,
   type FoundTarget,
   type ReportClosing,
   type ReportDraft,
@@ -35,14 +36,19 @@ export function inMemoryReportTargets(
   seed: readonly FakeTarget[]
 ): ReportTargets {
   const found = new Map<string, FoundTarget>();
-  const items = new Map<string, ReportedItem>();
+  const items = new Map<string, DescribedItem>();
   for (const { named, stored = named, facts, item } of seed) {
     found.set(targetKey(named), { target: stored, facts });
-    if (item) items.set(targetKey(stored), item);
+    if (item) {
+      items.set(targetKey(stored), { item, authorId: facts.authorId });
+    }
   }
   return {
     find: async (named) => found.get(targetKey(named)) ?? null,
-    describe: async () => items,
+    describe: async (targets) => {
+      const asked = new Set(targets.map(targetKey));
+      return new Map([...items].filter(([key]) => asked.has(key)));
+    },
   };
 }
 
@@ -113,6 +119,12 @@ export function inMemoryReportStore(): InMemoryReportStore {
           })),
         };
       });
+    },
+    targetsOf: async (reportIds) => {
+      const targets = reportIds.flatMap(
+        (id) => rows.get(id)?.draft.target ?? []
+      );
+      return [...new Map(targets.map((t) => [targetKey(t), t])).values()];
     },
     close: async ({ reportIds, decision, moderatorId }) => {
       let closed = 0;

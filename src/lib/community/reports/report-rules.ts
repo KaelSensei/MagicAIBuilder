@@ -7,11 +7,19 @@
  * @module community/reports/report-rules
  */
 
+/** Whether the item is this account's own; one nobody owns is nobody's. */
+export function isOwnContent(
+  authorId: string | null,
+  accountId: string
+): boolean {
+  return authorId !== null && authorId === accountId;
+}
+
 /** What the rule reads about one existing item. */
 export interface ReportTargetFacts {
   /** The account that wrote or owns it; null when nobody does. */
   readonly authorId: string | null;
-  /** Whether anyone who has its address can see it. */
+  /** Whether anyone who has its address can see it; a hidden item is not. */
   readonly isPublic: boolean;
   /**
    * The one other account that sees it while it is not public: the owner of a
@@ -43,5 +51,5 @@ export function canReport(
 ): ReportPermission {
   const isSeen = isPublic || (alsoSeenBy !== null && alsoSeenBy === reporterId);
   if (!isSeen) return "hidden";
-  return authorId !== null && authorId === reporterId ? "own" : "allowed";
+  return isOwnContent(authorId, reporterId) ? "own" : "allowed";
 }

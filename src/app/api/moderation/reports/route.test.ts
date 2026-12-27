@@ -23,7 +23,14 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
         id: where.id,
         isModerator: fake.isModerator,
       }),
-      findMany: async () => [{ id: "ana", username: "ana", name: "Ana" }],
+      findMany: async () => [
+        {
+          id: "ana",
+          username: "ana",
+          name: "Ana",
+          moderationState: "visible",
+        },
+      ],
     },
     deck: { findMany: async () => [] },
     deckComment: none,
@@ -73,6 +80,7 @@ describe("GET /api/moderation/reports", () => {
         {
           target: { type: "deck", id: "deck-gone" },
           item: null,
+          isOwn: false,
           reportCount: 2,
           reports: [
             expect.objectContaining({ reporter: "name-of-ben" }),
@@ -87,6 +95,7 @@ describe("GET /api/moderation/reports", () => {
             author: "ana",
             path: "/u/ana",
             isPublic: true,
+            isHidden: false,
           },
           reportCount: 1,
         }),
@@ -116,6 +125,18 @@ describe("PATCH /api/moderation/reports", () => {
       ["pending", null],
       ["reviewed", "moderator-1"],
     ]);
+  });
+
+  it("refuses with 403 a report about the moderator's own profile", async () => {
+    fake.auth.mockResolvedValue({ user: { id: "ana" } });
+
+    const response = await decide({
+      reportIds: ["cmreport00000002"],
+      status: "dismissed",
+    });
+
+    expect(response.status).toBe(403);
+    expect(table.rows[1]?.status).toBe("pending");
   });
 
   it("answers 404 when another moderator closed them first", async () => {

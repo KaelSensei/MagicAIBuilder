@@ -5,7 +5,8 @@
  * PATCH — close the reports of a case the moderator has read, all at once.
  *
  * HTTP only, behind `requireModerator`: 401 signed out, 403 for anyone else.
- * It takes no action on the item itself; hiding one is I-38 slice 9.
+ * It takes no action on the item itself: hiding one, which closes its reports
+ * with it, is `/api/moderation/decisions`.
  *
  * @module api/moderation/reports
  */
@@ -39,7 +40,7 @@ export async function GET(): Promise<Response> {
     if (authorization.error) return authorization.error;
 
     const queue: ReportQueueResponse = {
-      cases: await readReportQueue(reportPorts),
+      cases: await readReportQueue(authorization.moderatorId, reportPorts),
     };
     return Response.json(queue);
   } catch (error) {
@@ -48,7 +49,10 @@ export async function GET(): Promise<Response> {
   }
 }
 
-/** Closes the reports given that still wait; 404 when none does. */
+/**
+ * Closes the reports given that still wait; 404 when none does, 403 when one is
+ * about the moderator's own content.
+ */
 export async function PATCH(request: Request): Promise<Response> {
   try {
     const authorization = await requireModerator();
@@ -59,7 +63,7 @@ export async function PATCH(request: Request): Promise<Response> {
     const parsed = DecisionSchema.safeParse(body.value);
     if (!parsed.success) return jsonError(400, "Invalid decision");
 
-    const closed = await closeReports(
+    const result = await closeReports(
       {
         reportIds: parsed.data.reportIds,
         decision: parsed.data.status,
@@ -67,8 +71,11 @@ export async function PATCH(request: Request): Promise<Response> {
       },
       reportPorts
     );
-    if (closed === 0) return jsonError(404, "Reports not found");
-    const answer: ReportsClosedResponse = { closed };
+    if (result.kind === "own-content") {
+      return jsonError(403, "You cannot decide about your own content");
+    }
+    if (result.count === 0) return jsonError(404, "Reports not found");
+    const answer: ReportsClosedResponse = { closed: result.count };
     return Response.json(answer);
   } catch (error) {
     logRouteFailure(error, "PATCH /api/moderation/reports");

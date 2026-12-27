@@ -23,7 +23,7 @@ import {
   type ReportStore,
   type ReportTargets,
 } from "./report-ports";
-import { canReport } from "./report-rules";
+import { canReport, isOwnContent } from "./report-rules";
 
 /** The adapters the use cases run on; `report-server.ts` passes the real ones. */
 export interface ReportPorts {
@@ -100,30 +100,51 @@ function caseReportOf(report: PendingReport): CaseReport {
   };
 }
 
-/** The moderators' queue: one case per item, with the item as it is now. */
-export async function readReportQueue({
-  targets,
-  reports,
-}: ReportPorts): Promise<readonly ReportCase[]> {
+/**
+ * The moderators' queue: one case per item, with the item as it is now.
+ *
+ * @param moderatorId - the reader, who is told which items are their own
+ */
+export async function readReportQueue(
+  moderatorId: string,
+  { targets, reports }: ReportPorts
+): Promise<readonly ReportCase[]> {
   const cases = await reports.pendingCases();
   const items = await targets.describe(cases.map(({ target }) => target));
-  return cases.map(({ target, reportCount, reports: waiting }) => ({
-    target,
-    item: items.get(targetKey(target)) ?? null,
-    reportCount,
-    reports: waiting.map(caseReportOf),
-  }));
+  return cases.map(({ target, reportCount, reports: waiting }) => {
+    const described = items.get(targetKey(target));
+    return {
+      target,
+      item: described?.item ?? null,
+      isOwn: isOwnContent(described?.authorId ?? null, moderatorId),
+      reportCount,
+      reports: waiting.map(caseReportOf),
+    };
+  });
 }
+
+/**
+ * - `closed`: `count` of the reports were still waiting;
+ * - `own-content`: one of them is about what the moderator wrote, so none was
+ *   closed and another moderator has to decide.
+ */
+export type CloseReportsResult =
+  | { readonly kind: "closed"; readonly count: number }
+  | { readonly kind: "own-content" };
 
 /**
  * Closes the reports a moderator has read. It takes the reports, not the item:
  * one that arrived meanwhile stays in the queue, unread.
- *
- * @returns how many were still waiting
  */
-export function closeReports(
+export async function closeReports(
   closing: ReportClosing,
-  { reports }: Pick<ReportPorts, "reports">
-): Promise<number> {
-  return reports.close(closing);
+  { targets, reports }: ReportPorts
+): Promise<CloseReportsResult> {
+  const reported = await reports.targetsOf(closing.reportIds);
+  const items = await targets.describe(reported);
+  const isTheirs = [...items.values()].some(({ authorId }) =>
+    isOwnContent(authorId, closing.moderatorId)
+  );
+  if (isTheirs) return { kind: "own-content" };
+  return { kind: "closed", count: await reports.close(closing) };
 }

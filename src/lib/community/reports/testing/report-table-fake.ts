@@ -1,5 +1,5 @@
 /**
- * An in-memory `Report` table that answers the five Prisma calls of
+ * An in-memory `Report` table that answers the Prisma calls of
  * `prisma-report-store.ts`, with its unique key, so that the adapter and the
  * routes run without PostgreSQL.
  *
@@ -52,6 +52,15 @@ function rowPasses(row: ReportRow, where: Record<string, unknown>): boolean {
     }
     return columnPasses(columns.get(column), filter);
   });
+}
+
+/** The first row of each item, as `distinct` on its kind and id answers. */
+function onePerItem(rows: readonly ReportRow[]): readonly ReportRow[] {
+  const byItem = Map.groupBy(
+    rows,
+    ({ targetType, targetId }) => `${targetType}:${targetId}`
+  );
+  return [...byItem.values()].flatMap(([first]) => first ?? []);
 }
 
 /** @returns an empty table, whose rows are a minute apart */
@@ -120,11 +129,13 @@ export function reportTable() {
       findMany: async ({
         where,
         take,
+        distinct,
       }: {
         where: Record<string, unknown>;
-        take: number;
+        take?: number;
+        distinct?: readonly string[];
       }) =>
-        passing(where)
+        (distinct ? onePerItem(passing(where)) : passing(where))
           .slice(0, take)
           .map((row) => ({
             ...row,
