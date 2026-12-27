@@ -88,6 +88,16 @@ describe("the stand-in's card search", () => {
     );
   });
 
+  it("shows the oldest printing of a card when prefer:oldest is asked", async () => {
+    const [newest, tenthEdition] = GRIZZLY_BEARS_PRINTINGS_RECORDED;
+    expect(await ids(await search({ q: '!"Grizzly Bears"' }))).toEqual([
+      newest?.id,
+    ]);
+    expect(
+      await ids(await search({ q: '!"Grizzly Bears" prefer:oldest' }))
+    ).toEqual([tenthEdition?.id]);
+  });
+
   it("lists one card per name otherwise", async () => {
     expect(await names(await search({ q: "grizzly" }))).toEqual([
       "Grizzly Bears",

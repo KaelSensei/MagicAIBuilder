@@ -138,9 +138,11 @@
     "intro": "The same card exists in many printings. Choose the one you want when nobody has named one.",
     "open": "Choose my printing rule",
     "loading": "Loading your printing rule…",
-    "notYet": {
-      "title": "Your decks do not follow this rule yet",
-      "body": "For now, this page saves your rule and shows what it picks. The cards you add or import still get the printing they get today. When decks start to follow the rule, it will apply only to cards added from then on: no card already in a deck will change."
+    "reach": {
+      "title": "Cards you add follow this rule",
+      "follows": "Once you have saved a rule, it chooses the printing of each card added by its name alone: one card at a time (search, quick add, drag, a suggestion, Considering), a pasted or linked decklist, Bulk Edit, and a deck built by the AI wizard.",
+      "notYet": "It does not choose yet for commanders, partners and companions, for the cards that complete a deck, or for a card you add to another deck. Copied decks, precons and card packages keep their own printings.",
+      "kept": "A printing that you or a decklist names is never replaced, and no card already in a deck changes."
     },
     "heading": "My rule",
     "says": {
@@ -157,10 +159,10 @@
         "borderless": "A borderless printing if there is one, otherwise the newest printing",
         "fullArt": "A full-art printing if there is one, otherwise the newest printing"
       },
-      "fallback": "A card printed only in what you leave out still gets a printing, and we say so."
+      "fallback": "A card printed only in what you leave out still gets a printing."
     },
     "checkOnScryfall": "Check this rule on Scryfall",
-    "isDefault": "You have not saved a rule: this is the site’s default.",
+    "isDefault": "You have not saved a rule: this is the site’s default. Your decks follow it only once you save it.",
     "groups": {
       "universesBeyond": "Universes Beyond",
       "secretLair": "Secret Lair",

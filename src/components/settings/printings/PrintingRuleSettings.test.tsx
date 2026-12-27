@@ -164,17 +164,23 @@ describe("the rule in words", () => {
 });
 
 describe("what the page claims", () => {
-  it("says that decks do not follow the rule yet, and that no card will change", () => {
+  it("says which cards follow the rule, which do not yet, and that no card in a deck changes", () => {
     show();
 
     expect(
       screen.getByRole("heading", {
-        name: "Your decks do not follow this rule yet",
+        name: "Cards you add follow this rule",
       })
     ).toBeVisible();
     expect(
-      screen.getByText(/no card already in a deck will change/)
-    ).toBeVisible();
+      screen.getByText(/^Once you have saved a rule, it chooses/)
+    ).toHaveTextContent(
+      /search, quick add, drag, a suggestion, Considering.*decklist.*Bulk Edit.*AI wizard/
+    );
+    expect(screen.getByText(/^It does not choose yet/)).toHaveTextContent(
+      /commanders, partners and companions.*complete a deck.*another deck/
+    );
+    expect(screen.getByText(/no card already in a deck changes/)).toBeVisible();
   });
 
   it("says that the rule is the site's default until one is saved", async () => {

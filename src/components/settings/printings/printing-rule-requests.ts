@@ -7,6 +7,7 @@
  */
 import { withRequestDeadline } from "@/lib/async/request-deadline";
 import { isRecord } from "@/lib/guards";
+import { printingRuleWasSaved } from "@/lib/printing/ask-printing-rule";
 import type { PrintingPreferenceFields } from "@/lib/printing/printing-preference";
 import type {
   PreviewedCard,
@@ -36,7 +37,10 @@ export async function savePrintingRule(
     const { ok, status } = await withRequestDeadline((signal) =>
       fetch("/api/user/printing-preference", { ...send("PUT", fields), signal })
     );
-    if (ok) return "saved";
+    if (ok) {
+      printingRuleWasSaved();
+      return "saved";
+    }
     return status === UNAUTHORIZED ? "signedOut" : "failed";
   } catch {
     return "failed";
