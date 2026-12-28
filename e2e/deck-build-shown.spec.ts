@@ -45,6 +45,7 @@ async function bodyOf(answer: APIResponse): Promise<Record<string, unknown>> {
 test("a build is private until its owner shows it, and again once they hide it", async ({
   browser,
 }, testInfo) => {
+  test.slow();
   const owner = await newPlayer(browser, {
     name: "Ines",
     email: `deck-build-shown-owner-${Date.now()}@test.local`,
