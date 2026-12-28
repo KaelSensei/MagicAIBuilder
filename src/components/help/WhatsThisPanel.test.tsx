@@ -8,6 +8,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { SessionContext } from "next-auth/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import type { HelpPanelId } from "@/lib/help/help-panels";
@@ -201,4 +202,19 @@ describe("a panel whose page already asked the account", () => {
       screen.getByText("À quoi sert une clé API ?").closest("div")
     ).not.toHaveClass("invisible");
   });
+});
+
+it("is kept on the account when the player dismisses it before the session is known", async () => {
+  renderWithProviders(
+    <SessionContext.Provider
+      value={{ status: "loading", data: null, update: async () => null }}
+    >
+      <WhatsThisPanel panel="collection" dismissed={[]} />
+    </SessionContext.Provider>
+  );
+
+  await userEvent.click(await dismissButton());
+
+  await waitFor(() => expect(sent).toEqual([{ dismiss: "collection" }]));
+  expect(localStorage).toHaveLength(0);
 });

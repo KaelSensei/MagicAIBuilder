@@ -4,6 +4,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { SessionContext } from "next-auth/react";
 import { beforeEach, expect, it } from "vitest";
 import { WhatsThisPanel } from "@/components/help/WhatsThisPanel";
 import { setupMsw } from "@/test/msw";
@@ -80,4 +81,23 @@ it("says that it failed, and works at the next press", async () => {
   expect(screen.getByRole("status")).toHaveTextContent(
     "The help panels show again."
   );
+});
+
+it("reaches the account even when the page does not know the player yet", async () => {
+  renderWithProviders(
+    <SessionContext.Provider
+      value={{ status: "loading", data: null, update: async () => null }}
+    >
+      <HelpPanelsSection />
+    </SessionContext.Provider>
+  );
+
+  await press();
+
+  await waitFor(() =>
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "The help panels show again."
+    )
+  );
+  expect(sent).toEqual([{ showAgain: true }]);
 });
