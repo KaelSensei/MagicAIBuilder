@@ -46,6 +46,20 @@
       "gone": "Scryfall has no paper copy of this printing, so it cannot be pinned.",
       "tooMany": "That was a lot of changes. Wait a minute, then try again.",
       "failed": "Your pin did not change. Try again in a moment."
+    },
+    "want": {
+      "action": "I want it",
+      "named": "I want it: {printing}",
+      "saving": "Adding to your wanted list…",
+      "added": "{printing} is on your wanted list: this exact printing, one copy. Change that in your collection, under Wanted list.",
+      "listed": "{printing} was already on your wanted list.",
+      "refused": {
+        "signedOut": "You are no longer signed in here. Your wanted list did not change.",
+        "tooMany": "That was a lot of changes. Wait a minute, then try again.",
+        "gone": "Scryfall has no paper copy of this printing, so it cannot go on your wanted list.",
+        "notReady": "Wanted lists are not open yet. Come back in a little while.",
+        "failed": "Your wanted list did not change. Try again in a moment."
+      }
     }
   },
   "scryfallPrices": {

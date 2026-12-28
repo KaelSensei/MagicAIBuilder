@@ -292,4 +292,13 @@ export const ROUTE_LIMITS: RouteLimits = {
   "v1/decks": { GET: limited("api-key") },
   "v1/decks/[id]": { GET: limited("api-key") },
   "v1/openapi": { GET: OPEN_READ },
+  "wishlist/items": {
+    GET: limited("wanted-list-cards"),
+    POST: limited("wanted-list-cards"),
+  },
+  "wishlist/items/[id]": {
+    PATCH: limited("wanted-list-cards", "wanted-list-edit"),
+    DELETE: limited("wanted-list-edit"),
+  },
+  "wishlist/items/[id]/place": { PUT: limited("wanted-list-edit") },
 };

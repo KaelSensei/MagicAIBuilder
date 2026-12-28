@@ -10,7 +10,7 @@ export const fr: ArticleText = {
   title: "Les cartes que vous possédez",
   summary:
     "Listez vos cartes une fois, puis voyez dans chaque deck celles que vous avez et celles qui manquent.",
-  checkedOn: "2026-12-27",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "add-your-cards",
@@ -87,6 +87,28 @@ export const fr: ArticleText = {
             text`La liste d’achats qui s’y trouve nomme chaque carte manquante. ${ui("deck.buyList.proxyNow")} et ${ui("deck.buyList.buyLater")} mettent une carte de côté sans l’ajouter à votre collection.`,
             text`${ui("collection.deckPanel.markAllOwned")} ajoute tous les exemplaires manquants à votre collection.`,
             text`Pour tous vos decks à la fois, ouvrez ${ui("common.nav.collection")} et lisez ${ui("collection.acquisitionPlan.title")}.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "keep-a-wanted-list",
+      title: "Tenir la liste des cartes que vous voulez",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            text`Ouvrez ${ui("common.nav.collection")}, puis ${ui("collection.wanted.title")}, et appuyez sur ${ui("collection.wanted.add")}.`,
+            text`Cherchez la carte et choisissez-la. Indiquez combien d’exemplaires vous voulez, à quel point vous la voulez, et l’édition, la finition, la langue et l’état qui vous conviennent.`,
+            text`Appuyez sur ${ui("collection.wanted.form.add")}.`,
+          ],
+        },
+        {
+          kind: "list",
+          items: [
+            text`Quand vous choisissez l’édition d’une carte, ${ui("card.printing.want.action")} met cette édition exacte dans la liste.`,
+            text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
+            text`Personne d’autre ne voit cette liste. Vous pouvez déjà dire quelles cartes sont ouvertes aux cadeaux ou aux échanges, mais rien n’est encore partagé.`,
           ],
         },
       ],

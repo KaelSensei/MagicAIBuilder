@@ -77,6 +77,17 @@ describe("middleware for a signed-out visitor", () => {
     expect(callbackUrl).toBe("/fr/collection?view=list");
     expect(sanitizeCallbackUrl(callbackUrl)).toBe("/fr/collection?view=list");
   });
+
+  // I-56 slice 1: nobody but its owner sees a wanted list.
+  it("sends a visitor of the wanted list to sign in", async () => {
+    const response = await visitSignedOut("/en/collection/wanted");
+    const location = new URL(response?.headers.get("location") ?? "");
+
+    expect(location.pathname).toBe("/en/auth/signin");
+    expect(location.searchParams.get("callbackUrl")).toBe(
+      "/en/collection/wanted"
+    );
+  });
 });
 
 // I-61 requirement 5.4.

@@ -82,7 +82,11 @@
   },
   "collection": {
     "title": "Ma Collection",
-    "description": "Gérez votre collection physique de cartes MTG"
+    "description": "Gérez votre collection physique de cartes MTG",
+    "wanted": {
+      "title": "Cartes recherchées",
+      "description": "Les cartes que vous aimeriez avoir, pour vous seul"
+    }
   },
   "settings": {
     "account": {

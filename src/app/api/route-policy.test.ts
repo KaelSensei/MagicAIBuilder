@@ -215,6 +215,9 @@ const ROUTE_POLICIES: Readonly<
   "v1/decks": { GET: "api-key" },
   "v1/decks/[id]": { GET: "api-key" },
   "v1/openapi": { GET: "public" },
+  "wishlist/items": { GET: "session", POST: "session" },
+  "wishlist/items/[id]": { PATCH: "session", DELETE: "session" },
+  "wishlist/items/[id]/place": { PUT: "session" },
 };
 
 /**

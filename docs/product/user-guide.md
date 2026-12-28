@@ -791,6 +791,26 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. When your session has ended, the page says so and offers **Sign in** instead. So does the message after **Own** in the search results, and after **Add to my collection** and **Mark all owned** in a deck: sign in from it and you come back to the same page. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
 
+### Your Wanted List
+
+**Wanted list**, at the top of the collection page, opens the cards you would like to have (`/collection/wanted`). You need to be signed in. **Nobody else can see this list**, and there is no link to it to give away yet.
+
+**Adding a card:** press **Add a wanted card**, search for it, choose it, set your choices and press **Add to wanted list**. The dialog stays open for the next card. Or, wherever you choose the printing of a card, press **I want it** under a printing: one copy of that exact printing goes on the list.
+
+**What you can say about a card:**
+
+- **Copies**, from 1 to 99
+- **How much you want it**: Most wanted, Would like it or Nice to have
+- **Which printing will do**: any printing, any from one set, or only that one. **Choose another printing** changes the one pictured
+- **Finish**, **Language** and **Worst condition you accept**, each of which can be "any"
+- **Open to gifts** (on at first) and **Open to trades** (off at first). The app only keeps these two choices for now: nothing is shared
+
+**The same card twice:** a card asked for again with the same printing choice, finish, language and condition is already on the list, so nothing is added and the dialog says so. With any of these different, it is a line of its own.
+
+**Order:** a new card goes first. **Up** and **Down** move a card by one place, with a mouse, a finger or the keyboard. **Remove** takes it off at once, and **Undo** puts it back in its place, until you remove another card or leave the page.
+
+A price is Scryfall's, in US dollars, for the printing pictured, with its date. A card without one says so, and the list shows no total. The list is read 50 cards at a time; **Show more cards** brings the next ones. When a change is not saved, the form stays open with what you chose and says why.
+
 ### Seeing Your Collection in the Deck Builder
 
 When you have cards in your collection:

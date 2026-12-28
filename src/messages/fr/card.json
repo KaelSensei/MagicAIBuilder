@@ -47,6 +47,20 @@
       "gone": "Scryfall n’a pas de version papier de cette édition : elle ne peut pas être épinglée.",
       "tooMany": "Cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
       "failed": "Votre épingle n’a pas changé. Réessayez dans un instant."
+    },
+    "want": {
+      "action": "Je la veux",
+      "named": "Je la veux : {printing}",
+      "saving": "Ajout à vos cartes recherchées…",
+      "added": "{printing} est dans vos cartes recherchées : cette édition exacte, un exemplaire. Vous pouvez changer cela dans votre collection, sous « Cartes recherchées ».",
+      "listed": "{printing} était déjà dans vos cartes recherchées.",
+      "refused": {
+        "signedOut": "Vous n’êtes plus connecté ici. Vos cartes recherchées n’ont pas changé.",
+        "tooMany": "Cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
+        "gone": "Scryfall n’a pas de version papier de cette édition : elle ne peut pas rejoindre vos cartes recherchées.",
+        "notReady": "Les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
+        "failed": "Vos cartes recherchées n’ont pas changé. Réessayez dans un instant."
+      }
     }
   },
   "scryfallPrices": {

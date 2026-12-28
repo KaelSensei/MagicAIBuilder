@@ -82,7 +82,11 @@
   },
   "collection": {
     "title": "My Collection",
-    "description": "Manage your physical MTG card collection"
+    "description": "Manage your physical MTG card collection",
+    "wanted": {
+      "title": "Wanted list",
+      "description": "The cards you would like to have, for you alone"
+    }
   },
   "settings": {
     "account": {

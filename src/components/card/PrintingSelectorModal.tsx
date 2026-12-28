@@ -6,7 +6,8 @@
  *
  * Card catalog (ui). Where the printing enters a deck, it marks the one the player pinned, or the one
  * their printing rule picks, and lets them pin another (I-57 slices 11 and 12). Neither the mark nor
- * the pin moves or chooses anything here.
+ * the pin moves or chooses anything here. A signed-in player may also put any printing on their
+ * wanted list (I-56 requirement 2.4), which chooses nothing either.
  *
  * @module card/PrintingSelectorModal
  */
@@ -18,19 +19,23 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { useCardPrintings } from "@/hooks/useCardPrintings";
 import { usePrintingPin } from "@/hooks/usePrintingPin";
 import { useRulePick } from "@/hooks/useRulePick";
+import { useWantPrinting } from "@/hooks/useWantPrinting";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { resolveLocalizedText, toScryfallLang } from "@/lib/scryfall/localized";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
-import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
+import {
+  DIALOG_CLOSE_TARGET,
+  DIALOG_POSITION,
+} from "@/components/ui/dialog-layout";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { CardRulingsPanel } from "@/components/card/CardRulingsPanel";
 import { PrintingTile } from "@/components/card/PrintingTile";
 import { RulePickLine } from "@/components/card/RulePickLine";
 import { ScryfallPrices } from "@/components/card/ScryfallPrices";
+import { WantLine } from "@/components/card/WantLine";
 import { usePrintingLabels } from "@/components/card/use-printing-label";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
-
 
 /** The card whose printings to show, and what the player does with them. */
 export interface PrintingSelectorModalProps {
@@ -40,6 +45,8 @@ export interface PrintingSelectorModalProps {
    * says nothing there, so its pick is not marked and nothing is pinned.
    */
   readonly isForDeck?: boolean;
+  /** False on the wanted list itself, where the printing chosen is the one wanted. */
+  readonly canWant?: boolean;
   readonly onSelect: (card: ScryfallCard) => void;
   readonly onClose: () => void;
 }
@@ -51,12 +58,16 @@ function ownedQuantity(
   collectionCards: Readonly<Record<string, CollectionCard>>,
   collectionCardsFoil: Readonly<Record<string, CollectionCard>>
 ): number {
-  return (collectionCards[id]?.quantity ?? 0) + (collectionCardsFoil[id]?.quantity ?? 0);
+  return (
+    (collectionCards[id]?.quantity ?? 0) +
+    (collectionCardsFoil[id]?.quantity ?? 0)
+  );
 }
 
 export function PrintingSelectorModal({
   card,
   isForDeck = true,
+  canWant = true,
   onSelect,
   onClose,
 }: PrintingSelectorModalProps) {
@@ -64,11 +75,16 @@ export function PrintingSelectorModal({
   const tCommon = useTranslations("common");
   const labels = usePrintingLabels();
   const locale = useLocale();
-  const { data, isLoading } = useCardPrintings(card.name, toScryfallLang(locale));
+  const { data, isLoading } = useCardPrintings(
+    card.name,
+    toScryfallLang(locale)
+  );
   const [previewedPrintingId, setPreviewedPrintingId] = useState(card.id);
   const [ownedOnly, setOwnedOnly] = useState(false);
   const collectionCards = useCollectionStore((state) => state.collectionCards);
-  const collectionCardsFoil = useCollectionStore((state) => state.collectionCardsFoil);
+  const collectionCardsFoil = useCollectionStore(
+    (state) => state.collectionCardsFoil
+  );
 
   const listed = useMemo(() => data?.data ?? [card], [card, data?.data]);
   const cardPick = useRulePick({
@@ -79,8 +95,10 @@ export function PrintingSelectorModal({
   const pickedPrinting = cardPick.pick?.printing;
   const isPickPinned = cardPick.pick?.isPinned === true;
   const pin = usePrintingPin({ cardName: card.name, isForDeck });
+  const { news: wantNews, want } = useWantPrinting(canWant);
   // It keeps its place, and the focus on its button, when only the pin had put it in the list.
-  const unpinned = pin.news?.kind === "unpinned" ? pin.news.printing : undefined;
+  const unpinned =
+    pin.news?.kind === "unpinned" ? pin.news.printing : undefined;
   const pickRef = useRef<HTMLButtonElement>(null);
 
   const printings = useMemo(() => {
@@ -89,13 +107,21 @@ export function PrintingSelectorModal({
         printing ? [[printing.id, printing]] : []
       )
     );
-    return [...available.values()].sort((first, second) =>
-      Number(ownedQuantity(second.id, collectionCards, collectionCardsFoil) > 0) -
-      Number(ownedQuantity(first.id, collectionCards, collectionCardsFoil) > 0)
+    return [...available.values()].sort(
+      (first, second) =>
+        Number(
+          ownedQuantity(second.id, collectionCards, collectionCardsFoil) > 0
+        ) -
+        Number(
+          ownedQuantity(first.id, collectionCards, collectionCardsFoil) > 0
+        )
     );
   }, [listed, unpinned, pickedPrinting, collectionCards, collectionCardsFoil]);
   const visiblePrintings = ownedOnly
-    ? printings.filter((printing) => ownedQuantity(printing.id, collectionCards, collectionCardsFoil) > 0)
+    ? printings.filter(
+        (printing) =>
+          ownedQuantity(printing.id, collectionCards, collectionCardsFoil) > 0
+      )
     : printings;
   const previewedPrinting =
     visiblePrintings.find((printing) => printing.id === previewedPrintingId) ??
@@ -118,7 +144,8 @@ export function PrintingSelectorModal({
   // localised printings in the list, picking one has to change the text shown.
   const face = previewedPrinting.card_faces?.[0];
   const manaCost = face?.mana_cost ?? previewedPrinting.mana_cost ?? "";
-  const { name, typeLine, oracleText } = resolveLocalizedText(previewedPrinting);
+  const { name, typeLine, oracleText } =
+    resolveLocalizedText(previewedPrinting);
 
   return (
     <Modal
@@ -148,6 +175,7 @@ export function PrintingSelectorModal({
                 : undefined
             }
           />
+          {want && <WantLine news={wantNews} />}
         </div>
         <button
           type="button"
@@ -219,7 +247,9 @@ export function PrintingSelectorModal({
                   {t("ownedPrintingsOnly")}
                 </button>
                 {pin.toggle && (
-                  <p className="text-xs text-(--text-secondary)">{t("printing.pinHelp")}</p>
+                  <p className="text-xs text-(--text-secondary)">
+                    {t("printing.pinHelp")}
+                  </p>
                 )}
                 <div className="min-h-0 flex-1 sm:overflow-y-auto grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 content-start gap-4">
                   {ownedOnly && visiblePrintings.length === 0 && (
@@ -231,14 +261,23 @@ export function PrintingSelectorModal({
                     <PrintingTile
                       key={printing.id}
                       printing={printing}
-                      owned={ownedQuantity(printing.id, collectionCards, collectionCardsFoil)}
+                      owned={ownedQuantity(
+                        printing.id,
+                        collectionCards,
+                        collectionCardsFoil
+                      )}
                       isPreviewed={previewedPrinting.id === printing.id}
                       isRulePick={printing.id === pickedPrinting?.id}
-                      isPinned={isPickPinned && printing.id === pickedPrinting?.id}
-                      buttonRef={printing.id === pickedPrinting?.id ? pickRef : undefined}
+                      isPinned={
+                        isPickPinned && printing.id === pickedPrinting?.id
+                      }
+                      buttonRef={
+                        printing.id === pickedPrinting?.id ? pickRef : undefined
+                      }
                       onPreview={setPreviewedPrintingId}
                       onChoose={choose}
                       onTogglePin={pin.toggle}
+                      onWant={want}
                     />
                   ))}
                 </div>

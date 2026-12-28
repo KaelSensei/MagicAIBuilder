@@ -299,6 +299,8 @@ describe("GET /api/user/export", () => {
       throw Object.assign(new Error("no table"), { code: "P2021" });
     };
     fake.tables.set("printingPin", Object.assign([], { filter: missing }));
+    // I-56 slice 1.
+    fake.tables.set("wantedItem", Object.assign([], { filter: missing }));
     // I-61 slices 8 and 9, for the same reason.
     for (const table of ["passkey", "totpFactor", "recoveryCode"]) {
       fake.tables.set(table, Object.assign([], { filter: missing }));
@@ -307,8 +309,35 @@ describe("GET /api/user/export", () => {
     const archive = accountArchiveSchema.parse(await (await GET()).json());
 
     expect(archive.printingPins).toEqual([]);
+    expect(archive.wantedItems).toEqual([]);
     expect(archive.twoStep).toBeNull();
     expect(archive.printingPreference).not.toBeNull();
+  });
+
+  // I-56 slice 1.
+  it("carries the caller's own wanted cards, as they were asked for", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.wantedItems).toEqual([
+      {
+        cardName: "Sol Ring",
+        oracleId: "oracle-sol-ring",
+        scryfallId: `sol-ring-of-${PLAYER}`,
+        setCode: "lea",
+        collectorNumber: "270",
+        quantity: 2,
+        strictness: "anyPrinting",
+        finish: "foil",
+        language: "any",
+        minCondition: "NM",
+        priority: "high",
+        forGifts: true,
+        forTrade: false,
+        createdAt: "2026-10-01T09:00:00.000Z",
+      },
+    ]);
   });
 
   // I-52 slice 5: what the team made of a report is data about it.

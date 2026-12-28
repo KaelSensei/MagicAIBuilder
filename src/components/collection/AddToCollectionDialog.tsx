@@ -1,8 +1,8 @@
 "use client";
 // Dialog for adding a card to the collection via search
 import { useState, useCallback, useId, useRef } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import { Plus, Search, Loader2, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Plus, Loader2, Check } from "lucide-react";
 import { useCollectionCardSearch } from "@/hooks/useCollectionCardSearch";
 import { useToastStore } from "@/hooks/useToast";
 import { useCollectionStore } from "@/lib/collection/store";
@@ -11,10 +11,10 @@ import type { ScryfallCard } from "@/lib/scryfall/types";
 import { getCardImageUri } from "@/lib/scryfall/images";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { TOUCH_BUTTONS_INSIDE } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
+import { CollectionCardSearch } from "./CollectionCardSearch";
 
 /**
  * Optional control by the page, both props or neither, as `ImportDialog`
@@ -54,46 +54,6 @@ function useTriggerFocusFallback() {
 }
 
 /**
- * Why the dialog lists no card: the search failed, with a way to send it
- * again, or it found none. Nothing in every other phase.
- */
-function CardSearchNotice({
-  phase,
-  resultCount,
-  onRetry,
-}: {
-  readonly phase: ReturnType<typeof useCollectionCardSearch>["phase"];
-  readonly resultCount: number;
-  readonly onRetry: () => void;
-}) {
-  const t = useTranslations("collection.dialog");
-  if (phase === "failed") {
-    return (
-      <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-[var(--tone-danger)]">{t("searchFailed")}</p>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={onRetry}
-          className="[@media(pointer:coarse)]:min-h-11"
-        >
-          {t("retrySearch")}
-        </Button>
-      </div>
-    );
-  }
-  if (phase === "found" && resultCount === 0) {
-    return (
-      <output className="mb-4 block text-sm text-[var(--text-secondary)]">
-        {t("noMatch")}
-      </output>
-    );
-  }
-  return null;
-}
-
-/**
  * "Add Card" and the dialog it opens: search a card, pick its quantity, foil
  * and condition, and add it to the collection. The dialog stays open after an
  * add, ready for the next card.
@@ -105,7 +65,6 @@ function CardSearchNotice({
 export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
   const t = useTranslations("collection.dialog");
   const tNotSaved = useTranslations("collection.notSaved");
-  const format = useFormatter();
   const [open, setOpen] = useOpenState(props);
   const { triggerId, findTrigger } = useTriggerFocusFallback();
   const search = useCollectionCardSearch();
@@ -119,14 +78,6 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
   const opening = useRef(0);
 
   const { addToCollection, isSyncing } = useCollectionStore();
-
-  /** The price column of a result row; empty when Scryfall has no usable price. */
-  const listedPrice = (card: ScryfallCard): string => {
-    const usd = priceUsdOf(card);
-    return usd === null
-      ? ""
-      : format.number(usd, { style: "currency", currency: "USD" });
-  };
 
   const handleSelect = (card: ScryfallCard) => {
     setSelected(card);
@@ -213,48 +164,7 @@ export function AddToCollectionDialog(props: AddToCollectionDialogProps) {
           {t("title")}
         </ModalTitle>
 
-        {/* Card search */}
-        <div className="relative mb-4">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
-          <Input
-            type="text"
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchPlaceholder")}
-            value={search.query}
-            onChange={(e) => search.type(e.target.value)}
-            className="w-full pl-10"
-          />
-          {search.phase === "searching" && (
-            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--text-secondary)]" />
-          )}
-        </div>
-
-        <CardSearchNotice
-          phase={search.phase}
-          resultCount={search.results.length}
-          onRetry={search.retry}
-        />
-
-        {/* Search dropdown */}
-        {search.results.length > 0 && (
-          <div className="border border-[var(--line)] rounded-lg overflow-hidden mb-4 max-h-48 overflow-y-auto">
-            {search.results.map((card) => (
-              <button
-                type="button"
-                key={card.id}
-                onClick={() => handleSelect(card)}
-                className="w-full flex [@media(pointer:coarse)]:min-h-11 items-center gap-2 px-3 py-2 text-sm text-left hover:bg-[var(--surface-hover)] transition-colors"
-              >
-                <span className="flex-1 text-[var(--text-primary)] truncate">
-                  {card.name}
-                </span>
-                <span className="text-xs text-[var(--text-secondary)] shrink-0">
-                  {listedPrice(card)}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+        <CollectionCardSearch search={search} onSelect={handleSelect} />
 
         {/* Card options */}
         {selected && (

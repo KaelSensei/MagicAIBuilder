@@ -20,6 +20,7 @@ import type { LinkedAccountRow } from "./archive-linked-accounts";
 import type { PasskeyRow } from "./archive-passkeys";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 import type { TwoStepRow } from "./archive-two-step";
+import type { ArchivedWantedItemRow } from "./archive-wanted-items";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -317,6 +318,8 @@ export interface AccountRows {
   }> | null;
   readonly printingPreference: PrintingPreferenceRow | null;
   readonly printingPins: readonly PrintingPinRow[];
+  /** In the player's own order. */
+  readonly wantedItems: readonly ArchivedWantedItemRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];

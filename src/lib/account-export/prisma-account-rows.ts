@@ -58,6 +58,7 @@ import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
 import { noneBeforeTheTable } from "./none-before-the-table";
 import { readSiteReadingRows } from "./prisma-site-reading-rows";
 import { readTwoStep } from "./prisma-two-step-row";
+import { readWantedRows } from "./prisma-wanted-rows";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
@@ -186,7 +187,7 @@ async function readOwnedRows(userId: string): Promise<OwnedRows | null> {
   };
 }
 
-/** The profile, decks, folders, collection, plans and packages. */
+/** The profile, decks, folders, collection, plans, packages and wanted cards. */
 async function readDeckbuildingRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -197,6 +198,7 @@ async function readDeckbuildingRows(userId: string) {
     acquisitionIntents,
     ruleZeroSheets,
     cardPackages,
+    wantedItems,
   ] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: PROFILE }),
     prisma.deck.findMany({ ...byUser, select: DECK }),
@@ -214,6 +216,7 @@ async function readDeckbuildingRows(userId: string) {
       where: { authorId: userId },
       select: CARD_PACKAGE,
     }),
+    readWantedRows(userId),
   ]);
   return {
     profile,
@@ -223,6 +226,7 @@ async function readDeckbuildingRows(userId: string) {
     acquisitionIntents,
     ruleZeroSheets,
     cardPackages,
+    wantedItems,
   };
 }
 
