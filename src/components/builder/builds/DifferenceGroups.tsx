@@ -97,7 +97,8 @@ export function DifferenceGroups({ difference, held }: DifferenceGroupsProps) {
   );
 }
 
-function Group({
+/** One group of lines under its title. */
+export function Group({
   title,
   note,
   children,
@@ -115,7 +116,8 @@ function Group({
   );
 }
 
-const LINE =
+/** The look of a line of a group. */
+export const LINE =
   "flex flex-wrap items-baseline justify-between gap-x-3 border-b border-[var(--line)] py-1.5 [overflow-wrap:anywhere]";
 
 function CardLine({ row }: { readonly row: DifferenceRow }) {
@@ -196,7 +198,8 @@ function SlotLine({
   );
 }
 
-function HeldGroup({ list, changes }: HeldInList) {
+/** The changes a list keeps aside, in words; nothing without one. */
+export function HeldGroup({ list, changes }: HeldInList) {
   const t = useTranslations("builder.builds.compare");
   const { inWords } = useHeldText();
   if (changes.length === 0) return null;

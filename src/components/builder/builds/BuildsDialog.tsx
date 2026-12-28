@@ -7,17 +7,15 @@
  *
  * @module builder/builds/BuildsDialog
  */
-import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
-import { ErrorLine } from "@/components/ui/ErrorLine";
 import { Modal } from "@/components/ui/Modal";
 import type { DeckBuildSummary } from "@/lib/db/deck-build-api";
 import { BuildList } from "./BuildList";
 import { pageBuilds, readCopiesAgain } from "./builds-on-page";
+import { BuildsLoadFailure } from "./BuildsLoadFailure";
 import { NewBuildForm } from "./NewBuildForm";
-import { failureKind } from "./request-failure";
 import { deckBuildsKey, useDeckBuilds } from "./use-deck-builds";
 import { useMainChangeNotice } from "./use-main-change-notice";
 import { showBuild } from "./use-shown-build";
@@ -68,7 +66,7 @@ export function BuildsDialog({
       <div className="space-y-5 px-5 py-4 text-sm text-[var(--text-primary)]">
         <p className="text-[var(--text-secondary)]">{t("explanation")}</p>
         {list.isPending && <output className="block">{t("loading")}</output>}
-        {list.isError && <LoadFailure of={list} />}
+        {list.isError && <BuildsLoadFailure of={list} />}
         {list.data && (
           <>
             <BuildList
@@ -98,24 +96,5 @@ export function BuildsDialog({
         )}
       </div>
     </Modal>
-  );
-}
-
-function LoadFailure({
-  of: { error, refetch },
-}: {
-  readonly of: Pick<UseQueryResult, "error" | "refetch">;
-}) {
-  const kind = failureKind(error);
-  const t = useTranslations("builder.builds.dialog");
-  return (
-    <div className="space-y-2">
-      <ErrorLine className="text-sm">
-        {t(kind === "other" ? "loadFailed" : kind)}
-      </ErrorLine>
-      <Button variant="secondary" onClick={() => void refetch()}>
-        {t("retry")}
-      </Button>
-    </div>
   );
 }
