@@ -106,7 +106,7 @@ test.describe("Playtest mode", () => {
     page,
   }) => {
     const handHeading = page.getByText(/Hand: \d+ cards/);
-    const mulligan = page.getByRole("button", { name: /mulligan/i });
+    const mulligan = page.getByRole("button", { name: /^mulligan/i });
 
     await page.getByRole("button", { name: /draw opening hand/i }).click();
     await expect(handHeading).toHaveText("Hand: 7 cards");
@@ -149,7 +149,7 @@ test.describe("Playtest mode", () => {
 
     await page.getByRole("button", { name: /draw opening hand/i }).click();
     await expect(page.getByText("A game for two players")).toBeVisible();
-    await page.getByRole("button", { name: /mulligan/i }).click();
+    await page.getByRole("button", { name: /^mulligan/i }).click();
     await expect(
       page.getByRole("group", { name: /choose 1 card to put on the bottom/i })
     ).toBeVisible();
@@ -166,7 +166,7 @@ test.describe("Playtest mode", () => {
     const handHeading = page.getByText(/Hand: \d+ cards/);
 
     await page.getByRole("button", { name: /draw opening hand/i }).click();
-    await page.getByRole("button", { name: /mulligan/i }).click();
+    await page.getByRole("button", { name: /^mulligan/i }).click();
     await expect(page.getByText(/1 mulligan/)).toBeVisible();
 
     await page.getByRole("button", { name: /restart/i }).click();

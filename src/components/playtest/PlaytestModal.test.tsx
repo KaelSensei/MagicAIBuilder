@@ -341,11 +341,11 @@ describe("PlaytestModal", () => {
     renderModal(makeDeck("modern"));
     start();
 
-    fireEvent.click(screen.getByRole("button", { name: /mulligan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^mulligan/i }));
 
     const choice = screen.getByRole("group", { name: /choose 1 card to put on the bottom/i });
     expect(screen.getByRole("button", { name: /next phase/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /mulligan/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^mulligan/i })).toBeDisabled();
 
     fireEvent.click(within(choice).getAllByRole("button", { pressed: false })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Put 1 card on the bottom" }));
@@ -377,8 +377,8 @@ describe("PlaytestModal", () => {
     renderModal();
     start();
 
-    fireEvent.click(screen.getByRole("button", { name: /mulligan/i }));
-    fireEvent.click(screen.getByRole("button", { name: /mulligan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^mulligan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^mulligan/i }));
 
     expect(screen.getByText(/^What to bottom:/)).toBeDefined();
   });
@@ -389,7 +389,7 @@ describe("PlaytestModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /next turn/i }));
 
-    expect(screen.getByRole("button", { name: /mulligan/i })).toHaveProperty(
+    expect(screen.getByRole("button", { name: /^mulligan/i })).toHaveProperty(
       "disabled",
       true
     );
@@ -398,7 +398,7 @@ describe("PlaytestModal", () => {
   it("restarts with a fresh seven-card hand", () => {
     renderModal();
     start();
-    fireEvent.click(screen.getByRole("button", { name: /mulligan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^mulligan/i }));
 
     fireEvent.click(screen.getByRole("button", { name: /restart/i }));
 
@@ -433,7 +433,7 @@ describe("PlaytestModal", () => {
           screen.getByRole("button", { name })
         );
 
-      fireEvent.click(screen.getByRole("button", { name: /mulligan/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^mulligan/i }));
 
       for (const button of results()) {
         expect(button).toBeDisabled();
