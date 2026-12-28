@@ -254,6 +254,43 @@ describe("reading the runs", () => {
     ]);
   });
 
+  it("counts no other player's runs of the same build", async () => {
+    await recordTable();
+    await playtestDb.prisma.playtestSession.create({
+      data: { ...playtestDb.sessions()[0], userId: "somebody-else" },
+    });
+
+    expect((await read()).builds).toEqual([
+      { ...TABLE, games: 1, isDeleted: false },
+    ]);
+    expect((await read(TABLE.id)).sessions).toHaveLength(1);
+  });
+
+  it("names the builds in the order of their names", async () => {
+    playtestDb.saveBuild({ id: "build-budget", name: "Budget" }, []);
+    await recordTable();
+    await record({ buildId: "build-budget" });
+
+    expect(
+      (await read()).builds.map(({ name }: { name: string }) => name)
+    ).toEqual(["Budget", TABLE.name]);
+  });
+
+  it("gives back what the player noted of a run", async () => {
+    const noted = {
+      notes: "Slow start",
+      proposedChange: "One more land",
+      difficulty: "mid-range",
+      cardsSeen: 12,
+      additionalCardsSeen: 5,
+    };
+    expect((await recordTable(noted)).status).toBe(201);
+
+    expect((await read(TABLE.id)).sessions).toEqual([
+      expect.objectContaining(noted),
+    ]);
+  });
+
   it("still keeps the runs of a deleted build out of the main build's", async () => {
     await record();
     await recordTable();
