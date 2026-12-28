@@ -9,7 +9,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Twenty-one database migrations, twenty additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately` and `add_two_step`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+Twenty-two database migrations, twenty-one additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step` and `add_deck_build_visibility`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-28, afternoon: an owner shows a build with the deck, a deck kept twice becomes a build, and the AI's cards follow the printing rule
+
+- **Builds of a deck.** A build starts from another of the player's decks of the same format, and My Decks finds, on request, decks with the same commander and at least 80% of their cards in common (I-55 slice 8, #2452). A box shows a build on the deck's public page and share link, where visitors read it, compare it and fork it; every build is private until its owner ticks the box (slice 11, #2454). The address of a shown build keeps its first name after a rename.
+- **Printings and the AI.** A suggestion shows the price of the printing the player would get and why, and the wizard names the cards over the player's limit per card, or without a known price, in the printings the deck got (I-57 slice 7, #2453). Players without a rule keep their printings (D-46). Not tried with a live AI answer.
+- **Fixed:** a set code that the AI writes after a card's name no longer loses the card, or the whole deck when the card is the commander (#2453).
+- **Meta panel.** What it kept in hover titles is now said in words, and a check stops new hover titles (I-64 slice 11, first part, #2450).
 
 ### 2026-12-28, midday: a player adds a second step to their sign-in, playtests a build, and one set of cards serves several builds
 
