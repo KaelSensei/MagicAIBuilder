@@ -17,6 +17,7 @@
  */
 import { z } from "zod";
 import { archivedBuild } from "./archive-builds";
+import { archivedPasskey } from "./archive-passkeys";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 
 /** The version of the archive this code writes. */
@@ -366,6 +367,7 @@ export const accountArchiveSchema = z.strictObject({
   problemReports: z.array(problemReport),
   sessions: z.array(archivedSession),
   securityEvents: z.array(archivedSecurityEvent),
+  passkeys: z.array(archivedPasskey),
   /** The newest version `/whats-new` has shown the account; null before the first visit. */
   releaseNotesSeen: z.strictObject({ version: z.string() }).nullable(),
   aiUsage,

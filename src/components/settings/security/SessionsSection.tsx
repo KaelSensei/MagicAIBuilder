@@ -15,9 +15,15 @@ import { ErrorLine } from "@/components/ui/ErrorLine";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import type { ListedSession } from "@/lib/auth/account-security/security-contract";
-import { endOtherSessions, endSession } from "./security-request";
+import {
+  endOtherSessions,
+  endSession,
+  type EndRefusal,
+} from "./security-request";
 import { usePlaceText } from "./use-place-text";
-import { useEndSessions, type EndAction } from "./useEndSessions";
+import { useSecurityChange, type SecurityChange } from "./useSecurityChange";
+
+type EndAction = SecurityChange<number, EndRefusal>;
 
 /** Props of {@link SessionsSection}. */
 export interface SessionsSectionProps {
@@ -33,9 +39,9 @@ export function SessionsSection({ sessions, onEnded }: SessionsSectionProps) {
   const { device } = usePlaceText();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { ask, dialog } = useProofRequest();
-  const { busy, news, run } = useEndSessions({
+  const { busy, news, run } = useSecurityChange<EndRefusal>({
     ask,
-    onEnded: () => {
+    onChanged: () => {
       // The button that was pressed goes with its session.
       headingRef.current?.focus();
       onEnded();
@@ -71,11 +77,11 @@ export function SessionsSection({ sessions, onEnded }: SessionsSectionProps) {
       <p>{sessions === null ? t("unavailable") : t("explain")}</p>
 
       <output className="block text-[var(--text-primary)] empty:hidden">
-        {news?.kind === "ended" ? news.message : null}
+        {news?.kind === "done" ? news.message : null}
       </output>
-      {news !== null && news.kind !== "ended" && (
+      {news?.kind === "refused" && (
         <ErrorLine className="text-sm">
-          {t(news.kind === "failed" ? "failed" : "signedOut")}
+          {t(news.why === "failed" ? "failed" : "signedOut")}
         </ErrorLine>
       )}
 

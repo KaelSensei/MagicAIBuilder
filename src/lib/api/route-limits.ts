@@ -54,6 +54,8 @@ const ONE_OWN_ROW =
 const REVOKING = "Taking a leaked key back must never have to wait.";
 const ENDING_A_SESSION =
   "Ending a stranger's session must never have to wait. It ends each once, and first asks for a proof whose attempts are limited.";
+const REMOVING_A_PASSKEY =
+  "Taking away the passkey of a lost device must never have to wait. It removes each once, and first asks for a recent proof.";
 const DELETING_A_COMMENT = "Removes one's own words, once each.";
 const MODERATOR = "Behind the moderator role.";
 
@@ -76,7 +78,11 @@ export const ROUTE_LIMITS: RouteLimits = {
   "ai/allowance": { GET: OPEN_READ },
   "ai/build": { POST: limited("ai-build") },
   "ai/suggest": { POST: limited("ai-suggest") },
-  "auth/[...nextauth]": { GET: OPEN_READ, POST: limited("sign-in-client") },
+  "auth/[...nextauth]": {
+    GET: OPEN_READ,
+    POST: limited("sign-in-client", "passkey-sign-in"),
+  },
+  "auth/passkey/options": { POST: limited("passkey-challenge") },
   "auth/signup": { POST: limited("signup") },
   "bug-reports": { POST: limited("bug-report-address", "bug-report-account") },
   "cache/cards": { GET: limited("cache-fill-cards") },
@@ -239,6 +245,12 @@ export const ROUTE_LIMITS: RouteLimits = {
     POST: openWrite(ONE_OWN_ROW),
     DELETE: openWrite(ONE_OWN_ROW),
   },
+  "user/passkeys": { POST: limited("passkey-account") },
+  "user/passkeys/[id]": {
+    PATCH: limited("passkey-account"),
+    DELETE: openWrite(REMOVING_A_PASSKEY),
+  },
+  "user/passkeys/options": { POST: limited("passkey-account") },
   "user/password": { PUT: limited("sign-in-client") },
   "user/printing-pins": { GET: limited("printing-pin") },
   "user/printing-pins/[scryfallId]": {
@@ -255,6 +267,8 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: limited("sign-in-client"),
   },
   "user/reauth": { POST: limited("sign-in-client") },
+  "user/reauth/passkey": { POST: limited("passkey-account") },
+  "user/reauth/passkey/options": { POST: limited("passkey-account") },
   "user/security": { GET: OPEN_READ },
   "user/sessions/[id]": { DELETE: openWrite(ENDING_A_SESSION) },
   "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },

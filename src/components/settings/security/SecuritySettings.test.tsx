@@ -89,7 +89,7 @@ const server = setupMsw(
 );
 
 beforeEach(() => {
-  held = { sessions: [LAPTOP, PHONE, TABLET], events: [] };
+  held = { sessions: [LAPTOP, PHONE, TABLET], events: [], waysIn: null };
   asked = [];
   wantsProof = false;
 });
@@ -145,7 +145,7 @@ describe("the list of sessions", () => {
   });
 
   it("offers nothing to end when there is no other session", async () => {
-    held = { sessions: [LAPTOP], events: [] };
+    held = { sessions: [LAPTOP], events: [], waysIn: null };
     await open();
 
     expect(
@@ -155,7 +155,7 @@ describe("the list of sessions", () => {
   });
 
   it("says so while the site does not keep sessions or events yet", async () => {
-    held = { sessions: null, events: null };
+    held = { sessions: null, events: null, waysIn: null };
     await open();
 
     expect(screen.getByText(/list of your sessions is not/)).toBeVisible();
@@ -217,7 +217,7 @@ describe("ending one session", () => {
 
   it("says that a session was already over, and reads the list again", async () => {
     await open();
-    held = { sessions: [LAPTOP, PHONE], events: [] };
+    held = { sessions: [LAPTOP, PHONE], events: [], waysIn: null };
     await press("Sign out Firefox on Android");
 
     await waitFor(() => expect(sessionRows()).toHaveLength(2));
@@ -290,6 +290,7 @@ describe("the log", () => {
   it("says what happened, when and where", async () => {
     held = {
       sessions: [LAPTOP],
+      waysIn: null,
       events: [{ ...aSignIn(5), type: "session-ended", method: null }],
     };
     await open();
@@ -303,6 +304,7 @@ describe("the log", () => {
   it("shows ten lines, then all of them, and says when some are left out", async () => {
     held = {
       sessions: [LAPTOP],
+      waysIn: null,
       events: Array.from({ length: 100 }, (_, index) => aSignIn(index)),
     };
     await open();

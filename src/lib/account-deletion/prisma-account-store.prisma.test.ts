@@ -243,7 +243,7 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     expect([...(await harness.commentsOn(deckId)).keys()]).toEqual([reply]);
   });
 
-  it("ends every session with the account, and none when the deletion fails", async () => {
+  it("ends every session, passkey and challenge with the account, and none when the deletion fails", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
     const other = await harness.seedAccount();
@@ -254,15 +254,44 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
         absoluteExpiresAt: new Date("2099-01-01T00:00:00.000Z"),
       })),
     });
-    const sessionsOf = (userId: string) =>
-      client.userSession.count({ where: { userId } });
+    for (const userId of [leaver, leaver, other]) {
+      const credential = randomUUID();
+      await client.passkey.create({
+        data: {
+          userId,
+          credentialId: credential,
+          publicKey: new Uint8Array([1]),
+          counter: 0,
+          backedUp: false,
+          name: "Laptop",
+        },
+      });
+      await client.authChallenge.create({
+        data: {
+          challenge: credential,
+          kind: "passkey-register",
+          userId,
+          sid: "any",
+          expiresAt: new Date("2099-01-01T00:00:00.000Z"),
+        },
+      });
+    }
+    const leftOf = async (userId: string) => {
+      const where = { userId };
+      return Promise.all([
+        client.userSession.count({ where }),
+        client.passkey.count({ where }),
+        client.authChallenge.count({ where }),
+      ]);
+    };
 
     await harness.failErasing(leaver);
     await expect(harness.store.erase(leaver)).rejects.toThrow();
-    expect(await sessionsOf(leaver)).toBe(2);
+    expect(await leftOf(leaver)).toEqual([2, 2, 2]);
 
     await client.$executeRaw`DELETE FROM "RefusedDeletion" WHERE "id" = ${leaver}`;
     await harness.store.erase(leaver);
-    expect([await sessionsOf(leaver), await sessionsOf(other)]).toEqual([0, 1]);
+    expect(await leftOf(leaver)).toEqual([0, 0, 0]);
+    expect(await leftOf(other)).toEqual([1, 1, 1]);
   });
 });

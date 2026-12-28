@@ -35,7 +35,7 @@ const instant = z.iso.datetime();
 
 /** One sign-in on one browser. */
 export const archivedSession = z.strictObject({
-  /** "password" or "google"; null for one opened before sessions were kept. */
+  /** "password", "google" or "passkey"; null for one opened before sessions were kept. */
   method: z.string().nullable(),
   browser: z.string().nullable(),
   os: z.string().nullable(),
@@ -85,9 +85,9 @@ export type SecurityEventRow = Prisma.SecurityEventGetPayload<{
 
 /** One line of the security log, kept 90 days. */
 export const archivedSecurityEvent = z.strictObject({
-  /** "sign-in", "session-ended" or "password-changed". */
+  /** One of `SECURITY_EVENT_TYPES` (`security-log.ts`). */
   type: z.string(),
-  /** Of a sign-in: "password" or "google". */
+  /** Of a sign-in: "password", "google" or "passkey". */
   method: z.string().nullable(),
   browser: z.string().nullable(),
   os: z.string().nullable(),

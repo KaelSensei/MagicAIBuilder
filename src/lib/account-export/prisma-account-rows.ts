@@ -45,6 +45,7 @@ import {
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 import { DECK_BUILD, DECK_BUILD_CHANGE } from "./archive-builds";
+import { PASSKEY } from "./archive-passkeys";
 import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
 
 /** The rows found by the account's own id, before the rows found through them. */
@@ -224,7 +225,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, release notes seen and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, release notes seen and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -239,6 +240,7 @@ async function readSettingsRows(userId: string) {
     bugReports,
     userSessions,
     securityEvents,
+    passkeys,
     releaseNotesSeen,
     usageCounters,
     aiCalls,
@@ -272,6 +274,7 @@ async function readSettingsRows(userId: string) {
     noneBeforeTheTable(
       prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
     ),
+    noneBeforeTheTable(prisma.passkey.findMany({ ...byUser, select: PASSKEY })),
     noneBeforeTheTable(
       prisma.releaseNotesSeen.findMany({
         ...byUser,
@@ -293,6 +296,7 @@ async function readSettingsRows(userId: string) {
     bugReports,
     userSessions,
     securityEvents,
+    passkeys,
     releaseNotesSeen,
     usageCounters,
     aiCalls,

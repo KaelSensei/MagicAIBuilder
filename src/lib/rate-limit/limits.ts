@@ -53,6 +53,13 @@ export const RATE_LIMITS = {
    * a school shares an address, so it stays well above what one person needs.
    */
   "sign-in-client": shared(50, QUARTER_HOUR),
+  /**
+   * Starts of a sign-in with a passkey. The page asks for one when it opens, for the browser's
+   * autofill, and a new one every four minutes while it stays on screen.
+   */
+  "passkey-challenge": shared(150, QUARTER_HOUR),
+  /** Passkeys shown at sign-in, right or not. They cannot be guessed: this limits the work. */
+  "passkey-sign-in": shared(50, QUARTER_HOUR),
   /** Decks read from other sites: the URL import and the Moxfield profile import together. */
   import: shared(10, MINUTE),
   "bug-report-address": shared(5, QUARTER_HOUR),
@@ -127,6 +134,8 @@ export const RATE_LIMITS = {
   "username-change": shared(20, QUARTER_HOUR),
   "profile-change": shared(30, QUARTER_HOUR),
   "api-key-create": shared(10, QUARTER_HOUR),
+  /** Adding and renaming passkeys, and showing one as a proof. One proof or one passkey takes two requests. */
+  "passkey-account": shared(60, QUARTER_HOUR),
   "player-stats": perInstance(30, MINUTE),
 
   /*

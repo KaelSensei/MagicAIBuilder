@@ -5,9 +5,20 @@
  */
 import { NextResponse } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { securityHandler } from "@/app/api/user/security/security-handler";
+import {
+  securityHandler,
+  type SecurityHandlerPorts,
+} from "@/app/api/user/security/security-handler";
 import { accountSecuritySchema } from "@/lib/auth/account-security/security-contract";
 import { EVENT_RETENTION_MS } from "@/lib/auth/security-log/security-log";
+import {
+  inMemoryPasskeyStore,
+  type InMemoryPasskeyStore,
+} from "@/lib/auth/passkeys/testing/in-memory-passkey-store";
+import {
+  aPasskey,
+  WAYS,
+} from "@/lib/auth/passkeys/testing/passkey-store-contract";
 import type { NewSession } from "@/lib/auth/session-registry/session-store";
 import {
   aSessionAccount,
@@ -24,6 +35,7 @@ const MINUTE = 60_000;
 const OPENED = new Date(Date.now() - 60 * MINUTE);
 
 let registry: InMemorySessionStore;
+let passkeys: InMemoryPasskeyStore;
 /** When Ada last proved to be there. */
 let provenAt: number | undefined;
 let passwordHash: string | null;
@@ -46,6 +58,7 @@ function open(userId: string, name: string, place: Partial<NewSession> = {}) {
 
 beforeEach(async () => {
   registry = inMemorySessionStore();
+  passkeys = inMemoryPasskeyStore(registry);
   provenAt = Date.now();
   passwordHash = "a hash";
   for (const id of ["ada", "grace"]) {
@@ -62,21 +75,21 @@ function ports(): EndSessionPorts {
     requireAuth: async () => ({
       session: { user: aSessionAccount("ada"), sid: "sid-laptop", provenAt },
     }),
-    credentials: {
+    proof: {
       credentialsOf: async () => ({ email: "ada@test.com", passwordHash }),
+      hasPasskey: async () => false,
     },
     sessions: registry.store,
     now: () => new Date(),
   };
 }
 
-const readSecurity = (
-  over: Partial<Pick<EndSessionPorts, "requireAuth">> = {}
-) =>
+const readSecurity = (over: Partial<SecurityHandlerPorts> = {}) =>
   securityHandler({
     ...ports(),
     sessions: registry.store,
     log: registry.eventLog,
+    passkeys,
     ...over,
   })();
 
@@ -146,6 +159,41 @@ describe("GET /api/user/security", () => {
     expect(await (await readSecurity()).json()).toMatchObject({
       events: [{ ...event, at: recent.toISOString() }],
     });
+  });
+
+  // I-61 requirement 3.6.
+  it("lists the player's own passkeys and what else opens the account, but no key", async () => {
+    passkeys.setAccount("ada", WAYS.password);
+    passkeys.setAccount("grace", WAYS.none);
+    const mine = aPasskey("ada", { backedUp: true });
+    for (const one of [mine, aPasskey("grace")]) await passkeys.add(one);
+
+    const answer = await readSecurity();
+
+    const text = await answer.clone().text();
+    expect(accountSecuritySchema.parse(await answer.json()).waysIn).toEqual({
+      passkeys: [
+        {
+          id: passkeys.rows()[0]?.id,
+          name: "Laptop",
+          backedUp: true,
+          createdAt: mine.at.toISOString(),
+          lastUsedAt: null,
+        },
+      ],
+      hasPassword: true,
+      hasGoogle: false,
+    });
+    expect(text).not.toContain(mine.credentialId);
+    expect(text).not.toContain("publicKey");
+  });
+
+  it("says nothing of passkeys where the site does not offer them", async () => {
+    expect(await (await readSecurity({ passkeys: null })).json()).toMatchObject(
+      {
+        waysIn: null,
+      }
+    );
   });
 
   it("needs no proof, and refuses a guest", async () => {

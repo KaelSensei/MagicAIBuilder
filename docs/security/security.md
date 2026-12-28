@@ -50,23 +50,38 @@ Settings → Security (I-61 requirements 1.5, 1.6 and 9.1) lists the live sessio
 
 - **What the page gets.** The row's id, the browser, the system, the country, the sign-in method and dates. Never `sid`, `deviceId` or an IP address; the answer's schema is strict (`security-contract.ts`). What is not known is null and shown as unknown.
 - **Ending sessions** needs a recent proof ([below](#a-proof-before-a-sensitive-action)) and never ends the session that asks. Another player's session, an unknown one and one already over get the same 404. The sessions end and their lines are written in one statement.
-- **The log** is the table `SecurityEvent`. It holds three events: a sign-in, a session ended from the page, and a change of password. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
+- **The log** is the table `SecurityEvent`. It holds six events: a sign-in, a session ended from the page, a change of password, a passkey added, a passkey removed, and a passkey refused because it may have been copied. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
 - **When the log cannot be written**, a sign-in goes on and one log line says so (action `log`). Before its migration is applied, sessions still end, without a line, and the page says that activity is not recorded yet.
 - **A gap in the 7 days after the registry was released.** A session from before the registry that has opened no page since has no row: it is not in the list, and "Sign out everywhere else" cannot end it. It ends by itself in that time.
+
+## Passkeys
+
+A player adds passkeys in Settings → Security and signs in with one, without typing anything (I-61 requirement 3). The code is in `src/lib/auth/passkeys/`, and the decision in [ADR 0016](../adr/0016-passkeys-behind-our-own-routes.md).
+
+- **What is kept.** The public key, the credential's name, the last signature counter, whether the device syncs it, the name the player gave it, and dates. Nothing in the database can sign in. The account archive leaves out the credential's name and the key.
+- **Adding one needs a recent proof** ([below](#a-proof-before-a-sensitive-action)), so a stolen session cannot leave itself a way back in. An account holds 20 at most.
+- **Each challenge** is 32 random bytes, kept in `AuthChallenge` for five minutes, bound to what it is for and, except at sign-in, to the account and the session that asked. The statement that reads it deletes it, before anything else is checked: it serves once, right or wrong.
+- **What an answer is checked against** comes from the configuration, never from a header of the request: the domain, the origin, the challenge, the signature, and that the player unlocked their device. **On a Vercel preview, staging included, passkeys are off.** Another domain would make every passkey unusable.
+- **A counter that does not grow** refuses the sign-in and writes `passkey-refused` in the account's log: the key may have been copied. The comparison is part of the `UPDATE` that notes the use. A passkey that always says 0, as synced ones do, is accepted.
+- **Nothing tells who has an account.** The sign-in page sends no address and gets the same question as everybody. An unknown credential, a wrong signature and a late answer get the same refusal.
+- **Limits.** Per client address in 15 minutes: 150 challenges and 50 answers. Per account: 60 requests to add, rename or prove. They are apart from the password's: a passkey still opens the account while passwords wait (requirement 8.4).
+- **The last way in stays.** Removing the only passkey of an account without a password or Google is refused, in the transaction that removes it, with the account's row locked: two removals at once cannot take both. Removing one offers to sign out every other session, ticked at first. Losing a passkey does not end the sessions it opened by itself.
+- **Before the migration is applied**, the page shows no passkey section, the routes answer 503 and everything else works as before.
 
 ## A proof before a sensitive action
 
 A session alone proves too little: a browser left open or a stolen cookie has one. Some actions ask for a proof that the account's owner is there (I-61 requirements 2.1 and 2.2). The check is one module, `src/lib/auth/reauthentication/`.
 
-| Action                | What it asks                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| Creating an API key   | A proof of the last 10 minutes in this session                                       |
-| Ending other sessions | The same                                                                             |
-| Deleting the account  | The password, each time; without a password, a Google sign-in of the last 10 minutes |
-| Changing the password | The current password, each time                                                      |
+| Action                       | What it asks                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| Creating an API key          | A proof of the last 10 minutes in this session                                       |
+| Ending other sessions        | The same                                                                             |
+| Adding or removing a passkey | The same                                                                             |
+| Deleting the account         | The password, each time; without a password, a Google sign-in of the last 10 minutes |
+| Changing the password        | The current password, each time                                                      |
 
-- **What counts.** A sign-in, or the password given again to `POST /api/user/reauth`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
-- **An account without a password** signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.
+- **What counts.** A sign-in, the password given again to `POST /api/user/reauth`, or one of the account's passkeys given to `POST /api/user/reauth/passkey`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
+- **An account without a password** gives a passkey, or signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.
 - **An account with a password** that signed in with Google a moment ago is proven too, but its deletion still asks for the password.
 - **When the session has no row to note the proof on**, the answer is 409 and the player is told to sign in again, which counts by itself.
 

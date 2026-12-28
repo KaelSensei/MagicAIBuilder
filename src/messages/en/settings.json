@@ -261,6 +261,13 @@
       "leaving": "Opening Google…",
       "failed": "Google sign-in could not start. Try again."
     },
+    "passkey": {
+      "use": "Use a passkey instead",
+      "asking": "Waiting for your passkey…",
+      "givenUp": "No passkey was given. Try again, or use the other way.",
+      "notRecorded": "Your passkey is right, but we could not remember it for this session. Sign out, sign in again and come back here within 10 minutes.",
+      "failed": "Your passkey could not be checked. Try again in a moment."
+    },
     "failure": {
       "wrongPassword": "This is not your current password.",
       "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
@@ -273,7 +280,7 @@
   },
   "security": {
     "title": "Security",
-    "intro": "Change your password, see where your account is signed in, and sign out a device you no longer use or do not know.",
+    "intro": "Change your password, add a passkey, see where your account is signed in, and sign out a device you no longer use or do not know.",
     "open": "Open security settings",
     "loading": "Loading your sessions…",
     "failed": "Your sessions could not be loaded. Check your connection, then try again.",
@@ -304,6 +311,46 @@
         "failed": "The site did not confirm the change. Try again. If your current password is refused, the new one is already saved."
       }
     },
+    "passkeys": {
+      "heading": "Passkeys",
+      "explain": "A passkey opens your account with your fingerprint, your face or the code of your device, without a password. It works on this site only, so a fake site cannot use it.",
+      "onlyGoogle": "Google is the only way into your account for now. With a passkey, you could still sign in if you lost your Google account.",
+      "unsupported": "This browser cannot add a passkey. Try a recent browser on a phone or a computer with a screen lock.",
+      "add": "Add a passkey",
+      "added": "added on {date}",
+      "lastUsed": "last used on {date}",
+      "neverUsed": "never used to sign in",
+      "synced": "synced between your devices",
+      "oneDevice": "on one device only",
+      "renameButton": "Rename",
+      "renameNamed": "Rename {name}",
+      "removeButton": "Remove",
+      "removeNamed": "Remove {name}",
+      "addedNamed": "The passkey “{name}” is ready. You can sign in with it.",
+      "renamed": "The passkey is now called “{name}”.",
+      "removed": "The passkey “{name}” no longer opens your account. Your other devices stay signed in.",
+      "removedAndEnded": "The passkey “{name}” no longer opens your account. {count, plural, =0 {No other session was open.} one {# other session was signed out.} other {# other sessions were signed out.}} You stay signed in here.",
+      "rename": {
+        "title": "Rename “{name}”",
+        "label": "Name of the passkey",
+        "save": "Save"
+      },
+      "remove": {
+        "title": "Remove “{name}”?",
+        "body": "This passkey will no longer open your account. Your device may still offer it: delete it there too.",
+        "endOthers": "Sign out all my other devices",
+        "confirm": "Remove"
+      },
+      "failure": {
+        "last-way-in": "This passkey is the only way into your account, so it cannot be removed. Add another one first.",
+        "too-many": "Your account has all the passkeys it can hold. Remove one you no longer use first.",
+        "already-registered": "This device already has a passkey for your account.",
+        "wait": "Too many requests. Try again in a few minutes.",
+        "gone": "This passkey is no longer in your account. Reload the page to see the list as it is now.",
+        "signed-out": "This device is no longer signed in. Sign in again to manage your passkeys.",
+        "failed": "The site did not confirm the change. Look at the list, then try again."
+      }
+    },
     "sessions": {
       "heading": "Where you are signed in",
       "explain": "Each line is a browser where you signed in. We keep its name, the system and the country, never your IP address. The time of the last use is accurate to the hour.",
@@ -314,6 +361,7 @@
       "signedIn": {
         "password": "signed in with a password on {date}",
         "google": "signed in with Google on {date}",
+        "passkey": "signed in with a passkey on {date}",
         "unknown": "signed in before {date}"
       },
       "nowhereElse": "You are not signed in anywhere else.",
@@ -333,16 +381,20 @@
     },
     "events": {
       "heading": "Recent activity",
-      "explain": "Your sign-ins, your password changes, and the sessions signed out from this page. We delete each line after 90 days.",
+      "explain": "Your sign-ins, the changes of your password and passkeys, and the sessions signed out from this page. We delete each line after 90 days.",
       "unavailable": "The activity of your account is not recorded yet.",
       "empty": "Nothing in the last 90 days.",
       "signIn": {
         "password": "Sign-in with a password",
         "google": "Sign-in with Google",
+        "passkey": "Sign-in with a passkey",
         "unknown": "Sign-in"
       },
       "sessionEnded": "Session signed out from this page",
       "passwordChanged": "Password changed",
+      "passkeyAdded": "Passkey added",
+      "passkeyRemoved": "Passkey removed",
+      "passkeyRefused": "Sign-in refused: a passkey may have been copied. If you do not know why, remove it and add a new one.",
       "showAll": "Show all {count} lines",
       "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all."
     }

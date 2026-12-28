@@ -61,6 +61,8 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/auth/helpers.ts":
     "the session's account, and the ownership check itself",
   "lib/auth/is-moderator.ts": "the caller's own flag",
+  "lib/auth/passkeys/prisma-passkey-store.ts":
+    "the account's own ways in, and who holds a passkey",
   "lib/auth/reauthentication/prisma-credentials-store.ts":
     "the session's own account, to check who is there",
   "lib/auth/session-registry/current-session.ts": "the session's own account",

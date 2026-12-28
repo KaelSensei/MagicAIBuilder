@@ -12,6 +12,7 @@ import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
+import { PasskeySignInButton } from "./PasskeySignInButton";
 import { PasswordField } from "./PasswordField";
 
 /**
@@ -76,6 +77,9 @@ export function SignInForm() {
     [email, password, callbackUrl, t]
   );
 
+  const clearError = useCallback(() => setError(""), []);
+  const refusePasskey = useCallback(() => setError(t("passkey.refused")), [t]);
+
   const handleGoogle = useCallback(() => {
     void afterOfflinePurge(() => signIn("google", { callbackUrl })).catch(
       () => {
@@ -87,6 +91,11 @@ export function SignInForm() {
   return (
     <AuthPageShell subtitle={t("signIn.title")} error={error}>
       <GoogleSignInButton onClick={handleGoogle} />
+      <PasskeySignInButton
+        callbackUrl={callbackUrl}
+        onStart={clearError}
+        onRefused={refusePasskey}
+      />
       <AuthDivider />
 
       <form onSubmit={handleCredentials} className="space-y-4">
@@ -100,7 +109,8 @@ export function SignInForm() {
           <input
             id="email"
             type="email"
-            autoComplete="email"
+            // The last word lets the browser offer a passkey here.
+            autoComplete="username webauthn"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

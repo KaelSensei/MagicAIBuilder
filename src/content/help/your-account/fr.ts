@@ -9,7 +9,7 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const fr: ArticleText = {
   title: "Votre compte",
   summary:
-    "Connectez-vous, changez votre mot de passe, voyez où vous êtes connecté, téléchargez vos données ou supprimez votre compte.",
+    "Connectez-vous, changez votre mot de passe, ajoutez une clé d’accès, voyez où vous êtes connecté, téléchargez vos données ou supprimez votre compte.",
   checkedOn: "2026-12-27",
   sections: [
     {
@@ -70,6 +70,20 @@ export const fr: ArticleText = {
         {
           kind: "paragraph",
           text: text`Vos clés d’API continuent de fonctionner après le changement. Si vous vous connectez avec Google, votre compte n’a pas de mot de passe à changer ici.`,
+        },
+      ],
+    },
+    {
+      id: "sign-in-with-a-passkey",
+      title: "Se connecter avec une clé d’accès",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Une clé d’accès (« passkey ») ouvre votre compte avec votre empreinte, votre visage ou le code de votre appareil, à la place d’un mot de passe. Dans ${link("/settings/security", "la page de sécurité")}, appuyez sur ${ui("settings.security.passkeys.add")} et suivez votre navigateur. Le site peut d’abord vous demander de prouver de nouveau que c’est bien vous.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Appuyez ensuite sur ${ui("auth.passkey.signIn")} dans la page de connexion. Si vous perdez un appareil, supprimez sa clé d’accès dans la page de sécurité : cela déconnecte aussi vos autres appareils, sauf si vous décochez la case. Le seul moyen d’ouvrir un compte ne peut pas être supprimé.`,
         },
       ],
     },
