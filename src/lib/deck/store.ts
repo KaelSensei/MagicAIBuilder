@@ -94,6 +94,7 @@ import {
 } from "./store-factories";
 import { inPrinting, printingColumns } from "./store-card-faces";
 import { cardsFromZoneSource, deckFromZoneCards } from "./zone-source";
+import { chooseOwnedPrinting } from "./owned-printing-choice";
 import { isGameChangerInFormat } from "./game-changer-mark";
 import { withListedStatus, type OpenDeckLists } from "./listed-status";
 import { withLoadedCardCount } from "./loaded-card-count";
@@ -321,21 +322,16 @@ export async function getOwnedPrinting(
   card: Pick<ScryfallCard, "id" | "name">
 ): Promise<OwnedPrinting> {
   const { collectionCards, collectionCardsFoil } = useCollectionStore.getState();
-  const ownedCards = [
+  const { otherId, isOwned } = chooseOwnedPrinting(card, [
     ...Object.values(collectionCards),
     ...Object.values(collectionCardsFoil),
-  ];
-  const owned = ownedCards.filter(
-    ({ name, quantity }) => name === card.name && quantity > 0
-  );
-  const isOwned = owned.some(({ scryfallId }) => scryfallId === card.id);
+  ]);
   const asGiven = isOwned ? { ...NOT_OWNED, printingSource: "owned" as const } : NOT_OWNED;
-  const other = owned.find(({ scryfallId }) => scryfallId !== card.id);
-  if (!other) return asGiven;
+  if (otherId === null) return asGiven;
 
   try {
     return {
-      other: await getCardById(other.scryfallId),
+      other: await getCardById(otherId),
       printingSource: "owned",
     };
   } catch {
