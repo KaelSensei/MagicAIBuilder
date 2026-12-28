@@ -66,6 +66,19 @@ describe("promotionChoices", () => {
     expect(placesOf(main, swapped)).toEqual([["commander", "partner"]]);
   });
 
+  it("joins a slot that shares one of its two cards with another", () => {
+    const main = [
+      legend("Tymna", { isCommander: true }),
+      legend("Thrasios", { isPartner: true }),
+    ];
+    const moved = [
+      legend("Thrasios", { isCommander: true }),
+      legend("Kraum", { isPartner: true }),
+    ];
+
+    expect(placesOf(main, moved)).toEqual([["commander", "partner"]]);
+  });
+
   it("offers neither what the main build has too, nor what waits for a review", () => {
     const before = [card("Sol Ring"), card("Forest", { quantity: 6 })];
     const changes = changesBetween(before, [card("Forest", { quantity: 4 })]);

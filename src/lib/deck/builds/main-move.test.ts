@@ -9,7 +9,7 @@ import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
 import type { BuildPlace } from "./build-edit";
 import { buildCardOf, changesBetween } from "./build-rows";
-import { MAX_BUILDS_PER_DECK } from "./build-limits";
+import { MAX_BUILDS_PER_DECK, MAX_CHANGES_PER_BUILD } from "./build-limits";
 import { rowsAfterWrite } from "./testing/rows-after-write";
 import {
   everyList,
@@ -238,6 +238,20 @@ describe("promotionUndone", () => {
       kind: "no-change",
     });
   });
+
+  it("gives the changes back to the build they came from alone", () => {
+    const lists = deckOf(MAIN, { First: MAIN, B2: [ATRAXA, STUDY] });
+    const move = moveOf(promotion(lists, "B2", [inMain("Opt")]));
+
+    const undone = moveOf(
+      promotionUndone(afterMove(lists, move), "B2", lists.main)
+    );
+
+    expect(undone.builds.map(({ id }) => id)).toEqual(["B2"]);
+    expect(everyList(afterMove(afterMove(lists, move), undone))).toEqual(
+      everyList(lists)
+    );
+  });
 });
 
 describe("mainFromBuild", () => {
@@ -338,6 +352,46 @@ describe("mainFromBuild", () => {
       kind: "review-first",
       builds: ["Budget"],
     });
+  });
+
+  it("keeps a held slot of the command zone aside, unless the main build moves there", () => {
+    const edgar = leader("Edgar");
+    const held = deckOf([ATRAXA, STUDY], { Vampires: [edgar, STUDY] }).builds;
+    const main = [leader("Kaalia"), STUDY];
+    const deckWith = (own: readonly NewDeckCard[]): DeckLists => ({
+      ...deckOf(main, { B2: own }),
+      builds: [...deckOf(main, { B2: own }).builds, ...held],
+    });
+
+    const same = deckWith([leader("Kaalia"), REMORA]);
+    const result = mainFromBuild(same, "B2");
+    if (result.kind !== "moved") throw new Error(result.kind);
+    expect(
+      result.move.builds
+        .find(({ id }) => id === "Vampires")
+        ?.changes.map(({ change }) => change)
+    ).toContainEqual(
+      expect.objectContaining({ slot: "commander", expected: "Atraxa" })
+    );
+
+    expect(mainFromBuild(deckWith([leader("Tymna"), STUDY]), "B2")).toEqual({
+      kind: "review-first",
+      builds: ["Vampires"],
+    });
+  });
+
+  it("lets a build have as many changes as a build may", () => {
+    const many = (prefix: string, count: number) =>
+      Array.from({ length: count }, (_, index) => card(`${prefix} ${index}`));
+    const half = MAX_CHANGES_PER_BUILD / 2;
+    const deckWith = (extra: number) =>
+      deckOf([ATRAXA], {
+        B2: [ATRAXA, ...many("Left", half)],
+        Budget: [ATRAXA, ...many("Right", half + extra)],
+      });
+
+    expect(mainFromBuild(deckWith(0), "B2").kind).toBe("moved");
+    expect(mainFromBuild(deckWith(1), "B2").kind).toBe("too-many-changes");
   });
 
   it("names the builds that would have more changes than a build may", () => {
@@ -470,6 +524,77 @@ describe("mainWrite", () => {
     expect(write.addCards).toMatchObject([
       { name: "Opt", zone: "sideboard", notes: "Note 0" },
     ]);
+  });
+
+  it("reads the line's own printing whatever the order of the rows", () => {
+    const mixed = storedRows([
+      card("Opt"),
+      land("Forest", 2, { scryfallId: "forest-b" }),
+      land("Forest", 3, { scryfallId: "forest-a" }),
+    ]);
+
+    expect(
+      mainWrite(
+        mixed,
+        changesBetween(
+          mixed.map(buildCardOf),
+          [card("Opt"), forests(4)].map(buildCardOf)
+        )
+      )
+    ).toEqual({
+      ...NOTHING,
+      quantityChanges: [{ cardId: "row-1", quantity: 1 }],
+    });
+  });
+
+  it("changes the printing alone when the copies stay", () => {
+    expect(
+      writeTo([ATRAXA, forests(5), card("Opt", { scryfallId: "opt-b" })])
+    ).toMatchObject({
+      quantityChanges: [],
+      printingChanges: [{ cardId: "row-3", scryfallId: "opt-b" }],
+    });
+  });
+
+  it("leaves the note where the card stays, and carries the first of two", () => {
+    const noted = storedRows([
+      card("Opt", { quantity: 2 }),
+      card("Opt", { zone: "sideboard", notes: "Second" }),
+    ]);
+    const writeOf = (wanted: readonly NewDeckCard[]) =>
+      mainWrite(
+        noted,
+        changesBetween(noted.map(buildCardOf), wanted.map(buildCardOf))
+      ).addCards.map(({ notes }) => notes);
+
+    expect(
+      writeOf([
+        card("Opt", { quantity: 2 }),
+        card("Opt", { zone: "maybeboard" }),
+      ])
+    ).toEqual([undefined]);
+    expect(writeOf([card("Opt", { zone: "maybeboard" })])).toEqual(["Note 0"]);
+  });
+
+  it("records how a lone commander could pair, and the companion (CR 702.124, 702.139)", () => {
+    const led = storedRows([leader("Atraxa")]);
+    const wanted = [
+      leader("Kraum", { oracleText: "Partner" }),
+      card("Lurrus", { category: "companion" }),
+    ];
+
+    expect(
+      mainWrite(
+        led,
+        changesBetween(led.map(buildCardOf), wanted.map(buildCardOf))
+      ).fields
+    ).toEqual({
+      commanderId: "id-Kraum",
+      commanderName: "Kraum",
+      partnerId: null,
+      companionId: "id-Lurrus",
+      pairingType: "partner",
+    });
   });
 
   it("records the whole command zone on the deck when a slot changes (5.6)", () => {
