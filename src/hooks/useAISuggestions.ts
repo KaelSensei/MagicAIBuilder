@@ -5,7 +5,6 @@ import type { DeckStats, BracketScore } from "@/lib/deck/analysis-types";
 import { detectArchetypes } from "@/lib/ai/archetypes";
 import type { Archetype } from "@/lib/ai/archetypes";
 import { deckCategoryCounts, hashDeckState, buildSuggestPayload } from "@/lib/ai/suggest-payload";
-import { processStream } from "@/lib/ai/suggestion-stream";
 import type { AIAnalysisOptions, AISuggestionResult } from "@/lib/ai/suggestion-types";
 import {
   readAiCallRefusalResponse,
@@ -84,6 +83,9 @@ export function useAISuggestions() {
       });
 
       try {
+        // Loaded on the press, to keep it out of the builder's first load, and before the request: a
+        // reader that does not arrive must not cost the player an AI call.
+        const { processStream } = await import("@/lib/ai/suggestion-stream");
         const payload = buildSuggestPayload(deck, stats, bracketScore, bracket, options);
         const response = await fetch("/api/ai/suggest", {
           method: "POST",

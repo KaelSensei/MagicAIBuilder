@@ -269,6 +269,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     loadedBy: "src/lib/ai/usage/refusal.ts",
     shown: "once an AI suggestion call has failed",
   },
+  {
+    file: "src/lib/ai/suggestion-stream.ts",
+    loadedBy: "src/hooks/useAISuggestions.ts",
+    shown:
+      "after a press on Analyze, in the suggestions panel: it reads the answer",
+  },
 ];
 
 /** A static import of Zod that the build keeps, so not an `import type`. */
