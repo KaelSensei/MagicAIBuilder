@@ -35,6 +35,10 @@
 
 ### Latest delivery
 
+- 2026-12-28, #2456 to #2458, on `dev`, with one more migration that production does not have (`add_wanted_item`; until it is applied, the wanted list says it is not open yet):
+  - #2458: a private list of wanted cards (I-56 slice 1, first part; paste and text export are left).
+  - #2456: the swap kit, swap sheets and switch lists (I-55 slice 12).
+  - #2457: refused AI suggestions shown with their rule (I-02 slice 4).
 - 2026-12-28, #2450 and #2452 to #2454, on `dev`, with one more migration that production does not have (`add_deck_build_visibility`; until it is applied, no build can be shown):
   - #2452 and #2454: a build from another deck, similar decks, and builds shown on public and share pages (I-55 slices 8 and 11).
   - #2453: the AI's cards priced in the printing the player gets, against their limit (I-57 slice 7).
