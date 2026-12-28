@@ -47,14 +47,35 @@ const SET_ONLY_PATTERN =
 const ARCHIDEKT_CATEGORY_TAG_PATTERN =
   /\s\[(?:commander|companion|creature|instant|sorcery|artifact|enchantment|planeswalker|land|ramp|draw|removal|boardwipe|wincondition|protection|other)(?:\{top\})?\]$/i;
 /**
- * A finish mark: `*F*` for foil and `*E*` for etched on Moxfield, Archidekt and ManaBox, `*f*` on
- * TappedOut. A deck row stores no finish (I-37 slice 12), so the mark is dropped.
+ * The finishes a line can mark: `*F*` for foil and `*E*` for etched on Moxfield, Archidekt and
+ * ManaBox, `*f*` on TappedOut. A deck row stores no finish (I-37 slice 12), so {@link splitPrinting}
+ * drops the mark. A wanted item stores one, which {@link markedFinish} reads. No mark says "not foil".
  */
+const FINISH_MARKS = { foil: "*F*", etched: "*E*" } as const;
+/** A finish a line can mark. */
+export type MarkedFinish = keyof typeof FINISH_MARKS;
 const FINISH_MARK_PATTERN = /\*[EF]\*$/i;
 
 function withoutCategory(text: string): string {
   return text.replace(ARCHIDEKT_CATEGORY_TAG_PATTERN, "").trimEnd();
 }
+
+/**
+ * The finish a line marks.
+ *
+ * @param cardText - the line after its count and without its site marks, as {@link splitPrinting}
+ *   takes it
+ * @returns undefined without a mark, which says nothing of the finish
+ */
+export function markedFinish(cardText: string): MarkedFinish | undefined {
+  const [mark] = FINISH_MARK_PATTERN.exec(withoutCategory(cardText)) ?? [];
+  if (mark === undefined) return undefined;
+  return mark.toUpperCase() === FINISH_MARKS.foil ? "foil" : "etched";
+}
+
+/** @returns the mark {@link markedFinish} reads back */
+export const finishMark = (finish: MarkedFinish): string =>
+  FINISH_MARKS[finish];
 
 /** Where a line's printing starts, and the printing. */
 interface PrintingAtEnd {

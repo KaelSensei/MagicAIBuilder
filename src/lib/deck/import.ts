@@ -1,7 +1,12 @@
 // Deck import from text format — with input sanitization
 import { sectionAfterHeading, type DecklistSection } from "./decklist-headings";
 import { splitLineMarks, type MarkedLine, type TaggedLine } from "./line-marks";
-import { splitPrinting, type SourcePrinting } from "./line-printing";
+import {
+  markedFinish,
+  splitPrinting,
+  type MarkedFinish,
+  type SourcePrinting,
+} from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
 
 /** A command-zone slot a decklist can fill. */
@@ -94,6 +99,8 @@ export type DecklistLineRead =
       /** The copies as written, 1 without a number: not bounded, and 0 when the line says so. */
       readonly asked: number;
       readonly printing?: SourcePrinting;
+      /** The finish it marks, which a deck does not keep. */
+      readonly finish?: MarkedFinish;
     } & Pick<MarkedLine, "isCommander" | "tags">);
 
 /**
@@ -116,7 +123,7 @@ export function readDecklistLine(line: string, section: DecklistSection): Deckli
   const name = sanitizeName(rawName);
   if (!name) return { kind: "unnamed", isCounted: match !== null };
   const asked = match ? Number.parseInt(match[1], 10) : 1;
-  return { kind: "card", name, asked, printing, isCommander, tags };
+  return { kind: "card", name, asked, printing, finish: markedFinish(text), isCommander, tags };
 }
 
 /** Process a single line and mutate state accordingly */

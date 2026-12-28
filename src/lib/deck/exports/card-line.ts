@@ -2,14 +2,24 @@
  * The "quantity name" card line that most text exports share.
  *
  * Deck interchange. Used by the plain-text, Moxfield, Arena, MTGGoldfish and
- * EDHREC exporters. The name follows the target's name rule
+ * EDHREC exporters, and by the text of the wanted list. The name follows the target's name rule
  * (`name-rules.ts`), with the layout the export context holds. Not
  * responsible for printing codes: the Arena export appends its own
  * (`arena.ts`).
  *
  * @module deck/exports/card-line
  */
-import type { ExportContext, ExportTarget } from "./contract";
+import {
+  finishMark,
+  printingText,
+  type MarkedFinish,
+  type SourcePrinting,
+} from "@/lib/deck/line-printing";
+import {
+  NO_EXPORT_CONTEXT,
+  type ExportContext,
+  type ExportTarget,
+} from "./contract";
 import { exportName, type NamedCard } from "./name-rules";
 
 /**
@@ -33,4 +43,32 @@ export function cardLineWriter(
   context: ExportContext
 ): CardLineWriter {
   return (card, qty = 1) => `${qty} ${exportName(target, card, context)}`;
+}
+
+/** A card of a list that is not a deck: a printing and a finish only where the list asks for them. */
+export interface ListedCard {
+  readonly quantity: number;
+  /** Its whole English name. */
+  readonly name: string;
+  readonly printing?: SourcePrinting;
+  readonly finish?: MarkedFinish;
+}
+
+const plainLine = cardLineWriter("plaintext", NO_EXPORT_CONTEXT);
+
+/**
+ * Writes a card in the app's plain text with what the line can say beside the name:
+ * `2 Sol Ring (CMM) 396 *F*`. `readDecklistLine` reads the same card back.
+ */
+export function listedCardLine({
+  quantity,
+  name,
+  printing,
+  finish,
+}: ListedCard): string {
+  return [
+    plainLine({ name }, quantity),
+    ...(printing ? [printingText(printing)] : []),
+    ...(finish ? [finishMark(finish)] : []),
+  ].join(" ");
 }
