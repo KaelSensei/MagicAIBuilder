@@ -51,7 +51,7 @@ export const cardsToPaste = ({
     scryfallId,
     quantity,
     strictness,
-    finish: finish ?? "any",
+    finish,
   }));
 
 /** A paste as the deck import's lookup takes it: a list with nobody in its command zone. */

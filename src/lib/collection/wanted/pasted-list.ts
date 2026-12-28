@@ -8,7 +8,6 @@
  *
  * @module collection/wanted/pasted-list
  */
-import type { DecklistSection } from "@/lib/deck/decklist-headings";
 import { readDecklistLine } from "@/lib/deck/import";
 import type { MarkedFinish, SourcePrinting } from "@/lib/deck/line-printing";
 
@@ -69,17 +68,15 @@ export type PasteRead =
 export function readPastedList(pasted: string): PasteRead {
   const cards: PastedCard[] = [];
   const leftOut: LeftOutLine[] = [];
-  let section: DecklistSection = "main";
 
   for (const [index, raw] of pasted.split("\n").entries()) {
     const text = raw.trim();
     if (text === "") continue;
     const placed: PlacedLine = { line: index + 1, text };
-    const said = readDecklistLine(text, section);
+    // The section a line stands in changes only the zone of its card, which a wanted list has not.
+    const said = readDecklistLine(text, "main");
     switch (said.kind) {
       case "heading":
-        section = said.section;
-        break;
       case "comment":
         break;
       case "unnamed":
