@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { commitmentIndex } from "./commitment-index";
+import { commitmentIndex, type CommitmentBuild } from "./commitment-index";
 
 const SOL = "sol-ring";
 
@@ -155,3 +155,64 @@ function printing(
     decks,
   };
 }
+
+describe("commitmentIndex of a deck with builds (I-55 8.1, 8.2)", () => {
+  const main = [row("deck-a", "Pod", SOL, 1, "main")];
+  const owned = [{ scryfallId: SOL, quantity: 4 }];
+  const build = (
+    rows: readonly CommitmentBuild["rows"][number][],
+    assembledSeparately = false
+  ): CommitmentBuild => ({
+    deckId: "deck-a",
+    deckName: "Pod",
+    id: "build",
+    name: "Build",
+    assembledSeparately,
+    rows,
+  });
+  const committedBy = (...builds: readonly CommitmentBuild[]) => {
+    const index = commitmentIndex(main, owned, builds);
+    return index.kind === "indexed" ? index.printings : index;
+  };
+  const sol = (quantity: number, zone = "main") =>
+    row("deck-a", "Pod", SOL, quantity, zone);
+  const solIn = (quantity: number) => [
+    printing(SOL, 4, quantity, [
+      { deckId: "deck-a", deckName: "Pod", quantity },
+    ]),
+  ];
+
+  it("commits a copy the builds share once, and the most copies any one list needs", () => {
+    expect(committedBy(build([sol(1)]), build([]))).toEqual(solIn(1));
+    expect(committedBy(build([sol(3)]), build([sol(2)]))).toEqual(solIn(3));
+  });
+
+  it("adds the copies of a build assembled separately", () => {
+    expect(committedBy(build([sol(1)], true), build([sol(2)]))).toEqual(
+      solIn(3)
+    );
+  });
+
+  it("leaves a build's sideboard free, as the main build's", () => {
+    expect(committedBy(build([sol(3, "sideboard")]))).toEqual(solIn(1));
+  });
+
+  it("commits what only a build plays, of a deck whose main build is empty", () => {
+    const index = commitmentIndex([], [], [build([sol(1)])]);
+    expect(index).toEqual({
+      kind: "indexed",
+      printings: [
+        printing(SOL, 0, 1, [
+          { deckId: "deck-a", deckName: "Pod", quantity: 1 },
+        ]),
+      ],
+    });
+  });
+
+  it("refuses a build whose quantity is not a copy count", () => {
+    expect(committedBy(build([sol(-1)]))).toEqual({
+      kind: "rejected",
+      reason: "not-a-copy-count",
+    });
+  });
+});

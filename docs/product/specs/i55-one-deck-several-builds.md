@@ -245,6 +245,19 @@ DeckSnapshot     + buildId?   -- null: the main build
 - 5.4: confirming the restore of a snapshot shows the same preview when the deck has a build, and the restore names the deck version of that preview. A deck without another build is restored at once, as before. When the builds cannot be read, nothing is restored. The commander fields stay under I-37.
 - Archiving and "Copy to a new deck" (5.5) are not part of this slice.
 
+**As built (slice 9, 2026-12-28).**
+
+- One rule, `copiesNeeded` in `lib/deck/builds/copies-needed.ts`, per printing: the most copies the main build or any of its builds needs, then the copies of each build assembled separately on top. The acquisition plan, I-16's commitment index and the collection's "Decks using…" dialog read it. I-43's contention does not exist yet; it has the rule to read.
+- Each keeps its own idea of which cards count, the same for a build as for the main build: the plan leaves out basic lands, the sideboard and Considering; the index leaves out the sideboard, Considering and the companion, and keeps the basics; the dialog counts each zone apart. Copies are counted by printing (Scryfall id), so two printings of one card stay two needs, as before.
+- A held change counts as the main build has it, as on the build's screen. A deck without builds gives exactly the result it gave.
+- The plan and the dialog say when a build is the reason: "because the build “Table B2” needs 9", or "including 9 for the build “Paper”, assembled separately". The CSV keeps its columns.
+- The owned or buy badges, the deck's collection panel and its shopping list speak of the list on screen, the main build. They count no build.
+- "Assembled separately" is a box on each build of the list of builds, one press to save. The mark is the owner's alone, and is in the account export. The counts on screen are read again after it, and after any change of a build.
+- `DeckBuild.assembledSeparately` comes with migration `20261228050000`. Before it is applied, no build reads as marked, marking one fails with a message, and everything else works.
+- A player without builds costs the commitment index no statement more, and the plan and the dialog one. With builds, the plan and the index read them all in three statements, and the dialog in five, whatever their number.
+- 8.4 needed no code: builds are not deck rows. `builds-in-aggregates.prisma.test.ts` pins it for discovery, the sitemap and the player's statistics, and `build-privacy.test.ts` keeps any other module from reading builds. I-29, I-34 and I-35 have no aggregate yet.
+- For slice 7: making a build main leaves the old main list as a new build, and the mark follows the list. When the build made main was marked, its mark comes off and goes to the build that holds the old list, so the deck needs what it needed. When it was not, nothing is marked. A promotion moves no mark.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -281,7 +294,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer Done (see As built) | 3, 5                                           |
 | 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore Done (see As built)                 | 6                                              |
 | 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                             | 2, 4                                           |
-| 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately"                                                       | 2; I-16 slice 4 and I-43 slice 7 read the rule |
+| 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately" Done (see As built)                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
 | 10  | Playtest a build; sessions filed under that build's snapshots                                                                                     | 2                                              |
 | 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                      | 5; I-36 slice 1                                |
 | 12  | Swap kit, swap sheets and switch lists                                                                                                            | 4; I-43 slice 5 for lists by place             |
@@ -750,7 +763,7 @@ Players keep several versions of one deck at the same time, and Wizards' bracket
 - [ ] Legality, a bracket estimate, a target bracket and a price per build, and the build count and bracket range in the deck list (slice 5).
 - [ ] Changes held or absorbed when the main list moves, a review with three choices, a 409 on edits while changes are held, and a notice naming each build whose legality or estimate moved (slice 6).
 - [x] Promotion to the main build with a preview of every other build, "Make this the main build" with its invariant, and the same preview before a snapshot restore (slice 7). Snapshot restore today leaves the deck's commander fields as they were; the item is under I-37.
-- [ ] Copies counted as the largest need across a deck's builds, not their sum, in `buildAcquisitionPlan` (`src/lib/collection/acquisition-plan.ts`), with an "assembled separately" switch (slice 9). Today the plan sums decks, so two duplicated builds count each shared card twice.
+- [x] Copies counted as the largest need across a deck's builds, not their sum, in `buildAcquisitionPlan` (`src/lib/collection/acquisition-plan.ts`), with an "assembled separately" switch (slice 9). Before it, the plan summed decks, so two duplicated builds counted each shared card twice.
 - [ ] **Make this deck cheaper (gap sweep, 2026-11-10),** with [I-14](i14-verifiable-natural-language-search.md) and [I-59](i59-prices-over-time-and-alerts.md). EDHREC publishes budget and expensive average-deck variants per commander (URL pattern `…/average-decks/<commander>/…/expensive`, seen in search results on 2026-11-10).
   - [ ] For a target total, list each card above a per-card threshold with I-14's visible `otag:` similar-card query, filtered to cheaper cards with dated prices. No model chooses. Done means: every swap row shows its query, price date and legality.
   - [ ] Apply the chosen swaps into a new build. Done means: the build's diff against the main list is reversible, and its bracket estimate is shown beside the main list's.

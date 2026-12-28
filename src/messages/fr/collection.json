@@ -21,7 +21,9 @@
     "main": "Deck principal",
     "sideboard": "Réserve",
     "maybeboard": "À considérer",
-    "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}"
+    "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+    "becauseOfBuild": "car la configuration « {name} » en demande {count, number}",
+    "forSeparateBuild": "dont {count, number} pour la configuration « {name} », montée à part"
   },
   "acquisitionPlan": {
     "title": "Plan d’acquisition",

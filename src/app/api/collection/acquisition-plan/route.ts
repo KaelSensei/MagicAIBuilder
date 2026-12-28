@@ -1,6 +1,6 @@
 // GET /api/collection/acquisition-plan: what the signed-in user still has to buy for their decks.
 // The route reads and authorises; `@/lib/collection/acquisition-plan` decides what each deck needs,
-// and which copies each deck's "proxy now" / "buy later" choice defers.
+// its builds included (I-55), and which copies each deck's "proxy now" / "buy later" choice defers.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth/helpers";
@@ -10,6 +10,8 @@ import {
   buildAcquisitionPlan,
   toAcquisitionPlanDeck,
 } from "@/lib/collection/acquisition-plan";
+import { planBuildOf } from "@/lib/collection/acquisition-plan-builds";
+import { readCountedBuilds } from "@/lib/deck/builds/prisma-counted-builds";
 import { logger } from "@/lib/logger";
 
 /** Private, read-only purchase plan across the signed-in user's decks. */
@@ -40,6 +42,7 @@ export async function GET(request: Request) {
               zone: true,
               isCommander: true,
               isPartner: true,
+              category: true,
             },
           },
         },
@@ -67,6 +70,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });
     }
 
+    const builds = await readCountedBuilds(
+      prisma,
+      userId,
+      selectedDecks.map((deck) => deck.id)
+    );
+    const buildsByDeck = Map.groupBy(builds, (build) => build.deckId);
+
     return NextResponse.json({
       deckCount: selectedDecks.length,
       decks: decks.map((deck) => ({ id: deck.id, name: deck.name })),
@@ -74,6 +84,9 @@ export async function GET(request: Request) {
         selectedDecks.map((deck) => ({
           ...toAcquisitionPlanDeck(deck),
           intents: intentsByDeck.get(deck.id) ?? {},
+          builds: buildsByDeck
+            .get(deck.id)
+            ?.map((build) => planBuildOf(deck.cards, build)),
         })),
         quantities
       ),

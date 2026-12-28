@@ -41,6 +41,19 @@ describe("PrintingDeckUsage", () => {
     expect(fetchUsage).toHaveBeenCalledWith("/api/collection/usage?scryfallId=printing-a", expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
+  it("says which build plays the printing when the main build does not need as many (I-55 8.1)", async () => {
+    const builds = [{ id: "b2", name: "Table B2", quantity: 1, assembledSeparately: false }];
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ usages: [
+      { deckId: "deck-a", deckName: "Artifacts", quantity: 1, zone: "main", builds },
+    ] }), { status: 200 }))));
+    const user = userEvent.setup();
+
+    renderWithIntl(<PrintingDeckUsage scryfallId="printing-a" cardName="Sol Ring" />);
+    await user.click(screen.getByRole("button", { name: "Decks using Sol Ring" }));
+
+    expect(await screen.findByRole("listitem")).toHaveTextContent("because the build “Table B2” needs 1");
+  });
+
   it("shows an empty state when no deck uses the printing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ usages: [] }), { status: 200 })));
     const user = userEvent.setup();

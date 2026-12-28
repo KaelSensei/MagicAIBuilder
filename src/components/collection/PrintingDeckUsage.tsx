@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { DIALOG_CLOSE_TARGET, DIALOG_POSITION } from "@/components/ui/dialog-layout";
 import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
+import { BuildReasons, buildReasonsSchema } from "./BuildReasons";
 
 const responseSchema = z.object({
   usages: z.array(z.object({
@@ -16,6 +17,7 @@ const responseSchema = z.object({
     deckName: z.string(),
     quantity: z.number().int().positive(),
     zone: z.string(),
+    builds: buildReasonsSchema,
   })),
 });
 
@@ -152,6 +154,7 @@ export function PrintingDeckUsage({ scryfallId, cardName, compact = false }: Pri
                   </Link>
                   <p className="text-xs text-[var(--text-secondary)]">
                     {zoneLabel(usage.zone)} · {t("copies", { count: usage.quantity })}
+                    <BuildReasons builds={usage.builds} />
                   </p>
                 </li>
               ))}

@@ -4,7 +4,7 @@
  *
  * It pins what every `CommitmentRowRepository` must answer for "the rows one
  * player's commitment index is built from": the player's deck rows with each
- * deck's name, and the player's collection rows. It is a table of named
+ * deck's name, the decks that have builds, and the player's collection rows. It is a table of named
  * cases, {@link COMMITMENT_ROWS_CONTRACT_CASES}; each caller registers one
  * `it` per case. Callers: `in-memory-commitment-rows.test.ts` and
  * `prisma-commitment-rows.prisma.test.ts`.
@@ -13,9 +13,12 @@
  */
 import { expect } from "vitest";
 
+import { buildCardOf, changesBetween } from "@/lib/deck/builds/build-rows";
+import type { CountedBuild } from "@/lib/deck/builds/deck-build-store";
+import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import type { CommitmentRowRepository } from "@/lib/collection/load-commitment-index";
 
-/** One row of a seeded deck: the columns that decide a commitment. */
+/** One row of a seeded deck: the columns that decide a commitment. The card is named as its printing. */
 export interface DeckRowSeed {
   readonly scryfallId: string;
   readonly quantity: number;
@@ -32,6 +35,9 @@ export interface DeckSeed {
   readonly cards: readonly DeckRowSeed[];
 }
 
+/** A build of a seeded deck, stored last among its builds. */
+export type BuildSeed = Omit<CountedBuild, "id">;
+
 /** One owned row the harness stores for one case. */
 export interface OwnedSeed {
   readonly ownerId: string;
@@ -47,6 +53,8 @@ export interface CommitmentRowsHarness {
   readonly seedPlayer: () => Promise<string>;
   /** Stores `seed` as a new deck with its rows. @returns the new deck's id */
   readonly seedDeck: (seed: DeckSeed) => Promise<string>;
+  /** Stores a build of a seeded deck. @returns its id */
+  readonly seedBuild: (seed: BuildSeed) => Promise<string>;
   /** Stores one collection row. */
   readonly seedOwned: (seed: OwnedSeed) => Promise<void>;
 }
@@ -155,7 +163,7 @@ export const COMMITMENT_ROWS_CONTRACT_CASES: readonly CommitmentRowsContractCase
 
         const rows = await harness.rows.rowsOf(playerId);
 
-        expect(rows).toEqual({ decks: [], collection: [] });
+        expect(rows).toEqual({ decks: [], collection: [], withBuilds: [] });
       },
     },
     {
@@ -191,7 +199,62 @@ export const COMMITMENT_ROWS_CONTRACT_CASES: readonly CommitmentRowsContractCase
         expect(rows).toEqual({
           decks: [{ deckId: ownDeckId, deckName: "Mine", ...aDeckRowSeed() }],
           collection: [{ scryfallId: "sol-ring", quantity: 1 }],
+          withBuilds: [],
         });
+      },
+    },
+    {
+      name: "gives again, with its builds in the player's order, each deck that has some, empty or not",
+      run: async (harness) => {
+        const playerId = await harness.seedPlayer();
+        const otherId = await harness.seedPlayer();
+        const seedDeck = (ownerId: string, cards: readonly DeckRowSeed[]) =>
+          harness.seedDeck({ ownerId, name: "Artifacts", cards });
+        await seedDeck(playerId, [aDeckRowSeed()]);
+        const deckId = await seedDeck(playerId, [aDeckRowSeed()]);
+        const emptyId = await seedDeck(playerId, []);
+        const changes = changesBetween(
+          [],
+          [buildCardOf(newDeckCard("Mystic Remora"))]
+        );
+        const build = {
+          deckId,
+          name: "B2",
+          assembledSeparately: false,
+          changes,
+        };
+        const paper = { ...build, name: "Paper", assembledSeparately: true };
+        const first = await harness.seedBuild(build);
+        const second = await harness.seedBuild(paper);
+        const alone = { ...build, deckId: emptyId };
+        const third = await harness.seedBuild(alone);
+        await harness.seedBuild({
+          ...build,
+          deckId: await seedDeck(otherId, [aDeckRowSeed()]),
+        });
+
+        const { withBuilds } = await harness.rows.rowsOf(playerId);
+
+        expect(withBuilds).toHaveLength(2);
+        expect(withBuilds).toEqual(
+          expect.arrayContaining([
+            {
+              id: deckId,
+              name: "Artifacts",
+              cards: [{ ...aDeckRowSeed(), name: "sol-ring" }],
+              builds: [
+                { ...build, id: first },
+                { ...paper, id: second },
+              ],
+            },
+            {
+              id: emptyId,
+              name: "Artifacts",
+              cards: [],
+              builds: [{ ...alone, id: third }],
+            },
+          ])
+        );
       },
     },
   ];
