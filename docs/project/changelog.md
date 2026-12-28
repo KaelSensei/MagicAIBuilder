@@ -9,7 +9,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Fourteen additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen` and `add_printing_pin`. They go to production before the code.
+Sixteen additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule` and `add_passkey`. They go to production before the code.
+
+### 2026-12-28: a player signs in with a passkey, compares two builds and reads the figures of each, and an info button explains a deck's statistics
+
+- **Passkeys** (I-61 slice 8, #2436). A fingerprint, a face or a device's code opens the account. Settings → Security adds, renames and removes passkeys; the only way into an account cannot be removed. A passkey belongs to one site address, so they are off on Vercel previews, staging included. Tried with a virtual device in Chromium only.
+- **Builds of a deck.** A player compares two lists of a deck, builds and saved versions included, and takes the swap list away as text or CSV (I-55 slice 4, #2434). Each build has its own legality, bracket estimate, target and price, and My Decks shows how many builds a deck has and their brackets (slice 5, #2437). My Decks estimates without combos.
+- **A deck's own printing rule** goes before the account's (I-57 slice 10, #2431).
+- **Help.** `/help` has a search box that works in the browser and sends nothing (I-64 slice 7, #2432). An info button beside 14 of a deck's statistics opens a short definition and a link (slice 4, #2435); the French of four new glossary words waits for the owner's reading.
+- **Internal:** the open SonarCloud findings, one commit per rule (#2433).
 
 ### 2026-12-27, evening: a deck keeps several builds, a printing can be pinned, leaked passwords are refused, and the site has a help centre
 

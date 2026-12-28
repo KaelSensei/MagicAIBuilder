@@ -5,7 +5,7 @@
 | Field         | Value                                  |
 | ------------- | -------------------------------------- |
 | Current Phase | Phase 15 — Internationalization (i18n) |
-| Last Updated  | 2026-12-27                             |
+| Last Updated  | 2026-12-28                             |
 | Status        | 🚀 Active Development                  |
 | Main Branch   | `main`                                 |
 
@@ -35,6 +35,12 @@
 
 ### Latest delivery
 
+- 2026-12-28, #2431 to #2437, on `dev`, with two more migrations that production does not have:
+  - #2434 and #2437: two lists of a deck compared, and the figures of each build (I-55 slices 4 and 5).
+  - #2431: a deck's own printing rule (I-57 slice 10).
+  - #2436: passkeys (I-61 slice 8).
+  - #2432 and #2435: the help search, and an info button beside the statistics (I-64 slices 7 and 4).
+  - #2433: the open SonarCloud findings.
 - 2026-12-27, #2417 to #2429, on `dev`, with three more migrations that production does not have:
   - #2417, #2421 and #2428: a deck keeps several builds, created, opened and edited beside the main one (I-55 slices 2 and 3).
   - #2418, #2420, #2422 and #2426: the printing rule everywhere, at a copy, in the selector, and pinned printings (I-57 slices 5, 6, 8, 11 and 12).
