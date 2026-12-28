@@ -21,10 +21,12 @@ import type {
   PlayerDeck,
 } from "@/lib/deck/builds/deck-build-store";
 import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
+import { versionOfMain } from "@/lib/deck/builds/reviewed-main";
 
 interface StoredBuild {
   readonly summary: BuildSummary;
   readonly changes: readonly BuildChangeWithCard[];
+  readonly reviewedSnapshotId: string | null;
 }
 
 interface StoredDeck extends PlayerDeck {
@@ -67,17 +69,27 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       ({ summary }) => summary.name === name && summary.id !== but
     );
 
+  const addSnapshot = (cardList: unknown): string => {
+    const id = `snapshot-${held.snapshots.size + 1}`;
+    held.snapshots.set(id, cardList);
+    return id;
+  };
+  const versions = {
+    listRecentSnapshots: async (_deckId: string, limit: number) =>
+      [...held.snapshots]
+        .map(([id, cardList]) => ({ id, cardList }))
+        .toReversed()
+        .slice(0, limit),
+    createSnapshot: async ({ cardList }: { readonly cardList: unknown }) =>
+      addSnapshot(cardList),
+  };
+
   const store: DeckBuildStore = {
     readMain: async (asked) => owned(asked)?.main ?? null,
     readSnapshot: async (asked, snapshotId) =>
       owned(asked) && held.snapshots.has(snapshotId)
         ? { cardList: held.snapshots.get(snapshotId) }
         : null,
-    list: async (asked) =>
-      owned(asked) && {
-        main: held.main,
-        builds: held.builds.map(({ summary }) => summary),
-      },
     find: async (asked) => {
       const build = buildOf(asked);
       return build ? { main: held.main, ...build } : null;
@@ -89,7 +101,16 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
     readWhole: async (userId, deckIds) =>
       deckIds.flatMap((deckId) =>
         owned({ userId, deckId })
-          ? [{ deckId, main: held.main, builds: held.builds }]
+          ? [
+              {
+                deckId,
+                main: held.main,
+                builds: held.builds.map(({ summary, changes }) => ({
+                  summary,
+                  changes,
+                })),
+              },
+            ]
           : []
       ),
     create: async (asked, { details, changes, mainFingerprint: expected }) => {
@@ -115,7 +136,10 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
         createdAt: now,
         updatedAt: now,
       };
-      held.builds = [...held.builds, { summary, changes }];
+      held.builds = [
+        ...held.builds,
+        { summary, changes, reviewedSnapshotId: null },
+      ];
       return { kind: "created", summary };
     },
     edit: async (asked, details) => {
@@ -147,6 +171,7 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       held.builds = held.builds.map((other) =>
         other === build
           ? {
+              ...build,
               changes,
               summary: {
                 ...build.summary,
@@ -157,6 +182,29 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
           : other
       );
       return result;
+    },
+    markReviewed: async (asked, reviewed) => {
+      const build = buildOf(asked);
+      if (!build) return { kind: "not-found" };
+      const { format: heldFormat, cards: rows } = held.main;
+      if (mainFingerprint(rows) !== reviewed.mainFingerprint) {
+        return { kind: "stale" };
+      }
+      const refused = reviewed.refusal({
+        format: heldFormat,
+        main: rows.map(buildCardOf),
+        changes: build.changes,
+      });
+      if (refused) return { kind: "refused", ...refused };
+      const reviewedSnapshotId = await versionOfMain(versions, {
+        deckId: asked.deckId,
+        cards: rows,
+        name: reviewed.snapshotName,
+      });
+      held.builds = held.builds.map((other) =>
+        other === build ? { ...build, reviewedSnapshotId } : other
+      );
+      return { kind: "reviewed", snapshotId: reviewedSnapshotId };
     },
     remove: async (asked) => {
       const removed = buildOf(asked);
@@ -170,10 +218,6 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
     setCards: (rows) => {
       held.main = { ...held.main, cards: rows };
     },
-    addSnapshot: (cardList) => {
-      const id = `snapshot-${held.snapshots.size + 1}`;
-      held.snapshots.set(id, cardList);
-      return id;
-    },
+    addSnapshot,
   };
 }

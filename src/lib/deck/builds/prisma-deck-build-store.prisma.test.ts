@@ -135,7 +135,9 @@ describe.skipIf(databaseUrl === undefined)(
         })
       ).rejects.toThrow();
 
-      expect((await store.list(deck))?.builds).toEqual([]);
+      expect(await store.decksWithBuilds(deck.userId, [deck.deckId])).toEqual(
+        []
+      );
     });
 
     it("waits for a card write that came first, and then finds its fingerprint stale", async () => {
@@ -207,6 +209,20 @@ describe.skipIf(databaseUrl === undefined)(
         "Forest",
         "Mystic Remora",
       ]);
+    });
+
+    it("reads as not reviewed once the player deletes the version", async () => {
+      const { store, build } = await withBuild();
+      const reviewed = await store.markReviewed(build, {
+        mainFingerprint: mainFingerprint(MAIN),
+        refusal: () => null,
+        snapshotName: "Review",
+      });
+      if (reviewed.kind !== "reviewed") throw new Error(reviewed.kind);
+
+      await client.deckSnapshot.delete({ where: { id: reviewed.snapshotId } });
+
+      expect((await store.find(build))?.reviewedSnapshotId).toBeNull();
     });
 
     it("goes with its deck", async () => {

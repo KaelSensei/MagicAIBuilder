@@ -263,11 +263,8 @@ async function openNewBuild(name = "Table B2") {
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const storedBuild = async () => {
-  const deck = { userId: PLAYER_ID, deckId: DECK_ID };
-  const [summary] = (await builds.store.list(deck))?.builds ?? [];
-  if (!summary) return null;
-  const build = await builds.store.find({ ...deck, buildId: summary.id });
-  return build?.changes ?? null;
+  const [whole] = await builds.store.readWhole(PLAYER_ID, [DECK_ID]);
+  return whole?.builds[0]?.changes ?? null;
 };
 const storedChanges = async () => {
   const changes = await storedBuild();
@@ -289,9 +286,7 @@ describe("creating a build", () => {
     ).toBeInTheDocument();
     expect(window.location.search).toBe("?build=table-b2");
     expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
-    expect(
-      screen.getByText(/^Statistics, notes, export/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^Statistics, notes, export/)).toBeInTheDocument();
     expect(document.activeElement).toHaveTextContent("You are editing");
   });
 

@@ -20,9 +20,9 @@ import {
   MAX_CHANGES_PER_BUILD,
 } from "@/lib/deck/builds/build-limits";
 import { readBuildCards } from "@/lib/deck/builds/deck-build-cards";
+import { listDeckBuilds } from "@/lib/deck/builds/deck-build-list";
 import {
   createDeckBuild,
-  listDeckBuilds,
   readDeckBuild,
   type CreateBuildResult,
   type DeckBuildPorts,

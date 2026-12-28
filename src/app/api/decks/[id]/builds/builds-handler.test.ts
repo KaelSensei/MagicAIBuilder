@@ -662,6 +662,20 @@ describe("a build once the main build moved", () => {
   });
 });
 
+it("lists what each build has to review, and what the main build caught up with", async () => {
+  await created({ source: pasted("4 Forest\n1 Mystic Remora") });
+  await created({ name: "Budget" });
+
+  deck.setCards(stored([ATRAXA, { ...FOREST, quantity: 8 }]));
+
+  expect(await (await list()).json()).toMatchObject({
+    builds: [
+      { name: "Table B2", changeCount: 3, heldCount: 1, absorbedCount: 1 },
+      { name: "Budget", changeCount: 0, heldCount: 0, absorbedCount: 0 },
+    ],
+  });
+});
+
 describe("changing and deleting a build", () => {
   const patch = async (buildId: string, body: unknown, id?: string) =>
     editBuild(ports())(sending("PATCH", body), ofBuild(buildId, id));
@@ -753,14 +767,19 @@ describe("the cards of every build", () => {
     listBuildCards(ports())(new Request(url), inDeck(id));
 
   it("are the main list once, and what each build changes in it", async () => {
-    const id = await created({ source: pasted("1 Mystic Remora") });
+    const id = await created({
+      source: pasted("1 Mystic Remora"),
+      targetBracket: 2,
+    });
 
     const { main, builds } = await (await cardsOf()).json();
 
     expect(main.map(({ name }: { name: string }) => name)).toEqual(
       MAIN.map(({ name }) => name)
     );
-    expect(builds).toEqual([{ id, changes: expect.any(Array) }]);
+    expect(builds).toEqual([
+      { id, name: "Table B2", targetBracket: 2, changes: expect.any(Array) },
+    ]);
     expect(builds[0].changes).toHaveLength(3);
   });
 

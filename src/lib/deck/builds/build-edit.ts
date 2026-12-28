@@ -54,7 +54,8 @@ export interface EditableBuild extends BuildCards {
  * Why an edit changed nothing:
  * - `copy-limit`: the deck may not hold more copies;
  * - `no-such-card`: neither build has the card;
- * - `held`: the main build changed that line or slot since the build did;
+ * - `held`: the main build changed that line or slot since the build did, and the player has not
+ *   settled it yet: until then the build takes no edit (4.4);
  * - `too-many-changes`: the build has as many changes as it may;
  * - `no-pair`: the two commanders cannot lead together (CR 702.124);
  * - `no-companion`: the card cannot be this deck's companion (CR 702.139).
@@ -88,6 +89,12 @@ export function subjectOf(edit: SingleBuildEdit): string {
   return edit.kind === "followMainSlot" ? edit.slot : edit.name;
 }
 
-/** The line, or the slot, a change or an edit is about: a build has one change for each (1.3). */
-export const placeOf = (about: BuildChange | SingleBuildEdit): string =>
-  "slot" in about ? about.slot : lineKey(about.name, about.zone);
+/** A line of a build, or one of its command-zone slots. */
+export type BuildPlace =
+  | { readonly name: string; readonly zone: DeckZone }
+  | { readonly slot: CommandSlot };
+
+/** One key for a line or a slot: a build has one change for each (1.3). */
+export const placeOf = (
+  about: BuildPlace | BuildChange | SingleBuildEdit
+): string => ("slot" in about ? about.slot : lineKey(about.name, about.zone));

@@ -246,8 +246,8 @@ describe("on a build's screen", () => {
     const warning =
       "The estimated bracket (3) is above the target bracket (2).";
     expect(await shown.findByText(warning)).toBeVisible();
-    const kept = await builds.store.list(DECK);
-    expect(kept?.builds[0]).toMatchObject({
+    const [kept] = await builds.store.readWhole(DECK.userId, [DECK.deckId]);
+    expect(kept?.builds[0].summary).toMatchObject({
       targetBracket: 2,
       manualBracket: null,
     });

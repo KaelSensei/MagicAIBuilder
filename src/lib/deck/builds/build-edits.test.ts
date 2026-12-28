@@ -207,6 +207,8 @@ describe("a build whose main build moved", () => {
         zone: "main",
         mainQuantity: 8,
         wantedQuantity: 4,
+        isOtherPrinting: false,
+        lostPrinting: null,
       },
     ]);
     expect(buildView(moved).differences).toBe(1);
@@ -235,8 +237,39 @@ describe("a build whose main build moved", () => {
 
     expect(shown(gone)).toEqual(["out: 1 Rhystic Study"]);
     expect(buildView(gone).held).toMatchObject([
-      { name: "Forest", mainQuantity: 0, wantedQuantity: 4 },
+      {
+        name: "Forest",
+        mainQuantity: 0,
+        wantedQuantity: 4,
+        lostPrinting: FOREST.scryfallId,
+      },
     ]);
+  });
+
+  it("says when what sets the two apart is the printing", () => {
+    const chosen = aBuild([ATRAXA, { ...FOREST, scryfallId: "mine" }, STUDY]);
+    const main = [ATRAXA, { ...FOREST, scryfallId: "theirs" }, STUDY];
+
+    expect(buildView({ ...chosen, main }).held).toMatchObject([
+      { mainQuantity: 6, wantedQuantity: 6, isOtherPrinting: true },
+    ]);
+  });
+
+  it("names the changes the main build has made too", () => {
+    const tymna = { ...ATRAXA, name: "Tymna the Weaver" };
+    const caughtUp = aBuild([tymna, { ...FOREST, quantity: 4 }]);
+
+    expect(
+      buildView({ ...caughtUp, main: [tymna, { ...FOREST, quantity: 4 }] })
+    ).toMatchObject({
+      absorbed: [
+        { slot: "commander", name: "Tymna the Weaver" },
+        { name: "Forest", zone: "main", quantity: 4 },
+        { name: "Rhystic Study", quantity: 0 },
+      ],
+      held: [],
+      differences: 0,
+    });
   });
 
   it("names a commander the main build changed as well", () => {

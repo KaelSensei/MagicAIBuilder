@@ -1,5 +1,6 @@
 /**
- * The cards of every list of a deck at once, to give each its figures (I-55 3.1).
+ * The cards of every list of a deck at once: to give each its figures (I-55 3.1), and to say which
+ * build a change of the main build moved (4.5).
  *
  * Deck building, application: a read for the deck's owner, on the build store.
  *
@@ -17,6 +18,9 @@ export interface DeckBuildCards {
   readonly main: readonly BuildCard[];
   readonly builds: readonly {
     readonly id: string;
+    readonly name: string;
+    /** The bracket the player builds it for; null for none. */
+    readonly targetBracket: number | null;
     readonly changes: readonly BuildChangeWithCard[];
   }[];
 }
@@ -30,8 +34,10 @@ export async function readBuildCards(
   return deck
     ? {
         main: deck.main.cards.map(buildCardOf),
-        builds: deck.builds.map(({ summary: { id }, changes }) => ({
-          id,
+        builds: deck.builds.map(({ summary, changes }) => ({
+          id: summary.id,
+          name: summary.name,
+          targetBracket: summary.targetBracket,
           changes,
         })),
       }

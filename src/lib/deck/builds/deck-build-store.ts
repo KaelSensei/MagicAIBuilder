@@ -12,7 +12,7 @@
  * @module deck/builds/deck-build-store
  */
 import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
-import type { BuildEditResult, EditableBuild } from "./build-edit";
+import type { BuildEditResult, EditableBuild, RefusedEdit } from "./build-edit";
 import type { BuildChangeWithCard } from "./build-rows";
 
 /** A deck, as one player asks for it. */
@@ -64,6 +64,13 @@ export interface BuildWithChanges {
   readonly changes: readonly BuildChangeWithCard[];
 }
 
+/** One build with the main build it differs from. */
+export interface FoundBuild extends BuildWithChanges {
+  readonly main: MainBuild;
+  /** The saved version that holds the main build last reviewed; null before a review (4.6). */
+  readonly reviewedSnapshotId: string | null;
+}
+
 /** A deck with every build of it, cards included. */
 export interface DeckWithBuilds {
   readonly deckId: string;
@@ -84,6 +91,15 @@ export interface BuildCardsEdit {
   readonly mainFingerprint: string;
   /** The rule: the build as stored now, to its changes after the edit. */
   readonly edit: (stored: EditableBuild) => BuildEditResult;
+}
+
+/** The main build of that fingerprint, reviewed by the player for one build. */
+export interface MainReviewed {
+  readonly mainFingerprint: string;
+  /** The rule: why the build cannot be called reviewed yet, or null. */
+  readonly refusal: (stored: EditableBuild) => RefusedEdit | null;
+  /** Names the saved version, when none holds that main build yet. */
+  readonly snapshotName: string;
 }
 
 /**
@@ -112,15 +128,8 @@ export interface DeckBuildStore {
     deck: PlayerDeck,
     snapshotId: string
   ) => Promise<{ readonly cardList: unknown } | null>;
-  /** @returns the builds by position, with the main build; null when the player has no such deck */
-  readonly list: (deck: PlayerDeck) => Promise<{
-    readonly main: MainBuild;
-    readonly builds: readonly BuildSummary[];
-  } | null>;
   /** @returns null when no deck of the player has this build */
-  readonly find: (
-    build: PlayerBuild
-  ) => Promise<(BuildWithChanges & { readonly main: MainBuild }) | null>;
+  readonly find: (build: PlayerBuild) => Promise<FoundBuild | null>;
   /**
    * In one unit of work, one creation of a deck after the other: checks the fingerprint, the number
    * of builds and the name, then stores the build last in the deck, with its changes.
@@ -145,6 +154,19 @@ export interface DeckBuildStore {
     build: PlayerBuild,
     edit: BuildCardsEdit
   ) => Promise<BuildEditResult | { readonly kind: "stale" | "not-found" }>;
+  /**
+   * In one unit of work, one write of a deck after the other: checks the fingerprint, asks the rule
+   * and points the build at a saved version with the main build's very cards. One of the deck's
+   * last versions is used again when it has them; else one is saved.
+   */
+  readonly markReviewed: (
+    build: PlayerBuild,
+    reviewed: MainReviewed
+  ) => Promise<
+    | { readonly kind: "reviewed"; readonly snapshotId: string }
+    | ({ readonly kind: "refused" } & RefusedEdit)
+    | { readonly kind: "stale" | "not-found" }
+  >;
   /** Deletes the build and its changes, nothing of the main build. */
   readonly remove: (build: PlayerBuild) => Promise<"removed" | "not-found">;
 }

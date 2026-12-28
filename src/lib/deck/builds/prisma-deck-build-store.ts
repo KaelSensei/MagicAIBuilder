@@ -10,6 +10,7 @@ import "server-only";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
+import { prismaDeckVersionStore } from "@/lib/deck/prisma-snapshot-store";
 import { MAX_BUILDS_PER_DECK } from "./build-limits";
 import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
 import { buildSlug } from "./build-slug";
@@ -18,11 +19,13 @@ import type {
   BuildSummary,
   DeckBuildStore,
   DeckWithBuilds,
+  MainReviewed,
   NewBuild,
   PlayerBuild,
   PlayerDeck,
 } from "./deck-build-store";
 import { mainFingerprint } from "./main-fingerprint";
+import { versionOfMain } from "./reviewed-main";
 import { changeColumns, storedChangeOf } from "./stored-change";
 
 const MAIN = {
@@ -67,34 +70,23 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
         select: { cardList: true },
       }),
 
-    list: async (deck) => {
-      const row = await client.deck.findFirst({
-        where: owned(deck),
-        select: {
-          ...MAIN,
-          builds: { select: SUMMARY, orderBy: { position: "asc" } },
-        },
-      });
-      if (row === null) return null;
-      const { builds, ...main } = row;
-      return { main, builds: builds.map(summaryOf) };
-    },
-
     find: async ({ buildId, ...deck }) => {
       const row = await client.deckBuild.findFirst({
         where: { id: buildId, deck: owned(deck) },
         select: {
           ...SUMMARY,
+          reviewedSnapshotId: true,
           deck: { select: MAIN },
           changes: { orderBy: { position: "asc" } },
         },
       });
       if (row === null) return null;
-      const { deck: main, changes, ...summary } = row;
+      const { deck: main, changes, reviewedSnapshotId, ...summary } = row;
       return {
         main,
         summary: summaryOf(summary),
         changes: changes.map(storedChangeOf),
+        reviewedSnapshotId,
       };
     },
 
@@ -125,15 +117,15 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
       }
     },
 
-    editCards: async (build, edit) => {
-      // Another player's request opens no transaction and locks nothing.
-      const { buildId: id, ...deck } = build;
-      const where = { id, deck: owned(deck) };
-      if ((await client.deckBuild.count({ where })) === 0) {
-        return { kind: "not-found" };
-      }
-      return client.$transaction((tx) => editCardsIn(tx, build, edit));
-    },
+    editCards: async (build, edit) =>
+      (await isOwned(client, build))
+        ? client.$transaction((tx) => editCardsIn(tx, build, edit))
+        : { kind: "not-found" },
+
+    markReviewed: async (build, reviewed) =>
+      (await isOwned(client, build))
+        ? client.$transaction((tx) => markReviewedIn(tx, build, reviewed))
+        : { kind: "not-found" },
 
     remove: async ({ buildId, ...deck }) => {
       const { count } = await client.deckBuild.deleteMany({
@@ -142,6 +134,15 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
       return count === 0 ? "not-found" : "removed";
     },
   };
+}
+
+/** Asked first, so that another player's request opens no transaction and locks nothing. */
+async function isOwned(
+  client: PrismaClient,
+  { buildId: id, ...deck }: PlayerBuild
+): Promise<boolean> {
+  const where = { id, deck: owned(deck) };
+  return (await client.deckBuild.count({ where })) > 0;
 }
 
 /**
@@ -200,13 +201,13 @@ async function createIn(
   return { kind: "created", summary: summaryOf(row) };
 }
 
-/** Replaces every change of the build: at most 150 small rows, in the transaction that read them. */
-async function editCardsIn(
+/** The build as stored, its deck held, for a write made against the main build of that fingerprint. */
+async function heldBuild(
   tx: Prisma.TransactionClient,
   build: PlayerBuild,
-  { mainFingerprint: expected, edit }: BuildCardsEdit
-): ReturnType<DeckBuildStore["editCards"]> {
-  if (!(await holdDeck(tx, build))) return { kind: "not-found" };
+  expected: string
+) {
+  if (!(await holdDeck(tx, build))) return { kind: "not-found" } as const;
   const { buildId: id, deckId } = build;
   const row = await tx.deckBuild.findFirst({
     where: { id, deckId },
@@ -215,17 +216,27 @@ async function editCardsIn(
       changes: { orderBy: { position: "asc" } },
     },
   });
-  if (row === null) return { kind: "not-found" };
-  if (mainFingerprint(row.deck.cards) !== expected) return { kind: "stale" };
+  if (row === null) return { kind: "not-found" } as const;
+  const { cards, format } = row.deck;
+  if (mainFingerprint(cards) !== expected) return { kind: "stale" } as const;
+  const main = cards.map(buildCardOf);
+  const changes = row.changes.map(storedChangeOf);
+  return { kind: "held", cards, stored: { format, main, changes } } as const;
+}
 
-  const edited = edit({
-    format: row.deck.format,
-    main: row.deck.cards.map(buildCardOf),
-    changes: row.changes.map(storedChangeOf),
-  });
+/** Replaces every change of the build: at most 150 small rows, in the transaction that read them. */
+async function editCardsIn(
+  tx: Prisma.TransactionClient,
+  build: PlayerBuild,
+  { mainFingerprint: expected, edit }: BuildCardsEdit
+): ReturnType<DeckBuildStore["editCards"]> {
+  const held = await heldBuild(tx, build, expected);
+  if (held.kind !== "held") return held;
+
+  const edited = edit(held.stored);
   if (edited.kind === "refused") return edited;
   await tx.deckBuild.update({
-    where: { id },
+    where: { id: build.buildId },
     data: {
       updatedAt: new Date(),
       changes: {
@@ -235,6 +246,30 @@ async function editCardsIn(
     },
   });
   return edited;
+}
+
+/** The version is saved and named by the build in one transaction, so none is left without it. */
+async function markReviewedIn(
+  tx: Prisma.TransactionClient,
+  build: PlayerBuild,
+  { mainFingerprint: expected, refusal, snapshotName: name }: MainReviewed
+): ReturnType<DeckBuildStore["markReviewed"]> {
+  const held = await heldBuild(tx, build, expected);
+  if (held.kind !== "held") return held;
+  const refused = refusal(held.stored);
+  if (refused) return { kind: "refused", ...refused };
+
+  const { buildId: id, deckId } = build;
+  const snapshotId = await versionOfMain(prismaDeckVersionStore(tx), {
+    deckId,
+    cards: held.cards,
+    name,
+  });
+  await tx.deckBuild.update({
+    where: { id },
+    data: { reviewedSnapshotId: snapshotId },
+  });
+  return { kind: "reviewed", snapshotId };
 }
 
 const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
