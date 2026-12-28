@@ -239,7 +239,7 @@ A signed-in player has one private wanted list of cards, at `/collection/wanted`
 - **No cap, bounded reads.** The list has no maximum (1.1). It is read 50 items at a time, by place and not by page number, so a removal between two reads skips nothing. A request writes one item. Adding or changing a printing is limited to 60 requests a minute per player, other edits to 120.
 - **Order.** A new item goes first. "Up" and "Down" move an item by one place, by keyboard, mouse and touch. A move names the item to go after; when either is missing or another player's, nothing moves. The last card shown cannot go below cards not loaded yet.
 - **Two tabs.** An edit sends only what changed. Two edits to different fields are both kept; to the same field, the last one is.
-- **Remove and undo.** A removal is immediate. "Undo" adds the same wish again, in its place, until the player leaves the page.
+- **Remove and undo.** A removal is immediate. "Undo" adds the same wish again, in its place, until the player removes another card or leaves the page.
 - **Prices** are Scryfall's, in dollars, for the printing pictured in the finish asked for, with their date. A card without one says so. No total is shown.
 - **A printing Scryfall does not know, or that is on no paper,** is refused. Scryfall not answering is a different refusal, and one already on the list stays there under the name kept with it.
 - **Before the migration** (`20261228110000_add_wanted_item`, additive) is applied, the page and "I want it" say that wanted lists are not open yet (503), the account export has an empty section, and no other page reads the table.

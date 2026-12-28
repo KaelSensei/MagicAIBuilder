@@ -107,7 +107,7 @@ export const en: ArticleText = {
           kind: "list",
           items: [
             text`When you choose the printing of a card, ${ui("card.printing.want.action")} puts that exact printing on the list.`,
-            text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, as long as you stay on the page.`,
+            text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, until you remove another one or leave the page.`,
             text`Nobody else can see this list. You can already say which cards are open to gifts or to trades, but nothing is shared yet.`,
           ],
         },

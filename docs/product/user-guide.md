@@ -807,7 +807,7 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **The same card twice:** a card asked for again with the same printing choice, finish, language and condition is already on the list, so nothing is added and the dialog says so. With any of these different, it is a line of its own.
 
-**Order:** a new card goes first. **Up** and **Down** move a card by one place, with a mouse, a finger or the keyboard. **Remove** takes it off at once, and **Undo** puts it back in its place as long as you stay on the page.
+**Order:** a new card goes first. **Up** and **Down** move a card by one place, with a mouse, a finger or the keyboard. **Remove** takes it off at once, and **Undo** puts it back in its place, until you remove another card or leave the page.
 
 A price is Scryfall's, in US dollars, for the printing pictured, with its date. A card without one says so, and the list shows no total. The list is read 50 cards at a time; **Show more cards** brings the next ones. When a change is not saved, the form stays open with what you chose and says why.
 

@@ -107,7 +107,7 @@ export const fr: ArticleText = {
           kind: "list",
           items: [
             text`Quand vous choisissez l’édition d’une carte, ${ui("card.printing.want.action")} met cette édition exacte dans la liste.`,
-            text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, tant que vous restez sur la page.`,
+            text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
             text`Personne d’autre ne voit cette liste. Vous pouvez déjà dire quelles cartes sont ouvertes aux cadeaux ou aux échanges, mais rien n’est encore partagé.`,
           ],
         },
