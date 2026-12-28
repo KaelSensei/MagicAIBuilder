@@ -266,6 +266,10 @@ test("the AI's cards take the rule's printing, at its price", async ({
       .toEqual([{ scryfallId: TENTH_EDITION, printingSource: "rule" }]);
   });
 
+  await test.step("the wizard names the card over the limit", async () => {
+    await buildDeck(page, "en", testInfo);
+  });
+
   await test.step("in French too", async () => {
     await page.goto(`/fr/builder/${deckId}`);
     // The back link's name is in English in `waitForBuilder`.
@@ -275,8 +279,8 @@ test("the AI's cards take the rule's printing, at its price", async ({
     await askCopilot(page, "fr", testInfo);
   });
 
-  await test.step("the wizard names the card over the limit, in both languages", async () => {
-    await buildDeck(page, "en", testInfo);
+  // French last: the site keeps the language of the last page, so "/decks" would then open in French.
+  await test.step("and so does the wizard in French", async () => {
     await buildDeck(page, "fr", testInfo);
   });
 
