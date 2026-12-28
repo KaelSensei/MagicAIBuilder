@@ -548,6 +548,7 @@ model DeckSnapshot {
   createdAt DateTime          @default(now())
   playtests PlaytestSession[]
   changeSets DeckChangeSetApply[]
+  reviewedBuilds DeckBuild[]
 
   @@index([deckId])
 }
@@ -588,11 +589,15 @@ model DeckBuild {
   targetBracket Int? // null = none of its own
   manualBracket Int? // null = none of its own
   changes       DeckBuildChange[]
+  /// The saved version with the main build last reviewed; null = none, or deleted since.
+  reviewedSnapshotId String?
+  reviewedSnapshot   DeckSnapshot? @relation(fields: [reviewedSnapshotId], references: [id], onDelete: SetNull)
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
   @@unique([deckId, slug])
   @@unique([deckId, name])
+  @@index([reviewedSnapshotId])
 }
 
 /// One difference of a build from the main build, on one line (`zone`) or one

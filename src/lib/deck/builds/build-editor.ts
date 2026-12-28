@@ -12,72 +12,65 @@
  * When the main build changed meanwhile, nothing is sent until the player has seen it: the build is
  * read again, the waiting edits are put back over it, and those that no longer fit are named.
  *
+ * While a change of the build waits for the player's choice, no edit is taken (I-55 4.4), and a
+ * choice shows only once the server stored it: it cannot be undone.
+ *
  * Not responsible for: an offline queue. The waiting edits live in this page only.
  *
  * @module deck/builds/build-editor
  */
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type {
+  BuildIds,
   DeckBuildAnswer,
   DeckBuildSummary,
 } from "@/lib/db/deck-build-api";
-import { DeckApiError } from "@/lib/db/deck-api-answer";
-import type { BuildEdit, EditableBuild, RefusedEdit } from "./build-edit";
+import type { BuildEdit, RefusedEdit } from "./build-edit";
 import { editTakingBack } from "./build-edit-undo";
 import { editBuild } from "./build-edits";
-import { MAX_EDITS_PER_WRITE } from "./build-limits";
+import type { ReviewDecision } from "./build-review";
 import type { BuildChangeWithCard } from "./build-rows";
+import {
+  buildKey,
+  failureOf,
+  nextToSend,
+  openBuildOf,
+  putBack,
+  reviewOwed,
+  shownBuild,
+  type BuildAddress,
+  type BuildEntry,
+  type BuildSavingFailure,
+  type OpenBuild,
+} from "./open-build";
 
-/** A build's address: the deck, and the build's own in it. */
-export interface BuildAddress {
-  readonly deckId: string;
-  readonly slug: string;
-}
-
-/**
- * Why the edits are not saved.
- *
- * - `noAnswer`: the site did not answer, or failed;
- * - `mainChanged`: the main build changed; the build shown is up to date with it;
- * - `refused`: an edit cannot be made on the build as stored; the build shown is what is stored;
- * - `gone`: the build, or its deck, was deleted.
- */
-export type BuildSavingFailure =
-  "noAnswer" | "signedOut" | "tooMany" | "mainChanged" | "refused" | "gone";
-
-/** A build on screen, or left with edits still on their way. */
-export interface OpenBuild extends Omit<DeckBuildAnswer, "changes"> {
-  /** The changes as the server stored them. */
-  readonly saved: readonly BuildChangeWithCard[];
-  /** The edits not stored yet, oldest first; shown already. */
-  readonly waiting: readonly BuildEdit[];
-  readonly failure: BuildSavingFailure | null;
-  /** The cards of the edits that no longer fit the build, and were dropped. */
-  readonly dropped: readonly string[];
-  /** The same for edits made together, dropped whole for the one named. */
-  readonly droppedTogether: readonly string[];
-  /** The edits that take the last ones back, oldest first. */
-  readonly undo: readonly BuildEdit[];
-}
-
-/** Where a build stands in the page. */
-export type BuildEntry =
-  | { readonly kind: "loading" }
-  | { readonly kind: "failed"; readonly isSignedOut: boolean }
-  | { readonly kind: "gone" }
-  | { readonly kind: "open"; readonly build: OpenBuild };
+export { buildKey, shownBuild };
+export type { BuildAddress, BuildEntry, BuildSavingFailure, OpenBuild };
 
 /** What the editor needs of the page. */
 export interface BuildEditorHost {
   /** Null when there is no build at that address. */
   readonly read: (address: BuildAddress) => Promise<DeckBuildAnswer | null>;
   readonly save: (
-    build: { readonly deckId: string; readonly buildId: string },
+    build: BuildIds,
     edits: {
       readonly edits: readonly BuildEdit[];
       readonly mainFingerprint: string;
     }
   ) => Promise<readonly BuildChangeWithCard[]>;
+  /** @returns every change of the build once the choices are stored */
+  readonly review: (
+    build: BuildIds,
+    review: {
+      readonly decisions: readonly ReviewDecision[];
+      readonly mainFingerprint: string;
+    }
+  ) => Promise<readonly BuildChangeWithCard[]>;
+  /** @returns the saved version with the main build of that fingerprint */
+  readonly markReviewed: (
+    build: BuildIds,
+    mainFingerprint: string
+  ) => Promise<string>;
   /** Lets the presses that follow each other closely leave in one request. */
   readonly pause: () => Promise<void>;
   /** Edits of the build could not be saved. */
@@ -100,6 +93,19 @@ export interface BuildEditor {
   readonly undo: (address: BuildAddress) => RefusedEdit | null;
   /** Sends the waiting edits now. */
   readonly retry: (address: BuildAddress) => void;
+  /**
+   * Settles changes the main build overtook. Edits that wait stay so until the player asks.
+   *
+   * @returns why nothing was stored, or null; the build is up to date with the main build then
+   */
+  readonly review: (
+    address: BuildAddress,
+    decisions: readonly ReviewDecision[]
+  ) => Promise<BuildSavingFailure | null>;
+  /** Records that the player reviewed the main build. @returns why it was not, or null */
+  readonly markReviewed: (
+    address: BuildAddress
+  ) => Promise<BuildSavingFailure | null>;
   /** Drops the edits that wait, and shows what is stored. */
   readonly dropWaiting: (address: BuildAddress) => void;
   /** Shows a detail of the build that is stored already. */
@@ -111,80 +117,6 @@ export interface BuildEditor {
   ) => void;
   /** Forgets a build the player deleted. */
   readonly forget: (address: BuildAddress) => void;
-}
-
-/** One key for one address. */
-export const buildKey = ({ deckId, slug }: BuildAddress): string =>
-  `${deckId}/${slug}`;
-
-/** The build with its waiting edits in place, as the screen shows it. */
-export function shownBuild(build: OpenBuild): EditableBuild {
-  const { main, format, saved, waiting } = build;
-  const edited = editBuild({ main, format, changes: saved }, waiting);
-  const changes = edited.kind === "edited" ? edited.changes : saved;
-  return { main, format, changes };
-}
-
-const failureOf = (error: unknown): BuildSavingFailure => {
-  const status = error instanceof DeckApiError ? error.status : null;
-  switch (status) {
-    case 401:
-      return "signedOut";
-    case 404:
-      return "gone";
-    case 409:
-      return "mainChanged";
-    case 400:
-    case 413:
-    case 422:
-      return "refused";
-    case 429:
-      return "tooMany";
-    default:
-      return "noAnswer";
-  }
-};
-
-const openBuildOf = (answer: DeckBuildAnswer): OpenBuild => {
-  const { changes, ...build } = answer;
-  return {
-    ...build,
-    saved: changes.map(({ change, card }) => ({ change, card })),
-    waiting: [],
-    failure: null,
-    dropped: [],
-    droppedTogether: [],
-    undo: [],
-  };
-};
-
-/** Puts edits back over a build read again; those that no longer fit are named. */
-function putBack(fresh: OpenBuild, edits: readonly BuildEdit[]): OpenBuild {
-  const waiting: BuildEdit[] = [];
-  const dropped = new Set<string>();
-  const droppedTogether = new Set<string>();
-  for (const edit of edits) {
-    const result = editBuild(shownBuild({ ...fresh, waiting }), [edit]);
-    if (result.kind === "edited") waiting.push(edit);
-    else if (edit.kind === "together") droppedTogether.add(result.subject);
-    else dropped.add(result.subject);
-  }
-  return {
-    ...fresh,
-    waiting,
-    dropped: [...dropped],
-    droppedTogether: [...droppedTogether],
-  };
-}
-
-/** The edits of the next request. Those made together leave alone: they may fill it (I-55 3.5). */
-function nextToSend(waiting: readonly BuildEdit[]): readonly BuildEdit[] {
-  const at = waiting.findIndex(({ kind }) => kind === "together");
-  if (at === 0) return waiting.slice(0, 1);
-  return waiting.slice(
-    0,
-    Math.min(MAX_EDITS_PER_WRITE, at < 0 ? Infinity : at)
-  );
 }
 
 const NOTHING_DROPPED = { dropped: [], droppedTogether: [] } as const;
@@ -240,6 +172,8 @@ class OpenBuilds implements BuildEditor {
   ): RefusedEdit | null {
     const build = this.buildAt(address);
     if (!build) return null;
+    const first = reviewOwed(build);
+    if (first) return first;
     const result = editBuild(shownBuild(build), [edit]);
     if (result.kind === "refused") {
       return { reason: result.reason, subject: result.subject };
@@ -267,14 +201,62 @@ class OpenBuilds implements BuildEditor {
     const last = this.buildAt(address)?.undo.at(-1);
     if (!last) return null;
     const refusal = this.apply(address, last, ({ undo }) => undo.slice(0, -1));
-    // One that no longer fits would hide those before it.
-    if (refusal) this.update(address, { undo: [] });
+    // One that no longer fits would hide those before it; one that has to wait still fits.
+    if (refusal && refusal.reason !== "held")
+      this.update(address, { undo: [] });
     return refusal;
   };
 
   readonly retry = (address: BuildAddress): void => {
-    void this.send(address);
+    const build = this.buildAt(address);
+    if (build && !reviewOwed(build)) void this.send(address);
   };
+
+  readonly review: BuildEditor["review"] = (address, decisions) =>
+    this.settle(address, async (ids, { mainFingerprint }) => {
+      const saved = await this.host.review(ids, { decisions, mainFingerprint });
+      const now = this.buildAt(address);
+      if (!now) return;
+      const { waiting, ...lost } = putBack({ ...now, saved }, now.waiting);
+      const dropped = [...now.dropped, ...lost.dropped];
+      const droppedTogether = [...now.droppedTogether, ...lost.droppedTogether];
+      const isAsked = waiting.length + dropped.length + droppedTogether.length;
+      this.update(address, {
+        saved,
+        waiting,
+        dropped,
+        droppedTogether,
+        failure: isAsked > 0 ? "mainChanged" : null,
+      });
+    });
+
+  readonly markReviewed: BuildEditor["markReviewed"] = (address) =>
+    this.settle(address, async (ids, { mainFingerprint }) => {
+      const reviewedSnapshotId = await this.host.markReviewed(
+        ids,
+        mainFingerprint
+      );
+      this.update(address, { reviewedSnapshotId });
+    });
+
+  /** Sends one step of a review; a build found out of date is read again. */
+  private async settle(
+    address: BuildAddress,
+    send: (ids: BuildIds, build: OpenBuild) => Promise<void>
+  ): Promise<BuildSavingFailure | null> {
+    const open = this.buildAt(address);
+    if (!open) return "gone";
+    try {
+      await send({ deckId: address.deckId, buildId: open.build.id }, open);
+      return null;
+    } catch (error) {
+      const failure = failureOf(error);
+      if (failure === "mainChanged" || failure === "refused") {
+        await this.readAgain(address, open.failure);
+      }
+      return failure;
+    }
+  }
 
   readonly dropWaiting = (address: BuildAddress): void => {
     this.update(address, {
@@ -348,7 +330,7 @@ class OpenBuilds implements BuildEditor {
 
   private async readAgain(
     address: BuildAddress,
-    failure: BuildSavingFailure
+    failure: BuildSavingFailure | null
   ): Promise<void> {
     try {
       const answer = await this.host.read(address);
@@ -357,7 +339,8 @@ class OpenBuilds implements BuildEditor {
       const build = putBack(openBuildOf(answer), waiting);
       this.update(address, { ...build, failure });
     } catch (error) {
-      this.update(address, { failure: failureOf(error) });
+      // Without an edit to save, the caller tells the failure itself.
+      this.update(address, { failure: failure && failureOf(error) });
     }
   }
 }

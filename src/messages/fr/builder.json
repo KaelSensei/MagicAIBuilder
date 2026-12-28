@@ -547,6 +547,7 @@
       "list": "Configurations",
       "none": "Ce deck n’a pas encore d’autre configuration que la principale.",
       "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
+      "needsReview": "À revoir : {count, plural, one {# changement à vérifier} other {# changements à vérifier}}",
       "openNow": "Ouverte",
       "open": "Ouvrir",
       "openNamed": "Ouvrir {name}",
@@ -665,15 +666,60 @@
       "putBackNamed": "Remettre {name}"
     },
     "held": {
-      "title": "À vérifier",
-      "explanation": "La configuration principale a changé sur ces cartes après vos changements. Cette configuration montre ce que la principale contient maintenant, et garde votre changement de côté.",
+      "title": "À vérifier ({count, number})",
+      "explanation": "La configuration principale a changé sur ces cartes après vos changements. Cette configuration montre ce que la principale contient maintenant, et garde votre changement de côté. Choisissez pour chacune : d’ici là, rien d’autre ne peut être modifié dans cette configuration.",
       "line": "{name} ({zone}). Votre changement : {wanted, plural, =0 {laissée de côté} one {# exemplaire} other {# exemplaires}}. Configuration principale actuelle : {main, plural, =0 {aucun} one {# exemplaire} other {# exemplaires}}.",
+      "printing": "{name} ({zone}). Votre changement : une autre édition que celle de la configuration principale.",
+      "printingToo": "Votre changement a aussi une autre édition.",
       "slot": "{slot}. Votre changement : {wanted}. Configuration principale actuelle : {main}.",
+      "keep": "Garder le mien",
+      "keepNamed": "{name} : garder mon changement",
       "drop": "Garder celui de la principale",
       "dropNamed": "{name} : garder ce qu’a la configuration principale",
+      "copies": "Un autre nombre",
+      "copiesNamed": "{name} : un autre nombre d’exemplaires",
+      "copiesField": "Exemplaires de {name} dans cette configuration",
+      "copiesSave": "Utiliser ce nombre",
+      "copiesWrong": "Saisissez un nombre entier de 0 à {max, number}.",
+      "cancel": "Annuler",
+      "noCard": "Votre choix n’a pas été enregistré : {name} n’est plus dans aucune des deux configurations, et Scryfall n’a pas donné la carte. Réessayez, ou gardez ce qu’a la configuration principale.",
       "confirmTitle": "Abandonner votre changement sur {name} ?",
       "confirmExplanation": "Cette configuration aura ce que contient la configuration principale, maintenant et plus tard. Vous ne pourrez pas annuler.",
       "confirm": "Abandonner mon changement"
+    },
+    "review": {
+      "noAnswer": "Votre choix n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
+      "mainChanged": "La configuration principale a encore changé entre-temps : rien n’a été enregistré. Ce que vous voyez ici est à jour. Vérifiez, puis choisissez de nouveau.",
+      "refused": "Le site n’a pas pu enregistrer ce choix. Ce que vous voyez ici est à jour.",
+      "gone": "Cette configuration a été supprimée : rien n’a été enregistré."
+    },
+    "absorbed": {
+      "title": "Désormais aussi dans la principale ({count, number})",
+      "explanation": "La configuration principale a aussi ces changements : ce ne sont plus des différences. Ils quitteront cette liste à votre prochain changement dans cette configuration.",
+      "line": "{name} ({zone}) : {count, plural, =0 {dans aucune des deux} one {# exemplaire dans les deux} other {# exemplaires dans les deux}}",
+      "slot": "{slot} : {name} dans les deux"
+    },
+    "since": {
+      "title": "La configuration principale depuis votre dernière revue",
+      "never": "Vous n’avez pas encore marqué cette configuration comme revue. Ensuite, vous verrez ici ce qui change dans la configuration principale.",
+      "gone": "La version enregistrée lors de votre dernière revue a été supprimée : impossible de savoir ce qui a changé depuis. Marquez cette configuration comme revue pour repartir de maintenant.",
+      "loading": "Chargement des changements…",
+      "loadFailed": "Impossible de charger les changements de la configuration principale.",
+      "count": "{count, plural, =0 {La configuration principale n’a pas changé depuis votre dernière revue.} one {# changement dans la configuration principale depuis votre dernière revue.} other {# changements dans la configuration principale depuis votre dernière revue.}}",
+      "show": "Voir ces changements",
+      "heldFirst": "Choisissez d’abord sous « À vérifier » : vous pourrez ensuite marquer cette configuration comme revue.",
+      "mark": "Marquer comme revue"
+    },
+    "notice": {
+      "title": "La configuration principale a changé.",
+      "build": "« {name} » : {facts}.",
+      "others": "Ont aussi changé : {names}.",
+      "separator": ", ",
+      "gameChangers": "contient maintenant {names}, {count, plural, one {un Game Changer} other {# Game Changers}}",
+      "estimate": "bracket estimé {before} → {after} (combos non vérifiés)",
+      "aboveTarget": "au-dessus de son bracket cible {target}",
+      "illegal": "{count, plural, =0 {plus aucune carte n’enfreint une règle} one {# carte enfreint une règle} other {# cartes enfreignent une règle}}",
+      "held": "{count, plural, =0 {plus rien à vérifier} one {# changement à vérifier} other {# changements à vérifier}}"
     },
     "refused": {
       "copyLimit": "Le deck ne peut pas contenir plus d’exemplaires de {name}.",
@@ -694,6 +740,7 @@
       "refused": "Le site n’a pas pu faire vos derniers changements dans cette configuration. La liste ci-dessous est à jour.",
       "gone": "Cette configuration a été supprimée : vos derniers changements ne sont pas enregistrés.",
       "dropped": "Plus possible, donc laissé de côté : {names}",
+      "reviewFirst": "Choisissez d’abord sous « À vérifier ». Vous pourrez ensuite les enregistrer.",
       "retry": "Réessayer",
       "save": "Enregistrer mes changements",
       "drop": "Abandonner mes changements",

@@ -74,12 +74,32 @@ export type HeldChange =
       readonly mainQuantity: number;
       /** Copies the build asked for; 0 to leave the card out. */
       readonly wantedQuantity: number;
+      /** Whether the build asked for another printing than the one the main build has now. */
+      readonly isOtherPrinting: boolean;
+      /** The printing the build asked for, when neither build has the card any more. */
+      readonly lostPrinting: string | null;
     }
   | {
       readonly target: "commandSlot";
       readonly slot: CommandSlot;
       readonly mainName: string | null;
       readonly wantedName: string | null;
+    };
+
+/** A change the main build has made too, so that it says nothing any more (I-55 4.2). */
+export type AbsorbedChange =
+  | {
+      readonly target: "line";
+      readonly name: string;
+      readonly zone: DeckZone;
+      /** Copies both have; 0 for a card both leave out. */
+      readonly quantity: number;
+    }
+  | {
+      readonly target: "commandSlot";
+      readonly slot: CommandSlot;
+      /** The card both have there; null for none. */
+      readonly name: string | null;
     };
 
 /** A build resolved against the main build. */
@@ -89,6 +109,8 @@ export interface BuildView {
   /** The main build's lines this build leaves out, with the main build's copies. */
   readonly out: readonly BuildViewLine[];
   readonly held: readonly HeldChange[];
+  /** Dropped by the next edit of the build. */
+  readonly absorbed: readonly AbsorbedChange[];
   /** How many of its changes apply. */
   readonly differences: number;
 }
@@ -144,9 +166,10 @@ export function buildView(build: BuildCards): BuildView {
   const standing = new Map<string, StandingLine>();
   const changedSlots = new Map<CommandSlot, BuildCard | null>();
   const heldSlots: HeldChange[] = [];
+  const absorbed: AbsorbedChange[] = [];
   for (const { change, status } of statuses) {
-    if (status === "absorbed") continue;
-    if (change.target === "line") {
+    if (status === "absorbed") absorbed.push(absorbedChange(change));
+    else if (change.target === "line") {
       standing.set(lineKey(change.name, change.zone), {
         change,
         isHeld: status === "held",
@@ -169,8 +192,8 @@ export function buildView(build: BuildCards): BuildView {
       ? [{ key, card: { ...card, quantity }, marker: markerOf(line) }]
       : [];
   });
-  const held = [...standing].flatMap(([key, { change, isHeld }]) =>
-    isHeld ? [heldLine(change, cards.get(key))] : []
+  const held = [...standing].flatMap(([key, line]) =>
+    line.isHeld ? [heldLine(line, cards.get(key))] : []
   );
   const out = [...standing].flatMap(([key, { change, isHeld }]) => {
     const card = cards.get(key);
@@ -195,6 +218,7 @@ export function buildView(build: BuildCards): BuildView {
     lines,
     out,
     held: [...heldSlots, ...held],
+    absorbed,
     differences: changedSlots.size + standing.size - held.length,
   };
 }
@@ -208,16 +232,33 @@ export const cardsOfView = ({
   ...lines.map(({ card }) => card),
 ];
 
+function absorbedChange(change: BuildChange): AbsorbedChange {
+  if (change.target === "commandSlot") {
+    const { target, slot, value } = change;
+    return { target, slot, name: value };
+  }
+  const { target, name, zone, value } = change;
+  return { target, name, zone, quantity: value?.quantity ?? 0 };
+}
+
 function heldLine(
-  { name, zone, value }: LineChange,
+  { change: { name, zone, expected, value }, card }: StandingLine,
   main: BuildCard | undefined
 ): HeldChange {
+  // A change of the copies alone has the main build's printing, whichever that is now.
+  const choosesPrinting = value?.printing !== expected?.printing;
   return {
     target: "line",
     name,
     zone,
     mainQuantity: main?.quantity ?? 0,
     wantedQuantity: value?.quantity ?? 0,
+    isOtherPrinting:
+      value !== null &&
+      main !== undefined &&
+      choosesPrinting &&
+      value.printing !== main.scryfallId,
+    lostPrinting: value && !card && !main ? value.printing : null,
   };
 }
 

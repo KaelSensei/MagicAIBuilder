@@ -1,13 +1,13 @@
 /**
  * Creating a deck's builds, reading them back and editing their cards (I-55 slices 2 and 3,
- * requirements 2.1, 2.2, 2.5, 3.3, 3.4, 4.8).
+ * requirements 2.2, 2.5, 3.3, 3.4, 4.4, 4.8).
  *
  * Deck building, application, on the `DeckBuildStore` port and a card lookup. A creation names the
  * main build the player saw, by its fingerprint; it is checked before Scryfall is asked and again
  * when the build is stored. Nothing here changes the main build.
  *
- * Not responsible for: what an edit does to a build (`build-edits.ts`), its legality and bracket
- * estimate (`build-figures.ts`) or a review of its held changes (slice 6), whose status is only read.
+ * Not responsible for: what an edit does to a build (`build-edits.ts`), its review
+ * (`deck-build-review-use-cases.ts`), its legality and its bracket estimate (`build-figures.ts`).
  *
  * @module deck/builds/deck-build-use-cases
  */
@@ -42,10 +42,10 @@ import type {
   BuildNotCreated,
   BuildSummary,
   DeckBuildStore,
-  MainBuild,
   PlayerBuild,
   PlayerDeck,
 } from "./deck-build-store";
+import { reviewFirst } from "./build-review";
 import { mainFingerprint } from "./main-fingerprint";
 import { parseSwapList, type SwapList } from "./swap-list-parse";
 import { listToLookUp, swappedCards, type SwappedCards } from "./swapped-cards";
@@ -285,6 +285,8 @@ export interface ResolvedDeckBuild {
   readonly main: readonly BuildCard[];
   readonly list: BuildList;
   readonly changes: readonly StandingChange[];
+  /** The saved version with the main build last reviewed; null before a review (4.6). */
+  readonly reviewedSnapshotId: string | null;
 }
 
 /** @returns null when no deck of the player has this build */
@@ -294,7 +296,7 @@ export async function readDeckBuild(
 ): Promise<ResolvedDeckBuild | null> {
   const stored = await store.find(build);
   if (stored === null) return null;
-  const { main, summary, changes } = stored;
+  const { main, summary, changes, reviewedSnapshotId } = stored;
   const cardOf = new Map(changes.map(({ change, card }) => [change, card]));
   const cards = main.cards.map(buildCardOf);
   const { list, statuses } = resolveBuild(
@@ -314,6 +316,7 @@ export async function readDeckBuild(
       status,
       card: cardOf.get(change) ?? null,
     })),
+    reviewedSnapshotId,
   };
 }
 
@@ -324,37 +327,18 @@ export interface EditBuildCardsRequest {
   readonly mainFingerprint: string;
 }
 
-/** Applies the edits, all of them or none; the main build is only read. */
+/**
+ * Applies the edits, all of them or none; the main build is only read. Every edit is refused while
+ * a change waits for a review (4.4).
+ */
 export const editBuildCards = (
   { build, edits, mainFingerprint: seen }: EditBuildCardsRequest,
   store: DeckBuildStore
 ): ReturnType<DeckBuildStore["editCards"]> =>
   store.editCards(build, {
     mainFingerprint: seen,
-    edit: (stored) => editBuild(stored, edits),
+    edit: (stored) => {
+      const first = reviewFirst(stored);
+      return first ? { kind: "refused", ...first } : editBuild(stored, edits);
+    },
   });
-
-/** The builds of a deck, and the fingerprint the next creation has to name. */
-export interface DeckBuildList {
-  readonly mainFingerprint: string;
-  readonly format: string;
-  /** The main build's own brackets: the deck's. */
-  readonly main: Pick<MainBuild, "targetBracket" | "manualBracket">;
-  readonly builds: readonly BuildSummary[];
-}
-
-/** @returns null when the player has no such deck */
-export async function listDeckBuilds(
-  deck: PlayerDeck,
-  store: DeckBuildStore
-): Promise<DeckBuildList | null> {
-  const stored = await store.list(deck);
-  if (stored === null) return null;
-  const { format, targetBracket, manualBracket, cards } = stored.main;
-  return {
-    mainFingerprint: mainFingerprint(cards),
-    format,
-    main: { targetBracket, manualBracket },
-    builds: stored.builds,
-  };
-}

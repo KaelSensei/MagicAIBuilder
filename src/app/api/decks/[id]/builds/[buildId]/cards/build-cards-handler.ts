@@ -10,6 +10,7 @@ import { jsonError, type RouteParams } from "@/lib/api/route-kit";
 import { STALE_DECK_ERROR } from "@/lib/api/versioned-deck-write";
 import {
   buildNotFound,
+  editRefused,
   forPlayer,
   overBudget,
   readBody,
@@ -32,7 +33,8 @@ const MAX_BODY_BYTES = 768 * 1024;
 /**
  * PATCH /api/decks/[id]/builds/[buildId]/cards — `{ changes }`, every change of the build after the
  * edits. All the edits are stored or none: 409 `main-changed` when they were made against another
- * main build; 422 with the `reason` and the card, or the slot, of the edit that cannot be made.
+ * main build, 409 `held` while a change of the build waits for a review (I-55 4.4); 422 with the
+ * `reason` and the card, or the slot, of the edit that cannot be made.
  * The same edits sent twice store the same build.
  */
 export const editBuildCardsRoute =
@@ -64,13 +66,8 @@ export const editBuildCardsRoute =
             return jsonError(409, STALE_DECK_ERROR, { reason: "main-changed" });
           case "not-found":
             return buildNotFound();
-          case "refused": {
-            const { reason, subject } = result;
-            return jsonError(422, "The build cannot be edited so", {
-              reason,
-              subject,
-            });
-          }
+          case "refused":
+            return editRefused(result);
           default: {
             const unknown: never = result;
             return unknown;

@@ -16,6 +16,12 @@ export const deckBuildsKey = (deckId: string): readonly string[] => [
   deckId,
 ];
 
+/** The cards of every build, under the list's own key: what changes a build has both read again. */
+export const buildCardsKey = (deckId: string): readonly string[] => [
+  ...deckBuildsKey(deckId),
+  "cards",
+];
+
 /** @param isOpen - whether the dialog is on screen */
 export const useDeckBuilds = (deckId: string, isOpen: boolean) =>
   useQuery({

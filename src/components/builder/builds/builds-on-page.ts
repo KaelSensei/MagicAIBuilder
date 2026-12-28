@@ -11,7 +11,12 @@
  */
 import { useStore } from "zustand";
 import { useToastStore } from "@/hooks/useToast";
-import { editDeckBuildCards, fetchDeckBuild } from "@/lib/db/deck-build-api";
+import {
+  editDeckBuildCards,
+  fetchDeckBuild,
+  markDeckBuildReviewed,
+  reviewDeckBuild,
+} from "@/lib/db/deck-build-api";
 import {
   buildKey,
   createBuildEditor,
@@ -65,6 +70,8 @@ export const pageBuilds = createBuildEditor({
     return fetchDeckBuild(deckId, slug);
   },
   save: editDeckBuildCards,
+  review: reviewDeckBuild,
+  markReviewed: markDeckBuildReviewed,
   pause: () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS)),
   onFailure: tellNotSaved,
 });

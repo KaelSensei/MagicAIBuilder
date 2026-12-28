@@ -12,7 +12,6 @@ import { useToastStore } from "@/hooks/useToast";
 import { addToBuild } from "@/lib/deck/builds/add-to-build";
 import type { BuildAddress } from "@/lib/deck/builds/build-editor";
 import type { BuildEdit, RefusedEdit } from "@/lib/deck/builds/build-edit";
-import type { HeldChange } from "@/lib/deck/builds/build-view";
 import type { DeckCard, DeckZone } from "@/lib/deck/types";
 import { printingByRule } from "@/lib/printing/ask-printing-rule";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -31,8 +30,6 @@ export interface BuildEdits {
   readonly setQuantity: (line: Line, quantity: number) => void;
   /** Lets a line follow the main build again. */
   readonly follow: (line: Line) => void;
-  /** Drops a change the main build overtook. */
-  readonly dropHeld: (held: HeldChange) => void;
   /** @returns whether the card was added */
   readonly add: (card: ScryfallCard, zone: DeckZone) => Promise<boolean>;
   readonly undo: () => void;
@@ -57,10 +54,6 @@ export function useBuildEdits(address: BuildAddress): BuildEdits {
       follow,
       setQuantity: ({ name, zone }, quantity) =>
         make({ kind: "setLine", name, zone, quantity, card: null }),
-      dropHeld: (held) =>
-        held.target === "line"
-          ? follow(held)
-          : make({ kind: "followMainSlot", slot: held.slot }),
       add: async (card, zone) =>
         tell(
           await addToBuild(

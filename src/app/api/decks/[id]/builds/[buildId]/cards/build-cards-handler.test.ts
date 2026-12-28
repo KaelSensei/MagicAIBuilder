@@ -177,6 +177,24 @@ describe("PATCH /api/decks/[id]/builds/[buildId]/cards", () => {
     expect(await stand()).toEqual([]);
   });
 
+  it("refuses every edit with 409 while a change waits for a review (I-55 4.4)", async () => {
+    await patch({ edits: [line("Forest", 4)] });
+    const now = [MAIN[0], { ...MAIN[1], quantity: 9 }, MAIN[2]];
+    deck.setCards(stored(now));
+
+    const response = await patch({
+      mainFingerprint: mainFingerprint(now),
+      edits: [line("Mystic Remora", 1, REMORA)],
+    });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      reason: "held",
+      subject: "Forest",
+    });
+    expect(await stand()).toHaveLength(1);
+  });
+
   it("refuses every edit of a request when one cannot be made, and names it", async () => {
     const response = await patch({
       edits: [line("Forest", 4), line("Rhystic Study", 2)],

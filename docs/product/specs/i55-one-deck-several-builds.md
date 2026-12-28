@@ -218,6 +218,19 @@ DeckSnapshot     + buildId?   -- null: the main build
 - The Compare dialog shows bracket, legality and price of the two lists, and what the price gains or loses. It is the difference 3.6 asks for.
 - My Decks says "3 builds, estimated brackets 2 to 4". The main build is counted. Nothing is stored: one query finds which decks of the page have a build, and only those have their cards read, five decks at a time. These estimates are made without combos, which would take one call to Commander Spellbook per list; a tooltip says so. When the builds cannot be read, the decks are listed without them.
 
+**As built (slice 6, 2026-12-28).**
+
+- A build with held changes shows them first on its screen, under "To check". Each has three choices: "Keep mine" records the change again against the main build of now; "Keep the main build's" drops it, after a confirmation, because it cannot be undone; "Another number" sets the copies. A command-zone slot has the first two: another card is seated from the usual menu afterwards. Choices are saved one at a time, and show once the server stored them.
+- Until every held change is settled, the build takes no edit: the page refuses it in words, and `PATCH …/builds/[buildId]/cards` answers 409 with the reason `held`. This replaces the narrower refusal of slice 3. Edits already waiting in the page when the main build changed stay there, and are sent only when the player presses "Save my changes" after the review.
+- "Keep mine" and "Keep the main build's" are never refused by the deck's rules, which could leave no way out of a review: the build's legality says what is wrong. "Another number" is held to the rules, as any edit is.
+- A change of the copies alone follows the main build's new printing when it is kept; a printing the player chose stays. When neither build has the card any more, the page reads its printing from Scryfall before it keeps it. If Scryfall does not give it, nothing is saved and the change stays held.
+- Absorbed changes are listed, folded, under "Now in the main build too". Nothing is to be decided. They leave with the build's next edit, as 4.2 says.
+- `POST …/builds/[buildId]/review` takes either choices or `{ reviewed: true }`, each in one transaction against the main build named by its fingerprint. Sending it again changes nothing more.
+- 4.6: the version is kept in `DeckBuild.reviewedSnapshotId`. One of the deck's 20 last versions is used again when its cards have the main build's very fingerprint. `findSnapshotOfVersion` is not reused: it passes over printings and the companion, so the page would list changes right after a review. Otherwise a version named "Review · 2026-12-28 14:32 UTC" is saved, which the player sees among the deck's versions. Deleting it makes the build read as not reviewed.
+- Only the player's press on "Mark as reviewed" moves that version: creating a build, opening it or settling its last held change does not.
+- The list of builds says "Needs review: 2 changes to check", with an icon. Its count of differences covers only the changes that apply, as on the build's screen. Builds have no game-night action yet (4.3).
+- 4.5: the notice comes about a second after the main build is saved, for the builds whose estimate, illegal cards or held count moved; a Game Changer that came in is named. Three builds are told in full, the others by name. It reads neither Scryfall nor Commander Spellbook: the estimate is the one without combos, and it says so; the legality covers bans, colour identity and the command zone. It is loaded with the dialog of builds, once the page is idle, so an edit made in the first moments of a page may bring no notice; the list of builds shows the same facts.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -244,24 +257,24 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                         | Depends on                                     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566).             | —                                              |
-| 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                             | 1                                              |
-| 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build Done (see As built)                             | 2                                              |
-| 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots Done (see As built)                               | 2                                              |
-| 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list Done (see As built) | 3                                              |
-| 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer                 | 3, 5                                           |
-| 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore                                 | 6                                              |
-| 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                         | 2, 4                                           |
-| 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately"                                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
-| 10  | Playtest a build; sessions filed under that build's snapshots                                                                                 | 2                                              |
-| 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                  | 5; I-36 slice 1                                |
-| 12  | Swap kit, swap sheets and switch lists                                                                                                        | 4; I-43 slice 5 for lists by place             |
-| 13  | Rule 0 sheet per build, offline download of a build, build on a game seat                                                                     | 5; I-15 slice 2, I-19 slice 2, I-35 slice 2    |
-| 14  | I-48 report per build; replacement candidates applied into a build                                                                            | 5; I-48 slices 5 and 7                         |
-| 15  | Package applied into a build; an I-17 upgrade tier applied as a build                                                                         | 3; I-17 slice 3 for tiers                      |
-| 16  | Paid candidate: fit to a bracket                                                                                                              | 5; I-48 slice 7; I-30 slice 0                  |
+| #   | Slice                                                                                                                                             | Depends on                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1   | `resolveBuild` and the diff to a normalised change set, as pure modules with fixtures; statuses; command zone first Done (#1566).                 | —                                              |
+| 2   | Schema and owner routes; create from main, snapshot or pasted list; main fingerprint and 409 Done                                                 | 1                                              |
+| 3   | Build switcher, editing in a build, change markers, "Out of this build", bulk edit on a build Done (see As built)                                 | 2                                              |
+| 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots Done (see As built)                                   | 2                                              |
+| 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list Done (see As built)     | 3                                              |
+| 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer Done (see As built) | 3, 5                                           |
+| 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore                                     | 6                                              |
+| 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                             | 2, 4                                           |
+| 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately"                                                       | 2; I-16 slice 4 and I-43 slice 7 read the rule |
+| 10  | Playtest a build; sessions filed under that build's snapshots                                                                                     | 2                                              |
+| 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                      | 5; I-36 slice 1                                |
+| 12  | Swap kit, swap sheets and switch lists                                                                                                            | 4; I-43 slice 5 for lists by place             |
+| 13  | Rule 0 sheet per build, offline download of a build, build on a game seat                                                                         | 5; I-15 slice 2, I-19 slice 2, I-35 slice 2    |
+| 14  | I-48 report per build; replacement candidates applied into a build                                                                                | 5; I-48 slices 5 and 7                         |
+| 15  | Package applied into a build; an I-17 upgrade tier applied as a build                                                                             | 3; I-17 slice 3 for tiers                      |
+| 16  | Paid candidate: fit to a bracket                                                                                                                  | 5; I-48 slice 7; I-30 slice 0                  |
 
 Slices 1 to 7 deliver the core: builds that share a core, an honest difference, and a bracket per build. Slice 9 keeps the shipped acquisition plan right once builds exist. The other slices each wait for the initiative they extend.
 

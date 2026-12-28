@@ -1,5 +1,5 @@
 /**
- * The request bodies of the deck build routes (I-55 slices 2 and 3).
+ * The request bodies of the deck build routes (I-55 slices 2, 3 and 6).
  *
  * Deck building. Strict: a body with any other field is refused.
  *
@@ -10,6 +10,8 @@ import { SUPPORTED_LOCALES } from "@/i18n/routing";
 import {
   MAX_BUILD_DESCRIPTION_LENGTH,
   MAX_BUILD_NAME_LENGTH,
+  MAX_CHANGES_PER_BUILD,
+  MAX_COPIES_PER_LINE,
   MAX_EDITS_PER_WRITE,
   MAX_EDITS_TOGETHER,
   MAX_PASTED_LIST_LENGTH,
@@ -101,7 +103,7 @@ const setLine = z
     kind: z.literal("setLine"),
     name: lineName,
     zone: lineZone,
-    quantity: z.number().int().min(0).max(99),
+    quantity: z.number().int().min(0).max(MAX_COPIES_PER_LINE),
     card: lineCard.nullable(),
   })
   // Else the copy limit (CR 903.5b) would be read on one name and the other stored.
@@ -168,3 +170,30 @@ export const editBuildCardsSchema = z.strictObject({
       "Edits made together are sent alone"
     ),
 });
+
+/** The line or the slot of a change set aside. */
+const place = z.union([
+  z.strictObject({ name: lineName, zone: lineZone }),
+  z.strictObject({ slot: commandSlotSchema }),
+]);
+
+const reviewDecision = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("keepMine"), place }),
+  z.strictObject({ kind: z.literal("takeMain"), place }),
+  z.strictObject({
+    kind: z.literal("edit"),
+    edit: z.discriminatedUnion("kind", [setLine, setSlot]),
+  }),
+]);
+
+/**
+ * Body of POST /api/decks/[id]/builds/[buildId]/review: choices on the changes set aside, or the
+ * word that the main build was reviewed.
+ */
+export const reviewBuildSchema = z.union([
+  z.strictObject({
+    mainFingerprint,
+    decisions: z.array(reviewDecision).min(1).max(MAX_CHANGES_PER_BUILD),
+  }),
+  z.strictObject({ mainFingerprint, reviewed: z.literal(true) }),
+]);

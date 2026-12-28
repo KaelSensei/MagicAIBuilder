@@ -22,13 +22,16 @@ import { showBuild } from "./use-shown-build";
 interface BuildSavingProps {
   readonly address: BuildAddress;
   readonly build: OpenBuild;
+  /** Whether a change waits for a choice: no edit is stored before that (I-55 4.4). */
+  readonly hasHeld: boolean;
 }
 
 /** The notice of edits not saved, empty while saving works. */
-export function BuildSaving({ address, build }: BuildSavingProps) {
+export function BuildSaving({ address, build, hasHeld }: BuildSavingProps) {
   const t = useTranslations("builder.builds.saving");
   const { failure, dropped, droppedTogether } = build;
   const subjectOf = useEditSubject();
+  const hasWaiting = build.waiting.length > 0;
   const listed = (subjects: readonly string[]) =>
     subjects.map(subjectOf).join(", ");
   // Mounted at all times, so that a screen reader hears it fill.
@@ -49,11 +52,13 @@ export function BuildSaving({ address, build }: BuildSavingProps) {
                 {t("droppedTogether", { names: listed(droppedTogether) })}
               </p>
             )}
+            {hasHeld && hasWaiting && <p>{t("reviewFirst")}</p>}
             <div className="flex flex-wrap gap-2">
               <FailureActions
                 address={address}
                 failure={failure}
-                hasWaiting={build.waiting.length > 0}
+                hasWaiting={hasWaiting}
+                canSave={!hasHeld}
               />
             </div>
           </div>
@@ -67,10 +72,12 @@ function FailureActions({
   address,
   failure,
   hasWaiting,
+  canSave,
 }: {
   readonly address: BuildAddress;
   readonly failure: BuildSavingFailure;
   readonly hasWaiting: boolean;
+  readonly canSave: boolean;
 }) {
   const t = useTranslations("builder.builds");
   if (failure === "gone") {
@@ -91,9 +98,11 @@ function FailureActions({
   return (
     <>
       {failure === "signedOut" && <SignInAgainLink />}
-      <Button onClick={() => pageBuilds.retry(address)}>
-        {t(failure === "mainChanged" ? "saving.save" : "saving.retry")}
-      </Button>
+      {canSave && (
+        <Button onClick={() => pageBuilds.retry(address)}>
+          {t(failure === "mainChanged" ? "saving.save" : "saving.retry")}
+        </Button>
+      )}
       <Button variant="secondary" onClick={drop}>
         {t("saving.drop")}
       </Button>

@@ -2,7 +2,8 @@
 /**
  * The deck's builds: what one is, the main build and the others, and a new one (I-55 3.1).
  *
- * Deck building (ui), loaded on demand by `BuildSwitcher`.
+ * Deck building (ui), loaded on demand by `BuildSwitcher`. Mounted while it is closed too, it also
+ * carries the notice of what a change of the main build did to the others (4.5).
  *
  * @module builder/builds/BuildsDialog
  */
@@ -18,6 +19,7 @@ import { pageBuilds } from "./builds-on-page";
 import { NewBuildForm } from "./NewBuildForm";
 import { failureKind } from "./request-failure";
 import { deckBuildsKey, useDeckBuilds } from "./use-deck-builds";
+import { useMainChangeNotice } from "./use-main-change-notice";
 import { showBuild } from "./use-shown-build";
 
 /** Props of {@link BuildsDialog}. */
@@ -39,6 +41,7 @@ export function BuildsDialog({
   const t = useTranslations("builder.builds.dialog");
   const queries = useQueryClient();
   const list = useDeckBuilds(deckId, open);
+  useMainChangeNotice(deckId, shownSlug === null);
   const refresh = () =>
     queries.invalidateQueries({ queryKey: deckBuildsKey(deckId) });
 

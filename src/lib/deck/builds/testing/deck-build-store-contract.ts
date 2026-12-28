@@ -17,12 +17,14 @@ import {
 import type {
   BuildCardsEdit,
   DeckBuildStore,
+  MainReviewed,
   NewBuild,
   PlayerBuild,
   PlayerDeck,
 } from "@/lib/deck/builds/deck-build-store";
 import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
+import { restoredDeckCards } from "@/lib/deck/snapshot-restore";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 
 /** One deck in a store of its own. */
@@ -81,6 +83,16 @@ const dropFirstChange = (): BuildCardsEdit => ({
   }),
 });
 
+/** The main build given, reviewed by the player. */
+const asReviewed = (
+  main: readonly NewDeckCard[] = MAIN,
+  refusal: MainReviewed["refusal"] = () => null
+): MainReviewed => ({
+  mainFingerprint: mainFingerprint(main),
+  refusal,
+  snapshotName: "Review",
+});
+
 /**
  * Registers the contract cases.
  *
@@ -112,8 +124,12 @@ export function describeDeckBuildStoreContract(
     if (result.kind !== "created") throw new Error(result.kind);
     return { ...harness.deck, buildId: result.summary.id };
   };
-  const names = async () =>
-    (await harness.store.list(harness.deck))?.builds.map(({ name }) => name);
+  const summaries = async () => {
+    const { userId, deckId } = harness.deck;
+    const [whole] = await harness.store.readWhole(userId, [deckId]);
+    return whole.builds.map(({ summary }) => summary);
+  };
+  const names = async () => (await summaries()).map(({ name }) => name);
 
   describe("every build at once", () => {
     const both = () => [harness.deck.deckId, "no-deck"];
@@ -194,19 +210,15 @@ export function describeDeckBuildStoreContract(
       expect(found?.main.cards.map(({ name }) => name).toSorted()).toEqual(
         MAIN.map(({ name }) => name).toSorted()
       );
-      expect((await harness.store.list(harness.deck))?.builds).toEqual([
-        summary,
-      ]);
+      expect(await summaries()).toEqual([summary]);
     });
 
     it("puts each build after the others, at an address of its own", async () => {
       await create("Table B2");
       await create("Table: B2");
 
-      const list = await harness.store.list(harness.deck);
-
       expect(
-        list?.builds.map(({ slug, position }) => [slug, position])
+        (await summaries()).map(({ slug, position }) => [slug, position])
       ).toEqual([
         ["table-b2", 0],
         ["table-b2-2", 1],
@@ -263,7 +275,6 @@ export function describeDeckBuildStoreContract(
           {
             main: await store.readMain(deck),
             snapshot: await store.readSnapshot(deck, snapshotId),
-            list: await store.list(deck),
             found: await store.find(build),
             created: await store.create(deck, {
               details: details("Mine now"),
@@ -272,17 +283,18 @@ export function describeDeckBuildStoreContract(
             }),
             edited: await store.edit(build, { name: "Mine now" }),
             cards: await store.editCards(build, dropFirstChange()),
+            reviewed: await store.markReviewed(build, asReviewed()),
             removed: await store.remove(build),
           },
           whose
         ).toEqual({
           main: null,
           snapshot: null,
-          list: null,
           found: null,
           created: { kind: "not-found" },
           edited: "not-found",
           cards: { kind: "not-found" },
+          reviewed: { kind: "not-found" },
           removed: "not-found",
         });
       }
@@ -442,6 +454,67 @@ export function describeDeckBuildStoreContract(
       expect((await harness.store.find(build))?.changes).toHaveLength(
         CHANGES.length - 2
       );
+    });
+  });
+
+  describe("markReviewed", () => {
+    const pointer = async (build: PlayerBuild) =>
+      (await harness.store.find(build))?.reviewedSnapshotId;
+    const kept = async (build: PlayerBuild, reviewed = asReviewed()) => {
+      const result = await harness.store.markReviewed(build, reviewed);
+      if (result.kind !== "reviewed") throw new Error(result.kind);
+      return result.snapshotId;
+    };
+
+    it("points the build at a saved version of the main build, and changes no card", async () => {
+      const build = await created("Table B2");
+      const other = await created("Budget");
+      expect(await pointer(build)).toBeNull();
+
+      const snapshotId = await kept(build);
+
+      expect(await pointer(build)).toBe(snapshotId);
+      expect(await pointer(other)).toBeNull();
+      const version = await harness.store.readSnapshot(
+        harness.deck,
+        snapshotId
+      );
+      expect(mainFingerprint(restoredDeckCards("", version?.cardList))).toBe(
+        mainFingerprint(MAIN)
+      );
+      expect((await harness.store.find(build))?.changes).toEqual(CHANGES);
+    });
+
+    it("uses a version again when it holds the very same cards, printings included", async () => {
+      const build = await created("Table B2");
+      const same = await harness.addSnapshot(MAIN);
+      expect(await kept(build)).toBe(same);
+
+      const reprinted = [
+        ...MAIN.slice(0, 2),
+        { ...MAIN[2], scryfallId: "another-printing" },
+      ];
+      await harness.setCards(reprinted);
+
+      expect(await kept(build, asReviewed(reprinted))).not.toBe(same);
+    });
+
+    it("saves nothing when the rule refuses, or for another main build", async () => {
+      const build = await created("Table B2");
+      const refusal = { reason: "held", subject: "Forest" } as const;
+
+      expect(
+        await harness.store.markReviewed(
+          build,
+          asReviewed(MAIN, ({ changes }) =>
+            changes.length === CHANGES.length ? refusal : null
+          )
+        )
+      ).toEqual({ kind: "refused", ...refusal });
+      expect(
+        await harness.store.markReviewed(build, asReviewed([REMORA]))
+      ).toEqual({ kind: "stale" });
+      expect(await pointer(build)).toBeNull();
     });
   });
 

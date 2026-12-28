@@ -13,6 +13,9 @@ export const MAX_BUILDS_PER_DECK = 50;
 /** Changes of one build; past it, a separate deck serves better. */
 export const MAX_CHANGES_PER_BUILD = 150;
 
+/** Copies of one line, as the main build's own editor allows. */
+export const MAX_COPIES_PER_LINE = 99;
+
 /** I-55 1.6. */
 export const MAX_BUILD_NAME_LENGTH = 60;
 

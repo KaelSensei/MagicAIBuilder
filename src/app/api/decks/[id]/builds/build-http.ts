@@ -14,6 +14,7 @@ import {
   rateLimitResponse,
 } from "@/lib/api/route-kit";
 import type { requireAuth } from "@/lib/auth/helpers";
+import type { RefusedEdit } from "@/lib/deck/builds/build-edit";
 import type { checkRateLimit } from "@/lib/rate-limit";
 
 /** Spends one of the player's requests, and says whether they had one left. */
@@ -70,3 +71,10 @@ export async function readBody<Body>(
 
 /** One answer for a build that does not exist and for another player's. */
 export const buildNotFound = () => jsonError(404, "Build not found");
+
+/** 409 while a change of the build waits for a review (I-55 4.4), 422 for what the rules refuse. */
+export const editRefused = ({ reason, subject }: RefusedEdit) =>
+  jsonError(reason === "held" ? 409 : 422, "The build cannot be edited so", {
+    reason,
+    subject,
+  });

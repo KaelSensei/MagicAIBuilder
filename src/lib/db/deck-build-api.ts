@@ -13,6 +13,8 @@ import type {
   BuildCard,
   BuildChangeWithCard,
 } from "@/lib/deck/builds/build-rows";
+import type { ReviewDecision } from "@/lib/deck/builds/build-review";
+import type { ListedDeckBuild } from "@/lib/deck/builds/deck-build-list";
 import type { BuildSummary } from "@/lib/deck/builds/deck-build-store";
 import type { DeckBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import type { BuildSource } from "@/lib/deck/builds/deck-build-use-cases";
@@ -26,6 +28,10 @@ export type DeckBuildSummary = Pick<
   "id" | "slug" | "name" | "changeCount" | "targetBracket" | "manualBracket"
 >;
 
+/** A build in the list: how many of its changes wait for a choice, or say nothing any more. */
+export type ListedBuildSummary = DeckBuildSummary &
+  Pick<ListedDeckBuild, "heldCount" | "absorbedCount">;
+
 /** The brackets the player gives a build; null is none. */
 export type BuildBrackets = Pick<
   DeckBuildSummary,
@@ -38,7 +44,7 @@ export interface DeckBuildsAnswer {
   readonly format: string;
   /** The main build's own brackets. */
   readonly main: BuildBrackets;
-  readonly builds: readonly DeckBuildSummary[];
+  readonly builds: readonly ListedBuildSummary[];
 }
 
 /** One build with the main build it differs from. */
@@ -49,6 +55,8 @@ export interface DeckBuildAnswer {
   readonly mainFingerprint: string;
   readonly main: readonly BuildCard[];
   readonly changes: readonly BuildChangeWithCard[];
+  /** The saved version with the main build last reviewed; null for none (I-55 4.6). */
+  readonly reviewedSnapshotId: string | null;
 }
 
 /** A build to create. */
@@ -92,6 +100,12 @@ export interface CreatedBuild {
 export type CreateOutcome =
   | ({ readonly kind: "created" } & CreatedBuild)
   | { readonly kind: "refused"; readonly refusal: CreateRefusal };
+
+/** A build, by the ids its routes know it by. */
+export interface BuildIds {
+  readonly deckId: string;
+  readonly buildId: string;
+}
 
 const addressOf = (deckId: string, buildId?: string): string => {
   const builds = `/api/decks/${encodeURIComponent(deckId)}/builds`;
@@ -177,7 +191,7 @@ export const renameDeckBuild = (
 
 /** @throws {DeckApiError} when the route refuses or fails */
 export const setDeckBuildBrackets = (
-  { deckId, buildId }: { readonly deckId: string; readonly buildId: string },
+  { deckId, buildId }: BuildIds,
   brackets: Partial<BuildBrackets>
 ): Promise<void> =>
   ask(
@@ -217,7 +231,7 @@ export interface BuildCardEdits {
  *   an edit cannot be made
  */
 export const editDeckBuildCards = async (
-  { deckId, buildId }: { readonly deckId: string; readonly buildId: string },
+  { deckId, buildId }: BuildIds,
   edits: BuildCardEdits
 ): Promise<readonly BuildChangeWithCard[]> => {
   const { changes } = await ask(
@@ -228,4 +242,49 @@ export const editDeckBuildCards = async (
     )
   );
   return changes;
+};
+
+/** Choices on the changes a build keeps aside, made against that main build. */
+export interface BuildReview {
+  readonly decisions: readonly ReviewDecision[];
+  readonly mainFingerprint: string;
+}
+
+const sendReview = <Answer>({ deckId, buildId }: BuildIds, body: object) =>
+  ask(
+    `${addressOf(deckId, buildId)}/review`,
+    sending("POST", body),
+    answerOf<Answer>("reviewDeckBuild")
+  );
+
+/**
+ * @returns every change of the build after the choices
+ * @throws {DeckApiError} when nothing was stored: 409 when the main build changed since; 422 when
+ *   a choice cannot be made
+ */
+export const reviewDeckBuild = async (
+  build: BuildIds,
+  review: BuildReview
+): Promise<readonly BuildChangeWithCard[]> => {
+  const { changes } = await sendReview<{
+    readonly changes: readonly BuildChangeWithCard[];
+  }>(build, review);
+  return changes;
+};
+
+/**
+ * Records that the player reviewed the main build.
+ *
+ * @returns the saved version that holds it
+ * @throws {DeckApiError} when nothing was stored: 409 when the main build changed since, or a
+ *   change still waits for a choice
+ */
+export const markDeckBuildReviewed = async (
+  build: BuildIds,
+  mainFingerprint: string
+): Promise<string> => {
+  const { reviewedSnapshotId } = await sendReview<{
+    readonly reviewedSnapshotId: string;
+  }>(build, { mainFingerprint, reviewed: true });
+  return reviewedSnapshotId;
 };
