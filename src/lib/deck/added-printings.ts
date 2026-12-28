@@ -40,6 +40,19 @@ const rowsOf = (deck: DeckRows): readonly DeckCard[] =>
   ].filter((row) => row !== null);
 
 /**
+ * @param before - the deck before a list joined it
+ * @param after - the same deck once every card is saved
+ * @returns the rows it gained, the command zone first
+ */
+export function addedRows(
+  before: DeckRows,
+  after: DeckRows
+): readonly DeckCard[] {
+  const held = new Set(rowsOf(before).map(({ id }) => id));
+  return rowsOf(after).filter(({ id }) => !held.has(id));
+}
+
+/**
  * @param before - the deck before the list joined it
  * @param after - the same deck once every card is saved
  * @returns the rows it gained, by the source of their printing; `legacy` holds
@@ -49,10 +62,8 @@ export function addedPrintings(
   before: DeckRows,
   after: DeckRows
 ): AddedPrintings {
-  const held = new Set(rowsOf(before).map(({ id }) => id));
   const added = new Map<PrintingSource, PrintingsFrom>();
-  for (const row of rowsOf(after)) {
-    if (held.has(row.id)) continue;
+  for (const row of addedRows(before, after)) {
     const { name, quantity, printingSource = "legacy" } = row;
     const { copies = 0, names = [] } = added.get(printingSource) ?? {};
     added.set(printingSource, {

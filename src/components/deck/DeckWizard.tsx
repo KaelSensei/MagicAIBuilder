@@ -37,7 +37,7 @@ import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
-import { AddedPrintingsNote } from "./AddedPrintingsNote";
+import { BuiltDeckNotes } from "./BuiltDeckNotes";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
 import { CommanderOnlyDeckButton } from "./CommanderOnlyDeckButton";
 import { DeckWizardPlan } from "./DeckWizardPlan";
@@ -679,7 +679,6 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
     correctedDeck,
     passedDeck,
     unfinishedDeck,
-    printings,
     reset: resetSave,
   } = builtDeck;
   const [rejectedVerdict, setRejectedVerdict] =
@@ -798,6 +797,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
       await builtDeck.save({
         name: t("wizard.aiDeckName", { strategy: strategyLabel }),
         result,
+        maxPerCard: budget === "unset" ? null : budget,
       });
     } catch (err) {
       reportFailure(err);
@@ -942,7 +942,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
                   )}
-                  <AddedPrintingsNote printings={printings} />
+                  <BuiltDeckNotes notes={builtDeck.notes} />
                   {buildState.reproduction && !rejectedVerdict && (
                     <ReproductionLine statement={buildState.reproduction} />
                   )}

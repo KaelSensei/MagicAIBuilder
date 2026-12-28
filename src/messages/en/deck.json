@@ -1390,6 +1390,14 @@
       "curveBelow": "Mana value {manaValue} · below the deck average ({average})",
       "curveNear": "Mana value {manaValue} · near the deck average ({average})",
       "curveAbove": "Mana value {manaValue} · above the deck average ({average})",
+      "pricedAs": {
+        "pin": "The price of the printing you pinned",
+        "owned": "The price of a printing you own",
+        "rule": "The price of the printing your rule picks",
+        "fallback": "Your rule leaves out every printing: the price of the best one left"
+      },
+      "overLimit": "Over your limit of {limit}",
+      "limitUnchecked": "No known price, so your limit of {limit} could not be checked",
       "curveUnknown": "Mana value unknown"
     }
   },
@@ -1717,6 +1725,13 @@
     "none": "You own no commander in exactly these colors.",
     "partial": "Only {checked, number} of {total, number} commanders could be checked, so some you own may be missing.",
     "failed": "Your commanders could not be loaded. Search by name above instead."
+  },
+  "cardBudget": {
+    "title": "Your limit: {limit} per card",
+    "card": "{name} ({price})",
+    "over": "{count, plural, one {# card costs} other {# cards cost}} more in the printing you get: {cards}.",
+    "unpriced": "{count, plural, one {# card has} other {# cards have}} no known price, so your limit could not be checked: {names}.",
+    "next": "The deck keeps these cards. Open it to swap one, or to choose another printing."
   },
   "wizard": {
     "title": "AI Deck Builder",
