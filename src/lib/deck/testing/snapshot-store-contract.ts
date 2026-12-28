@@ -24,6 +24,7 @@
 import { expect } from "vitest";
 
 import type { DeckVersionCard } from "@/lib/deck/deck-version";
+import { cardsPlayedAs, versionKeptForRuns } from "@/lib/deck/played-build";
 import { restoredDeck, restoredDeckCards } from "@/lib/deck/snapshot-restore";
 import type {
   DeckVersionStore,
@@ -60,6 +61,7 @@ const ARCANE_SIGNET = deckCard("Arcane Signet");
 const FORESTS = deckCard("Forest", { quantity: 10, zone: "sideboard" });
 const TYMNA = deckCard("Tymna the Weaver", { isCommander: true });
 const THRASIOS = deckCard("Thrasios, Triton Hero", { isPartner: true });
+const TABLE = { id: "build-1", name: "Table B2" };
 const LURRUS = deckCard("Lurrus of the Dream-Den", { category: "companion" });
 
 /** @returns a snapshot of `deckId` named `name`, holding `cards` */
@@ -181,6 +183,30 @@ export const SNAPSHOT_STORE_CONTRACT_CASES: readonly SnapshotStoreContractCase[]
 
         expect(await snapshots.findInDeck(deckId, doomed.id)).toBeNull();
         expect(await snapshots.listSummaries(deckId)).toEqual([]);
+      },
+    },
+    {
+      name: "empties a snapshot of its cards and its commander, and keeps the rows given",
+      deckCards: [SOL_RING],
+      run: async ({ deckId, snapshots }) => {
+        const { id } = await snapshots.create({
+          ...newSnapshot(deckId, "Played"),
+          commander: TYMNA.name,
+        });
+        const other = await snapshots.create(newSnapshot(deckId, "Other"));
+
+        await snapshots.empty(id, versionKeptForRuns(TABLE));
+
+        expect(await snapshots.findInDeck(deckId, id)).toEqual(
+          expect.objectContaining({
+            cardList: [{ build: TABLE }],
+            commander: null,
+            cardCount: 0,
+          })
+        );
+        expect((await snapshots.findInDeck(deckId, other.id))?.cardCount).toBe(
+          1
+        );
       },
     },
     {
@@ -361,6 +387,31 @@ export const DECK_VERSION_STORE_CONTRACT_CASES: readonly SnapshotStoreContractCa
         expect(names(restoredDeckCards(deckId, recent[0].cardList))).toEqual([
           "Arcane Signet",
         ]);
+      },
+    },
+    {
+      name: "lists the main build's snapshots and each build's apart, each to its own limit",
+      deckCards: [SOL_RING],
+      run: async ({ deckId, versions }) => {
+        const playedAs = (id: string) =>
+          versions.createSnapshot({
+            ...newSnapshot(deckId, id),
+            cardList: cardsPlayedAs({ ...TABLE, id }, [{ ...SOL_RING }]).map(
+              (row) => ({ ...row, build: { ...row.build } })
+            ),
+          });
+        const main = await versions.createSnapshot(newSnapshot(deckId, "main"));
+        const table = await playedAs("build-1");
+        const budget = await playedAs("build-2");
+        const idsOf = async (buildId?: string) =>
+          (await versions.listRecentSnapshots(deckId, 1, buildId)).map(
+            ({ id }) => id
+          );
+
+        expect(await idsOf()).toEqual([main]);
+        expect(await idsOf("build-1")).toEqual([table]);
+        expect(await idsOf("build-2")).toEqual([budget]);
+        expect(await idsOf("build-3")).toEqual([]);
       },
     },
   ];

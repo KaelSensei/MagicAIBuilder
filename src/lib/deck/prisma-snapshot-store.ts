@@ -18,7 +18,13 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import { toJsonPayload } from "@/lib/db/json-payload";
 import { deckVersionStep } from "@/lib/deck/deck-repository";
+import {
+  playedBuildsOf,
+  versionsOfBuild,
+  type PlayedBuilds,
+} from "@/lib/deck/prisma-played-builds";
 import { restoredDeckFields } from "@/lib/deck/snapshot-restore";
 import type {
   DeckVersionStore,
@@ -106,6 +112,13 @@ export function prismaSnapshotStore(client: PrismaClient): SnapshotStore {
       await client.deckSnapshot.delete({ where: { id: snapshotId } });
     },
 
+    async empty(snapshotId, kept) {
+      await client.deckSnapshot.update({
+        where: { id: snapshotId },
+        data: { cardList: toJsonPayload(kept), commander: null, cardCount: 0 },
+      });
+    },
+
     restoreDeck: (deckId, restored, expectedVersion) =>
       client.$transaction(async (tx) => {
         if (!(await hasVersion(tx, deckId, expectedVersion))) return "stale";
@@ -122,6 +135,17 @@ export function prismaSnapshotStore(client: PrismaClient): SnapshotStore {
   };
 }
 
+/** Keeps the versions of one list of the deck: that build's, or the main build's. */
+function versionsOf(
+  played: PlayedBuilds,
+  buildId: string | undefined
+): Prisma.DeckSnapshotWhereInput {
+  if (buildId !== undefined) {
+    return { id: { in: versionsOfBuild(played, buildId) } };
+  }
+  return played.size === 0 ? {} : { id: { notIn: [...played.keys()] } };
+}
+
 /**
  * The version store a recorded playtest uses, bound to its transaction.
  *
@@ -135,13 +159,15 @@ export function prismaDeckVersionStore(
   return {
     listCards: (deckId) => tx.deckCard.findMany({ where: { deckId } }),
 
-    listRecentSnapshots: (deckId, limit) =>
-      tx.deckSnapshot.findMany({
-        where: { deckId },
+    async listRecentSnapshots(deckId, limit, buildId) {
+      const played = await playedBuildsOf(tx, deckId);
+      return tx.deckSnapshot.findMany({
+        where: { deckId, ...versionsOf(played, buildId) },
         orderBy: { createdAt: "desc" },
         take: limit,
         select: { id: true, cardList: true },
-      }),
+      });
+    },
 
     async createSnapshot(snapshot) {
       const created = await tx.deckSnapshot.create({

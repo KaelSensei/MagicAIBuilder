@@ -17,6 +17,7 @@ import {
 import { requireAuth } from "@/lib/auth/helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/db/prisma";
+import { playedBuildsOf, runsOfMain } from "@/lib/deck/prisma-played-builds";
 import { formatPlaytestEvidenceForPrompt } from "@/lib/ai/playtest-context";
 import {
   formatDeckBriefForPrompt,
@@ -224,6 +225,8 @@ async function loadPlaytestEvidence(
         deckId,
         userId,
         OR: [{ notes: { not: null } }, { proposedChange: { not: null } }],
+        // The suggestions are for the main build: a run of another build is about other cards.
+        AND: runsOfMain(await playedBuildsOf(prisma, deckId)),
       },
       orderBy: { createdAt: "desc" },
       take: 5,

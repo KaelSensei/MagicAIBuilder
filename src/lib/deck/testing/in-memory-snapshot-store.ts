@@ -13,6 +13,7 @@
  * @module deck/testing/in-memory-snapshot-store
  */
 import type { CapturableCard } from "@/lib/deck/deck-version";
+import { playedBuildOf } from "@/lib/deck/played-build";
 import {
   restoredDeckFields,
   type DeckCommanders,
@@ -140,6 +141,19 @@ export function inMemorySnapshotStore(
       remove(snapshotId);
       return Promise.resolve();
     },
+    empty: (snapshotId, kept) => {
+      stored = stored.map((snapshot) =>
+        snapshot.id === snapshotId
+          ? {
+              ...snapshot,
+              cardList: structuredClone(kept),
+              commander: null,
+              cardCount: 0,
+            }
+          : snapshot
+      );
+      return Promise.resolve();
+    },
     restoreDeck: (deckId, restored, expectedVersion) =>
       Promise.resolve(restoreDeck(deckId, restored, expectedVersion)),
   };
@@ -147,9 +161,10 @@ export function inMemorySnapshotStore(
   const versions: DeckVersionStore = {
     listCards: (deckId) =>
       Promise.resolve(deckId === deck.id ? [...savedCards] : []),
-    listRecentSnapshots: (deckId, limit) =>
+    listRecentSnapshots: (deckId, limit, buildId) =>
       Promise.resolve(
         newestFirst(deckId)
+          .filter(({ cardList }) => playedBuildOf(cardList)?.id === buildId)
           .slice(0, limit)
           .map(({ id, cardList }) => ({ id, cardList }))
       ),

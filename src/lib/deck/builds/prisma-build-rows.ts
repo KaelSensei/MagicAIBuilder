@@ -133,6 +133,18 @@ const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
 const jsonOrNull = (value: unknown) =>
   value === null ? Prisma.DbNull : toJsonPayload(value);
 
+/** @returns the name of each build the player's deck has now, by id */
+export async function buildNames(
+  client: Prisma.TransactionClient,
+  { deckId, userId }: PlayerDeck
+): Promise<ReadonlyMap<string, string>> {
+  const rows = await client.deckBuild.findMany({
+    where: { deck: { id: deckId, userId } },
+    select: { id: true, name: true },
+  });
+  return new Map(rows.map(({ id, name }) => [id, name]));
+}
+
 /** @returns those of these decks that are the player's, each with every build of it */
 export async function readWhole(
   client: Prisma.TransactionClient,

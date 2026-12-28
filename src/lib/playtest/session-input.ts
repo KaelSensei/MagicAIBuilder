@@ -54,7 +54,10 @@ export interface SessionInput {
   readonly difficulty?: SessionDifficulty;
   readonly notes?: string;
   readonly proposedChange?: string;
+  /** The saved version played; never with `buildId`. */
   readonly snapshotId?: string;
+  /** The build played (I-55 7.6); left out for the main build. */
+  readonly buildId?: string;
   readonly cardsSeen?: number;
   readonly additionalCardsSeen?: number;
 }
@@ -80,25 +83,62 @@ function isOptionalText(value: unknown): value is string | undefined {
   return value === undefined || typeof value === "string";
 }
 
-function isOptionalSnapshotId(value: unknown): value is string | undefined {
-  return value === undefined || (typeof value === "string" && value.trim().length > 0);
+function isOptionalId(value: unknown): value is string | undefined {
+  return (
+    value === undefined ||
+    (typeof value === "string" && value.trim().length > 0)
+  );
 }
 
-function isWholeNumberInRange(value: unknown, minimum: number, maximum = Number.POSITIVE_INFINITY): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= minimum && value <= maximum;
+function isWholeNumberInRange(
+  value: unknown,
+  minimum: number,
+  maximum = Number.POSITIVE_INFINITY
+): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= minimum &&
+    value <= maximum
+  );
 }
 
-function parseDrawEvidence(cardsSeen: unknown, additionalCardsSeen: unknown):
-  | { readonly ok: true; readonly value: { readonly cardsSeen?: number; readonly additionalCardsSeen?: number } }
+function parseDrawEvidence(
+  cardsSeen: unknown,
+  additionalCardsSeen: unknown
+):
+  | {
+      readonly ok: true;
+      readonly value: {
+        readonly cardsSeen?: number;
+        readonly additionalCardsSeen?: number;
+      };
+    }
   | { readonly ok: false; readonly error: string } {
   if (cardsSeen === undefined && additionalCardsSeen === undefined) {
     return { ok: true, value: {} };
   }
-  if (typeof cardsSeen !== "number" || !Number.isInteger(cardsSeen) || cardsSeen < 0) {
-    return { ok: false, error: "cardsSeen must be a non-negative whole number" };
+  if (
+    typeof cardsSeen !== "number" ||
+    !Number.isInteger(cardsSeen) ||
+    cardsSeen < 0
+  ) {
+    return {
+      ok: false,
+      error: "cardsSeen must be a non-negative whole number",
+    };
   }
-  if (typeof additionalCardsSeen !== "number" || !Number.isInteger(additionalCardsSeen) || additionalCardsSeen < 0 || additionalCardsSeen > cardsSeen) {
-    return { ok: false, error: "additionalCardsSeen must be a whole number between 0 and cardsSeen" };
+  if (
+    typeof additionalCardsSeen !== "number" ||
+    !Number.isInteger(additionalCardsSeen) ||
+    additionalCardsSeen < 0 ||
+    additionalCardsSeen > cardsSeen
+  ) {
+    return {
+      ok: false,
+      error:
+        "additionalCardsSeen must be a whole number between 0 and cardsSeen",
+    };
   }
   return { ok: true, value: { cardsSeen, additionalCardsSeen } };
 }
@@ -124,6 +164,7 @@ export function parseSessionInput(payload: unknown): ParseResult {
     notes,
     proposedChange,
     snapshotId,
+    buildId,
     cardsSeen,
     additionalCardsSeen,
   } = payload;
@@ -141,7 +182,9 @@ export function parseSessionInput(payload: unknown): ParseResult {
   // The playtest stops mulligans at a zero-card hand (CR 103.5), so a larger
   // count cannot have come from it.
   if (!isWholeNumberInRange(mulligans, 0, MAX_RECORDED_MULLIGANS)) {
-    return fail(`mulliganCount must be a whole number between 0 and ${MAX_RECORDED_MULLIGANS}`);
+    return fail(
+      `mulliganCount must be a whole number between 0 and ${MAX_RECORDED_MULLIGANS}`
+    );
   }
 
   if (difficulty !== undefined && !isSessionDifficulty(difficulty)) {
@@ -156,8 +199,16 @@ export function parseSessionInput(payload: unknown): ParseResult {
     return fail("proposedChange must be text");
   }
 
-  if (!isOptionalSnapshotId(snapshotId)) {
+  if (!isOptionalId(snapshotId)) {
     return fail("snapshotId must be non-empty text");
+  }
+
+  if (!isOptionalId(buildId)) {
+    return fail("buildId must be non-empty text");
+  }
+
+  if (buildId !== undefined && snapshotId !== undefined) {
+    return fail("Name the build or the saved version played, not both");
   }
 
   const drawEvidence = parseDrawEvidence(cardsSeen, additionalCardsSeen);
@@ -171,7 +222,9 @@ export function parseSessionInput(payload: unknown): ParseResult {
   }
   const trimmedProposedChange = proposedChange?.trim() ?? "";
   if (trimmedProposedChange.length > MAX_PROPOSED_CHANGE_LENGTH) {
-    return fail(`proposedChange must be at most ${MAX_PROPOSED_CHANGE_LENGTH} characters`);
+    return fail(
+      `proposedChange must be at most ${MAX_PROPOSED_CHANGE_LENGTH} characters`
+    );
   }
 
   return {
@@ -182,8 +235,10 @@ export function parseSessionInput(payload: unknown): ParseResult {
       mulliganCount: mulligans,
       difficulty,
       notes: trimmed === "" ? undefined : trimmed,
-      proposedChange: trimmedProposedChange === "" ? undefined : trimmedProposedChange,
-      snapshotId: typeof snapshotId === "string" ? snapshotId.trim() : undefined,
+      proposedChange:
+        trimmedProposedChange === "" ? undefined : trimmedProposedChange,
+      snapshotId: snapshotId?.trim(),
+      buildId: buildId?.trim(),
       ...drawEvidence.value,
     },
   };
@@ -199,7 +254,9 @@ export function parseSessionInput(payload: unknown): ParseResult {
  * @param sessions - every recorded session for the deck
  * @returns the aggregate figures
  */
-export function summarizeSessions(sessions: readonly PlaytestSession[]): SessionSummary {
+export function summarizeSessions(
+  sessions: readonly PlaytestSession[]
+): SessionSummary {
   return {
     total: sessions.length,
     winRate: calculateWinRate(sessions),

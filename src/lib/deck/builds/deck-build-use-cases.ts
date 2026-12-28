@@ -26,6 +26,7 @@ import { parseTextDecklist } from "@/lib/deck/import";
 import type { PreviewedList } from "@/lib/deck/import-corrections";
 import type { DecklistLookup } from "@/lib/deck/import-lookup";
 import { decklistLines, printedLineText } from "@/lib/deck/import-printings";
+import { isEmptiedVersion } from "@/lib/deck/played-build";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
 import type { PrintingColumns } from "@/lib/deck/types";
 import type { BuildEdit } from "./build-edit";
@@ -156,7 +157,7 @@ async function cardsWanted(
       return { kind: "wanted", cards: main.cards, printingsNotFound: [] };
     case "snapshot": {
       const snapshot = await ports.store.readSnapshot(main, source.snapshotId);
-      return snapshot
+      return snapshot && !isEmptiedVersion(snapshot.cardList)
         ? cardsOfSnapshot(snapshot.cardList, main)
         : { kind: "snapshot-not-found" };
     }
@@ -185,7 +186,7 @@ export async function readVersionCards(
     store.readMain(deck),
     store.readSnapshot(deck, snapshotId),
   ]);
-  if (!main || !snapshot) return null;
+  if (!main || !snapshot || isEmptiedVersion(snapshot.cardList)) return null;
   const cards = main.cards.map(buildCardOf);
   return cardsOfSnapshot(snapshot.cardList, { ...deck, ...main, cards }).cards;
 }
