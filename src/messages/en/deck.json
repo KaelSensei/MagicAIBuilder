@@ -1411,6 +1411,7 @@
     "allPopularInDeck": "All popular cards already in your deck!",
     "competitive": "Competitive (Tournaments)",
     "noTournamentDecks": "No recent tournament decks found",
+    "tournamentEventLevel": "Event level on MTGTop8: {count, plural, one {# star} other {# stars}}",
     "selectCommander": "Select a commander to see meta data",
     "addCard": "Add {name}",
     "addNamedCard": "Add {name}",
