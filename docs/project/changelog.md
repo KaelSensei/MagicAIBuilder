@@ -9,7 +9,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Twenty-two database migrations, twenty-one additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step` and `add_deck_build_visibility`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+Twenty-three database migrations, twenty-two additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step`, `add_deck_build_visibility` and `add_wanted_item`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-28, late afternoon: a player keeps a list of wanted cards, prints what to swap between builds, and sees what the site refused from the AI
+
+- **Wanted list.** A signed-in player keeps a private list of the cards they want, in their own order: copies, printing, finish, language, worst condition and priority. "I want it" in the printing selector adds an exact printing (I-56 slice 1, first part, #2458). Nobody else sees the list. Pasting a list and exporting it as text are not built.
+- **Playing several builds.** A swap kit lists the cards to carry for the chosen builds; swap sheets to print and switch lists say what to take out and put in (I-55 slice 12, #2456). Not tried on a real phone or printer.
+- **AI copilot.** The suggestions the site refuses are shown with the rule that refuses them, instead of being dropped (I-02 slice 4, #2457). Not tried with a live AI answer.
 
 ### 2026-12-28, afternoon: an owner shows a build with the deck, a deck kept twice becomes a build, and the AI's cards follow the printing rule
 
