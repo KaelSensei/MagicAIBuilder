@@ -205,6 +205,6 @@ each source 30 s and the history 15 s.
 - The route test still mocks five internal modules (the `MetaProvider` composition, the snapshot
   store, Prisma, Auth.js, the rate limiter and the logger); its ESLint suppression entry counts 4.
 - The mutation-testing baseline of `domain/` was not recorded by the closing slice: Stryker was not
-  run in MI-07 (the nightly covers `src/modules/*/domain/**`).
+  run in MI-07 (the weekly run covers `src/modules/*/domain/**`).
 - The commander slug is imported by path from `src/lib/community/commander-slug.ts` (COM-02) until
   COM-18 publishes it from the community context's `index.ts`.

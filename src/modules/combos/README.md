@@ -187,7 +187,7 @@ The strategy follows [ADR 0005](../../../docs/adr/0005-testing-strategy-fakes-co
   message catalogs.
 - **Replay fixtures.** All Spellbook traffic in tests is the recording or a variation of it, served
   by `testing/spellbook-msw.ts`. No `fetch` stub.
-- **Mutation testing (CMB-06).** A nightly, advisory Stryker run over the domain folders; its
+- **Mutation testing (CMB-06).** A weekly, advisory Stryker run over the domain folders; its
   configuration and summary script arrive with CMB-06.
 - **No E2E spec** exercises the panel; `useCombos.replay.test.tsx` is the end-to-end check short
   of a browser.

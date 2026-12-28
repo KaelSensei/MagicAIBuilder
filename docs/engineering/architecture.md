@@ -449,7 +449,7 @@ the pilot got wrong or found slower than planned. The master plan rows that cite
    `docs/functional/README.md`; the `CONTEXT.md` rows point at the new files; a module header on
    every file, TSDoc on every export, a URL and date on every external limit.
 5. **Mutation testing.** `stryker.config.mjs` mutates `src/modules/*/domain/**`, so a new `domain/`
-   folder joins the nightly without a config change; the closing pull request records the baseline
+   folder joins the weekly run without a config change; the closing pull request records the baseline
    score (combos: 37 mutants, 100 %, 10 compile errors).
 6. **Slice order.** Characterize, move, value type, use case, contract, docs, enforce. Each is one
    pull request; the move is the scheduling point of the series, and logic changes come after it,
@@ -490,8 +490,9 @@ the pilot got wrong or found slower than planned. The master plan rows that cite
 - **One port of three has a contract suite.** `ComboCache` and `ComboSourceBudget` keep local fakes
   in the use-case test; a budget contract needs a clock port. Plan the contract slice per port.
 - **Stryker under pnpm** needed its plugins named explicitly (`node_modules` is strict), and
-  related-test mode pulls in the builder page tests because the page imports the combos UI: 181
-  tests for 37 mutants. Watch the nightly's duration as contexts join.
+  related-test mode pulled in the builder page tests because the page imports the combos UI: 181
+  tests for 37 mutants. As contexts joined, that kept the scheduled run from ever giving a score;
+  since 2026-12-27 it runs the modules' own unit tests only (`vitest.mutation.config.ts`).
 - **Docs drift lasted three slices.** The Spellbook row of this document named `src/lib/combos/`
   from CMB-02 to CMB-08, the sketch above kept its planned file names, and 24 old-path mentions
   remain in dated audits, ADR problem statements and product specs (left on purpose; two relative
