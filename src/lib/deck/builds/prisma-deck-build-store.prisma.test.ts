@@ -15,11 +15,13 @@
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
 import { prismaDeckRepository } from "@/lib/deck/deck-repository";
 import { prismaSnapshotStore } from "@/lib/deck/prisma-snapshot-store";
 import { restoredDeck } from "@/lib/deck/snapshot-restore";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
+import { PAIRING_TYPES } from "@/lib/deck/types";
 import { buildCardOf, changesBetween } from "./build-rows";
 import { readDeckBuild } from "./deck-build-use-cases";
 import { mainFingerprint } from "./main-fingerprint";
@@ -29,6 +31,7 @@ import {
   MAIN,
 } from "./testing/deck-build-store-contract";
 
+const pairingTypes = z.enum(PAIRING_TYPES);
 const databaseUrl = process.env.CONTRACT_TEST_DATABASE_URL;
 
 describe.skipIf(databaseUrl === undefined)(
@@ -76,6 +79,21 @@ describe.skipIf(databaseUrl === undefined)(
             where: { id: deckId },
             data: { cards: { deleteMany: {}, create: rows.map(rowOf) } },
           });
+        },
+        readDeck: async () => {
+          const { pairingType, ...record } =
+            await client.deck.findUniqueOrThrow({
+              where: { id: deckId },
+              select: {
+                commanderId: true,
+                commanderName: true,
+                partnerId: true,
+                companionId: true,
+                pairingType: true,
+                version: true,
+              },
+            });
+          return { ...record, pairingType: pairingTypes.parse(pairingType) };
         },
         addSnapshot: async (rows: readonly NewDeckCard[]) => {
           const { id } = await client.deckSnapshot.create({

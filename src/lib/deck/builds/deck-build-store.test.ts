@@ -16,7 +16,7 @@ const stored = (cards: readonly NewDeckCard[]) =>
 
 describe("in-memory deck build store", () => {
   describeDeckBuildStoreContract(async (cards) => {
-    const { store, setCards, addSnapshot } = inMemoryDeckBuildStore({
+    const { store, setCards, addSnapshot, readDeck } = inMemoryDeckBuildStore({
       ...deck,
       name: "Contract",
       format: "commander",
@@ -26,6 +26,7 @@ describe("in-memory deck build store", () => {
       store,
       deck,
       setCards: async (rows) => setCards(stored(rows)),
+      readDeck: async () => readDeck(),
       addSnapshot: async (rows) => addSnapshot(rows),
     };
   });

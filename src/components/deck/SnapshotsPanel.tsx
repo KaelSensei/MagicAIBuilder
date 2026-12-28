@@ -1,10 +1,17 @@
 "use client";
 // Deck Snapshots / History panel — save named versions of a deck, playtest one
 // (I-07, `SavedVersionPlaytestSlot`), and see what changed since the last
-// recorded playtest (I-82, `PlaytestChanges`). A failed
+// recorded playtest (I-82, `PlaytestChanges`). A restore of a deck with builds first shows what
+// happens to them (I-55, `RestorePreview`). A failed
 // load or save is told inline where the player is looking; a failed delete or
 // restore in a toast. Each reads in the player's language (I-01).
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
@@ -27,6 +34,10 @@ import {
   snapshotListKey,
   type SnapshotMeta,
 } from "@/lib/db/snapshot-api";
+import type {
+  RestorePreviewDialogProps,
+  RestoreQuestion,
+} from "@/components/builder/builds/RestorePreview";
 import { onDemandPart } from "@/lib/async/on-demand-part";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import type { Deck } from "@/lib/deck/types";
@@ -44,6 +55,13 @@ interface SnapshotsPanelProps {
   readonly currentDeck: Deck;
   /** Called after a successful restore so the builder can reload the deck */
   readonly onRestore?: () => void;
+}
+
+/** A restore that waits for the player to see what happens to the deck's builds. */
+interface AskedRestore {
+  readonly snapshotId: string;
+  readonly question: RestoreQuestion;
+  readonly Dialog: ComponentType<RestorePreviewDialogProps>;
 }
 
 /** The list's code, in a chunk of its own. */
@@ -82,6 +100,10 @@ export function SnapshotsPanel({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const [askedRestore, setAskedRestore] = useState<AskedRestore | null>(null);
+  const listToggleRef = useRef<HTMLButtonElement>(null);
+  const listToggle = useCallback(() => listToggleRef.current, []);
 
   // The snapshot being playtested; the slot reads its cards itself.
   const [playedId, setPlayedId] = useState<string | null>(null);
@@ -151,6 +173,13 @@ export function SnapshotsPanel({
 
   const handleRestore = async (snapshotId: string) => {
     try {
+      const { questionBeforeRestore, RestorePreviewDialog: Dialog } =
+        await import("@/components/builder/builds/RestorePreview");
+      const question = await questionBeforeRestore({ deckId, snapshotId });
+      if (question) {
+        setAskedRestore({ snapshotId, question, Dialog });
+        return;
+      }
       await restoreSnapshot(deckId, snapshotId);
       onRestore?.();
     } catch (error) {
@@ -235,6 +264,7 @@ export function SnapshotsPanel({
             carries the state (WAI-ARIA APG, https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/,
             read 2026-11-12). The list itself is mounted only while open, so no aria-controls. */}
         <button
+          ref={listToggleRef}
           type="button"
           aria-expanded={isExpanded}
           aria-label={t("snapshots.toggleList")}
@@ -280,6 +310,25 @@ export function SnapshotsPanel({
         snapshotId={playedId}
         onClose={() => setPlayedId(null)}
       />
+
+      {askedRestore && (
+        <askedRestore.Dialog
+          deckId={deckId}
+          snapshotId={askedRestore.snapshotId}
+          name={
+            snapshots.find(({ id }) => id === askedRestore.snapshotId)?.name ??
+            ""
+          }
+          format={currentDeck.format}
+          question={askedRestore.question}
+          onRestored={() => {
+            setAskedRestore(null);
+            onRestore?.();
+          }}
+          onClose={() => setAskedRestore(null)}
+          returnFocusFallback={listToggle}
+        />
+      )}
     </div>
   );
 }

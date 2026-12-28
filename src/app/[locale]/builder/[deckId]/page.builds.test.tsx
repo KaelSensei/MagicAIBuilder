@@ -23,6 +23,10 @@ import {
   vi,
 } from "vitest";
 import { editBuildCardsRoute } from "@/app/api/decks/[id]/builds/[buildId]/cards/build-cards-handler";
+import {
+  makeMainRoute,
+  promoteRoute,
+} from "@/app/api/decks/[id]/builds/[buildId]/move-main-handlers";
 import { reviewBuildRoute } from "@/app/api/decks/[id]/builds/[buildId]/review/review-handler";
 import {
   createBuild,
@@ -36,6 +40,10 @@ import { readSnapshotCards } from "@/app/api/decks/[id]/snapshots/[snapshotId]/c
 import { buildBulkEditCode } from "@/components/builder/builds/BuildBulkEditSlot";
 import { compareBuildsCode } from "@/components/builder/builds/CompareBuildsSlot";
 import { buildScreenCode } from "@/components/builder/builds/BuildScreenSlot";
+import {
+  makeMainCode,
+  promoteCode,
+} from "@/components/builder/builds/MoveMainButtons";
 import { buildsDialogCode } from "@/components/builder/builds/BuildSwitcher";
 import { pageBuilds } from "@/components/builder/builds/builds-on-page";
 import { showBuild } from "@/components/builder/builds/use-shown-build";
@@ -49,7 +57,9 @@ import {
   type InMemoryDeckBuilds,
 } from "@/lib/deck/builds/testing/in-memory-deck-build-store";
 import { deckCardOf } from "@/lib/deck/builds/build-deck";
-import { buildCardOf } from "@/lib/deck/builds/build-rows";
+import { buildView, cardsOfView } from "@/lib/deck/builds/build-view";
+import { buildCardOf, changesBetween } from "@/lib/deck/builds/build-rows";
+import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
 import { lookUpPastedList } from "@/lib/deck/import-printed-names";
 import { useDeckStore } from "@/lib/deck/store";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
@@ -128,6 +138,8 @@ const ofBuild = ({ id, buildId }: Ids) => ({
 });
 const CARDS_ROUTE = "/api/decks/:id/builds/:buildId/cards";
 const REVIEW_ROUTE = "/api/decks/:id/builds/:buildId/review";
+const PROMOTE_ROUTE = "/api/decks/:id/builds/:buildId/promote";
+const MAKE_MAIN_ROUTE = "/api/decks/:id/builds/:buildId/make-main";
 
 const server = setupMsw(
   http.get<Pick<Ids, "id">>("/api/decks/:id/builds", ({ request, params }) =>
@@ -157,6 +169,12 @@ const server = setupMsw(
       request,
       ofBuild(params)
     )
+  ),
+  http.post<Ids>(PROMOTE_ROUTE, ({ request, params }) =>
+    promoteRoute({ ...ports, now: () => new Date() })(request, ofBuild(params))
+  ),
+  http.post<Ids>(MAKE_MAIN_ROUTE, ({ request, params }) =>
+    makeMainRoute({ ...ports, now: () => new Date() })(request, ofBuild(params))
   ),
   http.get<{ id: string; snapshotId: string }>(
     "/api/decks/:id/snapshots/:snapshotId/cards",
@@ -201,6 +219,8 @@ beforeAll(async () => {
   await quickAddPaletteCode.load();
   await buildBulkEditCode.load();
   await compareBuildsCode.load();
+  await promoteCode.load();
+  await makeMainCode.load();
   await printingSelectorModalCode.load();
 });
 
@@ -1174,6 +1194,298 @@ describe("comparing a build", () => {
     await user.click(create);
     await banner("Budget");
     expect(await storedChanges()).toEqual(["4 Forest", "0 Sol Ring"]);
+  });
+});
+
+describe("moving the main build from a build", () => {
+  type Row = ReturnType<typeof row>;
+  const FOREST = "Basic Land — Forest";
+
+  /** Every build of the deck as stored: its name and what it holds, changes applied. */
+  const storedLists = async () => {
+    const [deck] = await builds.store.readWhole(PLAYER_ID, [DECK_ID]);
+    const inWords = (cards: readonly { name: string; quantity: number }[]) =>
+      cards.map(({ name, quantity }) => `${quantity} ${name}`).toSorted();
+    const main = deck.main.cards.map(buildCardOf);
+    return {
+      main: inWords(main),
+      ...Object.fromEntries(
+        deck.builds.map(({ summary, changes }) => [
+          summary.name,
+          inWords(cardsOfView(buildView({ main, changes }))),
+        ])
+      ),
+    };
+  };
+  const addBuild = async (name: string, cards: readonly Row[], main = MAIN) => {
+    const created = await builds.store.create(
+      { userId: PLAYER_ID, deckId: DECK_ID },
+      {
+        details: {
+          name,
+          description: null,
+          targetBracket: null,
+          manualBracket: null,
+        },
+        mainFingerprint: mainFingerprint(main),
+        changes: changesBetween(main.map(buildCardOf), cards.map(buildCardOf)),
+      }
+    );
+    expect(created.kind).toBe("created");
+  };
+  /** "Table B2" has 5 Forests and no Sol Ring; "Budget" has no Sol Ring but an Opt. */
+  async function openTableB2() {
+    await addBuild("Table B2", [
+      row("Forest", 5, FOREST),
+      row("Rhystic Study"),
+    ]);
+    await addBuild("Budget", [
+      row("Forest", 6, FOREST),
+      row("Rhystic Study"),
+      row("Opt"),
+    ]);
+    window.history.replaceState(null, "", "/en/builder/atraxa?build=table-b2");
+    const user = userEvent.setup();
+    openPage();
+    await banner("Table B2");
+    return user;
+  }
+  const BEFORE = {
+    main: ["1 Rhystic Study", "1 Sol Ring", "6 Forest"],
+    "Table B2": ["1 Rhystic Study", "5 Forest"],
+    Budget: ["1 Opt", "1 Rhystic Study", "6 Forest"],
+  };
+  const openPromote = async (user: UserEvent) => {
+    await user.click(button("Promote to the main build"));
+    return screen.findByRole("dialog", {
+      name: "Promote changes to the main build",
+    });
+  };
+
+  it("promotes the changes chosen, once the player has seen every build, and takes them back", async () => {
+    const user = await openTableB2();
+    const dialog = await openPromote(user);
+    const preview = await within(dialog).findByRole("button", {
+      name: "See what happens",
+    });
+    await user.click(preview);
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Choose at least one change."
+    );
+
+    await user.click(
+      within(dialog).getByRole("checkbox", {
+        name: "Forest (Main deck): 6 in the main build, 5 in this build",
+      })
+    );
+    await user.click(preview);
+    expect(
+      within(dialog).getByRole("heading", {
+        name: "What happens to each build",
+      })
+    ).toHaveFocus();
+    expect(
+      within(dialog).getByRole("heading", { name: "Budget" })
+    ).toBeInTheDocument();
+    expect(within(dialog).getAllByText("6 before, 5 after")).toHaveLength(2);
+    expect(await storedLists()).toEqual(BEFORE);
+
+    await user.click(button("Promote 1 change"));
+    expect(
+      await within(dialog).findByText(/^The main build has these changes now/)
+    ).toBeInTheDocument();
+    expect(await storedLists()).toEqual({
+      ...BEFORE,
+      main: ["1 Rhystic Study", "1 Sol Ring", "5 Forest"],
+      Budget: ["1 Opt", "1 Rhystic Study", "5 Forest"],
+    });
+    expect(await storedChanges()).toEqual(["0 Sol Ring"]);
+
+    await user.click(within(dialog).getByRole("button", { name: "Undo" }));
+    expect(
+      await within(dialog).findByText(/^The promotion is undone/)
+    ).toBeInTheDocument();
+    expect(await storedLists()).toEqual(BEFORE);
+  });
+
+  it("promotes nothing when another tab changed a build, and shows the preview of now", async () => {
+    const user = await openTableB2();
+    const dialog = await openPromote(user);
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Choose all" })
+    );
+    await user.click(button("See what happens"));
+    await addBuild("From another tab", [row("Forest", 6, FOREST)]);
+
+    await user.click(button("Promote 2 changes"));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      /^This deck changed in the meantime, so nothing was done/
+    );
+    expect(await storedLists()).toMatchObject(BEFORE);
+    expect(
+      within(dialog).getByRole("heading", { name: "From another tab" })
+    ).toBeInTheDocument();
+
+    await user.click(button("Promote 2 changes"));
+    await within(dialog).findByText(/^The main build has these changes now/);
+    expect(await storedLists()).toMatchObject({
+      main: BEFORE["Table B2"],
+      "Table B2": BEFORE["Table B2"],
+    });
+  });
+
+  it("says why the main build cannot take a part of the changes", async () => {
+    const legend = (name: string, zone: object) => ({
+      ...row(name, 1, "Legendary Creature — Human"),
+      ...zone,
+    });
+    const main = [legend("Atraxa", { isCommander: true }), ...MAIN];
+    builds.setCards(main);
+    await addBuild(
+      "Table B2",
+      [
+        legend("Tymna the Weaver", { isCommander: true }),
+        legend("Thrasios, Triton Hero", { isPartner: true }),
+        ...MAIN,
+      ],
+      main
+    );
+    window.history.replaceState(null, "", "/en/builder/atraxa?build=table-b2");
+    const user = userEvent.setup();
+    openPage();
+    await banner("Table B2");
+    const dialog = await openPromote(user);
+    await user.click(
+      await within(dialog).findByRole("checkbox", { name: /^Partner/ })
+    );
+    await user.click(button("See what happens"));
+
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      /^The main build cannot take these changes\. .*Thrasios/
+    );
+    expect(
+      within(dialog).queryByRole("button", { name: /^Promote/ })
+    ).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "Back" }));
+    expect(
+      within(dialog).getByRole("checkbox", { name: /^Partner/ })
+    ).toBeChecked();
+  });
+
+  it("does not take back a promotion the deck has moved on from, and says where the old list is", async () => {
+    const user = await openTableB2();
+    const dialog = await openPromote(user);
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Choose all" })
+    );
+    await user.click(button("See what happens"));
+    await user.click(button("Promote 2 changes"));
+    await within(dialog).findByText(/^The main build has these changes now/);
+    builds.setCards([row("Rhystic Study")]);
+
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Undo" })
+    );
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      /^This deck changed since/
+    );
+    expect(within(dialog).queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(await storedLists()).toMatchObject({ main: ["1 Rhystic Study"] });
+  });
+
+  it("waits for the edits of the build that are not saved", async () => {
+    const user = await openTableB2();
+    server.use(http.patch(CARDS_ROUTE, () => HttpResponse.error()));
+    await user.click(button("Remove one Rhystic Study"));
+    await screen.findByText("Not saved yet");
+    const dialog = await openPromote(user);
+
+    expect(
+      within(dialog).getByText(/^Your last changes to this build are not saved/)
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole("checkbox")).toBeNull();
+  });
+
+  it("says when the lists cannot be read or the move gets no answer, and tries again", async () => {
+    server.use(
+      http.get("/api/decks/:id/build-cards", () => HttpResponse.error())
+    );
+    const user = await openTableB2();
+    await user.click(button("Make this the main build"));
+    const dialog = await screen.findByRole("dialog", { name: /^Make/ });
+    const retry = await within(dialog).findByRole("button", {
+      name: "Try again",
+    });
+    server.resetHandlers();
+    server.use(http.post(MAKE_MAIN_ROUTE, () => HttpResponse.error()));
+    await user.click(retry);
+    const confirm = await within(dialog).findByRole("button", {
+      name: "Make it the main build",
+    });
+    await user.click(confirm);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The site did not answer. Check your connection and try again."
+    );
+    expect(await storedLists()).toEqual(BEFORE);
+
+    server.resetHandlers();
+    await user.click(confirm);
+    await within(dialog).findByText(/^“Table B2” is now the main build/);
+  });
+
+  it("asks for the review of the build first", async () => {
+    const user = await openTableB2();
+    builds.setCards([row("Forest", 9, FOREST), row("Rhystic Study")]);
+    const dialog = await openPromote(user);
+
+    expect(
+      await within(dialog).findByText(
+        /^The main build changed on some cards of this build/
+      )
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole("checkbox")).toBeNull();
+  });
+
+  it("makes a build the main one, and leaves every list as it was", async () => {
+    const user = await openTableB2();
+    await user.click(button("Make this the main build"));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Make “Table B2” the main build?",
+    });
+    expect(
+      await within(dialog).findByText(/named “Previous main build”/)
+    ).toBeInTheDocument();
+    await user.click(button("Make it the main build"));
+
+    await within(dialog).findByText(/^“Table B2” is now the main build/);
+    expect(await storedLists()).toEqual({
+      main: BEFORE["Table B2"],
+      "Table B2": BEFORE["Table B2"],
+      Budget: BEFORE.Budget,
+      "Previous main build": BEFORE.main,
+    });
+
+    await user.click(button("Go to the main build"));
+    expect(await switcher()).toBeInTheDocument();
+  });
+
+  it("names the build to review before it becomes the main build", async () => {
+    const user = await openTableB2();
+    const main = [
+      row("Forest", 6, FOREST),
+      row("Rhystic Study"),
+      { ...row("Sol Ring"), scryfallId: "another-printing" },
+    ];
+    builds.setCards(main);
+    await user.click(button("Make this the main build"));
+    const dialog = await screen.findByRole("dialog", { name: /^Make/ });
+
+    expect(
+      await within(dialog).findByText(/on some cards of Table B2/)
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "Make it the main build" })
+    ).toBeNull();
   });
 });
 

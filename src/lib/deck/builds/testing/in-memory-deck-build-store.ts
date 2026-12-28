@@ -6,7 +6,10 @@
  *
  * @module deck/builds/testing/in-memory-deck-build-store
  */
-import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import type {
+  CommandZoneFields,
+  StoredDeckCard,
+} from "@/lib/deck/deck-repository-port";
 import { MAX_BUILDS_PER_DECK } from "@/lib/deck/builds/build-limits";
 import {
   buildCardOf,
@@ -17,11 +20,15 @@ import type {
   BuildSummary,
   DeckBuildStore,
   MainBuild,
+  NewBuild,
   PlayerBuild,
   PlayerDeck,
 } from "@/lib/deck/builds/deck-build-store";
 import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
+import { storedListsOf } from "@/lib/deck/builds/deck-build-cards";
 import { versionOfMain } from "@/lib/deck/builds/reviewed-main";
+import { listsFingerprint } from "@/lib/deck/builds/lists-fingerprint";
+import { rowsAfterWrite } from "./rows-after-write";
 
 interface StoredBuild {
   readonly summary: BuildSummary;
@@ -31,6 +38,8 @@ interface StoredBuild {
 
 interface StoredDeck extends PlayerDeck {
   main: MainBuild;
+  /** The deck's own record of its command zone. */
+  zone: Required<CommandZoneFields>;
   readonly snapshots: Map<string, unknown>;
   builds: readonly StoredBuild[];
 }
@@ -39,23 +48,47 @@ interface StoredDeck extends PlayerDeck {
 export interface InMemoryDeckBuilds {
   readonly store: DeckBuildStore;
   readonly setCards: (cards: readonly StoredDeckCard[]) => void;
+  /** The deck's own record of its command zone, and its version. */
+  readonly readDeck: () => Required<CommandZoneFields> & {
+    readonly version: number;
+  };
   /** @returns the snapshot's id */
   readonly addSnapshot: (cardList: unknown) => string;
 }
 
 /** A deck to hold: its target is 3 and it has no bracket set by hand, unless told otherwise. */
 type HeldDeck = PlayerDeck &
-  Omit<MainBuild, "targetBracket" | "manualBracket"> &
+  Omit<MainBuild, "version" | "targetBracket" | "manualBracket"> &
   Partial<MainBuild>;
+
+const withChanges = (
+  build: StoredBuild,
+  changes: readonly BuildChangeWithCard[]
+): StoredBuild => ({
+  ...build,
+  changes,
+  summary: {
+    ...build.summary,
+    changeCount: changes.length,
+    updatedAt: new Date(),
+  },
+});
 
 /** @param deck - the only deck there is */
 export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
   const { userId, deckId, name, format, cards } = deck;
-  const { targetBracket = 3, manualBracket = null } = deck;
+  const { version = 0, targetBracket = 3, manualBracket = null } = deck;
   const held: StoredDeck = {
     userId,
     deckId,
-    main: { name, format, targetBracket, manualBracket, cards },
+    main: { name, format, version, targetBracket, manualBracket, cards },
+    zone: {
+      commanderId: null,
+      commanderName: null,
+      partnerId: null,
+      companionId: null,
+      pairingType: "none",
+    },
     snapshots: new Map(),
     builds: [],
   };
@@ -82,6 +115,30 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
         .slice(0, limit),
     createSnapshot: async ({ cardList }: { readonly cardList: unknown }) =>
       addSnapshot(cardList),
+  };
+
+  const newBuild = ({
+    details,
+    changes,
+  }: Pick<NewBuild, "details" | "changes">): StoredBuild => {
+    const others = held.builds.map(({ summary }) => summary);
+    const now = new Date();
+    return {
+      summary: {
+        ...details,
+        id: `build-${++ids}`,
+        slug: buildSlug(
+          details.name,
+          others.map(({ slug }) => slug)
+        ),
+        position: (others.at(-1)?.position ?? -1) + 1,
+        changeCount: changes.length,
+        createdAt: now,
+        updatedAt: now,
+      },
+      changes,
+      reviewedSnapshotId: null,
+    };
   };
 
   const store: DeckBuildStore = {
@@ -122,25 +179,9 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
         return { kind: "too-many-builds" };
       }
       if (isNameTaken(details.name)) return { kind: "name-taken" };
-      const others = held.builds.map(({ summary }) => summary);
-      const now = new Date();
-      const summary: BuildSummary = {
-        ...details,
-        id: `build-${++ids}`,
-        slug: buildSlug(
-          details.name,
-          others.map(({ slug }) => slug)
-        ),
-        position: (others.at(-1)?.position ?? -1) + 1,
-        changeCount: changes.length,
-        createdAt: now,
-        updatedAt: now,
-      };
-      held.builds = [
-        ...held.builds,
-        { summary, changes, reviewedSnapshotId: null },
-      ];
-      return { kind: "created", summary };
+      const build = newBuild({ details, changes });
+      held.builds = [...held.builds, build];
+      return { kind: "created", summary: build.summary };
     },
     edit: async (asked, details) => {
       const edited = buildOf(asked);
@@ -169,17 +210,7 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       if (result.kind === "refused") return result;
       const { changes } = result;
       held.builds = held.builds.map((other) =>
-        other === build
-          ? {
-              ...build,
-              changes,
-              summary: {
-                ...build.summary,
-                changeCount: changes.length,
-                updatedAt: new Date(),
-              },
-            }
-          : other
+        other === build ? withChanges(build, changes) : other
       );
       return result;
     },
@@ -206,6 +237,46 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       );
       return { kind: "reviewed", snapshotId: reviewedSnapshotId };
     },
+    rewriteMain: async (asked, request) => {
+      if (!buildOf(asked)) return { kind: "not-found" };
+      if (listsFingerprint(held) !== request.listsFingerprint) {
+        return { kind: "stale" };
+      }
+      const { main } = held;
+      const answer = request.rewrite(storedListsOf(held));
+      if ("refusal" in answer) {
+        return { kind: "refused", refusal: answer.refusal };
+      }
+      // Whatever may throw comes before the first change, as a transaction would undo it.
+      const { write, builds, brackets } = answer;
+      if (answer.newBuild && isNameTaken(answer.newBuild.details.name)) {
+        throw new Error("Another build has the name");
+      }
+      const cards = rowsAfterWrite(main.cards, write);
+      const added = answer.newBuild ? [newBuild(answer.newBuild)] : [];
+      const rewritten = new Map(builds.map(({ id, changes }) => [id, changes]));
+      const snapshotId =
+        request.snapshotName === null ? null : addSnapshot(main.cards);
+      held.main = {
+        ...main,
+        ...brackets,
+        cards,
+        version: main.version + 1,
+      };
+      held.zone = { ...held.zone, ...write.fields };
+      held.builds = [
+        ...held.builds.map((build) => {
+          const changes = rewritten.get(build.summary.id);
+          return changes ? withChanges(build, changes) : build;
+        }),
+        ...added,
+      ];
+      return {
+        kind: "rewritten",
+        snapshotId,
+        listsFingerprint: listsFingerprint(held),
+      };
+    },
     remove: async (asked) => {
       const removed = buildOf(asked);
       if (!removed) return "not-found";
@@ -216,8 +287,10 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
   return {
     store,
     setCards: (rows) => {
-      held.main = { ...held.main, cards: rows };
+      const { version: last } = held.main;
+      held.main = { ...held.main, cards: rows, version: last + 1 };
     },
+    readDeck: () => ({ ...held.zone, version: held.main.version }),
     addSnapshot,
   };
 }

@@ -9,7 +9,8 @@
  * @module test/route-budget
  */
 import { expect, vi } from "vitest";
-import { limitsOf, ROUTE_LIMITS, type HttpVerb } from "@/lib/api/route-limits";
+import { limitsOf } from "@/lib/api/route-limit-gaps";
+import { ROUTE_LIMITS, type HttpVerb } from "@/lib/api/route-limits";
 import { RATE_LIMITS } from "@/lib/rate-limit/limits";
 
 /** The answer to the first request past the limit. */

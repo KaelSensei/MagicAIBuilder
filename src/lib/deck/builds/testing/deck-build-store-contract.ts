@@ -18,12 +18,19 @@ import type {
   BuildCardsEdit,
   DeckBuildStore,
   MainReviewed,
+  MainRewrite,
+  MainRewriteRequest,
   NewBuild,
   PlayerBuild,
   PlayerDeck,
 } from "@/lib/deck/builds/deck-build-store";
 import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
-import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
+import { listsFingerprint } from "@/lib/deck/builds/lists-fingerprint";
+import { mainWrite } from "@/lib/deck/builds/main-write";
+import type {
+  CommandZoneFields,
+  NewDeckCard,
+} from "@/lib/deck/deck-repository-port";
 import { restoredDeckCards } from "@/lib/deck/snapshot-restore";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 
@@ -33,6 +40,10 @@ export interface DeckBuildHarness {
   readonly deck: PlayerDeck;
   /** Replaces the deck's cards, as another write would. */
   readonly setCards: (cards: readonly NewDeckCard[]) => Promise<void>;
+  /** @returns the deck's own record of its command zone, and its version */
+  readonly readDeck: () => Promise<
+    Required<CommandZoneFields> & { readonly version: number }
+  >;
   /** @returns the id of a snapshot of this deck */
   readonly addSnapshot: (cardList: readonly NewDeckCard[]) => Promise<string>;
 }
@@ -129,6 +140,12 @@ export function describeDeckBuildStoreContract(
     const [whole] = await harness.store.readWhole(userId, [deckId]);
     return whole.builds.map(({ summary }) => summary);
   };
+  const readWhole = async () => {
+    const { userId, deckId } = harness.deck;
+    const [whole] = await harness.store.readWhole(userId, [deckId]);
+    return whole;
+  };
+  const fingerprint = async () => listsFingerprint(await readWhole());
   const names = async () => (await summaries()).map(({ name }) => name);
 
   describe("every build at once", () => {
@@ -284,6 +301,11 @@ export function describeDeckBuildStoreContract(
             edited: await store.edit(build, { name: "Mine now" }),
             cards: await store.editCards(build, dropFirstChange()),
             reviewed: await store.markReviewed(build, asReviewed()),
+            rewritten: await store.rewriteMain(build, {
+              listsFingerprint: await fingerprint(),
+              snapshotName: null,
+              rewrite: () => ({ refusal: "asked" }),
+            }),
             removed: await store.remove(build),
           },
           whose
@@ -295,6 +317,7 @@ export function describeDeckBuildStoreContract(
           edited: "not-found",
           cards: { kind: "not-found" },
           reviewed: { kind: "not-found" },
+          rewritten: { kind: "not-found" },
           removed: "not-found",
         });
       }
@@ -515,6 +538,211 @@ export function describeDeckBuildStoreContract(
         await harness.store.markReviewed(build, asReviewed([REMORA]))
       ).toEqual({ kind: "stale" });
       expect(await pointer(build)).toBeNull();
+    });
+  });
+
+  describe("rewriteMain", () => {
+    const KRENKO = newDeckCard("Krenko, Mob Boss", {
+      isCommander: true,
+      category: "commander",
+    });
+    /** Krenko leads, four Forests in place of six, and Mystic Remora is in. */
+    const AFTER = [
+      KRENKO,
+      { ...MAIN[1], quantity: 4 },
+      { ...MAIN[2], notes: "Keep" },
+      REMORA,
+    ];
+    const moved = changesBetween(cardsOf(MAIN), cardsOf(AFTER));
+    const asked = async (
+      over: Partial<MainRewrite> = {}
+    ): Promise<MainRewriteRequest<string>> => ({
+      listsFingerprint: await fingerprint(),
+      snapshotName: "Before",
+      rewrite: ({ rows }) => ({
+        write: mainWrite(rows, moved),
+        builds: [],
+        ...over,
+      }),
+    });
+    /** Everything a rewrite may touch. */
+    const everything = async () => {
+      const { main, builds } = await readWhole();
+      return {
+        deck: await harness.readDeck(),
+        rows: main.cards.toSorted((left, right) =>
+          left.id < right.id ? -1 : 1
+        ),
+        brackets: [main.targetBracket, main.manualBracket],
+        builds: builds.map(({ summary: { id, name }, changes }) => ({
+          id,
+          name,
+          changes,
+        })),
+      };
+    };
+
+    it("gives the rule every list as stored", async () => {
+      const { buildId } = await created("Table B2");
+      let given: unknown;
+      const request = await asked();
+
+      await harness.store.rewriteMain(
+        { ...harness.deck, buildId },
+        {
+          ...request,
+          rewrite: (stored) => {
+            given = {
+              ...stored,
+              main: stored.main.map(({ name }) => name).toSorted(),
+              rows: stored.rows.map(({ name }) => name).toSorted(),
+            };
+            return { refusal: "seen" };
+          },
+        }
+      );
+
+      const cardNames = MAIN.map(({ name }) => name).toSorted();
+      expect(given).toMatchObject({
+        format: "commander",
+        main: cardNames,
+        rows: cardNames,
+        brackets: { targetBracket: 3, manualBracket: null },
+        builds: [
+          {
+            id: buildId,
+            name: "Table B2",
+            targetBracket: null,
+            manualBracket: null,
+            changes: CHANGES,
+          },
+        ],
+      });
+    });
+
+    it("stores the rows, the command zone, the brackets and the builds, and keeps the old main build", async () => {
+      const build = await created("Table B2");
+      const other = await created("Budget");
+      const before = await everything();
+
+      const result = await harness.store.rewriteMain(
+        build,
+        await asked({
+          builds: [{ id: build.buildId, changes: [ADDED] }],
+          brackets: { targetBracket: 2, manualBracket: 1 },
+          newBuild: { details: details("Previous main"), changes: CHANGES },
+        })
+      );
+
+      if (result.kind !== "rewritten") throw new Error(result.kind);
+      expect(result.listsFingerprint).toBe(await fingerprint());
+      const after = await everything();
+      expect(mainFingerprint(after.rows)).toBe(mainFingerprint(AFTER));
+      expect(after.deck).toMatchObject({
+        commanderId: KRENKO.scryfallId,
+        commanderName: KRENKO.name,
+        partnerId: null,
+        companionId: null,
+      });
+      expect(after.deck.version).toBeGreaterThan(before.deck.version);
+      expect(after.brackets).toEqual([2, 1]);
+      expect(after.builds).toEqual([
+        { id: build.buildId, name: "Table B2", changes: [ADDED] },
+        { id: other.buildId, name: "Budget", changes: CHANGES },
+        { id: expect.any(String), name: "Previous main", changes: CHANGES },
+      ]);
+      // A row the rewrite does not name is the same row.
+      const study = before.rows.find(({ name }) => name === "Rhystic Study");
+      expect(after.rows).toContainEqual(study);
+
+      const kept = await harness.store.readSnapshot(
+        harness.deck,
+        result.snapshotId ?? ""
+      );
+      expect(mainFingerprint(restoredDeckCards("", kept?.cardList))).toBe(
+        mainFingerprint(MAIN)
+      );
+    });
+
+    it("keeps no version when none is asked for", async () => {
+      const build = await created("Table B2");
+
+      expect(
+        await harness.store.rewriteMain(build, {
+          ...(await asked()),
+          snapshotName: null,
+        })
+      ).toMatchObject({ kind: "rewritten", snapshotId: null });
+    });
+
+    it("stores nothing when the rule refuses", async () => {
+      const build = await created("Table B2");
+      const before = await everything();
+
+      expect(
+        await harness.store.rewriteMain(build, {
+          ...(await asked()),
+          rewrite: () => ({ refusal: "No" }),
+        })
+      ).toEqual({ kind: "refused", refusal: "No" });
+      expect(await everything()).toEqual(before);
+    });
+
+    it("stores nothing for lists the player did not see: another main build, or another build", async () => {
+      const build = await created("Table B2");
+      const other = await created("Budget");
+      const seen = await asked();
+
+      await harness.store.editCards(other, dropFirstChange());
+      expect(await harness.store.rewriteMain(build, seen)).toEqual({
+        kind: "stale",
+      });
+
+      const again = await asked();
+      await harness.setCards([...MAIN, REMORA]);
+      const before = await everything();
+      expect(await harness.store.rewriteMain(build, again)).toEqual({
+        kind: "stale",
+      });
+      expect(await everything()).toEqual(before);
+    });
+
+    it("finds no build that was deleted meanwhile", async () => {
+      const build = await created("Table B2");
+      const request = await asked();
+      await harness.store.remove(build);
+
+      expect(await harness.store.rewriteMain(build, request)).toEqual({
+        kind: "not-found",
+      });
+    });
+
+    it("stores nothing at all when one part cannot be stored", async () => {
+      const build = await created("Table B2");
+      const before = await everything();
+      const request = await asked({
+        // The name another build has: refused last, after the rows and the version.
+        newBuild: { details: details("Table B2"), changes: [] },
+      });
+
+      await expect(harness.store.rewriteMain(build, request)).rejects.toThrow();
+
+      expect(await everything()).toEqual(before);
+    });
+
+    it("is made once when it is asked twice at once", async () => {
+      const build = await created("Table B2");
+      const request = await asked();
+
+      const results = await Promise.all([
+        harness.store.rewriteMain(build, request),
+        harness.store.rewriteMain(build, request),
+      ]);
+
+      expect(results.map(({ kind }) => kind).toSorted()).toEqual([
+        "rewritten",
+        "stale",
+      ]);
     });
   });
 

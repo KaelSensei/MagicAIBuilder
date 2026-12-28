@@ -120,6 +120,8 @@ const ROUTE_POLICIES: Readonly<
     DELETE: "deck-owner",
   },
   "decks/[id]/builds/[buildId]/cards": { PATCH: "deck-owner" },
+  "decks/[id]/builds/[buildId]/make-main": { POST: "deck-owner" },
+  "decks/[id]/builds/[buildId]/promote": { POST: "deck-owner" },
   "decks/[id]/builds/[buildId]/review": { POST: "deck-owner" },
   "decks/[id]/cards": {
     POST: "deck-owner",
@@ -717,6 +719,8 @@ const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
   "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
   "DELETE /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
   "PATCH /api/decks/[id]/builds/[buildId]/cards (deck-owner)": 404,
+  "POST /api/decks/[id]/builds/[buildId]/make-main (deck-owner)": 404,
+  "POST /api/decks/[id]/builds/[buildId]/promote (deck-owner)": 404,
   "POST /api/decks/[id]/builds/[buildId]/review (deck-owner)": 404,
   "GET /api/decks/[id]/snapshots/[snapshotId]/cards (deck-owner)": 404,
   "PATCH /api/decks/[id]/folder (deck-owner)": 404,
@@ -739,6 +743,14 @@ const VALID_BODIES: Readonly<Record<string, unknown>> = {
     mainFingerprint: "0".repeat(64),
   },
   "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": { name: "Table B2" },
+  "POST /api/decks/[id]/builds/[buildId]/make-main (deck-owner)": {
+    listsFingerprint: "0".repeat(64),
+    previousName: "Previous main",
+  },
+  "POST /api/decks/[id]/builds/[buildId]/promote (deck-owner)": {
+    listsFingerprint: "0".repeat(64),
+    places: [{ slot: "commander" }],
+  },
   "POST /api/decks/[id]/builds/[buildId]/review (deck-owner)": {
     mainFingerprint: "0".repeat(64),
     reviewed: true,

@@ -1,17 +1,13 @@
 /**
- * Compares the rate limits the API routes declare with the route files.
+ * Reads the rate limits the API routes declare, and compares them with the route files.
  *
  * Shared kernel, pure. The test beside `route-limits.ts` reads the files and
  * fails on any gap.
  *
  * @module api/route-limit-gaps
  */
-import {
-  declaredVerbs,
-  limitsOf,
-  type HttpVerb,
-  type RouteLimits,
-} from "./route-limits";
+import type { RateLimitName } from "@/lib/rate-limit/limits";
+import { HTTP_VERBS, type HttpVerb, type RouteLimits } from "./route-limits";
 
 /** A route file as the inventory read it. */
 export interface RouteOnDisk {
@@ -34,6 +30,20 @@ export type RouteLimitGap =
       readonly route: string;
       readonly limit: string;
     };
+
+/** The limits a route declares over all its verbs, each once. */
+export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
+  const limits = declaredVerbs(verbs).flatMap((verb) => {
+    const declaration = verbs[verb];
+    return declaration?.kind === "limited" ? declaration.limits : [];
+  });
+  return [...new Set(limits)];
+}
+
+/** The verbs a route declares, reads first. */
+export function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
+  return HTTP_VERBS.filter((verb) => verbs[verb] !== undefined);
+}
 
 /**
  * Where the declaration and the route files disagree.
