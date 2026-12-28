@@ -176,8 +176,12 @@ test("a player is told what the main build moved, and reviews the build by keybo
       GAME_CHANGER.name
     );
     await page.keyboard.press("Enter");
-    await expect(deckCardRow(page, GAME_CHANGER.name)).toBeAttached();
+    await expect(
+      palette.getByText(`Added ${GAME_CHANGER.name} to Main.`)
+    ).toBeVisible();
+    // The dialog hides the page behind it from a reader: the row is looked for once it is closed.
     await page.keyboard.press("Escape");
+    await expect(deckCardRow(page, GAME_CHANGER.name)).toBeAttached();
 
     const notice = page.getByText(
       /^The main build changed\. “Table B2”: now includes Cyclonic Rift, a Game Changer, estimated bracket 1 → 3/
