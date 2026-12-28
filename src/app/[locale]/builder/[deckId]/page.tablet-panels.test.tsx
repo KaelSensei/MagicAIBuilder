@@ -28,6 +28,7 @@ import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-prefer
 import { useUIStore } from "@/lib/ui/store";
 import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -38,6 +39,7 @@ vi.mock(
 );
 
 setupMsw(
+  noSearchHelp,
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
   ),

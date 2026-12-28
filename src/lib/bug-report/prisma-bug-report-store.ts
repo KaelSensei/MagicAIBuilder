@@ -7,6 +7,7 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
+import { storedPageOf } from "./bug-report";
 import type {
   BugReportStore,
   FiledBugReport,
@@ -137,7 +138,7 @@ function rowOf({
   senderId,
 }: FiledBugReport): Prisma.BugReportUncheckedCreateInput {
   // The account's id is the link; a second "signed in" column could disagree.
-  const { signedIn: _linked, ...context } = report.context;
+  const { signedIn: _linked, page: _template, ...context } = report.context;
   return {
     id: report.reference,
     userId: senderId,
@@ -145,6 +146,7 @@ function rowOf({
     description: report.description,
     expected: report.expected,
     deckId: report.deckId,
+    page: storedPageOf(report),
     ...context,
   };
 }

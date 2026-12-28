@@ -10,7 +10,7 @@ import { REMOVED } from "./scrub-free-text";
 import { aBugReport } from "./testing/a-bug-report";
 
 const { reference, deckId, context } = aBugReport();
-const ATTACHED = { reference, deckId, context };
+const ATTACHED = { reference, deckId, helpArticle: null, context };
 
 describe("a problem report", () => {
   it("holds the player's words without the secrets in them", () => {
@@ -29,6 +29,7 @@ describe("a problem report", () => {
       description: `I am ${REMOVED} and it stops.`,
       expected: `Not to paste ${REMOVED}`,
       deckId: null,
+      helpArticle: null,
       context,
     });
   });

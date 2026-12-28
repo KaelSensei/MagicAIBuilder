@@ -19,6 +19,10 @@
     "send": "Send the report",
     "sending": "Sending…"
   },
+  "articles": {
+    "title": "These articles may help",
+    "count": "{count, plural, =0 {} one {# help article may answer} other {# help articles may answer}}"
+  },
   "refused": {
     "deckUnavailable": "This deck cannot be attached: it was deleted, or it is private. Untick the box, then send again.",
     "tooMany": "You have sent several reports in a short time. Your text is still here: try again in {minutes, plural, one {# minute} other {# minutes}}.",
@@ -32,6 +36,7 @@
     "description": "Your text",
     "expected": "Expected",
     "deckId": "Deck number",
+    "helpArticle": "Help article",
     "page": "Page",
     "locale": "Language",
     "build": "Site version",

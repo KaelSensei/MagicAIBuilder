@@ -37,6 +37,7 @@ import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -59,6 +60,7 @@ const PLAYER: Session = {
 const api = createInMemoryDeckApi();
 
 setupMsw(
+  noSearchHelp,
   ...deckApiHandlers(api),
   http.get("/api/decks/:id/legality", () =>
     HttpResponse.json(aLegalityVerdict())

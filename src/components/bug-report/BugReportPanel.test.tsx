@@ -26,6 +26,10 @@ const PLAYER = {
 let received: BugReport[] = [];
 
 const server = setupMsw(
+  // The articles beside the form have their own tests: here the help holds none.
+  http.get("*/:locale/help/search-index.json", () =>
+    HttpResponse.json({ articles: [], terms: [] })
+  ),
   http.post(ENDPOINT, async ({ request }) => {
     const report = bugReportSchema.parse(await request.json());
     received.push(report);
@@ -52,15 +56,18 @@ function openForm({
   signedIn = false,
   locale = "en",
   build = "3041ae6",
+  addressBar = `/report-problem${search}`,
 }: {
   readonly search?: string;
   readonly signedIn?: boolean;
   readonly locale?: TestLocale;
   readonly build?: string;
+  /** What the browser shows while the form first renders. */
+  readonly addressBar?: string;
 } = {}) {
-  window.history.replaceState(null, "", `/report-problem${search}`);
+  window.history.replaceState(null, "", addressBar);
   renderWithProviders(
-    <AppRouter path="/report-problem">
+    <AppRouter path="/report-problem" search={search}>
       <BugReportPanel build={build} />
     </AppRouter>,
     { session: signedIn ? PLAYER : null, locale }
@@ -200,6 +207,17 @@ describe("the report form", () => {
     expect(received[0]?.deckId).toBeNull();
   });
 
+  it("sends the help article the player came from, and says so first", async () => {
+    openForm({ search: "?page=%2Fhelp%2F%5Bslug%5D&article=share-a-deck" });
+    expect(listed()).toMatchObject({ "Help article": "share-a-deck" });
+
+    await userEvent.type(description(), "It says too little.");
+    await userEvent.click(sendButton());
+    await screen.findByRole("heading", { name: "Report received" });
+
+    expect(received[0]?.helpArticle).toBe("share-a-deck");
+  });
+
   it("offers no deck on a page that shows none", () => {
     openForm({ search: "?page=%2Fcollection" });
 
@@ -294,4 +312,14 @@ describe("the report form", () => {
       screen.getByRole("region", { name: "Ce qui sera envoyé" })
     ).toHaveTextContent("le rapport est anonyme");
   });
+});
+
+it("knows the page the player came from by a link, before the browser shows the form's address", () => {
+  // Next.js renders the page it goes to first, and changes the address bar after.
+  openForm({
+    search: "?page=%2Fhelp%2F%5Bslug%5D&article=share-a-deck",
+    addressBar: "/help/share-a-deck",
+  });
+
+  expect(listed()).toMatchObject({ "Help article": "share-a-deck" });
 });

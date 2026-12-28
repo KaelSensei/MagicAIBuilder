@@ -29,6 +29,7 @@
   "terms": "Words in this article",
   "sources": "Sources",
   "related": "Read next",
+  "stillStuck": "Still stuck? Report a problem",
   "englishOnly": {
     "label": "Available in English",
     "title": "This article is in English only",

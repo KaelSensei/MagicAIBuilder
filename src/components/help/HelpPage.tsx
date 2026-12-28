@@ -1,5 +1,6 @@
 /**
- * The column every page of the help centre is laid out in, under its title.
+ * The column every page of the help centre is laid out in: its title
+ * first, and the way to the report form last.
  *
  * Site context, ui; no state, rendered on the server.
  *
@@ -7,6 +8,7 @@
  */
 import type { ReactNode } from "react";
 import { BODY_CLASS } from "@/components/methods/MethodLayout";
+import { StillStuck } from "./StillStuck";
 
 /**
  * @param above - what stands over the title, such as the way back to the index
@@ -36,6 +38,7 @@ export function HelpPage({
         <p className={`${BODY_CLASS} text-[var(--text-secondary)]`}>{intro}</p>
       </div>
       {children}
+      <StillStuck />
     </main>
   );
 }

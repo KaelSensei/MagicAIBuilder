@@ -28,6 +28,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
 import { noDeckPrintingRule, noPrintingRule } from "@/test/no-printing-rule";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -164,6 +165,7 @@ async function clickSearchRow(
 
 describe("characterization: choosing the command zone from the builder", () => {
   setupMsw(
+  noSearchHelp,
     noDeckPrintingRule,
     // The card seated by its name asks the rule, a moment after the test may have ended.
     noPrintingRule,

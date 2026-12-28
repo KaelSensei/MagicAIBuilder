@@ -72,6 +72,7 @@ import {
   SetAutocompleteSlot,
   setAutocompleteCode,
 } from "@/components/builder/SetAutocompleteSlot";
+import { CardSearchHelpSlot } from "@/components/builder/CardSearchHelpSlot";
 import {
   SearchFiltersSlot,
   searchFiltersCode,
@@ -1301,6 +1302,10 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
             </div>
 
             <div className={SEARCH_RESULTS_SCROLL_CLASS}>
+              <CardSearchHelpSlot
+                typed={describeActive ? "" : searchText}
+                wanted={isInputFocused}
+              />
               <SearchResults
                 cards={searchResults.cards}
                 isLoading={searchLoading}
