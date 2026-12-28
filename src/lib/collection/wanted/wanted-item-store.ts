@@ -53,6 +53,24 @@ export interface WantedItemStore {
     readonly kind: "added" | "listed";
     readonly item: WantedItem;
   }>;
+  /** @returns every item of the list, in the owner's order */
+  readonly all: (userId: string) => Promise<readonly WantedItem[]>;
+  /** @returns those of these wishes (`wishKeyOf`) the list holds */
+  readonly heldAmong: (
+    userId: string,
+    wishKeys: readonly string[]
+  ) => Promise<ReadonlySet<string>>;
+  /**
+   * Puts items before all the others, in this order, all or none. A wish the list holds already is
+   * left as it is, where it is.
+   *
+   * @param items - at least one, and no wish twice
+   * @returns the wishes (`wishKeyOf`) that were added
+   */
+  readonly addAll: (
+    userId: string,
+    items: readonly NewWantedItem[]
+  ) => Promise<ReadonlySet<string>>;
   /**
    * Replaces what an item says; its place stays.
    *

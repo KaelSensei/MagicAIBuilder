@@ -9,6 +9,7 @@ import type {
   NewWantedItem,
   WantedItemStore,
 } from "@/lib/collection/wanted/wanted-item-store";
+import { wishKeyOf } from "@/lib/collection/wanted/wish-key";
 
 /** A store under test, with a way to fill it. */
 export interface WantedItemStoreHarness {
@@ -166,6 +167,91 @@ export const WANTED_ITEM_STORE_CASES: readonly WantedItemStoreCase[] = [
       expect(first).toMatchObject({ total: 3, hasMore: true });
       expect(last.items.map(({ cardName }) => cardName)).toEqual(["C"]);
       expect(last).toMatchObject({ total: 3, hasMore: false });
+    },
+  },
+  {
+    name: "gives the whole list at once, in its order, for its owner alone",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      const [a] = await listed(store, ana, ["A", "B", "C"]);
+      await listed(store, bo, ["Theirs"]);
+      await store.place(ana, a, null);
+
+      const all = await store.all(ana);
+
+      expect(all.map(({ cardName }) => cardName)).toEqual(["A", "B", "C"]);
+      expect(all).toEqual((await store.page(ana, START)).items);
+      expect(await store.all(await seedAccount())).toEqual([]);
+    },
+  },
+  {
+    name: "tells which of some wishes its owner's list holds",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      await listed(store, ana, ["A", "B"]);
+      await listed(store, bo, ["C"]);
+      const [a, c, foil] = [
+        aWish("A"),
+        aWish("C"),
+        aWish("B", { finish: "foil" }),
+      ].map(wishKeyOf);
+
+      expect(await store.heldAmong(ana, [a, c, foil])).toEqual(new Set([a]));
+      expect(await store.heldAmong(ana, [])).toEqual(new Set());
+    },
+  },
+  {
+    name: "adds many items first, in their order, and leaves those it holds as they are",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      await listed(store, ana, ["A", "B"]);
+      await listed(store, bo, ["C"]);
+      const [c, b, d] = [
+        aWish("C", { quantity: 4, strictness: "exact", finish: "foil" }),
+        aWish("B", { quantity: 9 }),
+        aWish("D"),
+      ];
+
+      expect(await store.addAll(ana, [c, b, d])).toEqual(
+        new Set([wishKeyOf(c), wishKeyOf(d)])
+      );
+
+      const items = await store.all(ana);
+      expect(items.map(({ cardName }) => cardName)).toEqual([
+        "C",
+        "D",
+        "A",
+        "B",
+      ]);
+      expect(items[0]).toMatchObject(c);
+      expect(items[3].quantity).toBe(1);
+      expect(await namesOf(store, bo)).toEqual(["C"]);
+      // The same again, as after an answer that got lost.
+      expect(await store.addAll(ana, [c, b, d])).toEqual(new Set());
+      expect(await store.all(ana)).toEqual(items);
+    },
+  },
+  {
+    name: "holds a wish once, and gives each item a place, when lists are added at once",
+    run: async ({ store, seedAccount }) => {
+      const ana = await seedAccount();
+
+      const added = await Promise.all([
+        store.addAll(ana, [aWish("A"), aWish("B")]),
+        store.addAll(ana, [aWish("B"), aWish("C")]),
+        store.add(ana, aWish("A"), null),
+      ]);
+
+      const items = await store.all(ana);
+      expect(items.map(({ cardName }) => cardName).toSorted()).toEqual([
+        "A",
+        "B",
+        "C",
+      ]);
+      expect(new Set(items.map(({ position }) => position)).size).toBe(3);
+      const timesAdded =
+        added[0].size + added[1].size + (added[2].kind === "added" ? 1 : 0);
+      expect(timesAdded).toBe(3);
     },
   },
   {

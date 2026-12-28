@@ -78,6 +78,27 @@ export function inMemoryWantedItemStore(): InMemoryWantedItemStore {
       return { kind: "added", item };
     },
 
+    all: async (userId) => listOf(userId).map(({ item }) => item),
+
+    heldAmong: async (userId, wishKeys) => {
+      const held = new Set(listOf(userId).map(({ item }) => wishKeyOf(item)));
+      return new Set(wishKeys.filter((key) => held.has(key)));
+    },
+
+    async addAll(userId, wishes) {
+      const list = listOf(userId);
+      const held = new Set(list.map(({ item }) => wishKeyOf(item)));
+      const fresh = wishes.filter((wish) => !held.has(wishKeyOf(wish)));
+      const first = (list[0]?.item.position ?? 0) - fresh.length;
+      const rows = fresh.map((wish, nth) => {
+        added += 1;
+        const item = { ...wish, id: `item-${added}`, position: first + nth };
+        return { item, version: 1 };
+      });
+      keep(userId, [...rows, ...list]);
+      return new Set(fresh.map(wishKeyOf));
+    },
+
     async change(userId, { id, version }, next) {
       const list = listOf(userId);
       const held = list.find(({ item }) => item.id === id);
