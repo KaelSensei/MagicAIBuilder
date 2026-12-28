@@ -36,6 +36,7 @@ export const PAGE_TEMPLATES = [
   GUEST_BUILDER_PATH,
   "/builder/[deckId]",
   "/collection",
+  "/collection/wanted",
   "/commanders/[slug]/decks",
   "/deck/[id]",
   "/deck/[id]/table",
