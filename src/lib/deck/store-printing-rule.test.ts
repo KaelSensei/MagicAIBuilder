@@ -75,13 +75,20 @@ const rules = (columns: PrintingColumns = OLDEST): RuledPrintingsAnswer => ({
   printings: [{ name: BOLT.name, columns }],
 });
 
-/** Holds the rule's answer until the test gives it. */
+/**
+ * Holds the rule's answer until the test gives it, which waits for the question: on a slow machine
+ * it would otherwise be asked during the next test.
+ */
 function heldAnswer() {
-  let give: (value: RuledPrintingsAnswer | null) => void = () => undefined;
+  let resolveHeld: (value: RuledPrintingsAnswer | null) => void = () => undefined;
   const held = new Promise<RuledPrintingsAnswer | null>((resolve) => {
-    give = resolve;
+    resolveHeld = resolve;
   });
   answer = () => held;
+  const give = async (value: RuledPrintingsAnswer | null) => {
+    await vi.waitFor(() => expect(asked).not.toEqual([]));
+    resolveHeld(value);
+  };
   return { give };
 }
 
@@ -155,7 +162,7 @@ describe("a card added by its name, under a saved rule", () => {
     expect(result).toEqual({ kind: "added" });
     expect(savedSources()).toEqual([`${BOLT.id} legacy`]);
 
-    give(rules());
+    await give(rules());
 
     await vi.waitFor(() =>
       expect(savedSources()).toEqual([`${OLDEST.scryfallId} rule`])
@@ -192,7 +199,7 @@ describe("a card added by its name, under a saved rule", () => {
     await store().addCard(BOLT);
 
     await store().undo();
-    give(rules());
+    await give(rules());
     await settled();
 
     expect(savedSources()).toEqual([]);
@@ -229,7 +236,7 @@ describe("a printing the player picked", () => {
     const rowId = shownRow()?.id ?? "";
 
     await store().swapCardPrinting(rowId, PICKED);
-    give(rules());
+    await give(rules());
     await settled();
 
     expect(savedSources()).toEqual([`${PICKED.id} explicit`]);
@@ -241,7 +248,7 @@ describe("a printing the player picked", () => {
     await store().addCard(BOLT);
 
     await store().swapCardPrinting(shownRow()?.id ?? "", BOLT);
-    give(rules());
+    await give(rules());
     await settled();
 
     expect(savedSources()).toEqual([`${BOLT.id} explicit`]);
@@ -253,7 +260,7 @@ describe("a printing the player picked", () => {
     await store().addCard(BOLT);
     await store().addCard(PICKED, { printing: "explicit" });
 
-    give(rules({ ...OLDEST, scryfallId: PICKED.id }));
+    await give(rules({ ...OLDEST, scryfallId: PICKED.id }));
     await settled();
 
     expect(savedSources()).toEqual([
@@ -375,7 +382,7 @@ describe("a card of the command zone, under a saved rule", () => {
 
       await seat();
       expect(savedSources()).toContain(`${LEGEND.id} legacy`);
-      give(rules());
+      await give(rules());
 
       await vi.waitFor(() =>
         expect(savedSources()).toContain(`${OLDEST.scryfallId} rule`)
@@ -414,7 +421,7 @@ describe("a card of the command zone, under a saved rule", () => {
     await store().setCommander(LEGEND);
 
     await store().setCommander(LEADER, "explicit");
-    give(rules());
+    await give(rules());
     await settled();
 
     expect(savedSources()).toEqual([`${LEADER.id} explicit`]);
