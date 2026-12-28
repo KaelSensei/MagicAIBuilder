@@ -16,7 +16,9 @@ import { OnDemandPanel } from "./OnDemandPanel";
 
 /** The panel's code, in a chunk of its own. */
 export const aiSuggestionsPanelCode = onDemandPart("AISuggestionsPanel", () =>
-  import("./AISuggestionsPanel").then((module) => module.AISuggestionsPanel)
+  import("./PricedSuggestionsPanel").then(
+    (module) => module.PricedSuggestionsPanel
+  )
 );
 
 /** The panel once its code is here; its card and title until then. */

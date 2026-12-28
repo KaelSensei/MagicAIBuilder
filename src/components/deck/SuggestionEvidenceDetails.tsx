@@ -15,6 +15,7 @@ import type {
 } from "@/lib/ai/suggestion-evidence";
 import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
+import { SuggestionPriceNote } from "./SuggestionPriceNote";
 
 function titleCase(value: string): string {
   return value
@@ -141,6 +142,7 @@ export function SuggestionEvidenceDetails({
             ? t("unknown")
             : format.number(evidence.priceUsd, { style: "currency", currency: "USD" })}
         </span>
+        {evidence.pricing && <SuggestionPriceNote pricing={evidence.pricing} />}
       </div>
     </div>
   );
