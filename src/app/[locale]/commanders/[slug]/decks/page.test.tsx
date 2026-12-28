@@ -169,7 +169,7 @@ it("renders the empty state for a commander nobody has published a deck for", as
     screen.getByRole("heading", { name: "Nobody Has This Commander decks" })
   ).toBeInTheDocument();
   expect(
-    screen.getByText("No public decks for this commander yet.")
+    screen.getByText(/^No public decks for this commander yet\./)
   ).toBeInTheDocument();
 });
 

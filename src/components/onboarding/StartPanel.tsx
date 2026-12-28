@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { HelpLink } from "@/components/help/HelpLink";
 import { DIALOG_CLOSE_TARGET } from "@/components/ui/dialog-layout";
 import { focusRingClassName } from "@/components/ui/focus";
 import { cn } from "@/components/ui/utils";
@@ -142,6 +143,7 @@ export function StartPanel({
         />
         <SampleActions onOpened={onSampleOpened} />
       </div>
+      <HelpLink to="getting-started" className="mt-2 px-1" />
     </section>
   );
 }

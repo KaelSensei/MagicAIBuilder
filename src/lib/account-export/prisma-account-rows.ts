@@ -29,6 +29,7 @@ import {
   FOLDER,
   FOLLOW,
   HANDLE,
+  HELP_PANEL_DISMISSAL,
   NOTIFICATION_PREFERENCES,
   PACKAGE_CARD,
   PLAYTEST,
@@ -241,7 +242,7 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
-    releaseNotesSeen,
+    siteReading,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -275,12 +276,7 @@ async function readSettingsRows(userId: string) {
       prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
     ),
     noneBeforeTheTable(prisma.passkey.findMany({ ...byUser, select: PASSKEY })),
-    noneBeforeTheTable(
-      prisma.releaseNotesSeen.findMany({
-        ...byUser,
-        select: RELEASE_NOTES_SEEN,
-      })
-    ),
+    readSiteReadingRows(userId),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -297,10 +293,30 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
-    releaseNotesSeen,
+    ...siteReading,
     usageCounters,
     aiCalls,
   };
+}
+
+/** What the account has read of the site: the release notes seen and the help panels dismissed. */
+async function readSiteReadingRows(userId: string) {
+  const byUser = { where: { userId } };
+  const [releaseNotesSeen, helpPanelDismissals] = await Promise.all([
+    noneBeforeTheTable(
+      prisma.releaseNotesSeen.findMany({
+        ...byUser,
+        select: RELEASE_NOTES_SEEN,
+      })
+    ),
+    noneBeforeTheTable(
+      prisma.helpPanelDismissal.findMany({
+        ...byUser,
+        select: HELP_PANEL_DISMISSAL,
+      })
+    ),
+  ]);
+  return { releaseNotesSeen, helpPanelDismissals };
 }
 
 /** The rows, or none while the site runs before the migration that creates their table. */

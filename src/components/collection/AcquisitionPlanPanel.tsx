@@ -8,6 +8,8 @@ import { formatAcquisitionCsv } from "@/lib/collection/acquisition-csv";
 import { summarizeAcquisitionPlan } from "@/lib/collection/acquisition-plan-summary";
 import { downloadTextFile } from "@/lib/download-text-file";
 import { formatUsdPrice } from "@/i18n/number-format";
+import { EmptyState } from "@/components/help/EmptyState";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
@@ -50,6 +52,7 @@ type PlanState =
 /** Read-only, on-demand view of copies still needed across the player's decks. */
 export function AcquisitionPlanPanel() {
   const t = useTranslations("collection.acquisitionPlan");
+  const tHelp = useTranslations("help");
   const usage = useTranslations("collection.usage");
   const quickAdd = useTranslations("collection.quickAdd");
   const actions = useTranslations("collection.actions");
@@ -169,7 +172,16 @@ export function AcquisitionPlanPanel() {
           {state.status === "loading" && <output className="block text-sm text-[var(--text-secondary)]">{t("loading")}</output>}
           {state.status === "error" && <ErrorLine className="text-sm">{t("error")}</ErrorLine>}
           {state.status === "ready" && state.plan.deckCount === 0 && (
-            <p className="text-sm text-[var(--text-secondary)]">{t("noDecks")}</p>
+            <EmptyState
+              action={
+                <ButtonLink href="/decks" variant="secondary">
+                  {tHelp("myDecks")}
+                </ButtonLink>
+              }
+              help="cards-you-own"
+            >
+              {t("noDecks")}
+            </EmptyState>
           )}
           {state.status === "ready" && state.plan.deckCount > 0 && allItems.length === 0 && (
             <p className="text-sm text-[var(--text-secondary)]">{t("complete")}</p>

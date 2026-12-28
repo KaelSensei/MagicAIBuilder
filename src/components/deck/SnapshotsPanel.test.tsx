@@ -77,17 +77,17 @@ describe("SnapshotsPanel", () => {
 
     const disclosure = screen.getByRole("button", { name: "Snapshot list" });
     expect(disclosure.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("No snapshots yet. Save one above!")).toBeNull();
+    expect(screen.queryByText(/^No snapshots yet\./)).toBeNull();
 
     await user.click(disclosure);
     expect(disclosure.getAttribute("aria-expanded")).toBe("true");
     expect(
-      await screen.findByText("No snapshots yet. Save one above!")
+      await screen.findByText(/^No snapshots yet\./)
     ).toBeDefined();
 
     await user.click(disclosure);
     expect(disclosure.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("No snapshots yet. Save one above!")).toBeNull();
+    expect(screen.queryByText(/^No snapshots yet\./)).toBeNull();
   });
 
   it("names the disclosure button in the player's language", () => {

@@ -114,7 +114,7 @@
     "intro": "Les problèmes et les idées que vous nous avez envoyés en étant connecté, et ce qu’ils sont devenus.",
     "open": "Voir mes rapports",
     "loading": "Chargement de vos rapports…",
-    "empty": "Vous n’avez envoyé aucun rapport depuis ce compte.",
+    "empty": "Vous n’avez envoyé aucun rapport depuis ce compte. Quand vous en enverrez un, son avancement et notre réponse s’afficheront ici.",
     "anonymous": "Les rapports envoyés sans être connecté sont anonymes : ils n’apparaissent pas ici.",
     "report": "Signaler un problème",
     "unreadable": "Vos rapports ne peuvent pas être lus pour le moment. Rien n’est perdu : réessayez dans un instant.",

@@ -12,7 +12,9 @@
  */
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
+import { EmptyState } from "@/components/help/EmptyState";
+import { Button } from "@/components/ui/Button";
 import type { SnapshotMeta } from "@/lib/db/snapshot-api";
 import {
   SnapshotRow,
@@ -33,6 +35,8 @@ export interface SnapshotListProps extends SnapshotCommands {
   /** The deck's cards as the title bar counts them, which each snapshot is compared with. */
   readonly currentCardCount: number;
   readonly onRetry: () => void;
+  /** Opens the panel's field that names a new snapshot. */
+  readonly onSave: () => void;
 }
 
 /** The open list, in one of its four states. */
@@ -42,6 +46,7 @@ export function SnapshotList({
   loadError,
   currentCardCount,
   onRetry,
+  onSave,
   onDelete,
   onRestore,
   onPlay,
@@ -77,9 +82,18 @@ export function SnapshotList({
       );
     case "empty":
       return (
-        <p className="text-xs text-[var(--text-secondary)] text-center py-4 italic">
+        <EmptyState
+          className="p-3"
+          action={
+            <Button variant="secondary" onClick={onSave}>
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("saveSnapshot")}
+            </Button>
+          }
+          help="glossary#snapshot"
+        >
           {t("noSnapshots")}
-        </p>
+        </EmptyState>
       );
     case "list":
       return (

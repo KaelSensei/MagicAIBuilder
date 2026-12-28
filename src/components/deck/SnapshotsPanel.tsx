@@ -260,6 +260,7 @@ export function SnapshotsPanel({
               loadError,
               currentCardCount: countDeckCards(currentDeck),
               onRetry: () => void load(),
+              onSave: () => setShowSavePopover(true),
               onDelete: handleDelete,
               onRestore: handleRestore,
               onPlay: setPlayedId,

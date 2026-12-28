@@ -136,7 +136,7 @@ Verified on `dev` at `72fbfc1` on 2026-11-10.
 
 5.1 Every empty state outside I-39's first-run surfaces says in one sentence what the area is for, offers one action, and carries one help link. I-39's empty states gain the help link only.
 5.2 A "what's this" panel is an inline, collapsible block at the top of a feature area (collection, packages, snapshots, playtest evidence, API keys). It never opens a modal, never takes focus and never blocks input.
-5.3 Dismissal is stored in `User.dismissedHelpPanels` for accounts. For guests it is kept in browser storage, wrapped so that a refused storage simply shows the panel. A "Show help panels again" switch sits in settings.
+5.3 Dismissal is stored in `HelpPanelDismissal` for accounts (first written as the column `User.dismissedHelpPanels`, see slice 8 below). For guests it is kept in browser storage, wrapped so that a refused storage simply shows the panel. A "Show help panels again" switch sits in settings.
 5.4 No tour, coach mark, auto-opening help or progress reward, as I-27 (line 36) and I-39 (lines 93, 124) require.
 
 ### 6. Search
@@ -184,7 +184,7 @@ src/content/glossary/terms.ts         Term { id, name{en,fr}, aliases{en[],fr[]}
 src/lib/help/stat-registry.ts         Record<StatId, { term } | { methodsAnchor }>
 HelpArticleDay   slug, locale, day, views, helpfulYes, helpfulNo, tipOpens   -- primary key (slug, locale, day)
 HelpSearchMiss   locale, query, week, count                               -- deleted after 90 days
-User             + dismissedHelpPanels String[]
+HelpPanelDismissal  userId, panel (built in slice 8 in place of User.dismissedHelpPanels)
 BugReport (I-52) + helpArticleId?, suggestionsShown Boolean, suggestionOpened Boolean
 ```
 
@@ -224,7 +224,7 @@ Routes: `/help`, `/help/[slug]`, `/help/glossary`; `GET /api/help/search?q=&loca
 | 5   | First English articles: getting started, brackets, Game Changers, free mulligan, ownership, printings, import, export, sharing, account, troubleshooting; user guide retired _all built 2026-12-27, in English and French; the user guide stays_ | 3                                           |
 | 6   | French review of slices 2, 3 and 5; typography lint; "Disponible en anglais" entries                                                                                                                                                             | 5                                           |
 | 7   | Help search: build-time index, folding and aliases, golden set, zero-result counts _built 2026-12-27 without the counts, see below_                                                                                                              | 2, 3                                        |
-| 8   | Help links in every empty state and "what's this" panels with dismissal                                                                                                                                                                          | 3; I-39 slice 5 for the first-run surfaces  |
+| 8   | Help links in every empty state and "what's this" panels with dismissal _built 2026-12-28, see below_                                                                                                                                            | 3; I-39 slice 5 for the first-run surfaces  |
 | 9   | "Still stuck?" into I-52: article id allowlisted, matching articles beside the form                                                                                                                                                              | 7; I-52 slice 3                             |
 | 10  | Help row in builder card search                                                                                                                                                                                                                  | 7                                           |
 | 11  | `title=` ratchet and migration of informational titles                                                                                                                                                                                           | 4                                           |
@@ -275,6 +275,17 @@ Routes: `/help`, `/help/[slug]`, `/help/glossary`; `GET /api/help/search?q=&loca
 - **Left out of the registry.** The number of cards, the counts of the formats without brackets, Mana Alignment, archetypes and cards over budget. The formats' counts and Mana Alignment have a sentence under them.
 - **Card rows (4.4).** "Why this card is in the deck" is a `HelpTip` with the same name, size and place. It now closes on Escape and on a press elsewhere.
 - **Not built:** the count of openings (9.1), and the `title=` test (4.5), which is slice 11.
+
+**As built, slice 8 (2026-12-28).** Code: `src/components/help/HelpLink.tsx`, `EmptyState.tsx` and `WhatsThisPanel.tsx`, `src/hooks/useHelpPanels.ts`, `src/lib/help/help-panels.ts` and the files beside it, `src/app/api/user/help-panels/`, `src/components/settings/HelpPanelsSection.tsx`.
+
+- **The empty states (5.1).** I-39's four surfaces (the start panel, the empty deck as pictures and as text, the empty library) gained the link only. These areas say what they are for, offer an action and link to the help: the collection, the acquisition plan, the saved public decks, a public profile, the public decks of a commander, the snapshots, the card packages, the sideboard, Considering, the Rule 0 sheet, the changes since the last playtest, the versions to compare opening hands with, the statistics, the problem reports, the API keys, the pinned printings, the comparison with a precon, and the two dialogs that need a collection. When the action is a control already on screen beside the words, such as a form or a Save button, it is not repeated.
+- **The links.** `HelpLink` takes only the targets written under `help.link.to`. `HelpLink.test.tsx` fails when a target has no page or bears another title, and `empty-states.test.tsx` renders the real empty states. A link opens a new tab, so that the deck stays open.
+- **Without a link.** Reviews, whose sentence says what they are for: no article speaks of them. The comments and the builds of a deck are unchanged, for the same reason.
+- **Not empty states.** A search or a filter without a result, a check that found nothing to report, and data the site itself lacks.
+- **The panels (5.2).** Two areas have a page of their own and so a panel: the collection and the API keys. Packages, snapshots and playtest evidence live inside the builder and have none; their empty states carry the words. A panel arrives folded, and its place is kept while the account has not answered: nothing moves.
+- **Dismissal (5.3).** A table of its own, `HelpPanelDismissal`, one row per account and panel, in place of the column `User.dismissedHelpPanels`: Auth.js, the sign-up and the deletion read whole `User` rows, and a missing column would stop them all until the migration is applied. Without the table, and for a guest, the dismissal is kept in the browser. Both pages with a panel ask to sign in, so no guest sees one today. The rows are in the account export and are deleted with the account.
+- **Showing them again.** A button in Settings, Account, rather than a switch: it takes back every dismissal at once.
+- **The builder's first load.** The snapshot list now loads when the History panel opens, which makes room for the two links of an empty deck.
 
 Slices 1 and 3 can start today and need no decision. Slice 2 can start with the terms that do not depend on bracket names. Slice 13 must ship in the same release as I-30's billing, so that cancellation and withdrawal are explained the day a player can pay. Scheduled agents must not pick slice 15.
 

@@ -17,6 +17,7 @@ import {
   renderToStringWithIntl,
 } from "@/test/hydrate-with-intl";
 import { setupMsw } from "@/test/msw";
+import { noPanelDismissed } from "@/test/no-panel-dismissed";
 import { aTestQueryClient } from "@/test/render";
 import { CollectionPageClient } from "./CollectionPageClient";
 
@@ -25,7 +26,10 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
   usePathname: () => "/en/collection",
 }));
 
-setupMsw(http.get("/api/collection", () => HttpResponse.json([])));
+setupMsw(
+  noPanelDismissed,
+  http.get("/api/collection", () => HttpResponse.json([]))
+);
 
 function page() {
   return (

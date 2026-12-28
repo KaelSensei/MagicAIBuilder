@@ -249,11 +249,15 @@ describe("PlayerStatsView", () => {
   });
 
   it.each([
-    { locale: "en", all: "All decks", empty: "You have no deck to count yet." },
+    {
+      locale: "en",
+      all: "All decks",
+      empty: /^You have no deck to count yet\./,
+    },
     {
       locale: "fr",
       all: "Tous les decks",
-      empty: "Vous n’avez encore aucun deck à compter.",
+      empty: /^Vous n’avez encore aucun deck à compter\./,
     },
   ] as const)(
     "tells an account with no deck so under all decks ($locale)",

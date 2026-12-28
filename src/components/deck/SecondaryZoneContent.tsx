@@ -22,6 +22,7 @@ import { CardSelectBox } from "@/components/deck/CardSelectBox";
 import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import { EmptyState } from "@/components/help/EmptyState";
 import { cn } from "@/components/ui/utils";
 import { useCardSelection } from "@/hooks/useCardSelection";
 import { copiesOf } from "@/lib/deck/counted-copies";
@@ -171,9 +172,12 @@ export function SecondaryZoneContent({
 
   if (cards.length === 0) {
     content = (
-      <div className="flex items-center justify-center h-24 text-[var(--text-secondary)] text-xs italic">
+      <EmptyState
+        className="min-h-24 items-center justify-center px-3 text-center"
+        help={zone === "maybeboard" ? "glossary#considering" : "getting-started"}
+      >
         {t(`zoneEmpty.${zone}`)}
-      </div>
+      </EmptyState>
     );
   } else if (viewMode === "grid") {
     content = (

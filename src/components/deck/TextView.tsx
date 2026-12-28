@@ -18,6 +18,7 @@ import { useGroupName } from "@/components/deck/DeckCardGroup";
 import { DeckTextPage } from "@/components/deck/DeckTextPage";
 import { TextViewSection } from "@/components/deck/TextViewSection";
 import { useTextSections } from "@/components/deck/use-text-sections";
+import { HelpLink } from "@/components/help/HelpLink";
 import { copiesOf } from "@/lib/deck/counted-copies";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import {
@@ -113,9 +114,10 @@ export function TextView(props: TextViewProps) {
   });
   if (sections.length === 0 && !matches) {
     return (
-      <p className="flex h-32 items-center justify-center text-sm text-[var(--text-secondary)]">
-        {t("noCardsYet")}
-      </p>
+      <div className="flex h-32 flex-col items-center justify-center gap-1 text-sm text-[var(--text-secondary)]">
+        <p>{t("noCardsYet")}</p>
+        <HelpLink to="getting-started" />
+      </div>
     );
   }
 

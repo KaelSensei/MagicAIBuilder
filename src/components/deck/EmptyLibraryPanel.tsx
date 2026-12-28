@@ -12,6 +12,7 @@
 
 import { useId } from "react";
 import { useTranslations } from "next-intl";
+import { HelpLink } from "@/components/help/HelpLink";
 import { motion } from "@/components/ui/motion";
 import { Layers, Loader2, Plus, Upload } from "lucide-react";
 import { SampleDeckButton } from "@/components/onboarding/SampleDeckButton";
@@ -98,6 +99,7 @@ export function EmptyLibraryPanel({
       >
         {t("home.aiBuilderNote")}
       </p>
+      <HelpLink to="getting-started" />
     </motion.section>
   );
 }

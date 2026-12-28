@@ -34,5 +34,33 @@
     "title": "This article is in English only",
     "text": "We have not written it in your language yet.",
     "open": "Read it in English"
-  }
+  },
+  "link": {
+    "label": "Help: {title}",
+    "to": {
+      "brackets-and-game-changers": "Brackets and Game Changers",
+      "cards-you-own": "The cards you own",
+      "choose-a-printing": "Choose which printing of a card you use",
+      "getting-started": "Build your first deck",
+      "share-a-deck": "Share a deck",
+      "troubleshooting": "When something goes wrong",
+      "your-account": "Your account",
+      "glossary#considering": "Considering",
+      "glossary#package": "Package",
+      "glossary#snapshot": "Snapshot"
+    }
+  },
+  "panel": {
+    "dismiss": "Do not show this help again",
+    "dismissed": "This help is hidden. You can show it again on your <account>account page</account>.",
+    "collection": {
+      "title": "What is the collection for?",
+      "text": "List the cards you own once. Each of your decks then says which ones you have and which are missing, and the acquisition plan adds up what is missing in all of them."
+    },
+    "api-keys": {
+      "title": "What is an API key for?",
+      "text": "A key lets a program read your decks or your collection for you, without your password. Give each program a key of its own, with only the access it needs: you can then revoke one and keep the others. You do not need a key to use this site."
+    }
+  },
+  "myDecks": "Open My Decks"
 }

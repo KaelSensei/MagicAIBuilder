@@ -226,6 +226,11 @@ export const RELEASE_NOTES_SEEN = {
   version: true,
 } as const satisfies Prisma.ReleaseNotesSeenSelect;
 
+/** A "What's this" panel the account dismissed (I-64 slice 8). */
+export const HELP_PANEL_DISMISSAL = {
+  panel: true,
+} as const satisfies Prisma.HelpPanelDismissalSelect;
+
 export const USAGE_COUNTER = {
   key: true,
   periodStart: true,
@@ -328,6 +333,9 @@ export interface AccountRows {
   /** One row at most: none before the first visit to the page. */
   readonly releaseNotesSeen: readonly Prisma.ReleaseNotesSeenGetPayload<{
     select: typeof RELEASE_NOTES_SEEN;
+  }>[];
+  readonly helpPanelDismissals: readonly Prisma.HelpPanelDismissalGetPayload<{
+    select: typeof HELP_PANEL_DISMISSAL;
   }>[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;

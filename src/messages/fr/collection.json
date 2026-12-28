@@ -32,7 +32,7 @@
     "error": "Impossible de charger le plan d’acquisition.",
     "retry": "Réessayer",
     "refresh": "Actualiser le plan",
-    "noDecks": "Créez un deck pour commencer un plan d’achat.",
+    "noDecks": "Ce plan réunit les cartes qu’il faut à vos decks et que vous n’avez pas encore. Il commence avec votre premier deck.",
     "complete": "Toutes les cartes nécessaires pour ces decks sont dans votre collection.",
     "nothingToBuyNow": "Rien à acheter pour l’instant : tous les exemplaires manquants sont reportés.",
     "summary": "{count} à acquérir pour {decks, plural, one {# deck} other {# decks}} · Sous-total des prix connus : {cost}",

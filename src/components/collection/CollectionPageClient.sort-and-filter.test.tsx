@@ -21,6 +21,7 @@ import {
 } from "@/test/browser-storage";
 import { aCollectionCard } from "@/test/builders/collection";
 import { setupMsw } from "@/test/msw";
+import { noPanelDismissed } from "@/test/no-panel-dismissed";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { CollectionPageClient } from "./CollectionPageClient";
 
@@ -44,7 +45,7 @@ const FOUR_CARDS = [
   owned("Vault", { price: 4 }),
 ];
 
-const server = setupMsw();
+const server = setupMsw(noPanelDismissed);
 
 function thePlayerOwns(rows: readonly CollectionCard[]): void {
   server.use(http.get("/api/collection", () => HttpResponse.json(rows)));

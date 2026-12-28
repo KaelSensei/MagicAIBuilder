@@ -16,6 +16,8 @@ import {
 import { VoteButtons } from "./VoteButtons";
 import type { CommanderDeckSummary } from "@/lib/community/discovery-types";
 import { filterDiscoveryDecks } from "@/lib/community/discovery-filter";
+import { EmptyState } from "@/components/help/EmptyState";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cardSurfaceClassName } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
@@ -124,6 +126,27 @@ function DeckRow({
   );
 }
 
+/** Nobody shares a deck of this commander yet: the reader's own can be the first. */
+function NoPublicDecks({ isSignedIn }: { readonly isSignedIn: boolean }) {
+  const t = useTranslations();
+  return (
+    <EmptyState
+      className={cn(cardSurfaceClassName, "items-center p-6 text-center")}
+      action={
+        <ButtonLink
+          href={isSignedIn ? "/decks" : "/builder/guest"}
+          variant="secondary"
+        >
+          {isSignedIn ? t("help.myDecks") : t("landing.start.loggedOut")}
+        </ButtonLink>
+      }
+      help="share-a-deck"
+    >
+      {t("deck.community.noDecks")}
+    </EmptyState>
+  );
+}
+
 /**
  * Public deck discovery for a single commander, ranked by community votes.
  */
@@ -159,9 +182,7 @@ export function CommanderDecksView({
       </header>
 
       {decks.length === 0 ? (
-        <p className={cn(cardSurfaceClassName, "p-6 text-center text-sm text-[var(--text-secondary)]")}>
-          {t("noDecks")}
-        </p>
+        <NoPublicDecks isSignedIn={canVote} />
       ) : (
         <>
           <div className="relative mb-4">

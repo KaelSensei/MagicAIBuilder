@@ -145,7 +145,7 @@ describe("Settings → My reports", () => {
     await open();
 
     expect(
-      screen.getByText("You have not sent a report from this account.")
+      screen.getByText(/^You have not sent a report from this account\./)
     ).toBeVisible();
     expect(
       within(screen.getByRole("main")).getByRole("link", {

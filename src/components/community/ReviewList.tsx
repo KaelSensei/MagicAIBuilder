@@ -6,6 +6,7 @@
  * route sends but no page shows.
  */
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { useLinkedItem } from "@/hooks/useLinkedItem";
 import type { ReviewResponse } from "@/lib/community/community-contracts";
 import { reviewAnchorOf } from "@/lib/community/reports/item-anchor";
@@ -53,7 +54,8 @@ export function ReviewList({ reviews }: ReviewListProps) {
 
   if (reviews.length === 0) {
     return (
-      <p className="text-sm text-[var(--text-secondary)]">{t("noReviews")}</p>
+      // No page of the help speaks of reviews; the form that writes one is above.
+      <EmptyState>{t("noReviews")}</EmptyState>
     );
   }
 

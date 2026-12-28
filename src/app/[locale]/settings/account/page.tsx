@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { MyReportsLink } from "@/components/bug-report/MyReportsLink";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
+import { HelpPanelsSection } from "@/components/settings/HelpPanelsSection";
 import { ModerationDecisionsSection } from "@/components/settings/ModerationDecisionsSection";
 import { SettingsLinkCard } from "@/components/settings/SettingsLinkCard";
 import { UsernameSection } from "@/components/settings/UsernameSection";
@@ -59,6 +60,7 @@ export default async function AccountSettingsPage() {
         <ModerationDecisionsSection />
         <SettingsLinkCard page="security" />
         <SettingsLinkCard page="printings" />
+        <HelpPanelsSection />
         <AccountDataSection />
         <MyReportsLink />
         <AccountDeletionSection

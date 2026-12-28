@@ -122,8 +122,8 @@
     "considering": "Considering"
   },
   "zoneEmpty": {
-    "sideboard": "Drop cards here or use search to add to sideboard",
-    "maybeboard": "Drop cards here or use search to add to considering"
+    "sideboard": "The sideboard keeps cards beside the main deck. Drop cards here, or add them from the search.",
+    "maybeboard": "Keep here the cards you are still thinking about: they do not count in the deck. Drop cards here, or add them from the search."
   },
   "zoneMoveTargets": {
     "toMain": "Move to Main Deck",

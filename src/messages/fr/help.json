@@ -34,5 +34,33 @@
     "title": "Cet article n’existe qu’en anglais",
     "text": "Nous ne l’avons pas encore écrit en français.",
     "open": "Le lire en anglais"
-  }
+  },
+  "link": {
+    "label": "Aide : {title}",
+    "to": {
+      "brackets-and-game-changers": "Les brackets et les Game Changers",
+      "cards-you-own": "Les cartes que vous possédez",
+      "choose-a-printing": "Choisir l’édition d’une carte",
+      "getting-started": "Construire votre premier deck",
+      "share-a-deck": "Partager un deck",
+      "troubleshooting": "Quand quelque chose ne va pas",
+      "your-account": "Votre compte",
+      "glossary#considering": "À considérer",
+      "glossary#package": "Paquet de cartes",
+      "glossary#snapshot": "Version du deck"
+    }
+  },
+  "panel": {
+    "dismiss": "Ne plus afficher cette aide",
+    "dismissed": "Cette aide est masquée. Vous pouvez l’afficher de nouveau sur <account>la page de votre compte</account>.",
+    "collection": {
+      "title": "À quoi sert la collection ?",
+      "text": "Notez une seule fois les cartes que vous possédez. Chacun de vos decks indique alors celles que vous avez et celles qui manquent, et le plan d’acquisition additionne ce qui manque dans tous vos decks."
+    },
+    "api-keys": {
+      "title": "À quoi sert une clé API ?",
+      "text": "Une clé permet à un programme de lire vos decks ou votre collection à votre place, sans votre mot de passe. Donnez à chaque programme sa propre clé, avec les seuls accès dont il a besoin : vous pourrez en révoquer une et garder les autres. Ce site s’utilise sans clé."
+    }
+  },
+  "myDecks": "Ouvrir Mes Decks"
 }

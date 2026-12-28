@@ -91,8 +91,8 @@
     "considering": "À considérer"
   },
   "zoneEmpty": {
-    "sideboard": "Déposez des cartes ici ou utilisez la recherche pour ajouter à la réserve",
-    "maybeboard": "Déposez des cartes ici ou utilisez la recherche pour ajouter aux cartes à considérer"
+    "sideboard": "La réserve garde des cartes à côté du deck principal. Déposez des cartes ici, ou ajoutez-les depuis la recherche.",
+    "maybeboard": "Gardez ici les cartes auxquelles vous réfléchissez encore : elles ne comptent pas dans le deck. Déposez des cartes ici, ou ajoutez-les depuis la recherche."
   },
   "zoneMoveTargets": {
     "toMain": "Déplacer vers le deck principal",

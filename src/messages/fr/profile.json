@@ -2,7 +2,7 @@
   "loading": "Chargement du profil...",
   "memberSince": "@{username} · Membre depuis {date}",
   "publicDecks": "Decks publics",
-  "noPublicDecks": "Aucun deck public pour le moment.",
+  "noPublicDecks": "Aucun deck public pour le moment. Les decks que ce joueur rend publics s’affichent ici.",
   "follow": "Suivre",
   "unfollow": "Ne plus suivre",
   "following": "Abonné",
@@ -12,5 +12,7 @@
   "followFailed": "Impossible de mettre à jour l’abonnement. Réessayez.",
   "badgeCommunityBuilder": "Bâtisseur de la communauté",
   "badgeHighlyRated": "Très bien noté",
-  "badgeTrending": "Tendance"
+  "badgeTrending": "Tendance",
+  "noPublicDecksOwn": "Aucun deck public pour le moment. Les decks que vous rendez publics s’affichent ici, et tout le monde peut les lire.",
+  "seePrecons": "Voir les precons officiels"
 }
