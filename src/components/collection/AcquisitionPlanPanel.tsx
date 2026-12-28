@@ -229,7 +229,7 @@ export function AcquisitionPlanPanel() {
                         ))}
                       </p>
                     </div>
-                    <div className="shrink-0 text-right">
+                    <div className="ml-auto shrink-0 text-right">
                       <p className="text-[var(--accent-text)]">{t("toAcquire", { count: item.acquireQuantity })}</p>
                       <p className="text-xs text-[var(--text-secondary)]">
                         {item.price === null
