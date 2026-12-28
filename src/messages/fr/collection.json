@@ -305,5 +305,126 @@
     },
     "done": "Import terminé : {created, plural, =0 {aucune nouvelle carte} one {# nouvelle carte} other {# nouvelles cartes}}, {changed, plural, =0 {aucune quantité changée} one {# quantité changée} other {# quantités changées}}.",
     "notDone": "L’import de la collection n’est pas allé au bout. Ouvrez-le de nouveau pour vérifier l’aperçu."
+  },
+  "wanted": {
+    "title": "Cartes recherchées",
+    "back": "Retour à ma collection",
+    "intro": "Les cartes que vous aimeriez avoir, dans l’ordre que vous voulez. Vous seul voyez cette liste : rien n’en est partagé.",
+    "add": "Ajouter une carte recherchée",
+    "count": "{count, plural, one {# carte dans votre liste} other {# cartes dans votre liste}}",
+    "loading": "Chargement de vos cartes recherchées…",
+    "failed": "Votre liste de cartes recherchées n’a pas pu être lue. Elle n’a pas changé.",
+    "notReady": "Les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
+    "signedOut": "Vous n’êtes plus connecté ici. Reconnectez-vous pour voir vos cartes recherchées.",
+    "retry": "Réessayer",
+    "more": "Afficher plus de cartes",
+    "loadingMore": "Chargement d’autres cartes…",
+    "moreFailed": "La suite de la liste n’a pas pu être lue. Réessayez dans un instant.",
+    "empty": "Votre liste de cartes recherchées est vide. Elle garde les cartes que vous aimeriez avoir, et l’édition, la langue ou l’état qui vous conviendrait.",
+    "copies": "{count, plural, one {# exemplaire} other {# exemplaires}}",
+    "strictness": {
+      "anyPrinting": "N’importe quelle édition",
+      "set": "N’importe quelle édition de {set}",
+      "exact": "Seulement {printing}"
+    },
+    "finish": {
+      "any": "Foil ou non",
+      "nonfoil": "Non foil",
+      "foil": "Foil",
+      "etched": "Foil gravée"
+    },
+    "language": {
+      "any": "N’importe quelle langue",
+      "en": "Anglais",
+      "fr": "Français",
+      "de": "Allemand",
+      "it": "Italien",
+      "es": "Espagnol",
+      "pt": "Portugais",
+      "ja": "Japonais",
+      "ko": "Coréen",
+      "ru": "Russe",
+      "zhs": "Chinois simplifié",
+      "zht": "Chinois traditionnel"
+    },
+    "minCondition": {
+      "any": "N’importe quel état",
+      "NM": "Presque neuve (NM) seulement",
+      "LP": "Légèrement jouée (LP) ou mieux",
+      "MP": "Moyennement jouée (MP) ou mieux",
+      "HP": "Très jouée (HP) ou mieux"
+    },
+    "priority": {
+      "high": "Très recherchée",
+      "normal": "Souhaitée",
+      "low": "Si l’occasion se présente"
+    },
+    "gifts": {
+      "yes": "Ouverte aux cadeaux",
+      "no": "Pas pour un cadeau"
+    },
+    "trades": {
+      "yes": "Ouverte aux échanges",
+      "no": "Pas pour un échange"
+    },
+    "pictured": "Sur l’image : {printing}",
+    "price": {
+      "nonfoil": "Cette édition : {price} le {date}",
+      "foil": "Cette édition en foil : {price} le {date}",
+      "etched": "Cette édition en foil gravée : {price} le {date}",
+      "none": "Prix inconnu pour cette édition",
+      "noneInFinish": "Prix inconnu pour cette édition dans la finition voulue"
+    },
+    "state": {
+      "gone": "Scryfall n’a plus de version papier de cette édition. La carte reste dans votre liste.",
+      "unknown": "Scryfall n’a pas décrit cette édition à l’instant. La carte reste dans votre liste."
+    },
+    "finishNotMade": "Scryfall n’a pas cette édition dans la finition voulue.",
+    "up": "Monter",
+    "upNamed": "Monter : {name}",
+    "down": "Descendre",
+    "downNamed": "Descendre : {name}",
+    "edit": "Modifier",
+    "editNamed": "Modifier : {name}",
+    "remove": "Retirer",
+    "removeNamed": "Retirer : {name}",
+    "moved": "{name} est maintenant numéro {place, number} sur {total, number}.",
+    "removed": "{name} n’est plus dans votre liste.",
+    "undo": "Annuler",
+    "undoNamed": "Annuler : remettre {name}",
+    "restored": "{name} est de retour dans votre liste.",
+    "form": {
+      "editing": "Modifier {name}",
+      "choosePrinting": "Choisir une autre édition",
+      "quantity": "Exemplaires",
+      "quantityInvalid": "Entrez un nombre entier de 1 à {max, number}.",
+      "strictness": "Édition qui convient",
+      "finish": "Finition",
+      "language": "Langue",
+      "minCondition": "Pire état accepté",
+      "priority": "Envie de l’avoir",
+      "switches": "Cadeaux et échanges",
+      "switchesNote": "Nous gardons seulement ces deux choix. Personne d’autre ne voit cette liste : personne ne peut donc encore vous offrir ni vous échanger une carte à partir d’elle.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "add": "Ajouter à ma liste",
+      "added": "{name} est dans votre liste.",
+      "listed": "{name} était déjà dans votre liste avec ces choix : rien n’a changé. Pour en vouloir plus d’exemplaires, modifiez-la dans la liste.",
+      "printingsFailed": "Les éditions de cette carte n’ont pas pu s’ouvrir. Réessayez dans un instant."
+    },
+    "refused": {
+      "signedOut": "Non enregistré : vous n’êtes plus connecté ici. Reconnectez-vous, puis réessayez.",
+      "tooMany": "Non enregistré : cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
+      "gone": "Non enregistré : Scryfall n’a pas de version papier de cette édition. Choisissez-en une autre.",
+      "unknown": "Non enregistré : Scryfall n’a pas répondu sur cette édition. Réessayez dans un instant.",
+      "notFound": "Non enregistré : cette carte n’est plus dans votre liste. Elle a peut-être été retirée dans un autre onglet.",
+      "sameWish": "Non enregistré : une autre ligne de votre liste demande déjà cette carte avec les mêmes choix.",
+      "otherCard": "Non enregistré : cette édition est celle d’une autre carte.",
+      "busy": "Non enregistré : cette carte est en train de changer ailleurs. Réessayez dans un instant.",
+      "notReady": "Non enregistré : les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
+      "failed": "Non enregistré. Réessayez dans un instant."
+    }
   }
 }

@@ -2,7 +2,8 @@
 /**
  * One printing in the printing selector: its picture, which is the button that chooses it, then its
  * set and number, its price, the copies owned, and the mark of the player's pin or of their rule's
- * pick, then the button that pins it (I-57 requirements 5.2 and 7.3).
+ * pick, then the buttons that pin it and put it on the wanted list (I-57 requirements 5.2 and 7.3,
+ * I-56 requirement 2.4).
  *
  * Card catalog (ui). The button is named by the card, the set and the number; what is under the
  * picture describes it, so a screen reader hears the same facts. Not responsible for: which
@@ -12,7 +13,7 @@
  */
 import { memo, useId, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Pin, PinOff } from "lucide-react";
+import { Check, Pin, PinOff, Star } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { formatUsdPrice } from "@/i18n/number-format";
@@ -36,6 +37,8 @@ interface PrintingTileProps {
   readonly onChoose: (printing: ScryfallCard) => void;
   /** Pins this printing or removes its pin; left out where a player cannot. */
   readonly onTogglePin?: (printing: ScryfallCard, isPinned: boolean) => void;
+  /** Puts this printing on the wanted list; left out where a player cannot. */
+  readonly onWant?: (printing: ScryfallCard) => void;
 }
 
 /** Pins the printing, or removes its pin. */
@@ -61,6 +64,29 @@ function PinButton({
     >
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       {t(action)}
+    </Button>
+  );
+}
+
+/** Puts the printing on the wanted list; nothing where a player cannot. */
+function WantButton({
+  place,
+  printing,
+  onWant,
+}: Pick<PrintingTileProps, "printing" | "onWant"> & {
+  readonly place: string;
+}) {
+  const t = useTranslations("card.printing.want");
+  if (!onWant) return null;
+  return (
+    <Button
+      variant="ghost"
+      aria-label={t("named", { printing: place })}
+      className="px-1 py-1 text-xs"
+      onClick={() => onWant(printing)}
+    >
+      <Star className="size-3.5 shrink-0" aria-hidden="true" />
+      {t("action")}
     </Button>
   );
 }
@@ -105,6 +131,7 @@ export const PrintingTile = memo(function PrintingTile({
   onPreview,
   onChoose,
   onTogglePin,
+  onWant,
 }: PrintingTileProps) {
   const t = useTranslations("card.printing");
   const tOwnership = useTranslations("collection.ownership");
@@ -170,6 +197,7 @@ export const PrintingTile = memo(function PrintingTile({
           onPress={() => onTogglePin(printing, isPinned)}
         />
       )}
+      <WantButton place={place || name} printing={printing} onWant={onWant} />
     </div>
   );
 });

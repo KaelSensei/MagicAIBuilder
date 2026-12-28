@@ -305,5 +305,126 @@
     },
     "done": "Import finished: {created, plural, =0 {no new card} one {# new card} other {# new cards}}, {changed, plural, =0 {no count changed} one {# count changed} other {# counts changed}}.",
     "notDone": "The collection import did not finish. Open it again to check the preview."
+  },
+  "wanted": {
+    "title": "Wanted list",
+    "back": "Back to my collection",
+    "intro": "The cards you would like to have, in your own order. You are the only one who can see this list: nothing on it is shared.",
+    "add": "Add a wanted card",
+    "count": "{count, plural, one {# card on your list} other {# cards on your list}}",
+    "loading": "Loading your wanted list…",
+    "failed": "Your wanted list could not be read. It has not changed.",
+    "notReady": "Wanted lists are not open yet. Come back in a little while.",
+    "signedOut": "You are no longer signed in here. Sign in again to see your wanted list.",
+    "retry": "Try again",
+    "more": "Show more cards",
+    "loadingMore": "Loading more cards…",
+    "moreFailed": "The rest of the list could not be read. Try again in a moment.",
+    "empty": "Your wanted list is empty. It keeps the cards you would like to have, and which printing, language or condition would do.",
+    "copies": "{count, plural, one {# copy} other {# copies}}",
+    "strictness": {
+      "anyPrinting": "Any printing",
+      "set": "Any printing from {set}",
+      "exact": "Only {printing}"
+    },
+    "finish": {
+      "any": "Any finish",
+      "nonfoil": "Not foil",
+      "foil": "Foil",
+      "etched": "Etched foil"
+    },
+    "language": {
+      "any": "Any language",
+      "en": "English",
+      "fr": "French",
+      "de": "German",
+      "it": "Italian",
+      "es": "Spanish",
+      "pt": "Portuguese",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "ru": "Russian",
+      "zhs": "Simplified Chinese",
+      "zht": "Traditional Chinese"
+    },
+    "minCondition": {
+      "any": "Any condition",
+      "NM": "Near Mint (NM) only",
+      "LP": "Lightly Played (LP) or better",
+      "MP": "Moderately Played (MP) or better",
+      "HP": "Heavily Played (HP) or better"
+    },
+    "priority": {
+      "high": "Most wanted",
+      "normal": "Would like it",
+      "low": "Nice to have"
+    },
+    "gifts": {
+      "yes": "Open to gifts",
+      "no": "Not for gifts"
+    },
+    "trades": {
+      "yes": "Open to trades",
+      "no": "Not for trades"
+    },
+    "pictured": "Pictured: {printing}",
+    "price": {
+      "nonfoil": "This printing: {price} on {date}",
+      "foil": "This printing in foil: {price} on {date}",
+      "etched": "This printing in etched foil: {price} on {date}",
+      "none": "No known price for this printing",
+      "noneInFinish": "No known price for this printing in the finish you want"
+    },
+    "state": {
+      "gone": "Scryfall no longer lists this printing on paper. The card stays on your list.",
+      "unknown": "Scryfall did not describe this printing just now. The card stays on your list."
+    },
+    "finishNotMade": "Scryfall does not list this printing in the finish you want.",
+    "up": "Up",
+    "upNamed": "Up: {name}",
+    "down": "Down",
+    "downNamed": "Down: {name}",
+    "edit": "Edit",
+    "editNamed": "Edit: {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove: {name}",
+    "moved": "{name} is now number {place, number} of {total, number}.",
+    "removed": "{name} is off your wanted list.",
+    "undo": "Undo",
+    "undoNamed": "Undo: put {name} back",
+    "restored": "{name} is back on your wanted list.",
+    "form": {
+      "editing": "Edit {name}",
+      "choosePrinting": "Choose another printing",
+      "quantity": "Copies",
+      "quantityInvalid": "Enter a whole number from 1 to {max, number}.",
+      "strictness": "Which printing will do",
+      "finish": "Finish",
+      "language": "Language",
+      "minCondition": "Worst condition you accept",
+      "priority": "How much you want it",
+      "switches": "Gifts and trades",
+      "switchesNote": "We only keep these two choices. Nobody can see this list, so nobody can give or trade from it yet.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "add": "Add to wanted list",
+      "added": "{name} is on your wanted list.",
+      "listed": "{name} was already on your list with these choices, so nothing changed. To want more copies, edit it on the list.",
+      "printingsFailed": "The printings of this card could not be opened. Try again in a moment."
+    },
+    "refused": {
+      "signedOut": "Not saved: you are no longer signed in here. Sign in again, then try once more.",
+      "tooMany": "Not saved: that was a lot of changes. Wait a minute, then try again.",
+      "gone": "Not saved: Scryfall has no paper copy of this printing. Choose another one.",
+      "unknown": "Not saved: Scryfall did not answer about this printing. Try again in a moment.",
+      "notFound": "Not saved: this card is no longer on your list. It may have been removed in another tab.",
+      "sameWish": "Not saved: another line of your list already asks for this card with the same choices.",
+      "otherCard": "Not saved: this printing is another card’s.",
+      "busy": "Not saved: this card is being changed somewhere else. Try again in a moment.",
+      "notReady": "Not saved: wanted lists are not open yet. Come back in a little while.",
+      "failed": "Not saved. Try again in a moment."
+    }
   }
 }
