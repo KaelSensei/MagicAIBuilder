@@ -199,6 +199,10 @@ test("a player makes a deck kept twice a build of the other", async ({
 
   await test.step("the same screens in French", async () => {
     await page.goto(`/fr/builder/${table}`);
+    // The deck opens on the build viewed last (3.1).
+    await page
+      .getByRole("button", { name: "Aller à la configuration principale" })
+      .click();
     await page
       .getByRole("button", {
         name: /^Configuration principale\s?: voir les configurations de ce deck$/,
