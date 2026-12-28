@@ -18,6 +18,7 @@ import {
 } from "./helpers";
 import { newPlayer } from "./new-player";
 import { expectNoHorizontalScroll } from "./phone/phone-gate";
+import { setTouchScreen } from "./touch-screen";
 
 const CARDS = [
   { name: "Forest", typeLine: "Basic Land — Forest", category: "land" },
@@ -126,8 +127,10 @@ test("a player reads and compares the bracket, legality and price of a build", a
     await pictures("build-above-target", figures);
 
     await page.setViewportSize({ width: 360, height: 740 });
+    await setTouchScreen(page, true);
     const box = await target.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
+    await setTouchScreen(page, false);
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
