@@ -59,6 +59,13 @@ const waysInSchema = z.strictObject({
   hasGoogle: z.boolean(),
 });
 
+const twoStepSchema = z.strictObject({
+  isOn: z.boolean(),
+  recoveryCodesLeft: z.number().int().min(0),
+  /** Whether the server has its key: without it, no app can be added nor its codes checked. */
+  isOffered: z.boolean(),
+});
+
 /** The whole answer. */
 export const accountSecuritySchema = z.strictObject({
   /** The sessions that stand, this one first; null while they are not kept. */
@@ -69,6 +76,8 @@ export const accountSecuritySchema = z.strictObject({
   waysIn: waysInSchema.nullable(),
   /** Whether this address of the site takes passkeys (`relying-party.ts`). */
   passkeysOffered: z.boolean(),
+  /** Two-step sign-in; null while the site runs before its tables. */
+  twoStep: twoStepSchema.nullable(),
 });
 
 /** What the page shows. */
@@ -83,13 +92,38 @@ export type ListedWaysIn = z.infer<typeof waysInSchema>;
 /** One passkey of the list. */
 export type ListedPasskey = z.infer<typeof passkeySchema>;
 
+/** Two-step sign-in, as the page shows it. */
+export type ListedTwoStep = z.infer<typeof twoStepSchema>;
+
 /** One line of the log. */
 export type ListedEvent = z.infer<typeof eventSchema>;
 
 /** The most events one answer holds. */
 export const EVENTS_SHOWN_AT_MOST = 100;
 
-/** What `POST /api/user/sessions/revoke-others`, `PUT /api/user/password` and `DELETE /api/user/passkeys/:id` answer. */
+const recoveryCodes = z.array(z.string()).min(1);
+
+/** What `POST /api/user/two-step` answers: the app to add, shown once. */
+export const appToAddSchema = z.strictObject({
+  /** For a player who types it. */
+  key: z.string(),
+  /** The dark squares of the QR code, as the `d` of an SVG path, and its size. */
+  qr: z.strictObject({ size: z.number().int().min(1), path: z.string() }),
+});
+
+/** An app to add. */
+export type AppToAdd = z.infer<typeof appToAddSchema>;
+
+/** What `POST /api/user/two-step/confirm` answers. */
+export const turnedOnSchema = z.strictObject({
+  recoveryCodes,
+  ended: z.number().int().min(0),
+});
+
+/** What `POST /api/user/recovery-codes` answers. */
+export const newRecoveryCodesSchema = z.strictObject({ recoveryCodes });
+
+/** What `POST /api/user/sessions/revoke-others`, `PUT /api/user/password`, `DELETE /api/user/passkeys/:id` and `DELETE /api/user/two-step` answer. */
 export const endedSessionsSchema = z.strictObject({
   ended: z.number().int().min(0),
 });

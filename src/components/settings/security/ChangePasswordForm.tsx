@@ -8,9 +8,10 @@
  *
  * @module components/settings/security/ChangePasswordForm
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { RefusablePasswordField } from "@/components/auth/RefusablePasswordField";
+import { SecondStepField } from "@/components/settings/reauth/SecondStepField";
 import { minutesFrom } from "@/components/settings/retry-after";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -21,6 +22,7 @@ import {
   MAX_PASSWORD_CHARACTERS,
   MIN_PASSWORD_CHARACTERS,
 } from "@/lib/auth/password-policy";
+import { EndOthersBox } from "./EndOthersBox";
 import {
   refusedField,
   usePasswordChange,
@@ -49,9 +51,10 @@ export function ChangePasswordForm({
   ...state
 }: ChangePasswordFormProps) {
   const { busy } = state;
+  const failureId = useId();
   const t = useTranslations("settings.security.password");
   const tAuth = useTranslations("auth.signUp");
-  const { form, edit, refusal, submit, currentRef, newRef } =
+  const { form, edit, refusal, submit, currentRef, newRef, secondStep } =
     usePasswordChange(state);
   const refused = refusal && refusedField(refusal);
   const why = refusal && <RefusalText refusal={refusal} />;
@@ -86,23 +89,21 @@ export function ChangePasswordForm({
         inputRef={newRef}
         busy={busy}
       />
-      <label
-        className={cn(
-          "flex items-center gap-2.5 text-[var(--text-primary)]",
-          TOUCH_MIN_HEIGHT
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={form.endOtherSessions}
-          onChange={(event) => edit({ endOtherSessions: event.target.checked })}
-          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-        />
-        <span>{t("endOthers")}</span>
-      </label>
+      <SecondStepField
+        step={secondStep}
+        failure={refusal}
+        failureId={failureId}
+      />
+      <EndOthersBox
+        label={t("endOthers")}
+        checked={form.endOtherSessions}
+        onChange={(endOtherSessions) => edit({ endOtherSessions })}
+      />
       <p>{t.rich("apiKeys", { link: isOnlyPage ? plainText : apiKeysLink })}</p>
       {why && refused === null && (
-        <ErrorLine className="text-sm">{why}</ErrorLine>
+        <ErrorLine id={failureId} className="text-sm">
+          {why}
+        </ErrorLine>
       )}
       <Button
         type="submit"
@@ -146,6 +147,9 @@ function RefusalText({ refusal }: { readonly refusal: Refusal }) {
     case "leakedPassword":
       return tAuth("passwordLeaked");
     case "wrongPassword":
+    case "codeRequired":
+    case "wrongCode":
+    case "codesUnavailable":
     case "signedOut":
       return tProof(refusal.kind);
     case "tooManyAttempts":

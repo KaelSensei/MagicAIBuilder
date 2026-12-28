@@ -68,6 +68,7 @@ export const en: ArticleText = {
           items: [
             text`You created your account with a password: use your email address and that password. Google opens it only if you linked it in your security settings.`,
             text`You created it with Google: use Google. That account has no password here.`,
+            text`The site asks for a code and refuses every one: check that your phone sets its time by itself. Without your phone, use a recovery code or a passkey. If you have none of them, nobody can open the account, not even us.`,
             text`You forgot your password: the site cannot reset it. If you are still signed in on another device, download your data there from the ${ui("auth.userMenu.account")} page.`,
           ],
         },

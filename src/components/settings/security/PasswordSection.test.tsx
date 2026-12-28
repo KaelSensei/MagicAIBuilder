@@ -54,6 +54,7 @@ beforeEach(() => {
     events: [],
     waysIn: null,
     passkeysOffered: true,
+    twoStep: null,
   };
 });
 
@@ -115,6 +116,35 @@ describe("changing the password", () => {
     ).toBeVisible();
     expect(sent).toEqual([
       { currentPassword: OLD, newPassword: NEW, endOtherSessions: false },
+    ]);
+  });
+
+  // I-61 slice 9.
+  it("asks for the code of the second step once the server wants it", async () => {
+    server.use(
+      http.put(
+        ENDPOINT,
+        () => HttpResponse.json({ reason: "code-required" }, { status: 403 }),
+        { once: true }
+      )
+    );
+    await openForm();
+    await fillAndSave();
+
+    const code = await screen.findByLabelText(
+      "Code from your app, or a recovery code"
+    );
+    expect(code).toHaveFocus();
+    expect(code).toHaveAccessibleDescription(/Also enter the code/);
+    await userEvent.type(code, "123456{Enter}");
+    await screen.findByText(/has been changed/);
+    expect(sent).toEqual([
+      {
+        currentPassword: OLD,
+        newPassword: NEW,
+        endOtherSessions: true,
+        code: "123456",
+      },
     ]);
   });
 

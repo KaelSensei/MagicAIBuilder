@@ -82,16 +82,19 @@ const API_DIR = join(SRC, "app", "api");
 
 const PASSWORD_ATTEMPT = "lib/auth/password-attempt.ts";
 const PASSKEY_SIGN_IN = "lib/auth/passkeys/sign-in-with-passkey.ts";
+const CODE_ATTEMPT = "lib/auth/two-step/code-attempt.ts";
+const PASSWORD_AND_CODE = [PASSWORD_ATTEMPT, CODE_ATTEMPT];
 const API_KEY = "lib/api/authenticate.ts";
 const RULE_FOR_COPY = "lib/api/rule-for-copy.ts";
 /** The routes that leave a check to another module, which is read as well. */
 const CHECKED_IN: Readonly<Record<string, string | readonly string[]>> = {
-  "auth/[...nextauth]": [PASSWORD_ATTEMPT, PASSKEY_SIGN_IN],
-  "user/password": PASSWORD_ATTEMPT,
+  "auth/[...nextauth]": [...PASSWORD_AND_CODE, PASSKEY_SIGN_IN],
+  "user/password": PASSWORD_AND_CODE,
   "community/card-packages/[packageId]/apply": RULE_FOR_COPY,
   "decks/[id]/fork": RULE_FOR_COPY,
-  "user/profile": PASSWORD_ATTEMPT,
-  "user/reauth": PASSWORD_ATTEMPT,
+  "user/profile": PASSWORD_AND_CODE,
+  "user/reauth": PASSWORD_AND_CODE,
+  "user/two-step": [...PASSWORD_AND_CODE, "app/api/user/two-step/route.ts"],
   "v1/collection": API_KEY,
   "v1/decks": API_KEY,
   "v1/decks/[id]": API_KEY,

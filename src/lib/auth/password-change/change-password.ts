@@ -4,7 +4,7 @@
  *
  * Identity context, application. However recent the last proof of who is there,
  * the current password is asked: a browser left open must not be enough to take
- * the account.
+ * the account. One with two-step on also gives a code, unless it just did.
  *
  * @module auth/password-change/change-password
  */
@@ -12,7 +12,7 @@ import type { LeakedPasswords } from "@/lib/auth/leaked-passwords/leaked-passwor
 import type { PasswordHasher } from "@/lib/auth/password-hasher";
 import type { CredentialsStore } from "@/lib/auth/reauthentication/credentials-store";
 import {
-  ownershipRefusal,
+  passwordRefusal,
   type OwnershipPorts,
   type OwnershipRefusal,
 } from "@/lib/auth/reauthentication/prove-ownership";
@@ -30,6 +30,10 @@ export interface PasswordChangePorts extends OwnershipPorts {
 /** What the player asks for. */
 export interface PasswordChangeRequest extends SessionKey {
   readonly currentPassword: string;
+  /** The code of the second step, when the page asked for it. */
+  readonly code?: string;
+  /** When the owner last proved to be there in this session. */
+  readonly provenAt?: number;
   /** It already follows the rule of `password-policy.ts`. */
   readonly newPassword: string;
   readonly endOtherSessions: boolean;
@@ -67,8 +71,7 @@ export async function changePassword(
   const { passwordHash } = credentials;
   if (passwordHash === null) return { status: "no-password" };
 
-  const refusal = await ownershipRefusal(ports, credentials, {
-    userId,
+  const refusal = await passwordRefusal(ports, credentials, {
     password: currentPassword,
   });
   if (refusal) return refusal;
@@ -77,6 +80,11 @@ export async function changePassword(
   if (await ports.leakedPasswords.includes(newPassword)) {
     return { status: "leaked-password" };
   }
+  // Last: a code serves once, so a new password that is refused must not spend it.
+  const { email } = credentials;
+  const { code, provenAt } = request;
+  const step = await ports.codeRefusal({ userId, email, code, provenAt });
+  if (step) return step;
 
   const { endOtherSessions, place } = request;
   const stored = await ports.changes.store({

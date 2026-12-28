@@ -9,7 +9,7 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const fr: ArticleText = {
   title: "Votre compte",
   summary:
-    "Connectez-vous, changez votre mot de passe, ajoutez une clé d’accès, liez Google, voyez vos sessions, téléchargez vos données ou supprimez votre compte.",
+    "Connectez-vous (en deux étapes si vous le voulez), changez votre mot de passe, voyez vos sessions, téléchargez vos données ou supprimez votre compte.",
   checkedOn: "2026-12-28",
   sections: [
     {
@@ -88,6 +88,33 @@ export const fr: ArticleText = {
       ],
     },
     {
+      id: "two-step-sign-in",
+      title: "Se connecter en deux étapes",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Après votre mot de passe ou Google, le site peut aussi demander un code à 6 chiffres, donné par une application d’authentification sur votre téléphone. Un mot de passe volé ne suffit alors plus. Une clé d’accès se passe de cette étape.`,
+        },
+        {
+          kind: "steps",
+          items: [
+            text`Dans ${link("/settings/security", "la page de sécurité")}, appuyez sur ${ui("settings.security.twoStep.turnOn")}. Le site peut d’abord vous demander de prouver de nouveau que c’est bien vous.`,
+            text`Dans votre application, scannez le code QR ou tapez la clé affichée dessous.`,
+            text`Tapez le code affiché par votre application et appuyez sur ${ui("settings.security.twoStep.setup.confirm")}. Vos autres appareils sont déconnectés, sauf si vous décochez la case.`,
+            text`Enregistrez les dix codes de secours, ailleurs que sur votre téléphone. Ils ne sont affichés qu’une fois, et chacun sert une seule fois.`,
+          ],
+        },
+        {
+          kind: "paragraph",
+          text: text`Si vous perdez votre téléphone, connectez-vous avec un code de secours, puis ajoutez le nouveau : appuyez sur ${ui("settings.security.twoStep.turnOff")}, donnez un autre code, et activez de nouveau la connexion en deux étapes. La même page dit combien de codes il vous reste et en crée de nouveaux.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Si vous perdez à la fois votre téléphone, vos codes de secours et vos clés d’accès, personne ne pourra plus ouvrir votre compte, pas même nous.`,
+        },
+      ],
+    },
+    {
       id: "link-google",
       title: "Se connecter aussi avec Google",
       blocks: [
@@ -134,7 +161,7 @@ export const fr: ArticleText = {
           items: [
             text`Téléchargez d’abord vos données si vous voulez une copie : ce n’est plus possible ensuite.`,
             text`En bas de la page ${ui("auth.userMenu.account")}, lisez ce qui est supprimé et ce qui reste.`,
-            text`Appuyez sur ${ui("settings.account.deletion.button")} et confirmez avec votre mot de passe. Si vous vous connectez avec Google, reconnectez-vous avec Google juste avant.`,
+            text`Appuyez sur ${ui("settings.account.deletion.button")} et confirmez avec votre mot de passe, et un code si la connexion en deux étapes est activée. Si vous vous connectez avec Google, reconnectez-vous avec Google juste avant.`,
           ],
         },
         {

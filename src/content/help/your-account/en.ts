@@ -9,7 +9,7 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const en: ArticleText = {
   title: "Your account",
   summary:
-    "Sign in, change your password, add a passkey, link Google, see where you are signed in, download your data or delete your account.",
+    "Sign in, change your password, add a passkey, turn on two-step sign-in, link Google, see where you are signed in, download your data or delete your account.",
   checkedOn: "2026-12-28",
   sections: [
     {
@@ -88,6 +88,33 @@ export const en: ArticleText = {
       ],
     },
     {
+      id: "two-step-sign-in",
+      title: "Two-step sign-in",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`After your password or Google, the site can also ask for a 6-digit code from an authenticator app on your phone. A stolen password is then not enough. A passkey does not need this step.`,
+        },
+        {
+          kind: "steps",
+          items: [
+            text`On ${link("/settings/security", "the security page")}, press ${ui("settings.security.twoStep.turnOn")}. The site may first ask you to prove again that it is you.`,
+            text`In your app, scan the QR code or type the key shown under it.`,
+            text`Type the code your app shows and press ${ui("settings.security.twoStep.setup.confirm")}. Your other devices are signed out, unless you untick the box.`,
+            text`Save the ten recovery codes, away from your phone. They are shown once, and each works once.`,
+          ],
+        },
+        {
+          kind: "paragraph",
+          text: text`If you lose your phone, sign in with a recovery code, then add your new phone: press ${ui("settings.security.twoStep.turnOff")}, give another code, and turn it on again. The same page says how many codes are left and makes new ones.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`If you lose your phone, your recovery codes and your passkeys, nobody can open your account again, not even us.`,
+        },
+      ],
+    },
+    {
       id: "link-google",
       title: "Sign in with Google too",
       blocks: [
@@ -134,7 +161,7 @@ export const en: ArticleText = {
           items: [
             text`Download your data first if you want a copy: you cannot do it afterwards.`,
             text`At the bottom of the ${ui("auth.userMenu.account")} page, read what is deleted and what stays.`,
-            text`Press ${ui("settings.account.deletion.button")} and confirm with your password. If you sign in with Google, sign in with it again just before.`,
+            text`Press ${ui("settings.account.deletion.button")} and confirm with your password, and a code if two-step sign-in is on. If you sign in with Google, sign in with it again just before.`,
           ],
         },
         {

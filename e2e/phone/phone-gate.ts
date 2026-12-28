@@ -141,6 +141,13 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "second step",
+    path: "/auth/two-step",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
     name: "install help",
     path: "/install",
     signedIn: false,

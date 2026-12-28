@@ -53,6 +53,8 @@ export const RATE_LIMITS = {
    * a school shares an address, so it stays well above what one person needs.
    */
   "sign-in-client": shared(50, QUARTER_HOUR),
+  /** Wrong codes of a second step, all accounts together, as for passwords. */
+  "second-step-client": shared(50, QUARTER_HOUR),
   /**
    * Starts of a sign-in with a passkey. The page asks for one when it opens, for the browser's
    * autofill, and a new one every four minutes while it stays on screen.
@@ -138,6 +140,8 @@ export const RATE_LIMITS = {
   "passkey-account": shared(60, QUARTER_HOUR),
   /** Round trips to Google that link it to the account. Each writes a row and asks Google once. */
   "google-link": shared(10, QUARTER_HOUR),
+  /** Turning two-step on and off, and new recovery codes. */
+  "two-step-account": shared(30, QUARTER_HOUR),
   "player-stats": perInstance(30, MINUTE),
 
   /*
@@ -165,7 +169,7 @@ export const RATE_LIMITS = {
 /** The name of a limit. */
 export type RateLimitName = keyof typeof RATE_LIMITS;
 
-/** Wrong passwords in a row before the next one has to wait. */
+/** Wrong passwords, or codes, in a row before the next one has to wait. */
 const FREE_FAILURES = 5;
 const NO_WAIT: readonly number[] = Array.from(
   { length: FREE_FAILURES - 1 },
@@ -176,7 +180,8 @@ const NO_WAIT: readonly number[] = Array.from(
  * Wrong passwords in a row for one address (I-61 requirement 8.3): the fifth
  * makes the next attempt wait 15 seconds, each one after that twice as long,
  * up to 15 minutes. The requirement sets five, the doubling and the cap; the
- * first wait and the day after which the count is forgotten are this file's.
+ * first wait and the day after which the count is forgotten are this file's. The codes
+ * of a second step follow the same rule, under counters of their own.
  */
 export const PASSWORD_SLOWDOWN: SlowdownRule = {
   kind: "slowdown",

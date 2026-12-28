@@ -15,7 +15,6 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
-import { isMissingTable, noneWhileMissing } from "@/lib/db/prisma-errors";
 import { separateBuildIds } from "@/lib/deck/builds/prisma-counted-builds";
 import { PRINTING_PIN_ROW } from "@/lib/printing/printing-pin-row";
 import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
@@ -30,13 +29,11 @@ import {
   FOLDER,
   FOLLOW,
   HANDLE,
-  HELP_PANEL_DISMISSAL,
   NOTIFICATION_PREFERENCES,
   PACKAGE_CARD,
   PLAYTEST,
   PROFILE,
   RATING,
-  RELEASE_NOTES_SEEN,
   DECISION,
   REPORT,
   RULE_ZERO_SHEET,
@@ -50,6 +47,9 @@ import { DECK_BUILD, DECK_BUILD_CHANGE } from "./archive-builds";
 import { LINKED_ACCOUNT } from "./archive-linked-accounts";
 import { PASSKEY } from "./archive-passkeys";
 import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
+import { noneBeforeTheTable } from "./none-before-the-table";
+import { readSiteReadingRows } from "./prisma-site-reading-rows";
+import { readTwoStep } from "./prisma-two-step-row";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
@@ -236,7 +236,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, linked accounts, release notes seen and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, two-step sign-in, linked accounts, release notes seen and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -252,6 +252,7 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
+    twoStep,
     linkedAccounts,
     siteReading,
     usageCounters,
@@ -287,6 +288,7 @@ async function readSettingsRows(userId: string) {
       prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
     ),
     noneBeforeTheTable(prisma.passkey.findMany({ ...byUser, select: PASSKEY })),
+    readTwoStep(userId),
     prisma.account.findMany({ ...byUser, select: LINKED_ACCOUNT }),
     readSiteReadingRows(userId),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
@@ -305,33 +307,10 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
+    twoStep,
     linkedAccounts,
     ...siteReading,
     usageCounters,
     aiCalls,
   };
 }
-
-/** What the account has read of the site: the release notes seen and the help panels dismissed. */
-async function readSiteReadingRows(userId: string) {
-  const byUser = { where: { userId } };
-  const [releaseNotesSeen, helpPanelDismissals] = await Promise.all([
-    noneBeforeTheTable(
-      prisma.releaseNotesSeen.findMany({
-        ...byUser,
-        select: RELEASE_NOTES_SEEN,
-      })
-    ),
-    noneBeforeTheTable(
-      prisma.helpPanelDismissal.findMany({
-        ...byUser,
-        select: HELP_PANEL_DISMISSAL,
-      })
-    ),
-  ]);
-  return { releaseNotesSeen, helpPanelDismissals };
-}
-
-/** The rows, or none while the site runs before the migration that creates their table. */
-const noneBeforeTheTable = <Row>(rows: Promise<Row[]>): Promise<Row[]> =>
-  noneWhileMissing(isMissingTable, rows);

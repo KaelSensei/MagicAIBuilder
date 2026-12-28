@@ -5,8 +5,9 @@
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
  * runtime cannot load: the Prisma adapter and the password check of the
  * credentials provider (`password-hash.ts`, whose attempts
- * `password-attempt.ts` limits), the passkey provider, the session registry and
- * what an answer from Google may do (`google-link/google-callbacks.ts`).
+ * `password-attempt.ts` limits), the passkey provider, the second step
+ * (`two-step/second-step-callbacks.ts`), the session registry and what an answer
+ * from Google may do (`google-link/google-callbacks.ts`).
  * It also holds the Google client secret.
  *
  * `auth()` only decodes the cookie. Site code asks
@@ -15,7 +16,8 @@
  * @module auth/config
  */
 import "server-only";
-import NextAuth from "next-auth";
+import type { NextRequest } from "next/server";
+import NextAuth, { type Account, type Profile, type User } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
@@ -53,8 +55,20 @@ import { signInPlaceOf } from "./session-registry/sign-in-place";
 import type { SignInMethod } from "./session-registry/session-store";
 import { signInMethodIn } from "./session-registry/sign-in-method";
 import { sessionOfToken } from "./session-registry/session-token";
+import {
+  authorizeSecondStep,
+  secondStepFor,
+} from "./two-step/second-step-callbacks";
+import { SECOND_STEP_PROVIDER } from "./two-step/second-step-page";
 import { isNonEmptyString } from "@/lib/guards";
 import { logger } from "@/lib/logger";
+
+/** What Auth.js gives its `signIn` callback. */
+interface SignInParams {
+  readonly user: User;
+  readonly account?: Account | null;
+  readonly profile?: Profile;
+}
 
 const passwordUpgrade: PasswordUpgradePorts = {
   hasher: passwordHasher,
@@ -133,16 +147,52 @@ const passkeyProvider = () =>
       signInWithPasskey(passkeyPorts, credentials?.assertion, request),
   });
 
+/** Opens the session a first step asked for, once the code is right (`second-step.ts`). */
+const secondStepProvider = () =>
+  Credentials({
+    id: SECOND_STEP_PROVIDER,
+    name: SECOND_STEP_PROVIDER,
+    credentials: { code: { type: "text" } },
+    authorize: (credentials, request) =>
+      authorizeSecondStep(credentials?.code, request),
+  });
+
+/**
+ * Whether a sign-in may open its session, or where the browser goes instead.
+ * Auth.js asks before it writes a cookie or a token, whatever the provider: no
+ * session starts without passing here.
+ */
+async function admitSignIn(
+  params: SignInParams,
+  request: NextRequest | undefined
+): Promise<true | string> {
+  const verdict = await admitGoogleSignIn(params, request, auth);
+  if (verdict !== true) return verdict;
+
+  const secondStep = await secondStepFor(params, request);
+  if (secondStep !== null) {
+    // Auth.js runs its `signIn` event for the second step, which is not Google's.
+    await afterGoogleSignIn(params, request);
+    return secondStep;
+  }
+  const { user, account } = params;
+  if (account?.provider === "credentials" && user.email && request) {
+    await rememberSignInPlace(user.email.toLowerCase(), request);
+  }
+  return true;
+}
+
 export const { handlers, signIn, signOut } = NextAuth((request) => ({
   ...edgeAuthConfig,
   callbacks: {
     ...edgeAuthConfig.callbacks,
-    signIn: (params) => admitGoogleSignIn(params, request, auth),
+    signIn: (params) => admitSignIn(params, request),
     jwt: async (params) => {
       const token = issueToken(params);
       if (params.user) {
         await registerSignIn(sessionRegistry, token, {
-          method: signInMethodOf(params.account?.provider),
+          method:
+            params.user.firstStep ?? signInMethodOf(params.account?.provider),
           placeFor: placeOf(request),
         });
         return token;
@@ -199,7 +249,6 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
         const [leakedMark] = await Promise.all([
           leakedHashMark(leakedSignIn, proven),
           attempt.passed(),
-          rememberSignInPlace(email, request),
         ]);
         // A hash that has to go is not renewed: the limit would end with it.
         if (leakedMark === undefined) {
@@ -216,5 +265,6 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
       },
     }),
     passkeyProvider(),
+    secondStepProvider(),
   ],
 }));

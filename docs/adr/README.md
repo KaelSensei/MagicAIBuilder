@@ -30,6 +30,7 @@ Records), following Michael Nygard's original proposal,
 | [0014](0014-argon2id-password-hashes.md)                                | Hash passwords with Argon2id, and check both algorithms while bcrypt hashes remain                        | Accepted | 2026-12-27 |
 | [0015](0015-session-registry.md)                                        | Check every session in PostgreSQL, and keep the cookie as its name only                                   | Proposed | 2026-12-27 |
 | [0016](0016-passkeys-behind-our-own-routes.md)                          | Keep passkeys behind our own routes, tied to one configured address                                       | Proposed | 2026-12-27 |
+| [0017](0017-second-step-before-any-session.md)                          | Ask for the second step before any session, and seal its secrets with a key of the server                 | Proposed | 2026-12-28 |
 
 Add a row here in the same pull request that adds an ADR. A test that fails when this index and
 the files in this folder disagree is planned (see [ADR 0006](0006-comment-and-documentation-standard.md)).

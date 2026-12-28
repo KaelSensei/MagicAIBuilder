@@ -68,6 +68,7 @@ export const fr: ArticleText = {
           items: [
             text`Vous avez créé votre compte avec un mot de passe : utilisez votre adresse e-mail et ce mot de passe. Google ne l’ouvre que si vous l’avez lié dans vos réglages de sécurité.`,
             text`Vous l’avez créé avec Google : utilisez Google. Ce compte n’a pas de mot de passe ici.`,
+            text`Le site demande un code et les refuse tous : vérifiez que votre téléphone règle son heure tout seul. Sans votre téléphone, utilisez un code de secours ou une clé d’accès. Si vous n’avez rien de tout cela, personne ne peut ouvrir le compte, pas même nous.`,
             text`Vous avez oublié votre mot de passe : le site ne peut pas le réinitialiser. Si vous êtes encore connecté sur un autre appareil, téléchargez-y vos données depuis la page ${ui("auth.userMenu.account")}.`,
           ],
         },

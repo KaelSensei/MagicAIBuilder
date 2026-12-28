@@ -17,6 +17,7 @@ import { useConfirmedAction } from "@/hooks/useConfirmedAction";
 import { minutesFrom } from "@/components/settings/retry-after";
 import { leaveForGoogle } from "./google-proof";
 import { PasskeyProof } from "./PasskeyProof";
+import { SecondStepField, useSecondStepCode } from "./SecondStepField";
 import {
   requestReauth,
   type AskedProof,
@@ -56,10 +57,12 @@ function PasswordProof({
   const passwordId = useId();
   const failureId = useId();
   const [password, setPassword] = useState("");
-  const { busy, failure, confirm } = useConfirmedAction(
-    () => requestReauth(password),
-    onProven
-  );
+  const secondStep = useSecondStepCode();
+  const { busy, failure, confirm } = useConfirmedAction(async () => {
+    const refusal = await requestReauth(password, secondStep.given);
+    secondStep.note(refusal);
+    return refusal;
+  }, onProven);
   const isWrongPassword = failure?.kind === "wrongPassword";
 
   return (
@@ -100,6 +103,11 @@ function PasswordProof({
           className="w-full"
         />
       </div>
+      <SecondStepField
+        step={secondStep}
+        failure={failure}
+        failureId={failureId}
+      />
       {passkey}
     </ConfirmDialog>
   );

@@ -24,6 +24,9 @@ model User {
   securityEvents    SecurityEvent[]
   passkeys          Passkey[]
   authChallenges    AuthChallenge[]
+  totpFactor        TotpFactor?
+  recoveryCodes     RecoveryCode[]
+  pendingSignIns    PendingSignIn[]
   decks             Deck[]
   deckFolders       DeckFolder[]
   collection        CollectionCard[]
@@ -267,6 +270,50 @@ model AuthChallenge {
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   sid       String? // the session that asked; null for a sign-in
   expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// An account's two-step sign-in (I-61 slice 9). It is on once `confirmedAt` is
+/// set; until then the row is an app being added, which stops nobody.
+model TotpFactor {
+  userId           String    @id
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The app's secret: AES-256-GCM, closed for this account (`secret-box.ts`).
+  secretCiphertext String
+  /// Which key closed it: the start of its SHA-256, never the key.
+  keyId            String
+  confirmedAt      DateTime?
+  /// The last 30-second step whose code was accepted: no code serves twice.
+  lastAcceptedStep Int       @default(0)
+  createdAt        DateTime  @default(now())
+}
+
+/// One of the ten codes that open the account without the app. Each serves once.
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of a code of 120 random bits. The code itself is shown once.
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, codeHash])
+}
+
+/// A sign-in whose first step passed and whose second is awaited: no session yet.
+/// It lasts five minutes, allows five codes and goes when one is right.
+model PendingSignIn {
+  /// SHA-256 of a random value only the browser that signs in holds.
+  tokenHash      String   @id
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method         String // "password" | "google": the first step
+  leakedHashMark String? // set by a first step with a leaked password
+  attempts       Int      @default(0)
+  expiresAt      DateTime
 
   @@index([userId])
   @@index([expiresAt])

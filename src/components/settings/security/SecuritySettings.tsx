@@ -1,7 +1,7 @@
 "use client";
 /**
- * What Settings → Security holds under its title: the passkeys, Google, the
- * sessions and the log, read from the server each time the page opens.
+ * What Settings → Security holds under its title: the passkeys, Google,
+ * two-step sign-in, the sessions and the log, read from the server each time the page opens.
  *
  * @module components/settings/security/SecuritySettings
  */
@@ -16,6 +16,7 @@ import { GoogleSection } from "./GoogleSection";
 import { PasskeysSection } from "./PasskeysSection";
 import { SecurityEventsSection } from "./SecurityEventsSection";
 import { SessionsSection } from "./SessionsSection";
+import { TwoStepSection } from "./two-step/TwoStepSection";
 import { ACCOUNT_SECURITY_KEY, fetchAccountSecurity } from "./security-request";
 
 /** The sections, or what stands in for them. */
@@ -75,6 +76,13 @@ export function SecuritySettings() {
           )}
           {data.security.waysIn && (
             <GoogleSection isLinked={data.security.waysIn.hasGoogle} />
+          )}
+          {data.security.twoStep && (
+            <TwoStepSection
+              twoStep={data.security.twoStep}
+              hasPasskey={(data.security.waysIn?.passkeys.length ?? 0) > 0}
+              onChanged={() => void refetch()}
+            />
           )}
           <SessionsSection
             sessions={data.security.sessions}

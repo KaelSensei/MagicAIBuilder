@@ -9,9 +9,8 @@ import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
-import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
-import { cn } from "@/components/ui/utils";
 import { MAX_PASSKEY_NAME } from "@/lib/auth/passkeys/passkey-store";
+import { EndOthersBox } from "./EndOthersBox";
 
 interface PasskeyDialogProps<Answer> {
   /** What the passkey is called now. */
@@ -80,20 +79,11 @@ export function RemovePasskeyDialog({
       onClose={onClose}
     >
       <p>{t("body")}</p>
-      <label
-        className={cn(
-          "flex items-center gap-2.5 text-[var(--text-primary)]",
-          TOUCH_MIN_HEIGHT
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={endsOthers}
-          onChange={(event) => setEndsOthers(event.target.checked)}
-          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-        />
-        <span>{t("endOthers")}</span>
-      </label>
+      <EndOthersBox
+        label={t("endOthers")}
+        checked={endsOthers}
+        onChange={setEndsOthers}
+      />
     </ConfirmDialog>
   );
 }

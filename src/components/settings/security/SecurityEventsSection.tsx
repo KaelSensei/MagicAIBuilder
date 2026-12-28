@@ -99,6 +99,16 @@ function EventName({ event }: { readonly event: ListedEvent }) {
       return t("googleLinked");
     case "email-verified":
       return t("emailVerified");
+    case "two-step-on":
+      return t("twoStepOn");
+    case "two-step-off":
+      return t("twoStepOff");
+    case "recovery-codes-renewed":
+      return t("recoveryCodesRenewed");
+    case "recovery-code-used":
+      return t("recoveryCodeUsed");
+    case "second-step-failed":
+      return t("secondStepFailed");
     default: {
       const unhandled: never = event.type;
       return unhandled;

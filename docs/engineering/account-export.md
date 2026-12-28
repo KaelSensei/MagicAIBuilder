@@ -44,6 +44,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `sessions`                        | Each sign-in: how, on what browser and system, from what country, and its dates (I-61)                                   |
 | `securityEvents`                  | The security log of the last 90 days: sign-ins, changes to what opens the account, sessions ended by the player          |
 | `passkeys`                        | Each passkey: its name, its dates and whether it is synced, never the credential id nor the key (I-61)                   |
+| `twoStep`                         | Since when two-step sign-in is on and how many recovery codes are left, or `null` while it is off (I-61)                 |
 | `linkedAccounts`                  | Each account elsewhere that opens this one: the provider and its own id of the player (I-61)                             |
 | `releaseNotesSeen`                | The newest version **What's new** has shown the account (I-52), or `null` before the first visit                         |
 | `helpPanelsDismissed`             | The **What's this** panels the account dismissed, by name (I-64)                                                         |
@@ -64,6 +65,7 @@ No credential leaves in the archive. The reader names its columns in a `select` 
 - `User.password`: the password hash.
 - `ApiKey.tokenHash` and `ApiKey.displayPrefix`: the key's hash and the first characters of the key.
 - `Passkey.credentialId`, `publicKey`, `counter` and `transports`: what a sign-in is checked with. The private key never left the player's device.
+- `TotpFactor.secretCiphertext` and `RecoveryCode.codeHash`: the sealed secret of the authenticator app, and the digests of the recovery codes.
 - `Account.access_token`, `refresh_token` and `id_token`: columns that held Google's tokens until I-61 slice 10, and are empty since.
 - `UserSession.sid` and `UserSession.deviceId`: the name of the session a cookie holds, and a digest of the device cookie.
 - `Deck.shareToken`: the share link's secret. `shareEnabled` says whether a link is live.
@@ -78,6 +80,7 @@ Some models are excluded on purpose, each with its reason in `src/lib/account-ex
 | `Session`            | Auth.js's own table: session tokens, and nothing writes it. `UserSession` is exported                                      |
 | `VerificationToken`  | One-time sign-in tokens keyed by email                                                                                     |
 | `AuthChallenge`      | The random question behind a passkey or a link to Google: five minutes, used once, and half of a credential while it waits |
+| `PendingSignIn`      | A sign-in that waits for its second step: five minutes, used once, and the digest of the cookie that finishes it           |
 | `RateLimitCounter`   | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days                           |
 | `Report.reviewedBy`  | A moderator's review of another player's report                                                                            |
 | `Decision.moderator` | A decision about another player's content, whose archive holds it                                                          |

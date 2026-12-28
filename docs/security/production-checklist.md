@@ -17,6 +17,13 @@ place or tracked in **Follow-ups** below. Companion to the fuller
 | 5   | Expiring sessions       | ✅     | _fixed 2026-08-20_ — JWT `maxAge` 7 days, `updateAge` 24 h (`src/lib/auth/edge-config.ts`). Was the library default of 30 days with nothing asserted                                                                                                                                               |
 | 6   | Confirmed email         | ❌     | Only by Google: a sign-in with it notes `emailVerified` for the account's own address (I-61 slice 10). No mail is ever sent; signup creates the account directly — see follow-up                                                                                                                   |
 
+### Two-step sign-in, before it is offered (I-61 slice 9)
+
+Until both are done, two-step is not offered and nothing else changes. How to replace the key and what losing it means: [security.md](security.md#the-key).
+
+- [ ] Apply the migration `20261228070000_add_two_step` (three new tables, nothing changed).
+- [ ] Set `TWO_STEP_KEY` to the output of `openssl rand -base64 32` in the production environment, then deploy. Previews and staging get another value, never the same one. Keep a copy with the other production secrets.
+
 ## Authorization & permissions
 
 | #   | Item                           | Status | Evidence                                                                                                                                              |

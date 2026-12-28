@@ -48,6 +48,7 @@ function attempt(
     {
       store: accounts.store,
       admitAttempt: (email) => admitPasswordAttempt(email, request),
+      codeRefusal: async () => null,
       passwordMatches: passwordHasher.matches,
       now: () => NOW,
     },

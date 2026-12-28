@@ -11,11 +11,11 @@
  * | 200    | the password is changed; `ended`: how many other sessions ended       |
  * | 400    | no JSON body, a missing or unknown field, or a new password that is not 12 to 128 characters |
  * | 401    | no session                                                            |
- * | 403    | `reason`: `wrong-password`, `no-password` (a Google account) or `sign-in-again` |
+ * | 403    | `reason`: `wrong-password`, `no-password` (a Google account) or `sign-in-again`; with two-step on, `code-required`, `wrong-code` or `codes-unavailable` |
  * | 409    | `reason`: `changed-meanwhile`, the stored password is no longer the one checked |
  * | 413    | a body over `MAX_BODY_BYTES`                                          |
  * | 422    | `reason`: `leaked-password`, the new password is known from a public leak |
- * | 429    | too many password attempts, sign-in's included; `Retry-After` says when |
+ * | 429    | too many passwords or codes, sign-in's included; `Retry-After` says when |
  * | 500    | the database did not answer                                           |
  *
  * Any answer but 200 leaves the password, the sessions and the log as they
@@ -40,6 +40,7 @@ import {
   type PasswordChangePorts,
 } from "@/lib/auth/password-change/change-password";
 import type { ChangePlace } from "@/lib/auth/password-change/password-change-store";
+import type { CodeProof, CodeRefusal } from "@/lib/auth/two-step/code-refusal";
 import { hasNewPasswordLength } from "@/lib/auth/password-policy";
 
 /** Two passwords of 128 characters, four bytes each at most, take a quarter of it. */
@@ -49,13 +50,14 @@ const bodySchema = z.strictObject({
   // No rule on its length: passwords from before the rule are shorter.
   currentPassword: z.string(),
   newPassword: z.string().refine(hasNewPasswordLength),
+  code: z.string().max(100).optional(),
   endOtherSessions: z.boolean(),
 });
 
 /** What the handler needs of the app. */
 export interface PasswordHandlerPorts extends Omit<
   PasswordChangePorts,
-  "admitAttempt"
+  "admitAttempt" | "codeRefusal"
 > {
   /** The signed-in account, or the answer that refuses a guest. */
   readonly requireAuth: typeof requireAuth;
@@ -64,6 +66,11 @@ export interface PasswordHandlerPorts extends Omit<
     email: string,
     request: Request
   ) => Promise<AttemptAdmission>;
+  /** Why the account's second step is not passed by this request, or null. */
+  readonly codeRefusal: (
+    proof: CodeProof,
+    request: Request
+  ) => Promise<CodeRefusal | null>;
   /** Where the request comes from, for the security log. */
   readonly placeOf: (request: Request, userId: string) => ChangePlace;
 }
@@ -94,15 +101,20 @@ async function respond(
   const parsed = bodySchema.safeParse(body.value);
   if (!parsed.success) return jsonError(400, "Invalid input");
 
-  const { user, sid } = auth.session;
+  const { user, sid, provenAt } = auth.session;
   // Without a name, this session could not be spared.
   if (sid === undefined) return answer({ status: "sign-in-again" });
   const outcome = await changePassword(
-    { ...ports, admitAttempt: (email) => ports.admitAttempt(email, request) },
+    {
+      ...ports,
+      admitAttempt: (email) => ports.admitAttempt(email, request),
+      codeRefusal: (proof) => ports.codeRefusal(proof, request),
+    },
     {
       ...parsed.data,
       userId: user.id,
       sid,
+      provenAt,
       place: ports.placeOf(request, user.id),
     }
   );
@@ -114,7 +126,7 @@ function answer(outcome: PasswordChangeOutcome): NextResponse {
     case "changed":
       return NextResponse.json({ ended: outcome.ended });
     case "too-many-attempts":
-      return rateLimitResponse(outcome, "Too many password attempts");
+      return rateLimitResponse(outcome, "Too many attempts");
     case "changed-meanwhile":
       return jsonError(409, "The password changed in the meantime", {
         reason: outcome.status,
@@ -130,6 +142,9 @@ function answer(outcome: PasswordChangeOutcome): NextResponse {
     case "password-required":
     case "wrong-password":
     case "sign-in-again":
+    case "code-required":
+    case "wrong-code":
+    case "codes-unavailable":
       return jsonError(403, "Confirm that this account is yours", {
         reason: outcome.status,
       });

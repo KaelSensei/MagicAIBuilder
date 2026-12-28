@@ -25,15 +25,17 @@ export type AccountDeletionFailure =
  * Sends the deletion once. Never rejects.
  *
  * @param password - the current password, or null for an account without one
+ * @param code - of the second step, once the server asked for one
  * @returns null once the account is deleted, or why it is not
  */
 export async function requestAccountDeletion(
-  password: string | null
+  password: string | null,
+  code?: string
 ): Promise<AccountDeletionFailure | null> {
   const response = await fetch(PROFILE_ENDPOINT, {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(password === null ? {} : { password }),
+    body: JSON.stringify({ password: password ?? undefined, code }),
   }).catch(() => null);
 
   if (response === null || response.status >= 500) return askWhetherItExists();

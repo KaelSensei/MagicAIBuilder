@@ -255,6 +255,11 @@ describe("GET /api/user/export", () => {
         lastUsedAt: null,
       },
     ]);
+    // I-61 slice 9: neither the app's secret nor a code's digest.
+    expect(archive.twoStep).toEqual({
+      onSince: "2026-10-01T09:00:00.000Z",
+      recoveryCodesLeft: 1,
+    });
     expect(archive.printingPins).toEqual([
       {
         cardName: "Sol Ring",
@@ -293,12 +298,15 @@ describe("GET /api/user/export", () => {
       throw Object.assign(new Error("no table"), { code: "P2021" });
     };
     fake.tables.set("printingPin", Object.assign([], { filter: missing }));
-    // I-61 slice 8, for the same reason.
-    fake.tables.set("passkey", Object.assign([], { filter: missing }));
+    // I-61 slices 8 and 9, for the same reason.
+    for (const table of ["passkey", "totpFactor", "recoveryCode"]) {
+      fake.tables.set(table, Object.assign([], { filter: missing }));
+    }
 
     const archive = accountArchiveSchema.parse(await (await GET()).json());
 
     expect(archive.printingPins).toEqual([]);
+    expect(archive.twoStep).toBeNull();
     expect(archive.printingPreference).not.toBeNull();
   });
 

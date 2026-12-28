@@ -26,7 +26,8 @@ import { newSid } from "./session-token";
 /** Auth.js's handler of one verb. */
 export type AuthHandler = (request: NextRequest) => Promise<Response>;
 
-const CALLBACK_PATH = "/api/auth/callback/";
+/** The addresses that open a session, one for each provider. */
+export const AUTH_CALLBACK_PATH = "/api/auth/callback/";
 
 /**
  * Wraps Auth.js's handler.
@@ -39,7 +40,7 @@ export function withSessionRegistry(
   isSessionLive: () => Promise<boolean>
 ): AuthHandler {
   return async (request) => {
-    if (!request.nextUrl.pathname.startsWith(CALLBACK_PATH)) {
+    if (!request.nextUrl.pathname.startsWith(AUTH_CALLBACK_PATH)) {
       return handler(request);
     }
 
@@ -67,7 +68,8 @@ export function withSessionRegistry(
   };
 }
 
-function withCookies(
+/** The same request with these cookies only. */
+export function withCookies(
   request: NextRequest,
   cookies: readonly { readonly name: string; readonly value: string }[]
 ): NextRequest {
@@ -87,6 +89,11 @@ function withCookies(
     signal: request.signal,
     duplex: "half",
   });
+}
+
+/** Whether an answer of Auth.js opens a session. */
+export function opensSession(response: Response): boolean {
+  return openedSessionCookie(response) !== undefined;
 }
 
 /** The session cookie the answer sets, if it opens a session. */

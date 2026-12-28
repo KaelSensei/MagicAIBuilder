@@ -13,6 +13,7 @@ import { fr } from "./fr";
 const USER_MENU = "src/components/auth/UserMenu.tsx";
 const PASSWORD_FORM = "src/components/settings/security/ChangePasswordForm.tsx";
 const SESSIONS = "src/components/settings/security/SessionsSection.tsx";
+const TWO_STEP = "src/components/settings/security/two-step/TwoStepSection.tsx";
 
 export const YOUR_ACCOUNT: HelpArticle = {
   slug: "your-account",
@@ -60,6 +61,21 @@ export const YOUR_ACCOUNT: HelpArticle = {
       en: "Sign in with a passkey",
       fr: "Se connecter avec une clé d’accès",
     },
+    "settings.security.twoStep.turnOn": {
+      file: TWO_STEP,
+      en: "Turn on two-step sign-in",
+      fr: "Activer la connexion en deux étapes",
+    },
+    "settings.security.twoStep.setup.confirm": {
+      file: "src/components/settings/security/two-step/TwoStepSetup.tsx",
+      en: "Turn on",
+      fr: "Activer",
+    },
+    "settings.security.twoStep.turnOff": {
+      file: TWO_STEP,
+      en: "Turn off",
+      fr: "Désactiver",
+    },
     "settings.security.google.link": {
       file: "src/components/settings/security/GoogleSection.tsx",
       en: "Link a Google account",
@@ -96,6 +112,11 @@ export const YOUR_ACCOUNT: HelpArticle = {
     {
       kind: "code",
       file: "src/lib/auth/password-policy.ts",
+      initiative: "I-61",
+    },
+    {
+      kind: "code",
+      file: "src/lib/auth/two-step/manage-two-step.ts",
       initiative: "I-61",
     },
     { kind: "code", file: "src/app/api/user/export/route.ts" },

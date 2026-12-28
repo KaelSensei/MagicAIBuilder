@@ -61,6 +61,7 @@ function send(
     credentials: { credentialsOf: async () => credentials },
     sessions: registry.store,
     admitAttempt: admitPasswordAttempt,
+    codeRefusal: async () => null,
     passwordMatches: passwordHasher.matches,
     now: Date.now,
     ...ports,
@@ -105,6 +106,49 @@ describe("POST /api/user/reauth", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ reason });
     expect(await provenAt()).toBe(YESTERDAY.getTime());
+  });
+
+  it.each(["code-required", "wrong-code", "codes-unavailable"] as const)(
+    "notes nothing while the second step answers %s",
+    async (status) => {
+      const asked: unknown[] = [];
+      const response = await send(
+        { password: PASSWORD, code: "123456" },
+        {
+          // A proof of a moment ago: a password alone must not make it last.
+          requireAuth: async () => ({ session: aSession(Date.now()) }),
+          codeRefusal: async (proof) => {
+            asked.push(proof);
+            return { status };
+          },
+        }
+      );
+
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ reason: status });
+      expect(await provenAt()).toBe(YESTERDAY.getTime());
+      expect(asked).toEqual([
+        {
+          userId,
+          email: credentials?.email,
+          code: "123456",
+          provenAt: undefined,
+        },
+      ]);
+    }
+  );
+
+  it("does not spend a code on a wrong password", async () => {
+    const response = await send(
+      { password: "wrong", code: "123456" },
+      {
+        codeRefusal: async () => {
+          throw new Error("Not to be asked");
+        },
+      }
+    );
+
+    expect(await response.json()).toMatchObject({ reason: "wrong-password" });
   });
 
   it("sends an account without a password to Google, whatever it types", async () => {

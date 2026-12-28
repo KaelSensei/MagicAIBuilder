@@ -21,6 +21,7 @@ import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
 import { linkedAccountOf } from "./archive-linked-accounts";
 import { passkeyOf } from "./archive-passkeys";
 import { securityEventOf, sessionOf } from "./archive-sessions";
+import { twoStepOf } from "./archive-two-step";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
 import { printingRuleOf } from "./archive-printing-rule";
 
@@ -73,6 +74,7 @@ export function buildAccountArchive(
     sessions: rows.userSessions.map(sessionOf),
     securityEvents: rows.securityEvents.map(securityEventOf),
     passkeys: rows.passkeys.map(passkeyOf),
+    twoStep: twoStepOf(rows.twoStep),
     linkedAccounts: rows.linkedAccounts.map(linkedAccountOf),
     releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
     helpPanelsDismissed: rows.helpPanelDismissals.map(({ panel }) => panel),

@@ -32,6 +32,7 @@ export const PAGE_TEMPLATES = [
   "/auth/change-password",
   "/auth/signin",
   "/auth/signup",
+  "/auth/two-step",
   GUEST_BUILDER_PATH,
   "/builder/[deckId]",
   "/collection",
