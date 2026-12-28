@@ -53,6 +53,14 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     ...sessions,
     ...members,
+    // Two-step sign-in is on for everybody here: a passkey never asks for it.
+    totpFactor: {
+      findUnique: async () => ({
+        secretCiphertext: "",
+        keyId: "",
+        confirmedAt: new Date(0),
+      }),
+    },
     $queryRaw: async (statement: unknown, first: string, second: string) => {
       if (!String(statement).includes('"AuthChallenge"')) {
         return sessions.$queryRaw(statement, first, second);
@@ -180,7 +188,7 @@ afterAll(() => {
 const REFUSED = `${ORIGIN}/auth/signin?error=CredentialsSignin&code=credentials`;
 
 describe("signing in with a passkey", () => {
-  it("opens a session of the registry, proven, and goes where the visitor was going", async () => {
+  it("opens a session of the registry, proven, without a second step, and goes where the visitor was going", async () => {
     expect(await visitor.signInWith(device)).toBe(`${ORIGIN}/decks`);
 
     const session = await visitor.session();

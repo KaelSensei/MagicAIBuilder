@@ -17,6 +17,8 @@ export interface PasswordChangeForm {
   readonly currentPassword: string;
   readonly newPassword: string;
   readonly endOtherSessions: boolean;
+  /** Of the second step, once the server asked for one. */
+  readonly code?: string;
 }
 
 /** Why the change did not go through. */

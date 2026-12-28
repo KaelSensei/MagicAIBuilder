@@ -89,6 +89,7 @@ function send(
     },
     changes,
     admitAttempt: admitPasswordAttempt,
+    codeRefusal: async () => null,
     passwordMatches: hasher.matches,
     hash: hasher.hash,
     leakedPasswords: inMemoryLeakedPasswords(OLD, LEAKED),
@@ -202,6 +203,43 @@ describe("PUT /api/user/password", () => {
       await expectNothingChanged();
     }
   );
+
+  it("changes nothing until the second step is passed", async () => {
+    const asked: unknown[] = [];
+    const response = await send(
+      { ...CHANGE, code: "123456" },
+      {
+        codeRefusal: async (proof) => {
+          asked.push(proof);
+          return { status: "wrong-code" };
+        },
+      }
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ reason: "wrong-code" });
+    // The proof of a moment ago goes with it: it took a code, which it spares.
+    expect(asked).toMatchObject([
+      { userId, code: "123456", provenAt: expect.any(Number) },
+    ]);
+    await expectNothingChanged();
+  });
+
+  it.each([
+    [{ currentPassword: "wrong" }, "wrong-password"],
+    [{ newPassword: LEAKED }, "leaked-password"],
+  ])("spends no code on a change it refuses: %j", async (over, reason) => {
+    const response = await send(
+      { ...CHANGE, ...over, code: "123456" },
+      {
+        codeRefusal: async () => {
+          throw new Error("Not to be asked");
+        },
+      }
+    );
+
+    expect(await response.json()).toMatchObject({ reason });
+  });
 
   // I-61 requirement 5.3.
   it("refuses a new password known from a leak", async () => {

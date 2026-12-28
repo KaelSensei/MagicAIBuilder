@@ -36,11 +36,13 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "PrintingPin.user": "printingPins",
     "PrintingPreference.user": "printingPreference",
     "PublicDeckFolder.user": "publicDeckFolders",
+    "RecoveryCode.user": "twoStep",
     "ReleaseNotesSeen.user": "releaseNotesSeen",
     "Report.reporter": "reportsFiled",
     "RuleZeroSheet.owner": "ruleZeroSheets",
     "SavedPublicDeck.user": "savedDecks",
     "SecurityEvent.user": "securityEvents",
+    "TotpFactor.user": "twoStep",
     "UsageCounter.user": "aiUsage",
     "UserFollow.follower": "following",
     "UserFollow.following": "followers",
@@ -53,6 +55,8 @@ export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
     "Session rows of Auth.js hold session tokens, which are credentials. Nothing writes the table: sessions are kept in UserSession, which is exported.",
   "AuthChallenge.user":
     "The random question behind a passkey being added or shown, or behind Google being linked: it lasts five minutes, serves once and says nothing of the player. While it waits, it is half of a credential.",
+  "PendingSignIn.user":
+    "A sign-in that waits for its second step: it lasts five minutes, serves once and holds the digest of the cookie that finishes it. What came of it is in the security log, which is exported.",
   "DeckReport.user":
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
   "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",

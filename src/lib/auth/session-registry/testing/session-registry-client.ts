@@ -46,6 +46,8 @@ export function sessionRegistryClient(
         };
         return [{ ...found.account, ...(found.record ?? none) }];
       }),
+    // Every sign-in asks whether it needs a second step. Here nobody has one.
+    totpFactor: { findUnique: async () => null },
     userSession: {
       createMany: ({ data }: { readonly data: NewSession }) =>
         answer(() => store.open(data)),

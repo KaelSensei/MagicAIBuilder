@@ -140,6 +140,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 4.5 Turning two-step off needs a code or a passkey, then sends a notice.
 4.6 No SMS codes: they cost money per message and depend on the phone network.
 
+**Built with slice 9 (2026-12-28):** 4.1 to 4.4, 4.6, 4.5 without the e-mail (the log on the page is the notice until slice 14), 1.8 for two-step, 2.1 and 2.2 with the second step, 3.4, 8.1 and 8.2 for the codes, and 9.1 for `two-step-on`, `two-step-off`, `recovery-codes-renewed`, `recovery-code-used` and `second-step-failed` ([ADR 0017](../../adr/0017-second-step-before-any-session.md)). How it holds is in [the security page](../../security/security.md#two-step-sign-in).
+
+- **`PendingSignIn` instead of `AuthChallenge`** with an `attempts` column: a challenge is deleted by its first answer, a pending sign-in allows five. The table is new, so nothing that exists changes.
+- **The provider is named `second-step`**, and there is no ticket in an address: the browser holds the token in a cookie.
+- `TotpFactor` has `keyId`, the start of the key's SHA-256, instead of `keyVersion`: nobody has to number the keys. Its primary key is `userId`.
+- **No `UserSession.secondFactor`**: nothing reads it yet, and a column of a table read at every request would tie the code to the migration.
+- **Turning it off asks for a code each time**, however recent the last proof, or for a passkey. The password is asked too when the last proof is old.
+- **A change of password and a deletion** ask for a code as well, unless this session gave a proof in the last 10 minutes. The specification asks only for the re-authentication.
+- **A recovery code is not limited per account**: it cannot be guessed, and the owner must be able to use one while a stranger keeps the other counter full (8.1).
+- **After Google too** (open question 4 follows this specification), and on every sign-in: no trusted device (open question 7).
+- **Not built:** a way back for a player who lost everything (open question 1). The page warns of it before two-step is turned on.
+
 ### 5. Passwords
 
 5.1 A new or changed password has 12 to 128 characters and is verified in full, never truncated (ASVS 6.2.8, 6.2.9). **Computed:** 12 lowercase letters give 12 × log2(26) ≈ 56 bits, above the CNIL's 50 bits with access restriction [11]. Existing shorter passwords keep working; Settings suggests a longer one. [Open question 3](#open-questions) weighs NIST's 15.
@@ -265,7 +277,7 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 | 6   | Change password with the current one, and the offer to end other sessions _(done 2026-12-27, #2419)_                                                                                           | 3, 5            |
 | 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list _(done 2026-12-27, #2425)_                                                           | 5, 6            |
 | 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication _(done 2026-12-28, #2436)_                                                   | 3, 4            |
-| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                                                        | 3, 4            |
+| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider _(done 2026-12-28)_                                                                    | 3, 4            |
 | 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens _(done 2026-12-28, #2442)_                                                                          | 3               |
 | 11  | Email verification at signup and the neutral signup answer                                                                                                                                     | I-63 slice 7    |
 | 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                                                 | 7, 11           |

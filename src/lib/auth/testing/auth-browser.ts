@@ -88,11 +88,8 @@ export class AuthBrowser {
     return (await this.answerTo(path, form)).headers.get("location");
   }
 
-  /** Sends a form with the CSRF token Auth.js asks for. */
-  async post(
-    path: string,
-    form: Record<string, string>
-  ): Promise<string | null> {
+  /** Sends a form with the CSRF token Auth.js asks for. @returns the answer */
+  async submit(path: string, form: Record<string, string>): Promise<Response> {
     const csrf = await this.setting.route.GET(
       new NextRequest(`${TEST_ORIGIN}/api/auth/csrf`, {
         headers: this.headers(),
@@ -103,7 +100,15 @@ export class AuthBrowser {
       this.keep(name, encodeURIComponent(value));
     }
     const { csrfToken } = await csrf.json();
-    return this.send(path, { ...form, csrfToken });
+    return this.answerTo(path, { ...form, csrfToken });
+  }
+
+  /** Submits a form. @returns where the site sends the browser */
+  async post(
+    path: string,
+    form: Record<string, string>
+  ): Promise<string | null> {
+    return (await this.submit(path, form)).headers.get("location");
   }
 
   /** Google sends the browser back. @returns where the site then sends it */

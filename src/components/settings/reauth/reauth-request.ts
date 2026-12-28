@@ -17,9 +17,26 @@ import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
 const REAUTH_ENDPOINT = "/api/user/reauth";
 const PASSKEY_ENDPOINT = `${REAUTH_ENDPOINT}/passkey`;
 
+/** What the second step of an account with two-step sign-in still needs. */
+const CODE_FAILURES = [
+  "codeRequired",
+  "wrongCode",
+  /** The server cannot check an app: a recovery code still passes. */
+  "codesUnavailable",
+] as const;
+
+/** One of {@link CODE_FAILURES}. */
+export type CodeFailureKind = (typeof CODE_FAILURES)[number];
+
+/** Whether a failure is about the code, and not about the password. */
+export function isCodeFailure(kind: string): kind is CodeFailureKind {
+  return CODE_FAILURES.some((known) => known === kind);
+}
+
 /** A refusal of the proof itself, whatever the action it was given for. */
 export type ProofFailure =
   | { readonly kind: "wrongPassword" }
+  | { readonly kind: CodeFailureKind }
   | {
       readonly kind: "tooManyAttempts";
       /** Seconds until the next attempt, or null when the answer does not say. */
@@ -83,6 +100,12 @@ export async function proofFailureIn(
       return { kind: "wrongPassword" };
     case "sign-in-again":
       return { kind: "signInAgain" };
+    case "code-required":
+      return { kind: "codeRequired" };
+    case "wrong-code":
+      return { kind: "wrongCode" };
+    case "codes-unavailable":
+      return { kind: "codesUnavailable" };
     default:
       return null;
   }
@@ -106,17 +129,44 @@ async function give(url: string, proof: object): Promise<ReauthFailure | null> {
 /**
  * Gives the password again, once. Never rejects.
  *
+ * @param code - of the second step, once the server asked for one
  * @returns null once this session counts as proven, or why it does not
  */
-export function requestReauth(password: string): Promise<ReauthFailure | null> {
-  return give(REAUTH_ENDPOINT, { password });
+export function requestReauth(
+  password: string,
+  code?: string
+): Promise<ReauthFailure | null> {
+  return give(REAUTH_ENDPOINT, { password, code });
 }
 
 /** Why a passkey did not prove anything. */
 export type PasskeyProofFailure =
-  | Exclude<ReauthFailure, { readonly kind: "wrongPassword" | "signInAgain" }>
+  | Extract<
+      ReauthFailure,
+      {
+        readonly kind:
+          "tooManyAttempts" | "notRecorded" | "signedOut" | "failed";
+      }
+    >
   /** The player closed the browser's question. */
   | { readonly kind: "givenUp" };
+
+/**
+ * Asks the browser for one of the account's passkeys, to give as a proof. Never
+ * rejects.
+ *
+ * @returns what the browser answered, for the server to check once
+ */
+export async function askForPasskeyAnswer(): Promise<
+  | { readonly kind: "answered"; readonly answer: unknown }
+  | { readonly kind: "givenUp" | "failed" }
+> {
+  const options = await readRequestOptions(`${PASSKEY_ENDPOINT}/options`);
+  if (options === null) return { kind: "failed" };
+  const outcome = await askPasskey(options);
+  if (outcome.kind === "given-up") return { kind: "givenUp" };
+  return outcome.kind === "answered" ? outcome : { kind: "failed" };
+}
 
 /**
  * Asks the browser for one of the account's passkeys, and gives it. Never
@@ -125,13 +175,18 @@ export type PasskeyProofFailure =
  * @returns null once this session counts as proven, or why it does not
  */
 export async function requestPasskeyReauth(): Promise<PasskeyProofFailure | null> {
-  const options = await readRequestOptions(`${PASSKEY_ENDPOINT}/options`);
-  if (options === null) return { kind: "failed" };
-  const outcome = await askPasskey(options);
-  if (outcome.kind === "given-up") return { kind: "givenUp" };
-  if (outcome.kind !== "answered") return { kind: "failed" };
-  const failure = await give(PASSKEY_ENDPOINT, { answer: outcome.answer });
-  return failure?.kind === "wrongPassword" || failure?.kind === "signInAgain"
-    ? { kind: "failed" }
-    : failure;
+  const asked = await askForPasskeyAnswer();
+  if (asked.kind !== "answered") return { kind: asked.kind };
+  const failure = await give(PASSKEY_ENDPOINT, { answer: asked.answer });
+  switch (failure?.kind) {
+    case undefined:
+      return null;
+    case "tooManyAttempts":
+    case "notRecorded":
+    case "signedOut":
+      return failure;
+    default:
+      // A password or a code was not what was given.
+      return { kind: "failed" };
+  }
 }

@@ -14,6 +14,7 @@ import { passwordChangeStore } from "@/lib/auth/password-change/prisma-password-
 import { passwordHasher } from "@/lib/auth/password-hash";
 import { credentialsStore } from "@/lib/auth/reauthentication/prisma-credentials-store";
 import { signInPlaceOf } from "@/lib/auth/session-registry/sign-in-place";
+import { secondStepRefusal } from "@/lib/auth/two-step/two-step-ports";
 import { passwordHandler } from "./password-handler";
 
 const handle = passwordHandler({
@@ -21,6 +22,7 @@ const handle = passwordHandler({
   credentials: credentialsStore,
   changes: passwordChangeStore,
   admitAttempt: admitPasswordAttempt,
+  codeRefusal: secondStepRefusal,
   passwordMatches: passwordHasher.matches,
   hash: passwordHasher.hash,
   leakedPasswords,

@@ -490,6 +490,17 @@ function seedCommunity(tables: InMemoryTables): void {
     { ...passkey, id: "passkey-1", userId: PLAYER },
     { ...passkey, id: "passkey-2", userId: RIVAL, name: "Not the player's" },
   ]);
+  const factor = { secretCiphertext: "sealed-1", keyId: "key-1" };
+  tables.set("totpFactor", [
+    { ...factor, userId: PLAYER, confirmedAt: AT },
+    { ...factor, userId: RIVAL, confirmedAt: AT },
+  ]);
+  const recoveryCode = { usedAt: null, createdAt: AT };
+  tables.set("recoveryCode", [
+    { ...recoveryCode, userId: PLAYER, codeHash: "digest-1" },
+    { ...recoveryCode, userId: PLAYER, codeHash: "digest-2", usedAt: AT },
+    { ...recoveryCode, userId: RIVAL, codeHash: "digest-3" },
+  ]);
   tables.set("releaseNotesSeen", [
     { userId: PLAYER, version: "0.2.0" },
     { userId: RIVAL, version: "0.1.0" },

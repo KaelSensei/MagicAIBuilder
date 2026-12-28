@@ -19,6 +19,7 @@ import type { DeckBuildChangeRow, DeckBuildRow } from "./archive-builds";
 import type { LinkedAccountRow } from "./archive-linked-accounts";
 import type { PasskeyRow } from "./archive-passkeys";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
+import type { TwoStepRow } from "./archive-two-step";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -331,6 +332,7 @@ export interface AccountRows {
   readonly userSessions: readonly UserSessionRow[];
   readonly securityEvents: readonly SecurityEventRow[];
   readonly passkeys: readonly PasskeyRow[];
+  readonly twoStep: TwoStepRow | null;
   readonly linkedAccounts: readonly LinkedAccountRow[];
   /** One row at most: none before the first visit to the page. */
   readonly releaseNotesSeen: readonly Prisma.ReleaseNotesSeenGetPayload<{

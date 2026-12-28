@@ -151,6 +151,31 @@ describe("the deletion", () => {
     ).toHaveAttribute("aria-disabled", "true");
   });
 
+  // I-61 slice 9.
+  it("asks for the code of the second step once the server wants it", async () => {
+    server.use(
+      http.delete(
+        ENDPOINT,
+        () => HttpResponse.json({ reason: "code-required" }, { status: 403 }),
+        { once: true }
+      )
+    );
+    show("password");
+    const dialog = await askWithPassword();
+    await confirmIn(dialog);
+
+    const code = await within(dialog).findByLabelText(
+      "Code from your app, or a recovery code"
+    );
+    expect(code).toHaveFocus();
+    expect(code).toHaveAccessibleDescription(/Your account still exists/);
+    await userEvent.type(code, "123456");
+    await confirmIn(dialog);
+    await waitFor(() =>
+      expect(sent).toEqual([{ password: "secret", code: "123456" }])
+    );
+  });
+
   it("asks a player who just signed in with Google for a confirmation only", async () => {
     show("signed-in-recently");
     await userEvent.click(opener());

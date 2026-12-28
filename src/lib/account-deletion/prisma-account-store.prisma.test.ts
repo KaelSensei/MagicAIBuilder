@@ -243,7 +243,7 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     expect([...(await harness.commentsOn(deckId)).keys()]).toEqual([reply]);
   });
 
-  it("ends every session, passkey and challenge with the account, and none when the deletion fails", async () => {
+  it("ends every session, passkey, challenge and second step with the account, and none when the deletion fails", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
     const other = await harness.seedAccount();
@@ -254,7 +254,24 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
         absoluteExpiresAt: new Date("2099-01-01T00:00:00.000Z"),
       })),
     });
+    // One app an account; the rest twice for the one who leaves.
+    for (const userId of [leaver, other]) {
+      await client.totpFactor.create({
+        data: { userId, secretCiphertext: "sealed", keyId: "any" },
+      });
+    }
     for (const userId of [leaver, leaver, other]) {
+      await client.recoveryCode.create({
+        data: { userId, codeHash: randomUUID() },
+      });
+      await client.pendingSignIn.create({
+        data: {
+          userId,
+          tokenHash: randomUUID(),
+          method: "password",
+          expiresAt: new Date("2099-01-01T00:00:00.000Z"),
+        },
+      });
       const credential = randomUUID();
       await client.passkey.create({
         data: {
@@ -282,16 +299,19 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
         client.userSession.count({ where }),
         client.passkey.count({ where }),
         client.authChallenge.count({ where }),
+        client.recoveryCode.count({ where }),
+        client.pendingSignIn.count({ where }),
+        client.totpFactor.count({ where }),
       ]);
     };
 
     await harness.failErasing(leaver);
     await expect(harness.store.erase(leaver)).rejects.toThrow();
-    expect(await leftOf(leaver)).toEqual([2, 2, 2]);
+    expect(await leftOf(leaver)).toEqual([2, 2, 2, 2, 2, 1]);
 
     await client.$executeRaw`DELETE FROM "RefusedDeletion" WHERE "id" = ${leaver}`;
     await harness.store.erase(leaver);
-    expect(await leftOf(leaver)).toEqual([0, 0, 0]);
-    expect(await leftOf(other)).toEqual([1, 1, 1]);
+    expect(await leftOf(leaver)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(await leftOf(other)).toEqual([1, 1, 1, 1, 1, 1]);
   });
 });

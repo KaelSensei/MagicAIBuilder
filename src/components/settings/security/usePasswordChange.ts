@@ -6,6 +6,7 @@
  * @module components/settings/security/usePasswordChange
  */
 import { useRef, useState, type SyntheticEvent } from "react";
+import { useSecondStepCode } from "@/components/settings/reauth/SecondStepField";
 import { hasNewPasswordLength } from "@/lib/auth/password-policy";
 import {
   requestPasswordChange,
@@ -24,7 +25,7 @@ export interface ChangeDone {
 /** Why nothing changed: the length of the new password, or the server's answer. */
 export type Refusal = { readonly kind: "length" } | PasswordChangeFailure;
 
-/** Whether a refusal speaks of the current password, of the new one, or of neither. */
+/** Whether a refusal speaks of the current password, of the new one, or of neither. The code's field follows its own. */
 export function refusedField(refusal: Refusal): "current" | "new" | null {
   switch (refusal.kind) {
     case "wrongPassword":
@@ -58,6 +59,7 @@ export function usePasswordChange({
     endOtherSessions: true,
   });
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const secondStep = useSecondStepCode();
 
   const refuse = (why: Refusal) => {
     setRefusal(why);
@@ -76,11 +78,15 @@ export function usePasswordChange({
       return;
     }
     onBusy(true);
-    const answer = await requestPasswordChange(form);
+    const answer = await requestPasswordChange({
+      ...form,
+      code: secondStep.given,
+    });
     onBusy(false);
     if (answer.kind === "changed") {
       onDone({ endedOthers: form.endOtherSessions, ended: answer.ended });
     } else {
+      secondStep.note(answer);
       refuse(answer);
     }
   };
@@ -94,5 +100,5 @@ export function usePasswordChange({
     if (field && refusal && refusedField(refusal) === field) setRefusal(null);
   };
 
-  return { form, edit, refusal, submit, currentRef, newRef };
+  return { form, edit, refusal, submit, currentRef, newRef, secondStep };
 }

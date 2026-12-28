@@ -94,6 +94,7 @@ beforeEach(() => {
     events: [],
     waysIn: null,
     passkeysOffered: true,
+    twoStep: null,
   };
   asked = [];
   wantsProof = false;

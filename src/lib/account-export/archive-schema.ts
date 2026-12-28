@@ -22,6 +22,7 @@ import { archivedLinkedAccount } from "./archive-linked-accounts";
 import { archivedPasskey } from "./archive-passkeys";
 import { archivedPrintingRule } from "./archive-printing-rule";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
+import { archivedTwoStep } from "./archive-two-step";
 
 /** The version of the archive this code writes. */
 export const ACCOUNT_ARCHIVE_SCHEMA_VERSION = 2;
@@ -349,6 +350,8 @@ export const accountArchiveSchema = z.strictObject({
   sessions: z.array(archivedSession),
   securityEvents: z.array(archivedSecurityEvent),
   passkeys: z.array(archivedPasskey),
+  /** Null while two-step sign-in is off. */
+  twoStep: archivedTwoStep.nullable(),
   linkedAccounts: z.array(archivedLinkedAccount),
   /** The newest version `/whats-new` has shown the account; null before the first visit. */
   releaseNotesSeen: z.strictObject({ version: z.string() }).nullable(),

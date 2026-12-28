@@ -50,7 +50,10 @@
         "signInAgain": "You signed in more than 10 minutes ago. Close this window and sign in with Google again. Your account still exists.",
         "kept": "The deletion failed. Your account still exists. Try again in a moment.",
         "signedOut": "You are no longer signed in here, so we cannot say whether your account still exists. Sign in again to find out.",
-        "unknown": "The site did not answer, so we cannot say whether your account still exists. Check your connection, then try again."
+        "unknown": "The site did not answer, so we cannot say whether your account still exists. Check your connection, then try again.",
+        "codeRequired": "Two-step sign-in is on. Also enter the code your app shows, or a recovery code. Your account still exists.",
+        "wrongCode": "This code is not right, or it has already been used. Wait for the next one in your app. Your account still exists.",
+        "codesUnavailable": "The site cannot check the codes of your app for now. Use a recovery code. Your account still exists."
       }
     },
     "deleted": {
@@ -275,6 +278,9 @@
       "notRecorded": "Your passkey is right, but we could not remember it for this session. Sign out, sign in again and come back here within 10 minutes.",
       "failed": "Your passkey could not be checked. Try again in a moment."
     },
+    "code": {
+      "label": "Code from your app, or a recovery code"
+    },
     "failure": {
       "wrongPassword": "This is not your current password.",
       "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
@@ -282,12 +288,15 @@
       "signInAgain": "This account has no password. Sign out, then sign in with Google again and come back here within 10 minutes.",
       "notRecorded": "Your password is right, but we could not remember it for this session. Sign out, sign in again and come back here within 10 minutes.",
       "signedOut": "You are no longer signed in. Sign in again, then start again.",
-      "failed": "Your password could not be checked. Try again in a moment."
+      "failed": "Your password could not be checked. Try again in a moment.",
+      "codeRequired": "Two-step sign-in is on. Also enter the code your app shows, or a recovery code.",
+      "wrongCode": "This code is not right, or it has already been used. Wait for the next one in your app.",
+      "codesUnavailable": "The site cannot check the codes of your app for now. Use a recovery code."
     }
   },
   "security": {
     "title": "Security",
-    "intro": "Change your password, add a passkey, link Google, see where your account is signed in, and sign out a device you no longer use or do not know.",
+    "intro": "Change your password, add a passkey, link Google, turn on two-step sign-in, see where your account is signed in, and sign out a device you no longer use or do not know.",
     "open": "Open security settings",
     "loading": "Loading your sessions…",
     "failed": "Your sessions could not be loaded. Check your connection, then try again.",
@@ -378,6 +387,73 @@
         "failed": "Google’s page could not be opened. Try again in a moment."
       }
     },
+    "twoStep": {
+      "heading": "Two-step sign-in",
+      "explain": "After your password or Google, the site also asks for a 6-digit code from an authenticator app on your phone. A stolen password is then not enough to open your account. A passkey does not need this step.",
+      "off": "Two-step sign-in is off.",
+      "on": "Two-step sign-in is on.",
+      "codesLeft": "{count, plural, =0 {You have no recovery code left. Make new ones now: without your app, nothing else would open your account.} one {You have # recovery code left. Make new ones soon.} other {You have # recovery codes left.}}",
+      "unavailable": "The site cannot check the codes of your app for now. Signing in with a password or Google then takes a recovery code. A passkey still works. You can also turn two-step sign-in off here, with a passkey or a recovery code.",
+      "turnOn": "Turn on two-step sign-in",
+      "renew": "Make new recovery codes",
+      "turnOff": "Turn off",
+      "setup": {
+        "heading": "Add your app",
+        "warning": "If you lose your phone, your recovery codes and your passkeys, nobody can open your account again, not even us. Keep your recovery codes in a safe place, away from your phone.",
+        "scan": "In your authenticator app, add an account and scan this code. Any app that shows 6-digit codes works, such as Aegis, 2FAS, Google Authenticator or your password manager.",
+        "qr": "QR code to scan with your authenticator app",
+        "typeKey": "On this phone, or if you cannot scan, enter this key in the app instead:",
+        "copyKey": "Copy the key",
+        "keyCopied": "Key copied",
+        "codeLabel": "6-digit code from your app",
+        "endOthers": "Sign out all my other devices",
+        "confirm": "Turn on",
+        "confirming": "Checking…",
+        "cancel": "Cancel"
+      },
+      "codes": {
+        "heading": "Your recovery codes",
+        "explain": "Each code opens your account once if you do not have your app. This is the only time we show them. Save them now, away from your phone.",
+        "voided": "Your old codes no longer work.",
+        "list": "Recovery codes",
+        "download": "Download as text",
+        "copy": "Copy the codes",
+        "copied": "Codes copied",
+        "done": "I have saved my codes",
+        "fileName": "magicaibuilder-recovery-codes",
+        "fileTitle": "Recovery codes for your MagicAIBuilder account",
+        "fileNote": "Each code works once, after your password or Google. Keep this file away from your phone."
+      },
+      "turnedOn": "Two-step sign-in is on. Your other devices stay signed in.",
+      "turnedOnAndEnded": "Two-step sign-in is on. {count, plural, =0 {No other session was open.} one {# other session was signed out.} other {# other sessions were signed out.}} You stay signed in here.",
+      "turnedOff": "Two-step sign-in is off. Your other devices stay signed in.",
+      "turnedOffAndEnded": "Two-step sign-in is off. {count, plural, =0 {No other session was open.} one {# other session was signed out.} other {# other sessions were signed out.}} You stay signed in here.",
+      "renewDialog": {
+        "title": "Make new recovery codes?",
+        "body": "Your {count, plural, =0 {old codes} one {# remaining code} other {# remaining codes}} will stop working as soon as the new ones are made.",
+        "confirm": "Make new codes"
+      },
+      "offDialog": {
+        "title": "Turn off two-step sign-in?",
+        "body": "Your password or Google alone will open your account again. Enter a code to confirm that it is you. Your recovery codes stop working too.",
+        "passwordLabel": "Current password",
+        "endOthers": "Sign out all my other devices",
+        "confirm": "Turn off",
+        "working": "Checking…",
+        "passkey": "Use a passkey instead",
+        "passwordRequired": "You last confirmed who you are more than 10 minutes ago. Also enter your password."
+      },
+      "failure": {
+        "wrong-code": "This code is not right. Wait for the next one in your app. If every code is refused, check that your phone sets its time by itself.",
+        "start-again": "This key is no longer valid. Remove it from your app, then start again.",
+        "already-on": "Two-step sign-in is already on. Reload the page.",
+        "not-on": "Two-step sign-in is already off. Reload the page.",
+        "not-offered": "Two-step sign-in is not available for now. Nothing changed.",
+        "wait": "Too many requests. Try again in a few minutes.",
+        "signed-out": "This device is no longer signed in. Sign in again to go on.",
+        "failed": "The site did not confirm the change. Reload the page to see where it stands, then try again."
+      }
+    },
     "sessions": {
       "heading": "Where you are signed in",
       "explain": "Each line is a browser where you signed in. We keep its name, the system and the country, never your IP address. The time of the last use is accurate to the hour.",
@@ -425,7 +501,12 @@
       "emailVerified": "Email address confirmed by Google",
       "passkeyRefused": "Sign-in refused: a passkey may have been copied. If you do not know why, remove it and add a new one.",
       "showAll": "Show all {count} lines",
-      "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all."
+      "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all.",
+      "twoStepOn": "Two-step sign-in turned on",
+      "twoStepOff": "Two-step sign-in turned off",
+      "recoveryCodesRenewed": "New recovery codes made",
+      "recoveryCodeUsed": "Recovery code used",
+      "secondStepFailed": "Wrong code at the second step. If it was not you, change your password: someone knows it, or can open your Google account."
     }
   }
 }

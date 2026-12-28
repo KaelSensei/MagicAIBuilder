@@ -73,6 +73,7 @@ const server = setupMsw(
       events: [],
       waysIn,
       passkeysOffered: true,
+      twoStep: null,
     })
   ),
   http.post("/api/user/passkeys/options", () =>

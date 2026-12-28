@@ -19,6 +19,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
 import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
 import { passwordHasher } from "@/lib/auth/password-hash";
+import { secondStepRefusal } from "@/lib/auth/two-step/two-step-ports";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
@@ -126,6 +127,7 @@ const deleteAccount = deleteAccountHandler({
   requireAuth,
   store: accountStore,
   admitAttempt: admitPasswordAttempt,
+  codeRefusal: secondStepRefusal,
   passwordMatches: passwordHasher.matches,
   closeShareLink: (token) => revalidateTag(shareLinkCacheTag(token)),
   now: Date.now,
@@ -133,9 +135,10 @@ const deleteAccount = deleteAccountHandler({
 
 /**
  * DELETE /api/user/profile — Delete the signed-in account. The body carries the
- * current password (`{ "password": "…" }`), or `{}` for an account without one,
- * whose session must come from a sign-in of the last ten minutes. A refused or
- * failed deletion keeps the account and the session.
+ * current password (`{ "password": "…" }`), with the `code` of an account whose
+ * two-step sign-in is on, or `{}` for an account without a password, whose
+ * session must come from a sign-in of the last ten minutes. A refused or failed
+ * deletion keeps the account and the session.
  */
 export async function DELETE(request: NextRequest) {
   return withRequestLog(

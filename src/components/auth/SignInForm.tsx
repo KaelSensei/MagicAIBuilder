@@ -1,14 +1,18 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { getPathname, Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
 import { OTHER_GOOGLE_ACCOUNT } from "@/lib/auth/google-link/link-outcome";
+import {
+  leadsToSecondStep,
+  TWO_STEP_PATH,
+} from "@/lib/auth/two-step/second-step-page";
 import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
@@ -42,6 +46,7 @@ function refusedSignInMessage(
 
 export function SignInForm() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const callbackUrl = sanitizeCallbackUrl(searchParams.get("callbackUrl"));
   const errorParam = searchParams.get("error");
@@ -75,9 +80,15 @@ export function SignInForm() {
         return;
       }
 
-      globalThis.location.href = callbackUrl;
+      // The password is right, but no session is open: a code comes first.
+      globalThis.location.href = leadsToSecondStep(result?.url)
+        ? getPathname({
+            href: authPageHref(TWO_STEP_PATH, callbackUrl),
+            locale,
+          })
+        : callbackUrl;
     },
-    [email, password, callbackUrl, t]
+    [email, password, callbackUrl, locale, t]
   );
 
   const clearError = useCallback(() => setError(""), []);

@@ -91,6 +91,8 @@ const readSecurity = (over: Partial<SecurityHandlerPorts> = {}) =>
     log: registry.eventLog,
     passkeys,
     passkeysOffered: true,
+    twoStep: { statusOf: async () => null },
+    twoStepOffered: true,
     ...over,
   })();
 
@@ -187,6 +189,32 @@ describe("GET /api/user/security", () => {
     });
     expect(text).not.toContain(mine.credentialId);
     expect(text).not.toContain("publicKey");
+  });
+
+  // I-61 requirement 4.3.
+  it.each([
+    [{ isOn: true, recoveryCodesLeft: 9 }, false],
+    [{ isOn: false, recoveryCodesLeft: 0 }, true],
+  ])(
+    "tells two-step sign-in %j, and whether the server can check an app",
+    async (status, twoStepOffered) => {
+      const twoStep = {
+        statusOf: async (userId: string) => (userId === "ada" ? status : null),
+      };
+
+      const answer = await readSecurity({ twoStep, twoStepOffered });
+
+      const { twoStep: told } = accountSecuritySchema.parse(
+        await answer.json()
+      );
+      expect(told).toEqual({ ...status, isOffered: twoStepOffered });
+    }
+  );
+
+  it("tells nothing of two-step before its tables", async () => {
+    expect(await (await readSecurity()).json()).toMatchObject({
+      twoStep: null,
+    });
   });
 
   it("still says what opens the account where passkeys are not offered", async () => {

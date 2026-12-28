@@ -20,6 +20,7 @@ it("no file changes the session without that deletion", () => {
     "src/components/auth/SignUpForm.tsx",
     "src/components/auth/usePasskeySignIn.ts",
     "src/components/auth/UserMenu.tsx",
+    "src/components/auth/useSecondStep.ts",
     "src/components/settings/reauth/google-proof.ts",
   ]);
   for (const { path, source } of changers) {

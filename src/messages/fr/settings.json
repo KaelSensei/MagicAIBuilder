@@ -50,7 +50,10 @@
         "signInAgain": "Votre connexion date de plus de 10 minutes. Fermez cette fenêtre et reconnectez-vous avec Google. Votre compte existe toujours.",
         "kept": "La suppression a échoué. Votre compte existe toujours. Réessayez dans un instant.",
         "signedOut": "Vous n’êtes plus connecté ici : impossible de dire si votre compte existe encore. Reconnectez-vous pour le savoir.",
-        "unknown": "Le site n’a pas répondu : impossible de dire si votre compte existe encore. Vérifiez votre connexion, puis réessayez."
+        "unknown": "Le site n’a pas répondu : impossible de dire si votre compte existe encore. Vérifiez votre connexion, puis réessayez.",
+        "codeRequired": "La connexion en deux étapes est activée. Entrez aussi le code affiché par votre application, ou un code de secours. Votre compte existe toujours.",
+        "wrongCode": "Ce code n’est pas le bon, ou il a déjà servi. Attendez le suivant dans votre application. Votre compte existe toujours.",
+        "codesUnavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Utilisez un code de secours. Votre compte existe toujours."
       }
     },
     "deleted": {
@@ -275,6 +278,9 @@
       "notRecorded": "Votre clé d’accès est la bonne, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
       "failed": "Votre clé d’accès n’a pas pu être vérifiée. Réessayez dans un instant."
     },
+    "code": {
+      "label": "Code de votre application, ou code de secours"
+    },
     "failure": {
       "wrongPassword": "Ce n’est pas votre mot de passe actuel.",
       "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
@@ -282,12 +288,15 @@
       "signInAgain": "Ce compte n’a pas de mot de passe. Déconnectez-vous, reconnectez-vous avec Google, puis revenez ici dans les 10 minutes.",
       "notRecorded": "Votre mot de passe est le bon, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
       "signedOut": "Vous n’êtes plus connecté. Reconnectez-vous, puis recommencez.",
-      "failed": "Votre mot de passe n’a pas pu être vérifié. Réessayez dans un instant."
+      "failed": "Votre mot de passe n’a pas pu être vérifié. Réessayez dans un instant.",
+      "codeRequired": "La connexion en deux étapes est activée. Entrez aussi le code affiché par votre application, ou un code de secours.",
+      "wrongCode": "Ce code n’est pas le bon, ou il a déjà servi. Attendez le suivant dans votre application.",
+      "codesUnavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Utilisez un code de secours."
     }
   },
   "security": {
     "title": "Sécurité",
-    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, liez Google, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, liez Google, activez la connexion en deux étapes, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
     "open": "Ouvrir les réglages de sécurité",
     "loading": "Chargement de vos sessions…",
     "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
@@ -378,6 +387,73 @@
         "failed": "La page de Google n’a pas pu s’ouvrir. Réessayez dans un instant."
       }
     },
+    "twoStep": {
+      "heading": "Connexion en deux étapes",
+      "explain": "Après votre mot de passe ou Google, le site demande aussi un code à 6 chiffres, donné par une application d’authentification sur votre téléphone. Un mot de passe volé ne suffit alors plus à ouvrir votre compte. Une clé d’accès se passe de cette étape.",
+      "off": "La connexion en deux étapes est désactivée.",
+      "on": "La connexion en deux étapes est activée.",
+      "codesLeft": "{count, plural, =0 {Il ne vous reste aucun code de secours. Créez-en de nouveaux maintenant : sans votre application, rien d’autre n’ouvrirait votre compte.} one {Il vous reste # code de secours. Créez-en bientôt de nouveaux.} other {Il vous reste # codes de secours.}}",
+      "unavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Se connecter par mot de passe ou avec Google demande alors un code de secours. Une clé d’accès fonctionne toujours. Vous pouvez aussi désactiver ici la connexion en deux étapes, avec une clé d’accès ou un code de secours.",
+      "turnOn": "Activer la connexion en deux étapes",
+      "renew": "Créer de nouveaux codes de secours",
+      "turnOff": "Désactiver",
+      "setup": {
+        "heading": "Ajoutez votre application",
+        "warning": "Si vous perdez à la fois votre téléphone, vos codes de secours et vos clés d’accès, personne ne pourra plus ouvrir votre compte, pas même nous. Gardez vos codes de secours en lieu sûr, ailleurs que sur votre téléphone.",
+        "scan": "Dans votre application d’authentification, ajoutez un compte et scannez ce code. Toute application qui affiche des codes à 6 chiffres convient, comme Aegis, 2FAS, Google Authenticator ou votre gestionnaire de mots de passe.",
+        "qr": "Code QR à scanner avec votre application d’authentification",
+        "typeKey": "Sur ce téléphone, ou si vous ne pouvez pas scanner, entrez plutôt cette clé dans l’application :",
+        "copyKey": "Copier la clé",
+        "keyCopied": "Clé copiée",
+        "codeLabel": "Code à 6 chiffres de votre application",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Activer",
+        "confirming": "Vérification…",
+        "cancel": "Annuler"
+      },
+      "codes": {
+        "heading": "Vos codes de secours",
+        "explain": "Chaque code ouvre votre compte une fois si vous n’avez pas votre application. Nous ne les affichons que cette fois-ci. Enregistrez-les maintenant, ailleurs que sur votre téléphone.",
+        "voided": "Vos anciens codes ne fonctionnent plus.",
+        "list": "Codes de secours",
+        "download": "Télécharger en texte",
+        "copy": "Copier les codes",
+        "copied": "Codes copiés",
+        "done": "J’ai enregistré mes codes",
+        "fileName": "magicaibuilder-codes-de-secours",
+        "fileTitle": "Codes de secours de votre compte MagicAIBuilder",
+        "fileNote": "Chaque code sert une seule fois, après votre mot de passe ou Google. Gardez ce fichier ailleurs que sur votre téléphone."
+      },
+      "turnedOn": "La connexion en deux étapes est activée. Vos autres appareils restent connectés.",
+      "turnedOnAndEnded": "La connexion en deux étapes est activée. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "turnedOff": "La connexion en deux étapes est désactivée. Vos autres appareils restent connectés.",
+      "turnedOffAndEnded": "La connexion en deux étapes est désactivée. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "renewDialog": {
+        "title": "Créer de nouveaux codes de secours ?",
+        "body": "{count, plural, =0 {Vos anciens codes cesseront} one {Votre code restant cessera} other {Vos # codes restants cesseront}} de fonctionner dès que les nouveaux seront créés.",
+        "confirm": "Créer les codes"
+      },
+      "offDialog": {
+        "title": "Désactiver la connexion en deux étapes ?",
+        "body": "Votre mot de passe ou Google suffira de nouveau à ouvrir votre compte. Entrez un code pour confirmer que c’est bien vous. Vos codes de secours cesseront aussi de fonctionner.",
+        "passwordLabel": "Mot de passe actuel",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Désactiver",
+        "working": "Vérification…",
+        "passkey": "Utiliser plutôt une clé d’accès",
+        "passwordRequired": "Votre dernière confirmation date de plus de 10 minutes. Entrez aussi votre mot de passe."
+      },
+      "failure": {
+        "wrong-code": "Ce code n’est pas le bon. Attendez le suivant dans votre application. Si tous les codes sont refusés, vérifiez que votre téléphone règle son heure tout seul.",
+        "start-again": "Cette clé n’est plus valable. Supprimez-la de votre application, puis recommencez.",
+        "already-on": "La connexion en deux étapes est déjà activée. Rechargez la page.",
+        "not-on": "La connexion en deux étapes est déjà désactivée. Rechargez la page.",
+        "not-offered": "La connexion en deux étapes n’est pas disponible pour l’instant. Rien n’a changé.",
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour continuer.",
+        "failed": "Le site n’a pas confirmé le changement. Rechargez la page pour voir où il en est, puis réessayez."
+      }
+    },
     "sessions": {
       "heading": "Où vous êtes connecté",
       "explain": "Chaque ligne est un navigateur où vous vous êtes connecté. Nous gardons son nom, le système et le pays, jamais votre adresse IP. L’heure de la dernière utilisation est donnée à une heure près.",
@@ -425,7 +501,12 @@
       "emailVerified": "Adresse e-mail confirmée par Google",
       "passkeyRefused": "Connexion refusée : une clé d’accès a peut-être été copiée. Si vous ne savez pas pourquoi, supprimez-la et ajoutez-en une nouvelle.",
       "showAll": "Afficher les {count} lignes",
-      "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes."
+      "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes.",
+      "twoStepOn": "Connexion en deux étapes activée",
+      "twoStepOff": "Connexion en deux étapes désactivée",
+      "recoveryCodesRenewed": "Nouveaux codes de secours créés",
+      "recoveryCodeUsed": "Code de secours utilisé",
+      "secondStepFailed": "Code faux à la deuxième étape. Si ce n’était pas vous, changez votre mot de passe : quelqu’un le connaît, ou peut ouvrir votre compte Google."
     }
   }
 }

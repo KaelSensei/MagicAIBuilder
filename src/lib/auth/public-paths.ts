@@ -25,6 +25,7 @@ const LOCALE_PREFIX_PATTERN = new RegExp(
 const PUBLIC_PAGE_PREFIXES: readonly string[] = [
   "/auth/signin",
   "/auth/signup",
+  "/auth/two-step", // the code of a sign-in that has no session yet (I-61 slice 9)
   "/share",
   "/deck", // public deck pages — /api/deck/[id] still 404s private decks
   "/u", // public profile pages

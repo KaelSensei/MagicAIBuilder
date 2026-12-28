@@ -50,7 +50,7 @@ Settings → Security (I-61 requirements 1.5, 1.6 and 9.1) lists the live sessio
 
 - **What the page gets.** The row's id, the browser, the system, the country, the sign-in method and dates. Never `sid`, `deviceId` or an IP address; the answer's schema is strict (`security-contract.ts`). What is not known is null and shown as unknown.
 - **Ending sessions** needs a recent proof ([below](#a-proof-before-a-sensitive-action)) and never ends the session that asks. Another player's session, an unknown one and one already over get the same 404. The sessions end and their lines are written in one statement.
-- **The log** is the table `SecurityEvent`. It holds eight events: a sign-in, a session ended from the page, a change of password, a passkey added, a passkey removed, a passkey refused because it may have been copied, a Google account linked, and an address Google confirmed. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
+- **The log** is the table `SecurityEvent`. It holds 13 events: a sign-in, a session ended from the page, a change of password, a passkey added, a passkey removed, a passkey refused because it may have been copied, a Google account linked, an address Google confirmed, two-step sign-in turned on, turned off, new recovery codes, a recovery code used, and a wrong code at the second step. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
 - **When the log cannot be written**, a sign-in goes on and one log line says so (action `log`). Before its migration is applied, sessions still end, without a line, and the page says that activity is not recorded yet.
 - **A gap in the 7 days after the registry was released.** A session from before the registry that has opened no page since has no row: it is not in the list, and "Sign out everywhere else" cannot end it. It ends by itself in that time.
 
@@ -67,6 +67,30 @@ A player adds passkeys in Settings → Security and signs in with one, without t
 - **Limits.** Per client address in 15 minutes: 150 challenges and 50 answers. Per account: 60 requests to add, rename or prove. They are apart from the password's: a passkey still opens the account while passwords wait (requirement 8.4).
 - **The last way in stays.** Removing the only passkey of an account without a password or Google is refused, in the transaction that removes it, with the account's row locked: two removals at once cannot take both. Removing one offers to sign out every other session, ticked at first. Losing a passkey does not end the sessions it opened by itself.
 - **Before the migration is applied**, the page shows no passkey section, the routes answer 503 and everything else works as before.
+
+## Two-step sign-in
+
+A player may add an authenticator app in Settings → Security. After the password or Google, the site then asks for its code, or for one of ten recovery codes (I-61 requirement 4). The code is in `src/lib/auth/two-step/`, and the decision in [ADR 0017](../adr/0017-second-step-before-any-session.md).
+
+- **No way round.** The question is asked in Auth.js's `signIn` callback, which every provider goes through, so a direct call to `/api/auth/callback/*` meets it too. Until the code is right there is no session, no session cookie and no row. Only a passkey skips it: it checks its owner. Linking Google opens no session, and giving the password again takes a code.
+- **What waits** is a row of `PendingSignIn`, for five minutes and five codes. The browser holds a random value in the `HttpOnly` cookie `mab.second-step`; the row holds its SHA-256. The `DELETE` that takes the row opens the session, so it serves once.
+- **The codes** follow RFC 6238: six digits, SHA-1, 30 seconds, one step of drift each way, compared in constant time. The `UPDATE` that accepts a step refuses it when that step or a later one was accepted: a code serves once, also when two requests arrive together, and a code used to sign in cannot then turn two-step off.
+- **The secret** has 160 random bits. The database holds it sealed with AES-256-GCM under `TWO_STEP_KEY`, with the account's id as associated data: moved to another account's row, it does not open. The page gets it once, in an answer that is not cached, and draws the QR code itself. It is in no address, log or analytics event, and no other service sees it.
+- **The recovery codes** have 120 random bits each and are kept as SHA-256 digests. An `UPDATE` spends each once. New ones delete the old ones.
+- **Turning it off** takes a passkey, or a code each time. Turning it on or off offers to sign out every other session, ticked at first.
+- **Guessing, and locking the owner out.** After five wrong codes in a row, the account waits longer and longer, as passwords do, except from the browser and the network the owner uses. Those counters are not the password's. A recovery code cannot be guessed, so only the client address limits it (50 codes in 15 minutes), and a passkey needs no code: a stranger who knows the password cannot keep the owner out. Each wrong code leaves a line in the account's log.
+- **Losing the phone, the codes and every passkey** closes the account for good. The page says so before two-step is turned on. A way back is the owner's decision (open question 1 of the specification).
+
+### The key
+
+`TWO_STEP_KEY` is 32 random bytes in base64. Make it with `openssl rand -base64 32` and set it in the host's environment, one for production and another for previews. Never commit it, and keep a copy where the other production secrets are.
+
+- **Without it, or with a value that is not 32 bytes**, two-step is not offered and other players notice nothing. An account that has it on is **not** let in without a second step: a recovery code or a passkey opens it, and the pages say so. One log line names the variable, never its value.
+- **Losing it** makes every stored secret unreadable. Players sign in with a recovery code or a passkey, turn two-step off and on again, and add their app anew. Those who have neither cannot sign in.
+- **Changing it.** Put the old value in `TWO_STEP_KEY_PREVIOUS`, the new one in `TWO_STEP_KEY`, and deploy. Each secret is sealed again with the new key the next time its code is accepted. The old variable may go once this answers 0, where the id is the first 16 hexadecimal digits of the old key's SHA-256: `SELECT count(*) FROM "TotpFactor" WHERE "keyId" = '…'`. To compute it: `openssl base64 -d -A <<< "$OLD" | sha256sum`.
+- **If it leaks**, change it. It opens nothing without the database too; with both, a thief can make codes, and still needs the password.
+
+**Before the migration** `20261228070000_add_two_step`, the page shows no section, the routes answer 503 and signing in works as before.
 
 ## Google: signing in and linking
 
@@ -93,12 +117,16 @@ A session alone proves too little: a browser left open or a stolen cookie has on
 | Ending other sessions        | The same                                                                             |
 | Adding or removing a passkey | The same                                                                             |
 | Linking Google               | The same                                                                             |
+| Turning two-step sign-in on  | The same                                                                             |
+| Making new recovery codes    | The same                                                                             |
+| Turning two-step sign-in off | A passkey, or a code each time with a proof of the last 10 minutes or the password   |
 | Deleting the account         | The password, each time; without a password, a Google sign-in of the last 10 minutes |
 | Changing the password        | The current password, each time                                                      |
 
 - **What counts.** A sign-in, the password given again to `POST /api/user/reauth`, or one of the account's passkeys given to `POST /api/user/reauth/passkey`. The time is `UserSession.reauthenticatedAt`, so a proof counts in its own session only. The password is checked as at sign-in, with the same counters.
 - **An account without a password** gives a passkey, or signs in with Google again. Only the address the account was opened with counts, once Google has verified it (`provesOwnership` in `edge-config.ts`). Google can answer without asking for its own password: the round trip shows who is signed in to Google in that browser.
 - **An account with a password** that signed in with Google a moment ago is proven too, but its deletion still asks for the password.
+- **When two-step sign-in is on**, the password alone proves nothing: it goes with a code ([above](#two-step-sign-in)). A change of password and a deletion ask for the code too, unless the session gave a proof in the last 10 minutes, which already took one.
 - **When the session has no row to note the proof on**, the answer is 409 and the player is told to sign in again, which counts by itself.
 
 ### Changing the password

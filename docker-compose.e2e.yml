@@ -114,6 +114,8 @@ services:
       DATABASE_URL: "postgresql://magic:magic_dev_only@db:5432/magicaibuilder"
       NEXT_PUBLIC_APP_URL: "http://localhost:3000"
       AUTH_SECRET: "playwright-test-secret"
+      # Closes the secrets of authenticator apps. Test only: "playwright-test-only-two-step-32"
+      TWO_STEP_KEY: "cGxheXdyaWdodC10ZXN0LW9ubHktdHdvLXN0ZXAtMzI="
       # The server's Scryfall client talks to the stand-in service above
       # (src/lib/scryfall/api-base-url.ts). Playwright reads it too, to forward
       # the browser's Scryfall requests there.

@@ -1,9 +1,12 @@
 import type { DefaultSession } from "next-auth";
+import type { FirstStep } from "./two-step/pending-sign-in";
 
 declare module "next-auth" {
   interface User {
     /** Set by a sign-in with a leaked password (`leaked-passwords/leaked-hash.ts`). */
     leakedHashMark?: string;
+    /** Set by the second step of a sign-in: how the first one was made. */
+    firstStep?: FirstStep;
   }
   interface Session {
     user: {

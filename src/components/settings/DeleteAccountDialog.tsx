@@ -21,6 +21,7 @@ import {
   requestAccountDeletion,
   type AccountDeletionFailure,
 } from "./account-deletion-request";
+import { SecondStepField, useSecondStepCode } from "./reauth/SecondStepField";
 import { minutesFrom } from "./retry-after";
 
 /** Props of {@link DeleteAccountDialog}. */
@@ -49,11 +50,14 @@ export function DeleteAccountDialog({
   const failureId = useId();
   const [password, setPassword] = useState("");
   const [deleted, setDeleted] = useState(false);
+  const secondStep = useSecondStepCode();
 
   const deleteAccount = async () => {
     const failure = await requestAccountDeletion(
-      needsPassword ? password : null
+      needsPassword ? password : null,
+      secondStep.given
     );
+    secondStep.note(failure);
     if (failure?.kind === "signInAgain") onSignInExpired();
     if (failure === null) await forgetAccountOnThisDevice(accountId);
     return failure;
@@ -108,6 +112,11 @@ export function DeleteAccountDialog({
           />
         </div>
       )}
+      <SecondStepField
+        step={secondStep}
+        failure={failure}
+        failureId={failureId}
+      />
     </ConfirmDialog>
   );
 }

@@ -43,6 +43,7 @@ function hold(hasGoogle: boolean) {
     events: [],
     waysIn: { passkeys: [], hasPassword: true, hasGoogle },
     passkeysOffered: true,
+    twoStep: null,
   };
 }
 
