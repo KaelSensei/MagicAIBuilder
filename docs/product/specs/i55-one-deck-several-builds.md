@@ -168,7 +168,7 @@ DeckSnapshot     + buildId?   -- null: the main build
 
 - An `add` change stores the card row in `value`, read back through the same validator as `restoredDeckCards`, so a build resolves without a Scryfall call.
 - `GET|POST /api/decks/[id]/builds`; `GET|PATCH|DELETE /api/decks/[id]/builds/[buildId]`. PATCH takes the change-set shape of `PATCH /api/decks/[id]/cards` and the main fingerprint (4.8).
-- `POST /api/decks/[id]/builds/[buildId]/review`, `/promote` (with `preview: true` for 5.2) and `/make-main`.
+- `POST /api/decks/[id]/builds/[buildId]/review`, `/promote` and `/make-main`. The page computes the preview of 5.2 itself.
 - `GET /api/decks/[id]/builds/[buildId]/swap-list?format=text|csv`; `GET /api/decks/[id]/swap-kit?builds=a,b`.
 - `GET /api/deck/[id]?build=`, `GET /api/share/[token]?build=` and `GET /api/v1/decks/[id]?build=` return a shown build's resolved list through the existing allowlists.
 - All routes are owner-scoped like `snapshots`, except the public reads of shown builds.
@@ -231,6 +231,20 @@ DeckSnapshot     + buildId?   -- null: the main build
 - The list of builds says "Needs review: 2 changes to check", with an icon. Its count of differences covers only the changes that apply, as on the build's screen. Builds have no game-night action yet (4.3).
 - 4.5: the notice comes about a second after the main build is saved, for the builds whose estimate, illegal cards or held count moved; a Game Changer that came in is named. Three builds are told in full, the others by name. It reads neither Scryfall nor Commander Spellbook: the estimate is the one without combos, and it says so; the legality covers bans, colour identity and the command zone. It is loaded with the dialog of builds, once the page is idle, so an edit made in the first moments of a page may bring no notice; the list of builds shows the same facts.
 
+**As built (slice 7, 2026-12-28).**
+
+- A build's screen has two buttons, "Promote to the main build" and "Make this the main build". Each opens a dialog that reads every list of the deck again, and writes nothing before the last press. Both wait until the build's own edits are saved.
+- Promoting is a choice, then a preview. Changes about the same card are one choice: a card that moved, or a new commander with the lines it touches, is promoted whole or not at all. The preview shows the main build, then each other build that changes, with its estimate and legality before and after, its cards, and what would be set aside or absorbed; the builds that keep their cards are named.
+- 5.2 wins over the sentences that said that a promotion leaves every build as it was: the other builds are not rewritten. They follow the main build, as after any edit of it.
+- A promotion is refused while the build has held changes, and when the main build it would leave breaks the copy limit or cannot have that partner or companion. "Make this the main build" applies no such rule: the build exists already, and its legality says what is wrong.
+- A promotion saves the main build of before as a version, "Main build · 2026-12-28 14:32 UTC", and can be undone until the dialog closes and as long as nothing else changed. The undo puts the rows back with their notes and printings, and the changes promoted are the build's again. Later, the version is in the deck's history, as any other.
+- Making a build the main one: the build stays in the list, with no difference left. The deck takes its target bracket, when it has one, and its manual bracket. The old main build becomes "Previous main build", in the player's language and numbered when the name is taken, with the deck's old brackets. To go back, the player makes that build the main one. It has one printing for each line: a card held in two printings has both in the saved version only.
+- Every other build is recorded again for the same list. A held change stays held where the main build does not move. Where it does, the player's change would be lost, so nothing is done and the builds to review are named. The same goes when a build would pass 150 changes, or when the deck already has 50 builds.
+- `POST …/builds/[buildId]/promote` takes `{ places }` or `{ undo }`, and `POST …/make-main` a `previousName`. Each names the fingerprint of every list of the deck, which `GET …/build-cards` answers: a build edited or deleted in another tab stops the move with 409, not only the main build. The page then shows the preview of now. Each is one transaction: rows, the deck's command-zone fields (5.6), `Deck.version`, the builds and the version saved.
+- After either, the main build's editor reads the deck again and its undo starts anew: its steps name rows that are gone.
+- 5.4: confirming the restore of a snapshot shows the same preview when the deck has a build, and the restore names the deck version of that preview. A deck without another build is restored at once, as before. When the builds cannot be read, nothing is restored. The commander fields stay under I-37.
+- Archiving and "Copy to a new deck" (5.5) are not part of this slice.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -248,7 +262,7 @@ DeckSnapshot     + buildId?   -- null: the main build
 Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../engineering/tdd-with-ai.md).
 
 - **Resolver (solitary):** table-driven fixtures for each change kind and each status; command zone before lines; colour identity against a swapped commander; the same inputs give byte-identical output; diff then resolve returns the wanted list; a seeded sequence of 1,000 random main and build edits keeps every invariant, with no new dependency.
-- **Re-base invariant (solitary):** after make-main and after promotion, every build's resolved list is unchanged.
+- **Re-base invariant (solitary):** after make-main, every build's resolved list is unchanged. After a promotion, the list of the build it comes from is; the others follow the main build, as the preview of 5.2 said.
 - **Routes (sociable, PostgreSQL):** each write is one transaction and an injected failure leaves deck and builds unchanged; a stale fingerprint returns 409; an edit with held changes returns 409; another user's deck returns 404; snapshot restore and promotion update `commanderName`.
 - **Counting (solitary):** `buildAcquisitionPlan` with a deck of three builds counts the maximum, and the sum when a build is assembled separately; a shared card is one copy.
 - **Public surfaces (sociable):** private builds, held changes and notes never appear in `/api/deck/[id]` or `/api/share/[token]`; the field snapshot test of I-36 covers builds; the canonical link points at the deck.
@@ -265,7 +279,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 4   | Differences panel, swap list as text and CSV, zone-aware comparison of builds and snapshots Done (see As built)                                   | 2                                              |
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list Done (see As built)     | 3                                              |
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer Done (see As built) | 3, 5                                           |
-| 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore                                     | 6                                              |
+| 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore Done (see As built)                 | 6                                              |
 | 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                             | 2, 4                                           |
 | 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately"                                                       | 2; I-16 slice 4 and I-43 slice 7 read the rule |
 | 10  | Playtest a build; sessions filed under that build's snapshots                                                                                     | 2                                              |
@@ -315,7 +329,7 @@ a player keeps several builds of one deck, such as a Bracket 2 and a Bracket 3 v
 
 ### Goals
 
-- A player creates a Bracket 2 build from a Bracket 3 deck, swaps two Game Changers and sees both estimates; adding a Game Changer to the main list flags the Bracket 2 build instead of changing it silently; promoting one change leaves every build's list as it was; and the acquisition plan counts a card shared by the builds once.
+- A player creates a Bracket 2 build from a Bracket 3 deck, swaps two Game Changers and sees both estimates; adding a Game Changer to the main list flags the Bracket 2 build instead of changing it silently; promoting one change leaves that build's list as it was, and says first what it does to the others; and the acquisition plan counts a card shared by the builds once.
 
 ### Non-goals
 
@@ -735,7 +749,7 @@ Players keep several versions of one deck at the same time, and Wizards' bracket
 - [ ] A differences panel, a swap list as text and CSV, and a zone-aware comparison of builds and snapshots (slice 4). Today `compareDeckCards` (`src/lib/deck/comparison.ts`) matches cards by name with no zone, so a sideboard copy and a main-deck copy count as one card.
 - [ ] Legality, a bracket estimate, a target bracket and a price per build, and the build count and bracket range in the deck list (slice 5).
 - [ ] Changes held or absorbed when the main list moves, a review with three choices, a 409 on edits while changes are held, and a notice naming each build whose legality or estimate moved (slice 6).
-- [ ] Promotion to the main build with a preview of every other build, "Make this the main build" with its invariant, and the same preview before a snapshot restore (slice 7). Snapshot restore today leaves the deck's commander fields as they were; the item is under I-37.
+- [x] Promotion to the main build with a preview of every other build, "Make this the main build" with its invariant, and the same preview before a snapshot restore (slice 7). Snapshot restore today leaves the deck's commander fields as they were; the item is under I-37.
 - [ ] Copies counted as the largest need across a deck's builds, not their sum, in `buildAcquisitionPlan` (`src/lib/collection/acquisition-plan.ts`), with an "assembled separately" switch (slice 9). Today the plan sums decks, so two duplicated builds count each shared card twice.
 - [ ] **Make this deck cheaper (gap sweep, 2026-11-10),** with [I-14](i14-verifiable-natural-language-search.md) and [I-59](i59-prices-over-time-and-alerts.md). EDHREC publishes budget and expensive average-deck variants per commander (URL pattern `…/average-decks/<commander>/…/expensive`, seen in search results on 2026-11-10).
   - [ ] For a target total, list each card above a per-card threshold with I-14's visible `otag:` similar-card query, filtered to cheaper cards with dated prices. No model chooses. Done means: every swap row shows its query, price date and legality.
@@ -746,7 +760,7 @@ Players keep several versions of one deck at the same time, and Wizards' bracket
 ### Engineering enablers
 
 - A seeded sequence of 1,000 random main and build edits keeps every invariant, and the same inputs give byte-identical resolved lists.
-- After a promotion or "Make this the main build", every build's resolved list is unchanged.
+- After "Make this the main build", every build's resolved list is unchanged; after a promotion, that of the build promoted from is.
 - Private builds, held changes and notes never appear in `/api/deck/[id]` or `/api/share/[token]`, and a deck with builds appears once in discovery and in the sitemap.
 - Each write is one transaction, and an injected failure leaves the deck and its builds unchanged.
 
@@ -796,6 +810,6 @@ As a player, I want the swaps I accept to become a build, so that the main list 
 
 ### Definition of done
 
-A player creates a Bracket 2 build from a Bracket 3 deck, swaps two Game Changers and sees both estimates; adding a Game Changer to the main list flags the Bracket 2 build instead of changing it silently; promoting one change leaves every build's list as it was; and the acquisition plan counts a card shared by the builds once.
+A player creates a Bracket 2 build from a Bracket 3 deck, swaps two Game Changers and sees both estimates; adding a Game Changer to the main list flags the Bracket 2 build instead of changing it silently; promoting one change leaves that build's list as it was, and says first what it does to the others; and the acquisition plan counts a card shared by the builds once.
 
 ---
