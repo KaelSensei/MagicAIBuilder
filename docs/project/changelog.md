@@ -9,7 +9,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Sixteen additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule` and `add_passkey`. They go to production before the code.
+Nineteen database migrations, eighteen additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot` and `add_help_panel_dismissal`; the last, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-28, morning: a build follows the main one or takes its place, Google is linked from the settings, and the help comes where a player is stuck
+
+- **Builds of a deck.** When the main build changes, a build that holds other cards shows what to review, and the player takes or leaves each change (I-55 slice 6, #2439). Changes of a build go to the main one after a preview, a build becomes the main one, and restoring a version shows its effect first (slice 7, #2443).
+- **Google.** A player with a password links Google from Settings → Security after they confirm who they are (I-61 slice 10, #2442). The site does not undo a link yet. Not tried with a real Google account.
+- **Help.** Every empty area says what it is for and links to its article, and a "What's this" panel can be hidden and shown again (I-64 slice 8, #2441). Help pages end with "Still stuck?", which opens the report form; articles that match what the player types come beside it, and card search explains a word of the game (slices 9 and 10, #2444).
+- **Fixed:** a help panel hidden or shown again before the session was known is now kept on the account (#2445). A problem report opened by a link of the site names the page, the deck and the article the player came from (#2444).
 
 ### 2026-12-28: a player signs in with a passkey, compares two builds and reads the figures of each, and an info button explains a deck's statistics
 
