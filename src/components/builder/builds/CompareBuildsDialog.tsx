@@ -8,16 +8,15 @@
  *
  * @module builder/builds/CompareBuildsDialog
  */
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
 import { ErrorLine } from "@/components/ui/ErrorLine";
-import { fieldShellClassName } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
-import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { ListComparison } from "./ListComparison";
+import { ListSelect } from "./ListSelect";
 import {
   choiceOf,
   MAIN,
@@ -95,10 +94,8 @@ export function CompareBuildsDialog({
 }
 
 function SideSelect({
-  label,
-  value,
-  onChange,
   choices: { builds, versions },
+  ...field
 }: {
   readonly label: string;
   readonly value: string;
@@ -106,35 +103,17 @@ function SideSelect({
   readonly choices: Choices;
 }) {
   const t = useTranslations("builder.builds.compare");
-  const id = useId();
   const optionOf = (choice: Choice) => (
     <option key={choice.value} value={choice.value}>
       {choice.label}
     </option>
   );
   return (
-    <div className="min-w-0 space-y-1">
-      <label
-        htmlFor={id}
-        className="block text-xs font-medium text-[var(--text-secondary)]"
-      >
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(
-          fieldShellClassName,
-          TOUCH_MIN_HEIGHT,
-          "w-full min-w-0 px-2 py-1.5"
-        )}
-      >
-        <optgroup label={t("builds")}>{builds.map(optionOf)}</optgroup>
-        {versions.length > 0 && (
-          <optgroup label={t("versions")}>{versions.map(optionOf)}</optgroup>
-        )}
-      </select>
-    </div>
+    <ListSelect {...field}>
+      <optgroup label={t("builds")}>{builds.map(optionOf)}</optgroup>
+      {versions.length > 0 && (
+        <optgroup label={t("versions")}>{versions.map(optionOf)}</optgroup>
+      )}
+    </ListSelect>
   );
 }

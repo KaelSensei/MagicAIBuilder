@@ -16,6 +16,7 @@ import {
   type ListDifference,
   type ListPlace,
 } from "./build-difference";
+import type { BuildCard } from "./build-rows";
 
 /** The place names of the text: `decklist-headings.ts` reads each of them as a heading. */
 const PLACE_HEADINGS: Readonly<Record<ListPlace, string>> = {
@@ -37,20 +38,26 @@ const CSV_CHANGES: Readonly<Record<DifferenceKind, string>> = {
   printing: "Printing",
 };
 
-type Swap = Pick<DifferenceRow, "name" | "quantity"> & {
+/** One thing to do with the copies of a card. */
+export interface Swap extends Pick<DifferenceRow, "name" | "quantity"> {
   readonly verb: "OUT" | "MOVE" | "IN";
+  /** Where the copies are; for a card that comes in, where they go. */
   readonly place: ListPlace;
   /** Where the copies go, for a move. */
   readonly to: ListPlace | null;
-};
+  /** The card, in the printing of the list it goes to. */
+  readonly card: BuildCard | null;
+}
 
 const VERBS = ["OUT", "MOVE", "IN"] as const satisfies readonly Swap["verb"][];
 
-function swapOf(row: DifferenceRow): readonly Swap[] {
+/** @returns what a difference asks to do; nothing for another printing alone */
+export function swapOf(row: DifferenceRow): readonly Swap[] {
   const { kind, name, quantity, from, to, before, after } = row;
+  const card = after ?? before;
   const swap = (verb: Swap["verb"], place: ListPlace | null) =>
     place
-      ? [{ verb, name, quantity, place, to: verb === "MOVE" ? to : null }]
+      ? [{ verb, name, quantity, place, to: verb === "MOVE" ? to : null, card }]
       : [];
   switch (kind) {
     case "out":
@@ -97,7 +104,7 @@ const CSV_HEADER =
   "Change,Name,Quantity,From,To,Copies before,Copies after,Scryfall ID before,Scryfall ID after";
 
 /** Without this mark, Excel reads UTF-8 as the computer's own encoding: "Lim-DÃ»l". */
-const BYTE_ORDER_MARK = "\uFEFF";
+export const BYTE_ORDER_MARK = "\uFEFF";
 
 function goesTo({ kind, to, before, after }: DifferenceRow): ListPlace | null {
   const isFewer = (after?.quantity ?? 0) < (before?.quantity ?? 0);
