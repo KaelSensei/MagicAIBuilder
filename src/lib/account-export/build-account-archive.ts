@@ -20,6 +20,7 @@ import {
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
 import { linkedAccountOf } from "./archive-linked-accounts";
 import { passkeyOf } from "./archive-passkeys";
+import { archivedWantedItemOf } from "./archive-wanted-items";
 import { securityEventOf, sessionOf } from "./archive-sessions";
 import { twoStepOf } from "./archive-two-step";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
@@ -67,6 +68,7 @@ export function buildAccountArchive(
       ...pin,
       pinnedAt: createdAt.toISOString(),
     })),
+    wantedItems: rows.wantedItems.map(archivedWantedItemOf),
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),

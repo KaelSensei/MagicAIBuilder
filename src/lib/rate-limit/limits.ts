@@ -129,6 +129,13 @@ export const RATE_LIMITS = {
    */
   "printing-pin": shared(60, MINUTE),
   /**
+   * Reads a part of the wanted list, adds a card to it or moves an item to another printing. Each
+   * costs Scryfall one request at most, and none for the printings read that day.
+   */
+  "wanted-list-cards": shared(60, MINUTE),
+  /** Changes, moves or removes a wanted item: a few rows of one's own, moved one press at a time. */
+  "wanted-list-edit": shared(120, MINUTE),
+  /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.
    */

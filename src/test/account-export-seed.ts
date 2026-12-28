@@ -576,6 +576,30 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
     }))
   );
   tables.set(
+    "wantedItem",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `wanted-${userId}`,
+      userId,
+      wishKey: "oracle-sol-ring|any|foil|any|NM",
+      cardName: "Sol Ring",
+      oracleId: "oracle-sol-ring",
+      scryfallId: `sol-ring-of-${userId}`,
+      setCode: "lea",
+      collectorNumber: "270",
+      quantity: 2,
+      strictness: "anyPrinting",
+      finish: "foil",
+      language: "any",
+      minCondition: "NM",
+      priority: "high",
+      forGifts: true,
+      forTrade: false,
+      position: -1,
+      version: 3,
+      ...dates,
+    }))
+  );
+  tables.set(
     "printingPin",
     [PLAYER, RIVAL].map((userId) => ({
       id: `pin-${userId}`,

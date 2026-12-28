@@ -58,8 +58,38 @@ model User {
   bugReports        BugReport[]
   releaseNotesSeen  ReleaseNotesSeen?
   helpPanelDismissals HelpPanelDismissal[]
+  wantedItems       WantedItem[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+}
+
+/// One wish of a player's private wanted list (I-56 slice 1). The words of each field are those of
+/// `lib/collection/wanted/wanted-item.ts`. None is typed text: names and codes come from Scryfall.
+model WantedItem {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wishKey         String // What makes two rows the same wish; written by `wish-key.ts` alone
+  oracleId        String // Scryfall's id of the card, the same for every printing
+  cardName        String // Its whole English name, "Front // Back"
+  scryfallId      String // The printing wanted, or pictured when any will do
+  setCode         String
+  collectorNumber String
+  quantity        Int
+  strictness      String // "anyPrinting", "set" or "exact"
+  finish          String // "any", "nonfoil", "foil" or "etched"
+  language        String // "any" or Scryfall's code
+  minCondition    String // "any", "NM", "LP", "MP" or "HP"
+  priority        String // "high", "normal" or "low"
+  forGifts        Boolean  @default(true)
+  forTrade        Boolean  @default(false)
+  position        Int // The owner's order, lowest first; may be negative
+  version         Int      @default(1) // Moves with each change, so that two tabs lose none
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, wishKey])
+  @@index([userId, position])
 }
 
 /// A private, reversible plan for how a missing printing will be acquired.
