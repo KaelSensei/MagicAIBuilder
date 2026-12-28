@@ -22,14 +22,20 @@ export function useHeldText() {
     change.target === "line"
       ? (lookUp(change.name)?.name ?? change.name)
       : t(`slots.${change.slot}`);
+  const lineInWords = (change: Extract<HeldChange, { target: "line" }>) => {
+    const { wantedQuantity: wanted, mainQuantity: main } = change;
+    const line = { name: nameOf(change), zone: t(`zones.${change.zone}`) };
+    if (change.isOtherPrinting && wanted === main) {
+      return t("held.printing", line);
+    }
+    const copies = t("held.line", { ...line, wanted, main });
+    return change.isOtherPrinting
+      ? `${copies} ${t("held.printingToo")}`
+      : copies;
+  };
   const inWords = (change: HeldChange): string =>
     change.target === "line"
-      ? t("held.line", {
-          name: nameOf(change),
-          zone: t(`zones.${change.zone}`),
-          wanted: change.wantedQuantity,
-          main: change.mainQuantity,
-        })
+      ? lineInWords(change)
       : t("held.slot", {
           slot: nameOf(change),
           wanted: change.wantedName ?? t("slots.empty"),

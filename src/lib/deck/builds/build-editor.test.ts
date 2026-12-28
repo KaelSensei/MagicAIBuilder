@@ -20,6 +20,7 @@ import {
 } from "./build-editor";
 import type { BuildEdit } from "./build-edit";
 import { editBuild } from "./build-edits";
+import { reviewBuild } from "./build-review";
 import { MAX_EDITS_PER_WRITE } from "./build-limits";
 import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
 import { buildView } from "./build-view";
@@ -73,6 +74,7 @@ const answerFor = (buildId: string): DeckBuildAnswer => ({
   mainFingerprint: fingerprint,
   main,
   changes: stored.get(buildId) ?? [],
+  reviewedSnapshotId: null,
 });
 
 beforeEach(() => {
@@ -106,6 +108,23 @@ beforeEach(() => {
       if (result.kind === "refused") throw new DeckApiError("save", 422);
       stored.set(buildId, result.changes);
       return result.changes;
+    },
+    review: async ({ buildId }, { decisions, mainFingerprint }) => {
+      if (failWith) throw failWith;
+      if (mainFingerprint !== fingerprint) throw new DeckApiError("save", 409);
+      const changes = stored.get(buildId) ?? [];
+      const result = reviewBuild(
+        { format: "commander", main, changes },
+        decisions
+      );
+      if (result.kind === "refused") throw new DeckApiError("save", 422);
+      stored.set(buildId, result.changes);
+      return result.changes;
+    },
+    markReviewed: async (_build, mainFingerprint) => {
+      if (failWith) throw failWith;
+      if (mainFingerprint !== fingerprint) throw new DeckApiError("save", 409);
+      return `version-of-${mainFingerprint}`;
     },
     pause: async () => undefined,
     onFailure: ({ slug }) => failures.push(slug),
@@ -462,5 +481,115 @@ describe("edits made together, such as a saved list", () => {
       editor.forget(TABLE);
       expect(await last).toBe("dropped");
     });
+  });
+});
+
+describe("a build with a change to review", () => {
+  const island = { name: "Island", zone: "main" } as const;
+  const copies = (quantity: number): BuildEdit => ({
+    kind: "setLine",
+    ...island,
+    quantity,
+    card: null,
+  });
+  const withIslands = (quantity: number) => [
+    ...MAIN,
+    { ...card("Island", quantity), typeLine: "Basic Land — Island" },
+  ];
+  const islandsIn = (address: BuildAddress) =>
+    buildView(shownBuild(openBuild(address))).lines.find(
+      (line) => line.card.name === "Island"
+    )?.card.quantity;
+
+  /** The build wants 4 Islands of 6; the main build then goes to 8. */
+  beforeEach(async () => {
+    main = withIslands(6);
+    await editor.open(TABLE);
+    editor.edit(TABLE, copies(4));
+    await settled();
+    main = withIslands(8);
+    fingerprint = "second";
+    requests = [];
+  });
+
+  it("takes no edit, whatever card it is about, until the player has chosen", async () => {
+    await editor.open(TABLE);
+
+    expect(editor.edit(TABLE, drop("Sol Ring"))).toEqual({
+      reason: "held",
+      subject: "Island",
+    });
+    await settled();
+    expect(requests).toEqual([]);
+    expect(openBuild(TABLE)).toMatchObject({ waiting: [], failure: null });
+
+    expect(
+      await editor.review(TABLE, [{ kind: "keepMine", place: island }])
+    ).toBeNull();
+    expect(islandsIn(TABLE)).toBe(4);
+    expect(editor.edit(TABLE, drop("Sol Ring"))).toBeNull();
+    await settled();
+    expect(namesStored("table-b2")).toEqual(["Island", "Rhystic Study"]);
+  });
+
+  it("keeps the edits made meanwhile, sent only once the player asks", async () => {
+    editor.edit(TABLE, drop("Sol Ring"));
+    await settled();
+    expect(openBuild(TABLE).failure).toBe("mainChanged");
+
+    // Pressed too early, nothing leaves: it could only be refused.
+    editor.retry(TABLE);
+    await settled();
+    expect(requests).toHaveLength(1);
+    expect(openBuild(TABLE).waiting).toHaveLength(1);
+
+    await editor.review(TABLE, [{ kind: "takeMain", place: island }]);
+    expect(islandsIn(TABLE)).toBe(8);
+    expect(openBuild(TABLE)).toMatchObject({
+      failure: "mainChanged",
+      waiting: [{ name: "Sol Ring" }],
+    });
+
+    editor.retry(TABLE);
+    await settled();
+    expect(namesStored("table-b2")).toEqual(["Island", "Rhystic Study"]);
+    expect(openBuild(TABLE)).toMatchObject({ failure: null, waiting: [] });
+  });
+
+  it("keeps the last state stored when a choice is not saved", async () => {
+    await editor.open(TABLE);
+    failWith = new TypeError("Failed to fetch");
+
+    expect(
+      await editor.review(TABLE, [{ kind: "takeMain", place: island }])
+    ).toBe("noAnswer");
+    expect(buildView(shownBuild(openBuild(TABLE))).held).toHaveLength(1);
+    // The choice is told where it was made: there is no edit waiting to be sent.
+    expect(openBuild(TABLE).failure).toBeNull();
+  });
+
+  it("shows the main build of now when it moved again under the review", async () => {
+    await editor.open(TABLE);
+    main = withIslands(9);
+    fingerprint = "third";
+
+    expect(
+      await editor.review(TABLE, [{ kind: "keepMine", place: island }])
+    ).toBe("mainChanged");
+    expect(buildView(shownBuild(openBuild(TABLE))).held).toMatchObject([
+      { mainQuantity: 9, wantedQuantity: 4 },
+    ]);
+    expect(openBuild(TABLE).failure).toBeNull();
+  });
+
+  it("remembers the main build the player reviewed", async () => {
+    await editor.open(TABLE);
+    failWith = new DeckApiError("save", 500);
+    expect(await editor.markReviewed(TABLE)).toBe("noAnswer");
+    expect(openBuild(TABLE).reviewedSnapshotId).toBeNull();
+
+    failWith = null;
+    expect(await editor.markReviewed(TABLE)).toBeNull();
+    expect(openBuild(TABLE).reviewedSnapshotId).toBe("version-of-second");
   });
 });

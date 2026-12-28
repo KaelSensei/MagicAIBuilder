@@ -14,7 +14,7 @@ import { buildView, cardsOfView } from "@/lib/deck/builds/build-view";
 import type { DeckBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import type { DeckFormat } from "@/lib/deck/formats";
 import { mainBuildSaved } from "./builds-on-page";
-import { deckBuildsKey } from "./use-deck-builds";
+import { buildCardsKey } from "./use-deck-builds";
 import { useListFigures, type ListFigures } from "./use-list-figures";
 
 const MAIN = "main";
@@ -49,8 +49,7 @@ export function useBuildsFigures(
   isOpen: boolean
 ): BuildsFigures {
   const { data, isError, refetch } = useQuery({
-    // Under the list's own key: what changes a build has both read again.
-    queryKey: [...deckBuildsKey(deckId), "cards"],
+    queryKey: buildCardsKey(deckId),
     queryFn: async () => {
       await mainBuildSaved();
       return fetchDeckBuildCards(deckId);

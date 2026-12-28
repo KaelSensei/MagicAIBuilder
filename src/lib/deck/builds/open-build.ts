@@ -8,9 +8,10 @@
  */
 import { DeckApiError } from "@/lib/db/deck-api-answer";
 import type { DeckBuildAnswer } from "@/lib/db/deck-build-api";
-import type { BuildEdit, EditableBuild } from "./build-edit";
+import type { BuildEdit, EditableBuild, RefusedEdit } from "./build-edit";
 import { editBuild } from "./build-edits";
 import { MAX_EDITS_PER_WRITE } from "./build-limits";
+import { reviewFirst } from "./build-review";
 import type { BuildChangeWithCard } from "./build-rows";
 
 /** A build's address: the deck, and the build's own in it. */
@@ -63,6 +64,10 @@ export function shownBuild(build: OpenBuild): EditableBuild {
   const changes = edited.kind === "edited" ? edited.changes : saved;
   return { main, format, changes };
 }
+
+/** The change to settle before any edit, null for none; the edits that wait do not count. */
+export const reviewOwed = ({ main, saved }: OpenBuild): RefusedEdit | null =>
+  reviewFirst({ main, changes: saved });
 
 /** What a failed request says of the edits it carried. */
 export const failureOf = (error: unknown): BuildSavingFailure => {

@@ -23,6 +23,7 @@ import {
   vi,
 } from "vitest";
 import { editBuildCardsRoute } from "@/app/api/decks/[id]/builds/[buildId]/cards/build-cards-handler";
+import { reviewBuildRoute } from "@/app/api/decks/[id]/builds/[buildId]/review/review-handler";
 import {
   createBuild,
   deleteBuild,
@@ -31,6 +32,7 @@ import {
   listBuildCards,
   readBuild,
 } from "@/app/api/decks/[id]/builds/builds-handler";
+import { readSnapshotCards } from "@/app/api/decks/[id]/snapshots/[snapshotId]/cards/snapshot-cards-handler";
 import { buildBulkEditCode } from "@/components/builder/builds/BuildBulkEditSlot";
 import { compareBuildsCode } from "@/components/builder/builds/CompareBuildsSlot";
 import { buildScreenCode } from "@/components/builder/builds/BuildScreenSlot";
@@ -46,6 +48,8 @@ import {
   inMemoryDeckBuildStore,
   type InMemoryDeckBuilds,
 } from "@/lib/deck/builds/testing/in-memory-deck-build-store";
+import { deckCardOf } from "@/lib/deck/builds/build-deck";
+import { buildCardOf } from "@/lib/deck/builds/build-rows";
 import { lookUpPastedList } from "@/lib/deck/import-printed-names";
 import { useDeckStore } from "@/lib/deck/store";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
@@ -57,6 +61,7 @@ import { aScryfallCard } from "@/test/builders/scryfall";
 import { deckApiHandlers } from "@/test/fake-deck-client";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -122,6 +127,7 @@ const ofBuild = ({ id, buildId }: Ids) => ({
   params: Promise.resolve({ id, buildId }),
 });
 const CARDS_ROUTE = "/api/decks/:id/builds/:buildId/cards";
+const REVIEW_ROUTE = "/api/decks/:id/builds/:buildId/review";
 
 const server = setupMsw(
   http.get<Pick<Ids, "id">>("/api/decks/:id/builds", ({ request, params }) =>
@@ -145,6 +151,17 @@ const server = setupMsw(
   ),
   http.patch<Ids>(CARDS_ROUTE, ({ request, params }) =>
     editBuildCardsRoute(ports)(request, ofBuild(params))
+  ),
+  http.post<Ids>(REVIEW_ROUTE, ({ request, params }) =>
+    reviewBuildRoute({ ...ports, now: () => new Date() })(
+      request,
+      ofBuild(params)
+    )
+  ),
+  http.get<{ id: string; snapshotId: string }>(
+    "/api/decks/:id/snapshots/:snapshotId/cards",
+    ({ request, params }) =>
+      readSnapshotCards(ports)(request, { params: Promise.resolve(params) })
   ),
   http.post("/api/printings/resolve", () =>
     HttpResponse.json({ hasRule: false, printings: [] })
@@ -859,6 +876,260 @@ describe("a change the main build overtook", () => {
     await user.click(button("Drop my change"));
     await waitFor(async () => expect(await storedChanges()).toEqual([]));
     expect(button("Remove one Forest")).toBeInTheDocument();
+  });
+});
+
+describe("the review of a build", () => {
+  const forests = (quantity: number) =>
+    row("Forest", quantity, "Basic Land — Forest");
+  const said = () =>
+    useToastStore.getState().toasts.map(({ message }) => message);
+
+  /** The build has 5 Forests of 6 and no Sol Ring; the main build then has these cards. */
+  async function openToReview(main: ReturnType<typeof row>[]) {
+    const user = await openNewBuild();
+    await user.click(button("Remove one Forest"));
+    await user.click(button("Remove one Sol Ring"));
+    await screen.findByText("All changes saved");
+    builds.setCards(main);
+    await user.click(button("Go to the main build"));
+    showBuild(DECK_ID, "table-b2");
+    await banner("Table B2");
+    return user;
+  }
+  const NINE = [forests(9), row("Rhystic Study"), row("Sol Ring")];
+
+  it("comes first, keeps the player's own on a press, then lets them edit again", async () => {
+    const user = await openToReview(NINE);
+    await user.click(
+      await screen.findByRole("button", { name: "Remove one Rhystic Study" })
+    );
+    await waitFor(() =>
+      expect(said()).toEqual([
+        "The main build changed on Forest. Choose under “To check” first.",
+      ])
+    );
+
+    await user.click(button("Forest: keep mine"));
+    await waitFor(() => expect(screen.queryByText("To check (1)")).toBeNull());
+    expect(await storedChanges()).toEqual(["5 Forest", "0 Sol Ring"]);
+    // The button left with its section: the keyboard goes to the next heading.
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAttribute("data-focus-place")
+    );
+
+    await user.click(button("Remove one Rhystic Study"));
+    await waitFor(async () =>
+      expect(await storedChanges()).toEqual([
+        "5 Forest",
+        "0 Sol Ring",
+        "0 Rhystic Study",
+      ])
+    );
+  });
+
+  it("takes another number of copies, typed and checked", async () => {
+    const user = await openToReview(NINE);
+    const open = await screen.findByRole("button", {
+      name: "Forest: another number of copies",
+    });
+    await user.click(open);
+    const field = screen.getByLabelText("Copies of Forest in this build");
+    expect(field).toHaveFocus();
+    await user.clear(field);
+    await user.type(field, "100{Enter}");
+    expect(field).toHaveAccessibleDescription(
+      "Type a whole number from 0 to 99."
+    );
+    await user.click(button("Cancel"));
+    expect(open).toHaveFocus();
+
+    await user.click(open);
+    const again = screen.getByLabelText("Copies of Forest in this build");
+    await user.clear(again);
+    await user.type(again, "7{Enter}");
+    await waitFor(async () =>
+      expect(await storedChanges()).toEqual(["0 Sol Ring", "7 Forest"])
+    );
+  });
+
+  it("changes nothing when a choice is not saved, and says so", async () => {
+    server.use(http.post(REVIEW_ROUTE, () => HttpResponse.error()));
+    const user = await openToReview(NINE);
+    const keep = await screen.findByRole("button", {
+      name: "Forest: keep mine",
+    });
+    await user.click(keep);
+
+    expect(
+      await screen.findByText(/^Your choice was not saved\. Check/)
+    ).toBeInTheDocument();
+    expect(keep).toHaveFocus();
+    expect(screen.getByText("To check (1)")).toBeInTheDocument();
+    expect(await storedChanges()).toEqual(["5 Forest", "0 Sol Ring"]);
+
+    server.resetHandlers();
+    await user.click(keep);
+    await waitFor(() => expect(screen.queryByText("To check (1)")).toBeNull());
+  });
+
+  it("reads a card neither build has any more, so that keeping it loses nothing", async () => {
+    const user = await openToReview([row("Rhystic Study")]);
+    const lost = forests(5).scryfallId;
+    server.use(
+      http.post("https://api.scryfall.com/cards/collection", () =>
+        HttpResponse.json({ data: [], not_found: [] })
+      )
+    );
+    const keep = await screen.findByRole("button", {
+      name: "Forest: keep mine",
+    });
+    await user.click(keep);
+    expect(
+      await screen.findByText(/Scryfall did not give the card/)
+    ).toBeInTheDocument();
+    expect(await storedChanges()).toHaveLength(2);
+
+    server.use(
+      http.post("https://api.scryfall.com/cards/collection", () =>
+        HttpResponse.json({
+          data: [
+            aScryfallCard({
+              id: lost,
+              name: "Forest",
+              type_line: "Basic Land — Forest",
+            }),
+          ],
+          not_found: [],
+        })
+      )
+    );
+    await user.click(keep);
+    expect(await screen.findByText("Added in this build")).toBeInTheDocument();
+    expect((await storedBuild())?.at(0)).toMatchObject({
+      change: { name: "Forest", expected: null, value: { quantity: 5 } },
+      card: { name: "Forest", scryfallId: lost },
+    });
+  });
+
+  it("names what the main build has too by now", async () => {
+    await openToReview([forests(5), row("Rhystic Study"), row("Sol Ring")]);
+
+    expect(
+      await screen.findByText("Now in the main build too (1)")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Forest (Main deck): 5 copies in both")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/· 1 difference from the main build|^1 difference/)
+    ).toBeInTheDocument();
+  });
+
+  it("says in the list which build needs it, counting only what applies", async () => {
+    const user = await openToReview(NINE);
+    await user.click(button("Change build"));
+    const dialog = await screen.findByRole("dialog");
+
+    expect(
+      await within(dialog).findByText("Needs review: 1 change to check")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("1 difference from the main build")
+    ).toBeInTheDocument();
+  });
+
+  it("shows what changed in the main build since the player marked it", async () => {
+    const user = await openNewBuild();
+    expect(
+      screen.getByText(/^You have not marked this build as reviewed yet/)
+    ).toBeInTheDocument();
+    await user.click(button("Mark as reviewed"));
+    expect(
+      await screen.findByText(
+        "The main build has not changed since your last review."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Mark as reviewed" })
+    ).toBeNull();
+
+    builds.setCards([...MAIN, row("Arcane Signet")]);
+    await user.click(button("Go to the main build"));
+    showBuild(DECK_ID, "table-b2");
+    expect(
+      await screen.findByText(
+        "1 change in the main build since your last review."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("In (1)")).toBeInTheDocument();
+    await user.click(button("Mark as reviewed"));
+    expect(
+      await screen.findByText(
+        "The main build has not changed since your last review."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("is not over while a change waits", async () => {
+    await openToReview(NINE);
+
+    expect(
+      await screen.findByText(
+        "Choose under “To check” before you mark this build as reviewed."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Mark as reviewed" })
+    ).toBeNull();
+  });
+});
+
+describe("a change of the main build", () => {
+  const notices = () =>
+    useToastStore.getState().toasts.map(({ type, message }) => [type, message]);
+  /** The main build on screen has these Forests. */
+  const showForests = (quantity: number) =>
+    useDeckStore.setState(({ decks }) => ({
+      decks: {
+        ...decks,
+        [DECK_ID]: {
+          ...decks[DECK_ID],
+          cards: [
+            deckCardOf(
+              buildCardOf(row("Forest", quantity, "Basic Land — Forest")),
+              "row-Forest"
+            ),
+          ],
+        },
+      },
+    }));
+
+  it("names the builds it moved once it is saved, and stays quiet otherwise", async () => {
+    server.use(noDeckPrintingRule);
+    const user = await openNewBuild();
+    await user.click(button("Remove one Forest"));
+    await screen.findByText("All changes saved");
+    showForests(6);
+    await user.click(button("Go to the main build"));
+    // The dialog's code watches the main build once it is up, which the open dialog proves.
+    await user.click(await switcher());
+    await screen.findByText("1 difference from the main build");
+    await user.keyboard("{Escape}");
+
+    useDeckStore.setState({ isSyncing: true });
+    showForests(9);
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    expect(notices()).toEqual([]);
+
+    useDeckStore.setState({ isSyncing: false });
+    await waitFor(
+      () =>
+        expect(notices()).toEqual([
+          ["warning", "The main build changed. “Table B2”: 1 change to check."],
+        ]),
+      { timeout: 4_000 }
+    );
   });
 });
 

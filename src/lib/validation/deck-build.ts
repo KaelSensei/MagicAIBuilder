@@ -11,6 +11,7 @@ import {
   MAX_BUILD_DESCRIPTION_LENGTH,
   MAX_BUILD_NAME_LENGTH,
   MAX_CHANGES_PER_BUILD,
+  MAX_COPIES_PER_LINE,
   MAX_EDITS_PER_WRITE,
   MAX_EDITS_TOGETHER,
   MAX_PASTED_LIST_LENGTH,
@@ -102,7 +103,7 @@ const setLine = z
     kind: z.literal("setLine"),
     name: lineName,
     zone: lineZone,
-    quantity: z.number().int().min(0).max(99),
+    quantity: z.number().int().min(0).max(MAX_COPIES_PER_LINE),
     card: lineCard.nullable(),
   })
   // Else the copy limit (CR 903.5b) would be read on one name and the other stored.

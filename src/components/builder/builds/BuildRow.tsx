@@ -10,14 +10,15 @@ import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import type { DeckBuildSummary } from "@/lib/db/deck-build-api";
+import { StatusIcon } from "@/components/ui/StatusIcon";
+import type { ListedBuildSummary } from "@/lib/db/deck-build-api";
 import { DeleteBuildDialog } from "./DeleteBuildDialog";
 import { RenameBuildForm } from "./RenameBuildForm";
 
 /** Props of {@link BuildRow}. */
 export interface BuildRowProps {
   readonly deckId: string;
-  readonly build: DeckBuildSummary;
+  readonly build: ListedBuildSummary;
   /** Whether it is the one on screen. */
   readonly isShown: boolean;
   /** Its bracket and its legality. */
@@ -38,7 +39,7 @@ export function BuildRow({
   onDeleted,
 }: BuildRowProps) {
   const t = useTranslations("builder.builds.dialog");
-  const { name, changeCount } = build;
+  const { name, changeCount, heldCount, absorbedCount } = build;
   const [asks, setAsks] = useState<"name" | "deletion" | null>(null);
   const row = useRef<HTMLLIElement>(null);
 
@@ -69,8 +70,17 @@ export function BuildRow({
           <div className="min-w-0 flex-1 basis-40">
             <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
             <p className="text-xs text-[var(--text-secondary)]">
-              {t("differences", { count: changeCount })}
+              {t("differences", {
+                // As its own screen counts them: those that apply.
+                count: changeCount - heldCount - absorbedCount,
+              })}
             </p>
+            {heldCount > 0 && (
+              <p className="flex items-center gap-1 text-xs font-medium">
+                <StatusIcon status="warn" className="h-3.5 w-3.5" />
+                {t("needsReview", { count: heldCount })}
+              </p>
+            )}
           </div>
           <RowActions
             name={name}

@@ -63,9 +63,12 @@ beforeEach(async () => {
       mainFingerprint: "f",
       main: MAIN,
       changes: [],
+      reviewedSnapshotId: null,
     }),
     // Never answers: only what the page shows matters here.
     save: () => new Promise(() => undefined),
+    review: async () => [],
+    markReviewed: async () => "",
     pause: async () => undefined,
     onFailure: () => undefined,
   });

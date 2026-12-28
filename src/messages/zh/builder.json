@@ -547,6 +547,7 @@
       "list": "Builds",
       "none": "This deck has no build yet besides the main one.",
       "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
+      "needsReview": "Needs review: {count, plural, one {# change to check} other {# changes to check}}",
       "openNow": "Open now",
       "open": "Open",
       "openNamed": "Open {name}",
@@ -665,15 +666,60 @@
       "putBackNamed": "Put {name} back"
     },
     "held": {
-      "title": "To check",
-      "explanation": "The main build changed on these cards after you changed them here. This build shows what the main build has now, and keeps your change aside.",
+      "title": "To check ({count, number})",
+      "explanation": "The main build changed on these cards after you changed them here. This build shows what the main build has now, and keeps your change aside. Choose for each of them: until then, nothing else can be changed in this build.",
       "line": "{name} ({zone}). Your change: {wanted, plural, =0 {left out} one {# copy} other {# copies}}. Main build now: {main, plural, =0 {none} one {# copy} other {# copies}}.",
+      "printing": "{name} ({zone}). Your change: another printing than the main build’s.",
+      "printingToo": "Your change also has another printing.",
       "slot": "{slot}. Your change: {wanted}. Main build now: {main}.",
+      "keep": "Keep mine",
+      "keepNamed": "{name}: keep mine",
       "drop": "Keep the main build’s",
       "dropNamed": "{name}: keep the main build’s",
+      "copies": "Another number",
+      "copiesNamed": "{name}: another number of copies",
+      "copiesField": "Copies of {name} in this build",
+      "copiesSave": "Use this number",
+      "copiesWrong": "Type a whole number from 0 to {max, number}.",
+      "cancel": "Cancel",
+      "noCard": "Your choice was not saved: {name} is in neither build any more, and Scryfall did not give the card. Try again, or keep the main build’s.",
       "confirmTitle": "Drop your change to {name}?",
       "confirmExplanation": "This build will have what the main build has, now and later. You cannot undo this.",
       "confirm": "Drop my change"
+    },
+    "review": {
+      "noAnswer": "Your choice was not saved. Check your connection and try again.",
+      "mainChanged": "The main build changed again in the meantime, so nothing was saved. What you see here is up to date: check it, then choose again.",
+      "refused": "The site could not save this choice. What you see here is up to date.",
+      "gone": "This build was deleted, so nothing was saved."
+    },
+    "absorbed": {
+      "title": "Now in the main build too ({count, number})",
+      "explanation": "The main build has these changes too, so they are no longer differences. They leave this list with your next change to this build.",
+      "line": "{name} ({zone}): {count, plural, =0 {left out of both} one {# copy in both} other {# copies in both}}",
+      "slot": "{slot}: {name} in both"
+    },
+    "since": {
+      "title": "The main build since your last review",
+      "never": "You have not marked this build as reviewed yet. Once you do, you will see here what changes in the main build afterwards.",
+      "gone": "The saved version of your last review was deleted, so what changed since is not known. Mark this build as reviewed to start again from now.",
+      "loading": "Loading the changes…",
+      "loadFailed": "The changes of the main build could not be loaded.",
+      "count": "{count, plural, =0 {The main build has not changed since your last review.} one {# change in the main build since your last review.} other {# changes in the main build since your last review.}}",
+      "show": "See these changes",
+      "heldFirst": "Choose under “To check” before you mark this build as reviewed.",
+      "mark": "Mark as reviewed"
+    },
+    "notice": {
+      "title": "The main build changed.",
+      "build": "“{name}”: {facts}.",
+      "others": "Also changed: {names}.",
+      "separator": ", ",
+      "gameChangers": "now includes {names}, {count, plural, one {a Game Changer} other {# Game Changers}}",
+      "estimate": "estimated bracket {before} → {after} (combos not checked)",
+      "aboveTarget": "above its target bracket {target}",
+      "illegal": "{count, plural, =0 {no card breaks a rule any more} one {# card breaks a rule} other {# cards break a rule}}",
+      "held": "{count, plural, =0 {nothing left to check} one {# change to check} other {# changes to check}}"
     },
     "refused": {
       "copyLimit": "The deck cannot have more copies of {name}.",
@@ -694,6 +740,7 @@
       "refused": "The site could not make your last changes to this build. The list below is up to date.",
       "gone": "This build was deleted, so your last changes are not saved.",
       "dropped": "No longer possible, so left out: {names}",
+      "reviewFirst": "Choose under “To check” first. You can then save them.",
       "retry": "Try again",
       "save": "Save my changes",
       "drop": "Drop my changes",
