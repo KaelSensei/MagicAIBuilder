@@ -141,7 +141,8 @@ function QrImage({
 }) {
   const side = size + 2 * QUIET;
   return (
-    <div>
+    // `relative` keeps the hidden text here: placed against the page, it would lengthen it.
+    <div className="relative">
       <p className="sr-only">{label}</p>
       <svg
         aria-hidden="true"

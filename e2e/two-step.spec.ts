@@ -35,6 +35,27 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
   await page.setViewportSize(DESKTOP);
 }
 
+/** Photographs the whole panel that adds the app, which scrolls inside the page. */
+async function captureSetup(page: Page, testInfo: TestInfo) {
+  for (const { width } of [DESKTOP, PHONE, NARROW_PHONE]) {
+    await page.setViewportSize({ width, height: 2200 });
+    await page.screenshot({
+      path: testInfo.outputPath(`add-the-app-whole-${width}.png`),
+      animations: "disabled",
+    });
+    await expectNoHorizontalScroll(page);
+  }
+  await page.setViewportSize(DESKTOP);
+}
+
+/** How far the page itself scrolls, beside the panel that is meant to. */
+async function pageOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const { scrollHeight, clientHeight } = document.documentElement;
+    return scrollHeight - clientHeight;
+  });
+}
+
 /** Checks that a finger can hit each control on a phone. */
 async function expectTouchTargets(page: Page, controls: readonly Locator[]) {
   await page.setViewportSize(PHONE);
@@ -81,7 +102,8 @@ test("a player signs in with a code of their app, and has a way back without it"
     button("Turn on"),
     button("Cancel"),
   ]);
-  await capture(player, testInfo, "add-the-app");
+  expect(await pageOverflow(player)).toBe(0);
+  await captureSetup(player, testInfo);
 
   const firstCode = twoStep.getByLabel("6-digit code from your app");
   await firstCode.fill("000000");
