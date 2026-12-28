@@ -199,8 +199,19 @@ test("a build is private until its owner shows it, and again once they hide it",
 
   await test.step("a visitor chooses it on the public page, at the deck's own canonical address", async () => {
     await visitor.goto(publicPage);
-    const canonical = visitor.locator('link[rel="canonical"]');
-    const address = await canonical.getAttribute("href");
+    /** Each address once: Next writes the same link again when the page changes without a reload. */
+    const canonicals = async () => {
+      const links = await visitor.locator('link[rel="canonical"]').all();
+      return [
+        ...new Set(
+          await Promise.all(links.map((link) => link.getAttribute("href")))
+        ),
+      ];
+    };
+    const addresses = await canonicals();
+    expect(addresses).toEqual([
+      expect.stringMatching(new RegExp(`/deck/${deckId}$`)),
+    ]);
     await expect(
       choice.getByRole("link", { name: "Main build" })
     ).toHaveAttribute("aria-current", "page");
@@ -214,8 +225,7 @@ test("a build is private until its owner shows it, and again once they hide it",
       visitor.getByText(`${RATS}: 9 copies, 4 in the main build`)
     ).toBeVisible();
     await expect(visitor.getByText(`Left out: ${RELIC}`)).toBeVisible();
-    await expect(canonical).toHaveAttribute("href", address ?? "");
-    expect(address).not.toContain("build=");
+    expect(await canonicals()).toEqual(addresses);
     await pictures(visitor, "public-build-en", choice);
   });
 
