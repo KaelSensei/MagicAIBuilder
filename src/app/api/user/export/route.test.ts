@@ -239,6 +239,7 @@ describe("GET /api/user/export", () => {
       ownedFirst: true,
     });
     expect(archive.releaseNotesSeen).toEqual({ version: "0.2.0" });
+    expect(archive.helpPanelsDismissed).toEqual(["collection"]);
     // I-61 slice 8: neither the credential nor its key.
     expect(archive.passkeys).toEqual([
       {
@@ -260,20 +261,22 @@ describe("GET /api/user/export", () => {
     ]);
   });
 
-  // I-52 slice 7: the code reaches production before the migration.
-  it("is whole while the table of the release notes seen does not exist", async () => {
+  // I-52 slice 7, I-64 slice 8: the code reaches production before the migration.
+  it("is whole while the tables of the release notes seen and of the help panels do not exist", async () => {
     signInAs(PLAYER);
     const missing: Readonly<Record<string, unknown>>[] = [];
     missing.filter = () => {
       throw Object.assign(new Error("no such table"), { code: "P2021" });
     };
     fake.tables.set("releaseNotesSeen", missing);
+    fake.tables.set("helpPanelDismissal", missing);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     const archive = accountArchiveSchema.parse(await response.json());
     expect(archive.releaseNotesSeen).toBeNull();
+    expect(archive.helpPanelsDismissed).toEqual([]);
     expect(archive.decks).toHaveLength(1);
   });
 

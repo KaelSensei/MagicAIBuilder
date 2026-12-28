@@ -73,6 +73,7 @@ export function buildAccountArchive(
     securityEvents: rows.securityEvents.map(securityEventOf),
     passkeys: rows.passkeys.map(passkeyOf),
     releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
+    helpPanelsDismissed: rows.helpPanelDismissals.map(({ panel }) => panel),
     aiUsage: aiUsageOf(rows),
   };
 }

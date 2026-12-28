@@ -32,7 +32,7 @@
     "error": "Could not load the acquisition plan.",
     "retry": "Try again",
     "refresh": "Refresh plan",
-    "noDecks": "Create a deck to start a purchase plan.",
+    "noDecks": "This plan lists the cards your decks need and you do not own yet. It starts with your first deck.",
     "complete": "All cards needed for these decks are in your collection.",
     "nothingToBuyNow": "Nothing to buy now: every missing copy is deferred.",
     "summary": "{count} to acquire across {decks, plural, one {# deck} other {# decks}} · Known-price subtotal: {cost}",

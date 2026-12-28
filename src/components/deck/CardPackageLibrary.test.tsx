@@ -7,7 +7,7 @@
  */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { CardPackageLibrary } from "./CardPackageLibrary";
@@ -57,7 +57,12 @@ function answerPreviewWith(cards: readonly unknown[]): void {
 
 async function openPreview(locale: TestLocale = "en"): Promise<void> {
   renderWithProviders(
-    <CardPackageLibrary deckId="deck-1" refreshKey={0} scope="library" />,
+    <CardPackageLibrary
+      deckId="deck-1"
+      refreshKey={0}
+      scope="library"
+      onCreate={vi.fn()}
+    />,
     { locale }
   );
   await screen.findByText("Interaction core");
@@ -133,7 +138,12 @@ describe("CardPackageLibrary — why a card is blocked", () => {
       http.post(PREVIEW_URL, () => HttpResponse.json({ cards: "none" }))
     );
     renderWithProviders(
-      <CardPackageLibrary deckId="deck-1" refreshKey={0} scope="library" />
+      <CardPackageLibrary
+        deckId="deck-1"
+        refreshKey={0}
+        scope="library"
+        onCreate={vi.fn()}
+      />
     );
     await screen.findByText("Interaction core");
 

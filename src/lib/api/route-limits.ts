@@ -236,6 +236,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "user/api-keys": { GET: OPEN_READ, POST: limited("api-key-create") },
   "user/api-keys/[id]": { DELETE: openWrite(REVOKING) },
   "user/export": { GET: limited("account-export") },
+  "user/help-panels": { GET: OPEN_READ, PUT: openWrite(ONE_OWN_ROW) },
   "user/init": { GET: OPEN_READ },
   "user/moderation-decisions": { GET: OPEN_READ },
   "user/notification-preferences": {

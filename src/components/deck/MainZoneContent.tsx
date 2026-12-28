@@ -35,6 +35,7 @@ import {
   useCardPickGestures,
 } from "@/components/deck/use-card-pick-gestures";
 import { PHONE_ROW_TARGETS_CLASS } from "@/components/card/row-icon-button";
+import { HelpLink } from "@/components/help/HelpLink";
 import { cn } from "@/components/ui/utils";
 import { rulebreakerAdmissions } from "@/lib/deck/color-identity";
 import type { DeckCardMatcher } from "@/lib/deck/deck-view-filter";
@@ -272,8 +273,9 @@ export function MainZoneContent({
             </DeckCardGroup>
           ))}
         {!deck.commander && mainCards.length === 0 && (
-          <div className="flex h-32 items-center justify-center text-sm text-[var(--text-secondary)]">
+          <div className="flex h-32 flex-col items-center justify-center gap-1 text-sm text-[var(--text-secondary)]">
             {t("noCardsYet")}
+            <HelpLink to="getting-started" />
           </div>
         )}
       </>

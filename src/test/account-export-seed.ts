@@ -493,6 +493,10 @@ function seedCommunity(tables: InMemoryTables): void {
     { userId: PLAYER, version: "0.2.0" },
     { userId: RIVAL, version: "0.1.0" },
   ]);
+  tables.set("helpPanelDismissal", [
+    { userId: PLAYER, panel: "collection" },
+    { userId: RIVAL, panel: "api-keys" },
+  ]);
   tables.set("bugReport", [
     aBugReportRow({
       id: "K7QF2-9XMPT",

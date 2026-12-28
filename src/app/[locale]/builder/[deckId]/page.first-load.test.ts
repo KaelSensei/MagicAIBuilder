@@ -90,6 +90,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "in the Stats panel, below its first screen",
   },
   {
+    file: "src/components/deck/SnapshotList.tsx",
+    loadedBy: "src/components/deck/SnapshotsPanel.tsx",
+    shown: "after a press on Snapshot list, in the History panel",
+  },
+  {
     file: "src/components/deck/PlaytestChanges.tsx",
     loadedBy: "src/components/deck/PlaytestChangesSlot.tsx",
     shown:

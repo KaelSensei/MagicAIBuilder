@@ -14,6 +14,7 @@
 
 import { useTranslations } from "next-intl";
 import { FileUp, Package, Plus } from "lucide-react";
+import { HelpLink } from "@/components/help/HelpLink";
 import { Button } from "@/components/ui/Button";
 
 /** Props of {@link EmptyCollection}. */
@@ -52,6 +53,7 @@ export function EmptyCollection({
           {t("empty.importFile")}
         </Button>
       </div>
+      <HelpLink to="cards-you-own" />
     </div>
   );
 }

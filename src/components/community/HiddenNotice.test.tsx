@@ -151,6 +151,7 @@ const PAGES: readonly [
       deckId="deck-1"
       refreshKey={0}
       scope="mine"
+      onCreate={vi.fn()}
     />,
   ],
 ];

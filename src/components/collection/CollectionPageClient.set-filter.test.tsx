@@ -18,6 +18,7 @@ import { resetScryfallQueue } from "@/lib/scryfall/request-queue";
 import { aCollectionCard } from "@/test/builders/collection";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPanelDismissed } from "@/test/no-panel-dismissed";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { CollectionPageClient } from "./CollectionPageClient";
 
@@ -72,7 +73,7 @@ const lookup = z.object({
   identifiers: z.array(z.object({ id: z.string() })),
 });
 
-const server = setupMsw();
+const server = setupMsw(noPanelDismissed);
 /** The printings asked of Scryfall, one list a request. */
 let asked: string[][] = [];
 

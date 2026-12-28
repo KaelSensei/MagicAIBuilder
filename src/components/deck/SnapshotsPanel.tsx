@@ -6,22 +6,17 @@
 // restore in a toast. Each reads in the player's language (I-01).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Camera,
   Clock,
-  Dices,
-  RotateCcw,
-  Trash2,
   Loader2,
   ChevronDown,
   ChevronUp,
   Plus,
 } from "lucide-react";
 import { ErrorLine } from "@/components/ui/ErrorLine";
-import { cn } from "@/components/ui/utils";
 import { SavedVersionPlaytestSlot } from "@/components/playtest/SavedVersionPlaytestSlot";
-import { MIN_TARGET_SIZE, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { useSnapshotFailureMessage } from "@/hooks/useSnapshotFailureMessage";
 import { useToastStore } from "@/hooks/useToast";
 import {
@@ -32,9 +27,12 @@ import {
   snapshotListKey,
   type SnapshotMeta,
 } from "@/lib/db/snapshot-api";
+import { onDemandPart } from "@/lib/async/on-demand-part";
 import { countDeckCards } from "@/lib/deck/deck-size";
 import type { Deck } from "@/lib/deck/types";
+import { OnDemandView } from "./OnDemandView";
 import { PlaytestChangesSlot } from "./PlaytestChangesSlot";
+import type { SnapshotListView } from "./SnapshotList";
 
 interface SnapshotsPanelProps {
   readonly deckId: string;
@@ -48,50 +46,20 @@ interface SnapshotsPanelProps {
   readonly onRestore?: () => void;
 }
 
-/** A row's icon button: 24 px for a mouse, 44 px for a finger (I-117 requirement 6.1). */
-const ROW_ACTION = cn(
-  MIN_TARGET_SIZE,
-  TOUCH_MIN_WIDTH,
-  "p-1 rounded hover:bg-[var(--surface)] text-[var(--text-secondary)] transition-colors [@media(pointer:coarse)]:min-h-11"
+/** The list's code, in a chunk of its own. */
+export const snapshotListCode = onDemandPart("SnapshotList", () =>
+  import("./SnapshotList").then((module) => module.SnapshotList)
 );
-
-/** What the open snapshot list shows. A failed load is not an empty history. */
-type ListView = "loading" | "failed" | "empty" | "list";
 
 /** Reads the list's state once, so the render does not repeat the conditions. */
 function listViewOf(
   isLoading: boolean,
   loadError: string | null,
   snapshotCount: number
-): ListView {
+): SnapshotListView {
   if (isLoading) return "loading";
   if (loadError !== null) return "failed";
   return snapshotCount === 0 ? "empty" : "list";
-}
-
-function DiffBadge({
-  snapshotCount,
-  currentCount,
-}: {
-  readonly snapshotCount: number;
-  readonly currentCount: number;
-}) {
-  const t = useTranslations("deck.snapshots");
-  const diff = currentCount - snapshotCount;
-  if (diff === 0) return null;
-  const signed = diff > 0 ? `+${diff}` : String(diff);
-  return (
-    <span
-      className={cn(
-        "text-[0.6875rem] px-1.5 py-0.5 rounded font-semibold",
-        diff > 0
-          ? "bg-[var(--tone-success-fill)] text-[var(--tone-success)] border border-[var(--tone-success-border)]"
-          : "bg-[var(--tone-danger-fill)] text-[var(--tone-danger)] border border-[var(--tone-danger-border)]"
-      )}
-    >
-      {t("cardsDiff", { count: Math.abs(diff), signed })}
-    </span>
-  );
 }
 
 export function SnapshotsPanel({
@@ -100,15 +68,12 @@ export function SnapshotsPanel({
   onRestore,
 }: SnapshotsPanelProps) {
   const t = useTranslations("deck");
-  const format = useFormatter();
   const describeFailure = useSnapshotFailureMessage();
   const addToast = useToastStore((s) => s.add);
   const queryClient = useQueryClient();
-  const currentCardCount = countDeckCards(currentDeck);
   const [snapshots, setSnapshots] = useState<SnapshotMeta[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const listView = listViewOf(isLoading, loadError, snapshots.length);
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Save snapshot popover
@@ -118,10 +83,6 @@ export function SnapshotsPanel({
   const [saveError, setSaveError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  // Restore / delete confirmation
-  const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [isActioning, setIsActioning] = useState(false);
   // The snapshot being playtested; the slot reads its cards itself.
   const [playedId, setPlayedId] = useState<string | null>(null);
   // The last playtest is filed under one of these snapshots: deleting one may
@@ -178,7 +139,6 @@ export function SnapshotsPanel({
   // Delete and restore close their confirmation whatever the answer, so their
   // failure goes to a toast, which outlives the row's controls and is announced.
   const handleDelete = async (snapshotId: string) => {
-    setIsActioning(true);
     try {
       await deleteSnapshot(deckId, snapshotId);
       setSnapshots((prev) => prev.filter((s) => s.id !== snapshotId));
@@ -186,22 +146,15 @@ export function SnapshotsPanel({
       refreshOtherLists();
     } catch (error) {
       addToast("error", describeFailure("delete", error));
-    } finally {
-      setIsActioning(false);
-      setConfirmDelete(null);
     }
   };
 
   const handleRestore = async (snapshotId: string) => {
-    setIsActioning(true);
     try {
       await restoreSnapshot(deckId, snapshotId);
       onRestore?.();
     } catch (error) {
       addToast("error", describeFailure("restore", error));
-    } finally {
-      setIsActioning(false);
-      setConfirmRestore(null);
     }
   };
 
@@ -296,163 +249,23 @@ export function SnapshotsPanel({
         </button>
       </div>
 
-      {/* Expandable snapshot list */}
+      {/* The snapshot list, in a chunk of its own */}
       {isExpanded && (
         <div className="border-t border-[var(--line)] max-h-72 overflow-y-auto">
-          {listView === "loading" && (
-            <div className="flex items-center justify-center py-6">
-              <Loader2 className="w-4 h-4 animate-spin text-[var(--text-secondary)]" />
-            </div>
-          )}
-          {listView === "failed" && (
-            <div
-              role="alert"
-              className="flex flex-col items-center gap-2 py-6 text-xs text-[var(--tone-danger)]"
-            >
-              <p>{loadError}</p>
-              <button
-                type="button"
-                onClick={() => void load()}
-                className="px-2 py-1 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-              >
-                {t("snapshots.retry")}
-              </button>
-            </div>
-          )}
-          {listView === "empty" && (
-            <p className="text-xs text-[var(--text-secondary)] text-center py-6 italic">
-              {t("snapshots.noSnapshots")}
-            </p>
-          )}
-          {listView === "list" && (
-            <ul className="divide-y divide-[var(--line)]">
-              {snapshots.map((snap) => (
-                <li
-                  key={snap.id}
-                  className="px-3 py-2 hover:bg-[var(--surface-hover)] transition-colors"
-                >
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-[var(--text-primary)] truncate">
-                        {snap.name}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                        <span className="text-[0.6875rem] text-[var(--text-secondary)]">
-                          {format.dateTime(new Date(snap.createdAt), {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="text-[0.6875rem] text-[var(--text-secondary)]"
-                        >
-                          ·
-                        </span>
-                        <span className="text-[0.6875rem] text-[var(--text-secondary)]">
-                          {t("snapshots.cards", { count: snap.cardCount })}
-                        </span>
-                        {snap.commander && (
-                          <span className="text-[0.6875rem] text-[var(--text-primary)] truncate max-w-[100px]">
-                            {snap.commander}
-                          </span>
-                        )}
-                        <DiffBadge
-                          snapshotCount={snap.cardCount}
-                          currentCount={currentCardCount}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-1 shrink-0">
-                      {confirmRestore === snap.id && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleRestore(snap.id)}
-                            disabled={isActioning}
-                            className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--tone-warning-fill)] text-[var(--tone-warning)] border border-[var(--tone-warning-border)] hover:border-[var(--tone-warning)] transition-colors disabled:opacity-50"
-                          >
-                            {t("snapshots.confirm")}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmRestore(null)}
-                            className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                          >
-                            {t("snapshots.no")}
-                          </button>
-                        </>
-                      )}
-                      {confirmDelete === snap.id &&
-                        confirmRestore !== snap.id && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(snap.id)}
-                              disabled={isActioning}
-                              className="text-[0.6875rem] px-1.5 py-0.5 rounded bg-[var(--tone-danger-fill)] text-[var(--tone-danger)] border border-[var(--tone-danger-border)] hover:border-[var(--tone-danger)] transition-colors disabled:opacity-50"
-                            >
-                              {t("snapshots.deleteConfirm")}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDelete(null)}
-                              className="text-[0.6875rem] px-1.5 py-0.5 rounded border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                            >
-                              {t("snapshots.no")}
-                            </button>
-                          </>
-                        )}
-                      {confirmRestore !== snap.id &&
-                        confirmDelete !== snap.id && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => setPlayedId(snap.id)}
-                              title={t("snapshots.playtestTooltip")}
-                              className={cn(
-                                ROW_ACTION,
-                                "hover:text-[var(--text-primary)]"
-                              )}
-                            >
-                              <Dices
-                                className="w-3.5 h-3.5"
-                                aria-hidden="true"
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmRestore(snap.id)}
-                              title={t("snapshots.restoreTooltip")}
-                              className={cn(
-                                ROW_ACTION,
-                                "hover:text-[var(--tone-warning)]"
-                              )}
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDelete(snap.id)}
-                              title={t("snapshots.deleteTooltip")}
-                              className={cn(
-                                ROW_ACTION,
-                                "hover:text-[var(--tone-danger)]"
-                              )}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </>
-                        )}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <OnDemandView
+            code={snapshotListCode}
+            view={{
+              view: listViewOf(isLoading, loadError, snapshots.length),
+              snapshots,
+              loadError,
+              currentCardCount: countDeckCards(currentDeck),
+              onRetry: () => void load(),
+              onSave: () => setShowSavePopover(true),
+              onDelete: handleDelete,
+              onRestore: handleRestore,
+              onPlay: setPlayedId,
+            }}
+          />
         </div>
       )}
 

@@ -114,7 +114,7 @@
     "intro": "The problems and ideas you sent us while signed in, and what became of them.",
     "open": "See my reports",
     "loading": "Loading your reports…",
-    "empty": "You have not sent a report from this account.",
+    "empty": "You have not sent a report from this account. When you do, its progress and our answer show here.",
     "anonymous": "Reports sent while signed out are anonymous, so they are not listed here.",
     "report": "Report a problem",
     "unreadable": "Your reports cannot be read right now. Nothing is lost: try again in a moment.",

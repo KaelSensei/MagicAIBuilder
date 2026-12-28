@@ -214,7 +214,7 @@ describe("the in-deck filter over the zones", () => {
 
     await find("elf");
 
-    expect(screen.queryByText(/^Drop cards here/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Drop cards here/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Select all" })
     ).not.toBeInTheDocument();
@@ -288,7 +288,7 @@ describe("the in-deck filter over the zones", () => {
     await press(/^Sideboard/);
 
     expect(
-      await screen.findByText(/^Drop cards here .* sideboard$/)
+      await screen.findByText(/^The sideboard .* Drop cards here/)
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Find a card" })
