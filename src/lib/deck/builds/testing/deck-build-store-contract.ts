@@ -148,6 +148,84 @@ export function describeDeckBuildStoreContract(
   const fingerprint = async () => listsFingerprint(await readWhole());
   const names = async () => (await summaries()).map(({ name }) => name);
 
+  describe("the count of copies", () => {
+    const decks = () => [harness.deck.deckId, "no-deck"];
+    const counted = () =>
+      harness.store.countedBuilds(harness.deck.userId, decks());
+    const separate = () =>
+      harness.store.separateBuilds(harness.deck.userId, decks());
+
+    it("reads each build with its changes, in the player's order", async () => {
+      const { deckId } = harness.deck;
+      expect(await counted()).toEqual([]);
+      const first = await created("Table B2");
+      const second = await created("Budget");
+
+      expect(await counted()).toEqual([
+        {
+          deckId,
+          id: first.buildId,
+          name: "Table B2",
+          assembledSeparately: false,
+          changes: CHANGES,
+        },
+        {
+          deckId,
+          id: second.buildId,
+          name: "Budget",
+          assembledSeparately: false,
+          changes: CHANGES,
+        },
+      ]);
+      expect(await separate()).toEqual([]);
+    });
+
+    it("keeps the mark of a build assembled separately until the player takes it off", async () => {
+      const { store } = harness;
+      await created("Table B2");
+      const paper = await created("Paper");
+      const marks = async () =>
+        (await counted()).map(({ name, assembledSeparately }) => [
+          name,
+          assembledSeparately,
+        ]);
+
+      expect(await store.edit(paper, { assembledSeparately: true })).toBe(
+        "edited"
+      );
+      expect(await separate()).toEqual([paper.buildId]);
+      expect(await marks()).toEqual([
+        ["Table B2", false],
+        ["Paper", true],
+      ]);
+
+      // Another edit says nothing of the mark, so it stays.
+      await store.edit(paper, { name: "Paper deck" });
+      expect(await separate()).toEqual([paper.buildId]);
+
+      await store.edit(paper, { assembledSeparately: false });
+      expect(await separate()).toEqual([]);
+    });
+
+    it("answers nothing about a deck that is not the player's", async () => {
+      const paper = await created("Paper");
+      await harness.store.edit(paper, { assembledSeparately: true });
+      for (const [whose, { userId, deckId }] of elsewhere) {
+        expect(
+          await harness.store.countedBuilds(userId, [deckId]),
+          whose
+        ).toEqual([]);
+        expect(
+          await harness.store.separateBuilds(userId, [deckId]),
+          whose
+        ).toEqual([]);
+      }
+      expect(
+        await harness.store.countedBuilds(harness.deck.userId, [])
+      ).toEqual([]);
+    });
+  });
+
   describe("every build at once", () => {
     const both = () => [harness.deck.deckId, "no-deck"];
 
@@ -662,6 +740,36 @@ export function describeDeckBuildStoreContract(
       expect(mainFingerprint(restoredDeckCards("", kept?.cardList))).toBe(
         mainFingerprint(MAIN)
       );
+    });
+
+    it("moves the mark of the build named to the new one, and marks nothing without it", async () => {
+      const { store, deck } = harness;
+      const paper = await created("Paper");
+      const separate = async () => {
+        const marked = await store.separateBuilds(deck.userId, [deck.deckId]);
+        const all = await store.countedBuilds(deck.userId, [deck.deckId]);
+        return all
+          .filter(({ id }) => marked.includes(id))
+          .map(({ name }) => name);
+      };
+      const taking = async (
+        name: string,
+        takesMarkOf: string
+      ): Promise<MainRewriteRequest<string>> => ({
+        ...(await asked()),
+        rewrite: ({ rows }) => ({
+          write: mainWrite(rows, []),
+          builds: [],
+          newBuild: { details: details(name), changes: CHANGES, takesMarkOf },
+        }),
+      });
+
+      await store.rewriteMain(paper, await taking("First", paper.buildId));
+      expect(await separate()).toEqual([]);
+
+      await store.edit(paper, { assembledSeparately: true });
+      await store.rewriteMain(paper, await taking("Second", paper.buildId));
+      expect(await separate()).toEqual(["Second"]);
     });
 
     it("keeps no version when none is asked for", async () => {

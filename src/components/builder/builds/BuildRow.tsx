@@ -1,6 +1,7 @@
 "use client";
 /**
- * One build in the list of a deck's builds: open it, rename it, delete it.
+ * One build in the list of a deck's builds: open it, rename it, delete it, mark it as assembled
+ * separately.
  *
  * Deck building (ui), loaded with `BuildsDialog`.
  *
@@ -12,6 +13,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { ListedBuildSummary } from "@/lib/db/deck-build-api";
+import { BuildSeparateMark } from "./BuildSeparateMark";
 import { DeleteBuildDialog } from "./DeleteBuildDialog";
 import { RenameBuildForm } from "./RenameBuildForm";
 
@@ -23,9 +25,12 @@ export interface BuildRowProps {
   readonly isShown: boolean;
   /** Its bracket and its legality. */
   readonly figures: ReactNode;
+  /** The id of the text that says what "assembled separately" does. */
+  readonly separateHintId: string;
   readonly onOpen: () => void;
   readonly onRenamed: (name: string) => void;
   readonly onDeleted: () => void;
+  readonly onMarked: () => void;
 }
 
 /** The row; its name turns into a field while the player renames it. */
@@ -34,9 +39,11 @@ export function BuildRow({
   build,
   isShown,
   figures,
+  separateHintId,
   onOpen,
   onRenamed,
   onDeleted,
+  onMarked,
 }: BuildRowProps) {
   const t = useTranslations("builder.builds.dialog");
   const { name, changeCount, heldCount, absorbedCount } = build;
@@ -89,6 +96,12 @@ export function BuildRow({
             onAsk={setAsks}
           />
           {figures}
+          <BuildSeparateMark
+            deckId={deckId}
+            build={build}
+            hintId={separateHintId}
+            onMarked={onMarked}
+          />
         </>
       )}
       <DeleteBuildDialog

@@ -85,6 +85,22 @@ export interface DeckWithBuilds {
   readonly builds: readonly BuildWithChanges[];
 }
 
+/** A build, as the count of the copies a deck needs reads it (8.1, 8.2). */
+export interface CountedBuild {
+  readonly deckId: string;
+  readonly id: string;
+  readonly name: string;
+  /** Kept beside the main build: its copies add to the deck's. */
+  readonly assembledSeparately: boolean;
+  readonly changes: readonly BuildChangeWithCard[];
+}
+
+/** What a player may change of a build beside its cards. */
+export interface BuildDetailsEdit extends Partial<BuildDetails> {
+  /** Read back with {@link DeckBuildStore.separateBuilds}. */
+  readonly assembledSeparately?: boolean;
+}
+
 /** A build to store, computed against the main build of that fingerprint. */
 export interface NewBuild {
   readonly details: BuildDetails;
@@ -120,6 +136,12 @@ export interface StoredDeckLists extends DeckLists {
   readonly builds: readonly (ListedBuild & Brackets)[];
 }
 
+/** A build a rewrite of the main build adds. */
+export interface AddedBuild extends Pick<NewBuild, "details" | "changes"> {
+  /** The build whose "assembled separately" it takes over: that one then has it no more (8.2). */
+  readonly takesMarkOf?: string;
+}
+
 /** What a rewrite of the main build stores, in one unit of work. */
 export interface MainRewrite {
   /** The deck's rows, and its own record of its command zone. */
@@ -129,7 +151,7 @@ export interface MainRewrite {
   /** The deck's own brackets, when they change too. */
   readonly brackets?: StoredDeckLists["brackets"];
   /** A build to store last in the deck; its name is one no other build has. */
-  readonly newBuild?: Pick<NewBuild, "details" | "changes">;
+  readonly newBuild?: AddedBuild;
 }
 
 /** A rewrite of the main build from one of its builds, asked by a player who saw those lists. */
@@ -177,6 +199,16 @@ export interface DeckBuildStore {
     userId: string,
     deckIds: readonly string[]
   ) => Promise<readonly DeckWithBuilds[]>;
+  /** @returns the ids of the builds of these decks that the player keeps assembled separately */
+  readonly separateBuilds: (
+    userId: string,
+    deckIds: readonly string[]
+  ) => Promise<readonly string[]>;
+  /** @returns every build of these decks that are the player's: by deck, then by position */
+  readonly countedBuilds: (
+    userId: string,
+    deckIds: readonly string[]
+  ) => Promise<readonly CountedBuild[]>;
   /** @returns the snapshot's stored card list, or null when this deck of the player has none such */
   readonly readSnapshot: (
     deck: PlayerDeck,
@@ -198,7 +230,7 @@ export interface DeckBuildStore {
   /** Writes the details given; the changes and the address stay. */
   readonly edit: (
     build: PlayerBuild,
-    details: Partial<BuildDetails>
+    details: BuildDetailsEdit
   ) => Promise<"edited" | "name-taken" | "not-found">;
   /**
    * In one unit of work, one write of a deck after the other: checks the fingerprint, asks the rule

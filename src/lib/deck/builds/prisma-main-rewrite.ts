@@ -23,6 +23,7 @@ import type {
   PlayerBuild,
 } from "./deck-build-store";
 import { listsFingerprint } from "./lists-fingerprint";
+import { buildsOf, separateBuildIds } from "./prisma-counted-builds";
 import {
   addBuild,
   holdDeck,
@@ -33,11 +34,21 @@ import {
 /** Prisma's own is five seconds, which fifty builds written anew may pass on a busy database. */
 const TRANSACTION_TIMEOUT_MS = 20_000;
 
-/** Stores what the rule answered; a throw leaves everything as it was. */
+/**
+ * Stores what the rule answered; a throw leaves everything as it was.
+ *
+ * @param answer.marked - the ids of the builds assembled separately
+ */
 async function store(
   tx: Prisma.TransactionClient,
   { deckId, builds: stored }: DeckWithBuilds,
-  { write, builds, brackets, newBuild }: MainRewrite
+  {
+    write,
+    builds,
+    brackets,
+    newBuild,
+    marked,
+  }: MainRewrite & { readonly marked: readonly string[] }
 ): Promise<void> {
   await applyBulkEdit(tx, deckId, write);
   await tx.deck.update({
@@ -49,17 +60,43 @@ async function store(
   );
   if (newBuild) {
     const others = stored.map(({ summary }) => summary);
-    await addBuild(tx, { deckId, others }, newBuild);
+    const { id } = await addBuild(tx, { deckId, others }, newBuild);
+    const { takesMarkOf } = newBuild;
+    if (takesMarkOf && marked.includes(takesMarkOf)) {
+      await moveMark(tx, takesMarkOf, id);
+    }
   }
 }
 
+/** Takes "assembled separately" off a build and gives it to another (8.2). */
+async function moveMark(
+  tx: Prisma.TransactionClient,
+  from: string,
+  to: string
+): Promise<void> {
+  await tx.deckBuild.updateMany({
+    where: { id: from },
+    data: { assembledSeparately: false },
+  });
+  await tx.deckBuild.updateMany({
+    where: { id: to },
+    data: { assembledSeparately: true },
+  });
+}
+
 /** `DeckBuildStore.rewriteMain`, for a deck the caller found to be the player's. */
-export const rewriteMainRows = <Refusal>(
+export async function rewriteMainRows<Refusal>(
   client: PrismaClient,
   build: PlayerBuild,
   request: MainRewriteRequest<Refusal>
-): Promise<MainRewriteResult<Refusal>> =>
-  client.$transaction(
+): Promise<MainRewriteResult<Refusal>> {
+  // Read before the transaction, which PostgreSQL ends at the first statement that fails: the
+  // column may still be to come.
+  const marked = await separateBuildIds(
+    client,
+    buildsOf(build.userId, [build.deckId])
+  );
+  return client.$transaction(
     async (tx): Promise<MainRewriteResult<Refusal>> => {
       const { userId, deckId, buildId } = build;
       if (!(await holdDeck(tx, build))) return { kind: "not-found" };
@@ -86,7 +123,7 @@ export const rewriteMainRows = <Refusal>(
                 cards: held.main.cards,
               }),
             });
-      await store(tx, held, answer);
+      await store(tx, held, { ...answer, marked });
       const [now] = await readWhole(tx, userId, [deckId]);
       return {
         kind: "rewritten",
@@ -96,3 +133,4 @@ export const rewriteMainRows = <Refusal>(
     },
     { timeout: TRANSACTION_TIMEOUT_MS }
   );
+}

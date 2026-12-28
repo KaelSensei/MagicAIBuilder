@@ -15,7 +15,8 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
-import { isMissingTable } from "@/lib/db/prisma-errors";
+import { isMissingTable, noneWhileMissing } from "@/lib/db/prisma-errors";
+import { separateBuildIds } from "@/lib/deck/builds/prisma-counted-builds";
 import { PRINTING_PIN_ROW } from "@/lib/printing/printing-pin-row";
 import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
@@ -134,19 +135,27 @@ export async function readAccountRows(
 async function readBuildRows(deckIds: {
   in: string[];
 }): Promise<Pick<AccountRows, "deckBuilds" | "deckBuildChanges">> {
-  const deckBuilds = await noneBeforeTheTable(
+  const builds = await noneBeforeTheTable(
     prisma.deckBuild.findMany({
       where: { deckId: deckIds },
       select: DECK_BUILD,
       orderBy: { position: "asc" },
     })
   );
-  if (deckBuilds.length === 0) return { deckBuilds, deckBuildChanges: [] };
-  const deckBuildChanges = await prisma.deckBuildChange.findMany({
-    where: { buildId: { in: deckBuilds.map(({ id }) => id) } },
-    select: DECK_BUILD_CHANGE,
-    orderBy: { position: "asc" },
-  });
+  if (builds.length === 0) return { deckBuilds: [], deckBuildChanges: [] };
+  const [deckBuildChanges, marked] = await Promise.all([
+    prisma.deckBuildChange.findMany({
+      where: { buildId: { in: builds.map(({ id }) => id) } },
+      select: DECK_BUILD_CHANGE,
+      orderBy: { position: "asc" },
+    }),
+    separateBuildIds(prisma, { deckId: deckIds }),
+  ]);
+  const separate = new Set(marked);
+  const deckBuilds = builds.map((build) => ({
+    ...build,
+    assembledSeparately: separate.has(build.id),
+  }));
   return { deckBuilds, deckBuildChanges };
 }
 
@@ -324,11 +333,5 @@ async function readSiteReadingRows(userId: string) {
 }
 
 /** The rows, or none while the site runs before the migration that creates their table. */
-async function noneBeforeTheTable<Row>(rows: Promise<Row[]>): Promise<Row[]> {
-  try {
-    return await rows;
-  } catch (error) {
-    if (isMissingTable(error)) return [];
-    throw error;
-  }
-}
+const noneBeforeTheTable = <Row>(rows: Promise<Row[]>): Promise<Row[]> =>
+  noneWhileMissing(isMissingTable, rows);

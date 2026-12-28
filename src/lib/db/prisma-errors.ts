@@ -2,7 +2,8 @@
  * Recognising the Prisma errors that a caller handles instead of failing on.
  *
  * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers three
- * questions. Is the table missing (the session registry)? Did a transaction lose to another writer (the collection import)?
+ * questions. Is a table or a column missing (the session registry, the deck builds)? Did a
+ * transaction lose to another writer (the collection import)?
  * And did a write lose a race to a concurrent insert? For that one, the
  * idempotent create (`lib/db/create-once.ts`), the collection add route and
  * the Playwright user provisioning (`lib/auth/helpers.ts`) each read the
@@ -46,6 +47,19 @@ export function isWriteConflict(error: unknown): boolean {
   return hasCode(error, WRITE_CONFLICT);
 }
 
+/** P2022, "The column does not exist in the current database". */
+const MISSING_COLUMN = "P2022";
+
+/**
+ * Whether a call failed because a column it names does not exist: the code runs before the migration
+ * that adds it.
+ *
+ * @param error - the reason a Prisma promise rejected with; any value
+ */
+export function isMissingColumn(error: unknown): boolean {
+  return hasCode(error, MISSING_COLUMN);
+}
+
 /** P2021, "The table does not exist in the current database". */
 const MISSING_TABLE = "P2021";
 /** P2010, "Raw query failed"; `meta.code` then holds PostgreSQL's own code. */
@@ -68,6 +82,24 @@ export function isMissingTable(error: unknown): boolean {
     "meta" in error &&
     hasCode(error.meta, UNDEFINED_TABLE)
   );
+}
+
+/**
+ * The rows, or none while the site runs before the migration that brings what they need.
+ *
+ * @param isMissing - `isMissingTable` or `isMissingColumn`
+ * @throws what the read rejected with, for any other reason
+ */
+export async function noneWhileMissing<Row>(
+  isMissing: (error: unknown) => boolean,
+  rows: Promise<Row[]>
+): Promise<Row[]> {
+  try {
+    return await rows;
+  } catch (error) {
+    if (isMissing(error)) return [];
+    throw error;
+  }
 }
 
 function hasCode(error: unknown, code: string): boolean {

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireAuth, findDecks, findCards, findIntents } = vi.hoisted(() => ({
+const { requireAuth, findDecks, findCards, findIntents, findBuilds } = vi.hoisted(() => ({
   requireAuth: vi.fn(),
   findDecks: vi.fn(),
   findCards: vi.fn(),
   findIntents: vi.fn(),
+  findBuilds: vi.fn(),
 }));
 
 vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth }));
@@ -14,6 +15,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     deck: { findMany: findDecks },
     collectionCard: { findMany: findCards },
     acquisitionIntent: { findMany: findIntents },
+    deckBuild: { findMany: findBuilds },
   });
 });
 
@@ -30,6 +32,7 @@ beforeEach(() => {
   ]);
   findCards.mockResolvedValue([{ scryfallId: "ring", quantity: 1 }]);
   findIntents.mockResolvedValue([]);
+  findBuilds.mockResolvedValue([]);
 });
 
 describe("GET /api/collection/acquisition-plan", () => {
@@ -100,6 +103,31 @@ describe("GET /api/collection/acquisition-plan", () => {
       expect((await response.json()).items).toEqual([
         expect.objectContaining({ acquireQuantity: 1, deferredQuantity: 0 }),
       ]);
+    });
+  });
+
+  describe("a deck with builds (I-55 8.1, 8.2)", () => {
+    // Deck "a" holds one Sol Ring; its build "B2" wants three.
+    const change = { position: 0, zone: "main", slot: null, cardName: "Sol Ring", expected: { quantity: 1, printing: "ring" }, value: { quantity: 3, printing: "ring" } };
+
+    it("needs the most copies one build needs, and says which build", async () => {
+      findCards.mockResolvedValue([]);
+      findBuilds.mockResolvedValueOnce([{ id: "b2", deckId: "a", name: "B2", changes: [change] }]);
+
+      const response = await GET(request("?deckId=a"));
+
+      expect((await response.json()).items).toEqual([
+        expect.objectContaining({
+          requiredQuantity: 3,
+          decks: [{ id: "a", name: "Artifacts", quantity: 3, builds: [{ id: "b2", name: "B2", quantity: 3, assembledSeparately: false }] }],
+        }),
+      ]);
+    });
+
+    it("reads the builds of every deck asked for at once, and only the player's", async () => {
+      await GET(request());
+      expect(findBuilds).toHaveBeenCalledTimes(1);
+      expect(findBuilds.mock.calls[0][0].where).toEqual({ deck: { userId: "user-1", id: { in: ["a", "b"] } } });
     });
   });
 

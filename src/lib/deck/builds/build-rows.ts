@@ -45,10 +45,26 @@ const inOrder = (left: string, right: string): number => {
   return left < right ? -1 : 1;
 };
 
+/** The columns of a card row that place it in a list and count it. */
+export type ListedRow = Pick<
+  BuildCard,
+  | "name"
+  | "zone"
+  | "quantity"
+  | "scryfallId"
+  | "isCommander"
+  | "isPartner"
+  | "category"
+>;
+
 /** Rows by name, zone and printing: the first of a line is the same however they were read. */
-export const orderedCards = (
-  rows: readonly BuildCard[]
-): readonly BuildCard[] =>
+export const orderedCards = <
+  Row extends Pick<ListedRow, "name" | "scryfallId"> & {
+    readonly zone: string;
+  },
+>(
+  rows: readonly Row[]
+): readonly Row[] =>
   rows.toSorted(
     (left, right) =>
       inOrder(left.name, right.name) ||
@@ -57,7 +73,7 @@ export const orderedCards = (
   );
 
 /** @returns the list the rows make: each command-zone slot, then the lines by name */
-export function buildListOf(rows: readonly BuildCard[]): BuildList {
+export function buildListOf(rows: readonly ListedRow[]): BuildList {
   const sorted = orderedCards(rows);
   const nameIn = (slot: ReturnType<typeof commandSlotOf>) =>
     sorted.find((row) => commandSlotOf(row) === slot)?.name ?? null;

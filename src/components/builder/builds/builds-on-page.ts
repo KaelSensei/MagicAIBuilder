@@ -11,6 +11,7 @@
  */
 import { useStore } from "zustand";
 import { useToastStore } from "@/hooks/useToast";
+import { useCopyCommitmentStore } from "@/lib/collection/copy-commitment-store";
 import {
   editDeckBuildCards,
   fetchDeckBuild,
@@ -54,6 +55,25 @@ export function mainBuildSaved(): Promise<void> {
   });
 }
 
+/**
+ * Reads the counts of the copies the player's decks use again, if this page shows any: a build that
+ * changed may need more of them (8.1). The deck store tells of the main build's changes itself.
+ */
+export function readCopiesAgain(): void {
+  void useCopyCommitmentStore.getState().invalidate();
+}
+
+/** A write of a build, after which the copies are counted again. */
+const thenReadCopies =
+  <Args extends readonly unknown[], Answer>(
+    write: (...args: Args) => Promise<Answer>
+  ) =>
+  async (...args: Args): Promise<Answer> => {
+    const answer = await write(...args);
+    readCopiesAgain();
+    return answer;
+  };
+
 function tellNotSaved(address: BuildAddress): void {
   const entry = pageBuilds.entries.getState()[buildKey(address)];
   if (entry?.kind !== "open" || onScreen.has(buildKey(address))) return;
@@ -69,8 +89,8 @@ export const pageBuilds = createBuildEditor({
     await mainBuildSaved();
     return fetchDeckBuild(deckId, slug);
   },
-  save: editDeckBuildCards,
-  review: reviewDeckBuild,
+  save: thenReadCopies(editDeckBuildCards),
+  review: thenReadCopies(reviewDeckBuild),
   markReviewed: markDeckBuildReviewed,
   pause: () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS)),
   onFailure: tellNotSaved,

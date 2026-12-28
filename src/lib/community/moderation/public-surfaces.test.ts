@@ -69,6 +69,8 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/auth/session-registry/current-session.ts": "the session's own account",
   "lib/auth/session-registry/prisma-session-store.ts":
     "the session's own account",
+  "lib/collection/prisma-commitment-rows.ts": "the caller's own decks",
+  "lib/collection/prisma-printing-usage.ts": "the caller's own decks",
   "lib/community/moderation/prisma-decision-store.ts":
     "moderators: the ids of the hidden items",
   "lib/community/prisma-saved-deck-store.ts": "the caller's own folder",

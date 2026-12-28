@@ -74,13 +74,15 @@ export const createBuildSchema = z.strictObject({
   mainFingerprint,
 });
 
-/** Body of PATCH /api/decks/[id]/builds/[buildId]: the details to change, at least one. */
+/** Body of PATCH /api/decks/[id]/builds/[buildId]: the details or the mark to change, at least one. */
 export const editBuildSchema = z
   .strictObject({
     name: name.optional(),
     description: description.optional(),
     targetBracket: bracket.optional(),
     manualBracket: bracket.optional(),
+    /** Kept beside the main build: its copies add to the deck's (I-55 8.2). */
+    assembledSeparately: z.boolean().optional(),
   })
   .refine((body) => Object.keys(body).length > 0, "Nothing to change");
 

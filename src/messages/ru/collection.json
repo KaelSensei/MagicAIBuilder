@@ -21,7 +21,9 @@
     "main": "Main deck",
     "sideboard": "Sideboard",
     "maybeboard": "Considering",
-    "copies": "{count, plural, one {# copy} other {# copies}}"
+    "copies": "{count, plural, one {# copy} other {# copies}}",
+    "becauseOfBuild": "because the build “{name}” needs {count, number}",
+    "forSeparateBuild": "including {count, number} for the build “{name}”, assembled separately"
   },
   "acquisitionPlan": {
     "title": "Acquisition plan",

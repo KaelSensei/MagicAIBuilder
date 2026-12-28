@@ -21,7 +21,10 @@ const ALLOWED = [
   // The owner's own archive (I-38 requirement 7).
   "lib/account-export/prisma-account-rows.ts",
   "lib/deck/builds/prisma-build-rows.ts",
+  // The count of the copies the owner needs (8.1), for their own collection.
+  "lib/deck/builds/prisma-counted-builds.ts",
   "lib/deck/builds/prisma-deck-build-store.ts",
+  "lib/deck/builds/prisma-main-rewrite.ts",
 ];
 
 const sources = readdirSync(SRC, { recursive: true, withFileTypes: true })

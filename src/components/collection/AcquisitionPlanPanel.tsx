@@ -13,6 +13,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { fieldShellClassName } from "@/components/ui/Input";
 import { cn } from "@/components/ui/utils";
+import { BuildReasons, buildReasonsSchema } from "./BuildReasons";
 import { DeckBuilderLink } from "./DeckBuilderLink";
 import { DeferredPlanGroup } from "./DeferredPlanGroup";
 
@@ -33,6 +34,7 @@ const planSchema = z.object({
       id: z.string(),
       name: z.string(),
       quantity: z.number().int().positive(),
+      builds: buildReasonsSchema,
     })),
     deferred: z.array(z.object({
       id: z.string(),
@@ -222,11 +224,12 @@ export function AcquisitionPlanPanel() {
                             {index > 0 && " · "}
                             <DeckBuilderLink deckId={deck.id}>{deck.name}</DeckBuilderLink>
                             <span className="ml-1">{usage("copies", { count: deck.quantity })}</span>
+                            <BuildReasons builds={deck.builds} />
                           </span>
                         ))}
                       </p>
                     </div>
-                    <div className="shrink-0 text-right">
+                    <div className="ml-auto shrink-0 text-right">
                       <p className="text-[var(--accent-text)]">{t("toAcquire", { count: item.acquireQuantity })}</p>
                       <p className="text-xs text-[var(--text-secondary)]">
                         {item.price === null

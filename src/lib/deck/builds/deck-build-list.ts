@@ -22,6 +22,8 @@ export interface ListedDeckBuild extends BuildSummary {
   readonly heldCount: number;
   /** Its changes the main build has too by now. */
   readonly absorbedCount: number;
+  /** Kept beside the main build: its copies add to the deck's (8.2). */
+  readonly assembledSeparately: boolean;
 }
 
 /** The builds of a deck, and the fingerprint the next creation has to name. */
@@ -36,11 +38,15 @@ export interface DeckBuildList {
 /** @returns null when the player has no such deck */
 export async function listDeckBuilds(
   { userId, deckId }: PlayerDeck,
-  store: Pick<DeckBuildStore, "readWhole">
+  store: Pick<DeckBuildStore, "readWhole" | "separateBuilds">
 ): Promise<DeckBuildList | null> {
-  const [stored] = await store.readWhole(userId, [deckId]);
+  const [[stored], marked] = await Promise.all([
+    store.readWhole(userId, [deckId]),
+    store.separateBuilds(userId, [deckId]),
+  ]);
   if (!stored) return null;
   const { format, targetBracket, manualBracket, cards } = stored.main;
+  const separate = new Set(marked);
   const main = buildListOf(cards.map(buildCardOf));
   const listed = ({ summary, changes }: BuildWithChanges): ListedDeckBuild => {
     const { statuses } = resolveBuild(
@@ -53,6 +59,7 @@ export async function listDeckBuilds(
       ...summary,
       heldCount: countOf("held"),
       absorbedCount: countOf("absorbed"),
+      assembledSeparately: separate.has(summary.id),
     };
   };
   return {
