@@ -3,24 +3,14 @@
  * the real use cases on an in-memory list.
  *
  * Collection context, HTTP edge. The list is private to the session's account, which is the only
- * player any of them names. A refusal carries a `reason` the page has words for; `error` is English
- * and never shown.
+ * player any of them names.
  *
  * @module api/wishlist/items/wanted-items-handlers
  */
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/api/json-body";
-import {
-  jsonError,
-  logRouteFailure,
-  rateLimitResponse,
-  type RouteParams,
-} from "@/lib/api/route-kit";
-import type { requireAuth } from "@/lib/auth/helpers";
-import type {
-  ChangeOutcome,
-  WantedList,
-} from "@/lib/collection/wanted/wanted-list";
+import type { RouteParams } from "@/lib/api/route-kit";
+import type { WantedList } from "@/lib/collection/wanted/wanted-list";
 import {
   addSchema,
   changeSchema,
@@ -28,79 +18,24 @@ import {
   placeSchema,
   wantedItemIdSchema,
 } from "@/lib/collection/wanted/wanted-request-schemas";
-import { isMissingTable } from "@/lib/db/prisma-errors";
-import { logger } from "@/lib/logger";
-import type { RateLimitDecision } from "@/lib/rate-limit";
-
-/** Counts one request of an account against a budget. */
-type Spend = (userId: string) => Promise<RateLimitDecision>;
+import {
+  answer,
+  asPlayer,
+  done,
+  invalid,
+  overBudget,
+  refuse,
+  type SessionPort,
+  type Spend,
+} from "@/app/api/wishlist/wanted-route-kit";
 
 /** What the handlers need of the app. */
-export interface WantedRoutePorts {
-  /** The signed-in account, or the answer that refuses a guest. */
-  readonly requireAuth: typeof requireAuth;
+export interface WantedRoutePorts extends SessionPort {
   readonly list: WantedList;
   /** The budget of what may ask Scryfall for printings. */
   readonly spendRead: Spend;
   /** The budget of the writes that ask nobody. */
   readonly spendEdit: Spend;
-}
-
-type Refusal = Extract<ChangeOutcome, { readonly kind: "refused" }>["why"];
-
-const REFUSED: Readonly<Record<Refusal, readonly [number, string]>> = {
-  gone: [404, "No such printing on paper"],
-  notFound: [404, "No such item"],
-  unknown: [424, "Scryfall gave no answer"],
-  sameWish: [409, "Another item says the same"],
-  otherCard: [409, "The printing is another card's"],
-  busy: [409, "The item keeps changing"],
-};
-
-function refuse(reason: Refusal): NextResponse {
-  const [status, message] = REFUSED[reason];
-  return jsonError(status, message, { reason });
-}
-
-const answer = (body: object, status = 200) =>
-  NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
-
-const done = () => new NextResponse(null, { status: 204 });
-
-const invalid = () => jsonError(400, "Invalid request");
-
-/** Runs a handler for the signed-in player, and answers for a list that fails or does not exist yet. */
-async function asPlayer(
-  { requireAuth }: Pick<WantedRoutePorts, "requireAuth">,
-  label: string,
-  handle: (userId: string) => Promise<NextResponse>
-): Promise<NextResponse> {
-  try {
-    const auth = await requireAuth();
-    if (auth.error) return auth.error;
-    return await handle(auth.session.user.id);
-  } catch (error) {
-    if (isMissingTable(error)) {
-      logger.warn("The wanted list waits for its migration", label);
-      return jsonError(503, "The wanted list is not open yet", {
-        reason: "notReady",
-      });
-    }
-    logRouteFailure(error, label);
-    return jsonError(500, "The wanted list failed");
-  }
-}
-
-/** @returns the 429 of a spent budget, or null */
-async function overBudget(
-  spend: Spend,
-  userId: string
-): Promise<NextResponse | null> {
-  const budget = await spend(userId);
-  return budget.allowed ? null : rateLimitResponse(budget, "Too many requests");
 }
 
 /** @returns `GET`: 200 with a part of the list. `POST`: 201 with the item added, 200 with the one listed. */
