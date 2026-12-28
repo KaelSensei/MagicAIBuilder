@@ -24,7 +24,7 @@ import {
 import {
   readReportEntry,
   type ReportEntry,
-} from "@/lib/bug-report/report-address";
+} from "@/lib/bug-report/report-entry";
 import {
   sendBugReport,
   type SendBugReportOutcome,

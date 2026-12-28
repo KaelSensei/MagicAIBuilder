@@ -26,7 +26,7 @@ import {
   DECK_ID_PATTERN,
   ERROR_DIGEST_PATTERN,
   ERROR_EVENT_ID_PATTERN,
-} from "./report-address";
+} from "./report-entry";
 
 /** A short Git commit, as the report page writes it. */
 const COMMIT_PATTERN = /^[a-f\d]{7,40}$/;

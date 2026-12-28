@@ -1,6 +1,7 @@
 /** How a link opens the form with the page, and the form reads it back (I-52 requirement 2.2). */
 import { describe, expect, it } from "vitest";
-import { readReportEntry, reportAddress } from "./report-address";
+import { reportAddress } from "./report-address";
+import { readReportEntry } from "./report-entry";
 
 const EVENT_ID = "0123456789abcdef0123456789abcdef";
 
