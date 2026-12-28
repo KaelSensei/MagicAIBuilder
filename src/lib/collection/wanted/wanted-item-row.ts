@@ -13,6 +13,7 @@ import {
   STRICTNESSES,
   WANTED_FINISHES,
   WANTED_LANGUAGES,
+  WANTED_SOURCES,
   type WantedItem,
 } from "./wanted-item";
 
@@ -31,6 +32,7 @@ export const WANTED_ITEM_ROW = {
   priority: true,
   forGifts: true,
   forTrade: true,
+  source: true,
   position: true,
 } as const satisfies Prisma.WantedItemSelect;
 
@@ -50,8 +52,8 @@ function wordAmong<Word extends string>(
 
 /**
  * Reads a row as an item. A word this version does not know, as after a rollback, reads as the
- * default of its field, and as the exact printing for the strictness: the list still opens, and no
- * wish turns wider than it was.
+ * default of its field, as the exact printing for the strictness and as the player's for the source:
+ * the list still opens, no wish turns wider than it was, and no refresh touches it.
  */
 export function wantedItemOf(
   row: WantedItemRow & { readonly id: string }
@@ -71,6 +73,7 @@ export function wantedItemOf(
     priority: wordAmong(PRIORITIES, row.priority, "normal"),
     forGifts: row.forGifts,
     forTrade: row.forTrade,
+    source: wordAmong(WANTED_SOURCES, row.source, "manual"),
     position: row.position,
   };
 }

@@ -177,6 +177,7 @@ function useWantedListWrites(): WantedListWrites {
             priority: item.priority,
             forGifts: item.forGifts,
             forTrade: item.forTrade,
+            source: item.source,
           });
           if (outcome.kind === "added") {
             show(client, (shown) => withRestored(shown, outcome.row));

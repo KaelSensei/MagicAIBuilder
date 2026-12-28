@@ -8,8 +8,7 @@
  *
  * @module collection/wanted/wish-key
  */
-import { versionOf, type WantedVersion } from "./wanted-item";
-import type { NewWantedItem } from "./wanted-item-store";
+import { versionOf, type WantedVersion, type Wish } from "./wanted-item";
 
 /** The version in one text; a set code and a collector number hold no slash. */
 function versionKey(version: WantedVersion): string {
@@ -28,7 +27,7 @@ function versionKey(version: WantedVersion): string {
 }
 
 /** @returns the text two items of one list share only when they are the same wish */
-export function wishKeyOf(item: NewWantedItem): string {
+export function wishKeyOf(item: Wish): string {
   return [
     item.oracleId,
     versionKey(versionOf(item)),

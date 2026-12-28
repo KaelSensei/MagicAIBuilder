@@ -509,6 +509,21 @@ describe("removing a card", () => {
     expect(lines()).toEqual(["Lightning Bolt", "Sol Ring"]);
   });
 
+  it("puts a card of the plan back as one of the plan", async () => {
+    await list.add("ana", {
+      ...WANTED_DEFAULTS,
+      scryfallId: RING.id,
+      source: "plan",
+    });
+    const user = open();
+    await user.click(await button("Remove: Sol Ring"));
+    await user.click(await button("Undo: put Sol Ring back"));
+
+    await waitFor(async () =>
+      expect(await stored()).toMatchObject([{ item: { source: "plan" } }])
+    );
+  });
+
   it("keeps the line, and says why, when the undo fails", async () => {
     await want(RING);
     const user = open();

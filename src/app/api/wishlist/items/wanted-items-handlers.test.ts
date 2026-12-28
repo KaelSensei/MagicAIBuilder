@@ -319,6 +319,7 @@ describe("the wanted list over HTTP", () => {
 
   it.each([
     [503, { reason: "notReady" }, "P2021"],
+    [503, { reason: "notReady" }, "P2022"],
     [500, {}, "P1001"],
   ])(
     "answers %i, %j, when the database says %s",

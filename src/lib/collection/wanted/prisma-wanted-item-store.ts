@@ -6,8 +6,8 @@
  * account: two tabs that add or move at once take turns, and no two items share a place. The unique
  * index on the wish settles what the lock does not see, a change made at the same moment.
  *
- * Not responsible for a missing table: before the migration every call rejects, and
- * `wanted-items-handlers.ts` says so.
+ * Not responsible for a missing table or column: before its migrations every call rejects, and
+ * `wanted-route-kit.ts` says so.
  *
  * @module collection/wanted/prisma-wanted-item-store
  */
@@ -39,6 +39,7 @@ const columnsOf = (item: NewWantedItem) => ({
   priority: item.priority,
   forGifts: item.forGifts,
   forTrade: item.forTrade,
+  source: item.source,
 });
 
 const keysOf = (rows: readonly { readonly wishKey: string }[]) =>

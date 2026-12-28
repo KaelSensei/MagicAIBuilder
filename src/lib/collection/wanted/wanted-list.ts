@@ -9,7 +9,12 @@
  * @module collection/wanted/wanted-list
  */
 import type { PrintingFacts } from "./printing-facts";
-import type { WantedFields, WantedItem, WantedPrinting } from "./wanted-item";
+import type {
+  WantedFields,
+  WantedItem,
+  WantedPrinting,
+  WantedSource,
+} from "./wanted-item";
 import type { WantedItemStore } from "./wanted-item-store";
 import { makeWantedPaste, type WantedPaste } from "./wanted-paste";
 import type {
@@ -44,6 +49,8 @@ export interface WantedCardRequest extends WantedFields {
   readonly scryfallId: string;
   /** The item it goes right after, for one put back. Left out, or once that one has left: first. */
   readonly after?: string | null;
+  /** Where the item came from, for one put back. Left out: the player. */
+  readonly source?: WantedSource;
 }
 
 /** What the player changes of an item: what is left out stays as it is stored. */
@@ -116,7 +123,10 @@ export function makeWantedList(ports: WantedListPorts): WantedList {
     return "printing" in reading ? reading : reading.facts.state;
   };
 
-  /** Writes against the item as it is now, again when another write came first. */
+  /**
+   * Writes against the item as it is now, again when another write came first. What the player edited
+   * is theirs from then on: the plan no longer changes it.
+   */
   async function write(
     { userId, id }: { readonly userId: string; readonly id: string },
     changes: Partial<WantedFields & WantedPrinting>,
@@ -125,7 +135,7 @@ export function makeWantedList(ports: WantedListPorts): WantedList {
     if (attemptsLeft === 0) return "busy";
     const held = await store.find(userId, id);
     if (held === null) return "notFound";
-    const next = { ...held.item, ...changes };
+    const next = { ...held.item, ...changes, source: "manual" } as const;
     const outcome = await store.change(
       userId,
       { id, version: held.version },
@@ -156,12 +166,15 @@ export function makeWantedList(ports: WantedListPorts): WantedList {
       };
     },
 
-    async add(userId, { scryfallId, after = null, ...fields }) {
+    async add(
+      userId,
+      { scryfallId, after = null, source = "manual", ...fields }
+    ) {
       const read = await readPrinting(scryfallId);
       if (typeof read === "string") return { kind: "refused", why: read };
       const { kind, item } = await store.add(
         userId,
-        { ...read.printing, ...fields },
+        { ...read.printing, ...fields, source },
         after
       );
       return kind === "listed"

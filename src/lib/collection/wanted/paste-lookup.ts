@@ -29,12 +29,11 @@ import type {
 } from "./pasted-list";
 import type { PrintingFacts } from "./printing-facts";
 import { printingOfCard } from "./printing-of-card";
-import { WANTED_DEFAULTS } from "./wanted-item";
-import type { NewWantedItem } from "./wanted-item-store";
+import { WANTED_DEFAULTS, type Wish } from "./wanted-item";
 import type { PastedCardRequest } from "./wanted-paste";
 
 /** A wish, with what Scryfall says of its printing, for the page to name it. */
-export type PastedWish = NewWantedItem &
+export type PastedWish = Wish &
   PastedCardRequest & { readonly facts: PrintingFacts };
 
 /** What a paste would add, and every line that adds nothing, in the order of the text. */

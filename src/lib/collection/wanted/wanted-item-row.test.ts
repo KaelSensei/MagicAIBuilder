@@ -19,6 +19,7 @@ const ROW = {
   forGifts: false,
   forTrade: true,
   position: -3,
+  source: "plan",
 };
 
 describe("a stored wanted item", () => {
@@ -33,6 +34,7 @@ describe("a stored wanted item", () => {
       language: "a later word",
       minCondition: "a later word",
       priority: "a later word",
+      source: "a later word",
     };
 
     expect(wantedItemOf({ ...ROW, ...later })).toEqual({
@@ -42,6 +44,8 @@ describe("a stored wanted item", () => {
       language: WANTED_DEFAULTS.language,
       minCondition: WANTED_DEFAULTS.minCondition,
       priority: WANTED_DEFAULTS.priority,
+      // Nobody but the player may then change or remove it.
+      source: "manual",
     });
   });
 });

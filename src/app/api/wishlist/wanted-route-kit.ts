@@ -14,7 +14,7 @@ import {
 } from "@/lib/api/route-kit";
 import type { requireAuth } from "@/lib/auth/helpers";
 import type { ChangeOutcome } from "@/lib/collection/wanted/wanted-list";
-import { isMissingTable } from "@/lib/db/prisma-errors";
+import { isMissingColumn, isMissingTable } from "@/lib/db/prisma-errors";
 import { logger } from "@/lib/logger";
 import type { RateLimitDecision } from "@/lib/rate-limit";
 
@@ -71,7 +71,7 @@ export async function asPlayer(
     if (auth.error) return auth.error;
     return await handle(auth.session.user.id);
   } catch (error) {
-    if (isMissingTable(error)) {
+    if (isMissingTable(error) || isMissingColumn(error)) {
       logger.warn("The wanted list waits for its migration", label);
       return jsonError(503, "The wanted list is not open yet", {
         reason: "notReady",

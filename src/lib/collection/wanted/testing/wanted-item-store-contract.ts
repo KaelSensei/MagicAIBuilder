@@ -37,6 +37,7 @@ export const aWish = (
   scryfallId: `printing-${name}`,
   setCode: "cmm",
   collectorNumber: "1",
+  source: "manual",
   ...WANTED_DEFAULTS,
   ...overrides,
 });
@@ -85,6 +86,7 @@ export const WANTED_ITEM_STORE_CASES: readonly WantedItemStoreCase[] = [
         priority: "high",
         forGifts: false,
         forTrade: true,
+        source: "plan",
       });
 
       const { kind, item } = await store.add(ana, wish, null);

@@ -17,6 +17,7 @@ import {
   WANTED_DEFAULTS,
   WANTED_FINISHES,
   WANTED_LANGUAGES,
+  WANTED_SOURCES,
 } from "./wanted-item";
 import { MAX_PASTED_LINES } from "./pasted-list";
 import type { WantedCardRequest, WantedItemChange } from "./wanted-list";
@@ -45,11 +46,12 @@ const FIELDS = {
   forTrade: z.boolean(),
 } as const;
 
-/** `POST`: a printing, and what differs from the defaults. */
+/** `POST`: a printing, and what differs from the defaults; a card put back says where it came from. */
 export const addSchema = z
   .strictObject({
     scryfallId: printingIdSchema,
     after: afterSchema.optional(),
+    source: z.enum(WANTED_SOURCES).optional(),
     ...z.object(FIELDS).partial().shape,
   })
   .transform((sent): WantedCardRequest => ({ ...WANTED_DEFAULTS, ...sent }));

@@ -594,6 +594,7 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
       priority: "high",
       forGifts: true,
       forTrade: false,
+      source: "plan",
       position: -1,
       version: 3,
       ...dates,

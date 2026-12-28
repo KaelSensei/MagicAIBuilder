@@ -11,10 +11,10 @@
  *
  * @module collection/wanted/wanted-item-store
  */
-import type { WantedFields, WantedItem, WantedPrinting } from "./wanted-item";
+import type { WantedItem, WantedSource, Wish } from "./wanted-item";
 
 /** An item before it is stored. */
-export type NewWantedItem = WantedPrinting & WantedFields;
+export type NewWantedItem = Wish & { readonly source: WantedSource };
 
 /** Part of a list, in the owner's order. */
 export interface WantedPage {

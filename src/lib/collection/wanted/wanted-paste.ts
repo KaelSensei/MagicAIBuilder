@@ -74,6 +74,7 @@ export function makeWantedPaste({
         quantity,
         strictness,
         finish,
+        source: "manual",
       });
     }
     return items;

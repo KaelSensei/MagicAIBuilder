@@ -7,23 +7,22 @@
  *
  * @module collection/wanted/gather-wishes
  */
-import { MAX_WANTED_QUANTITY } from "./wanted-item";
-import type { NewWantedItem } from "./wanted-item-store";
+import { MAX_WANTED_QUANTITY, type Wish } from "./wanted-item";
 import { wishKeyOf } from "./wish-key";
 
 /** A wish of a paste. */
-export interface GatheredWish<Wish extends NewWantedItem = NewWantedItem> {
+export interface GatheredWish<Asked extends Wish = Wish> {
   /** What the first line that asks for it says, with the copies of them all, within the bound. */
-  readonly wish: Wish;
+  readonly wish: Asked;
   /** Whether the lines ask for more copies than one item takes. */
   readonly isCut: boolean;
 }
 
 /** @param asked - what each line asks for, in order; its copies may pass the bound */
-export function gatherWishes<Wish extends NewWantedItem>(
-  asked: readonly Wish[]
-): readonly GatheredWish<Wish>[] {
-  const byKey = new Map<string, Wish>();
+export function gatherWishes<Asked extends Wish>(
+  asked: readonly Asked[]
+): readonly GatheredWish<Asked>[] {
+  const byKey = new Map<string, Asked>();
   for (const wish of asked) {
     const key = wishKeyOf(wish);
     const first = byKey.get(key);
