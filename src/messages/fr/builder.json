@@ -603,7 +603,7 @@
       "listTooLong": "Cette liste a plus de {limit, number} lignes. Raccourcissez-la, puis réessayez.",
       "failed": "La configuration n’a pas été créée. Vérifiez votre connexion et réessayez.",
       "mainChanged": "La configuration principale a changé entre-temps : rien n’a été créé. Appuyez de nouveau sur « Créer la configuration » pour partir de la configuration principale actuelle.",
-      "emptyList": "Cette liste ne contient aucune carte. Rien n’a été créé.",
+      "emptyList": "Il n’y a aucune carte à mettre dans cette configuration. Rien n’a été créé.",
       "noCardData": "Le site n’a pas pu chercher les cartes. Rien n’a été créé. Réessayez dans un instant.",
       "tooManyBuilds": "Un deck peut avoir au plus {limit, number} configurations. Supprimez-en une pour en créer une autre.",
       "tooManyChanges": "Cette liste a {changes, number} différences avec la configuration principale, et une configuration peut en avoir au plus {limit, number}. Un deck séparé lui convient mieux.",

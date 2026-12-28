@@ -603,7 +603,7 @@
       "listTooLong": "This list has more than {limit, number} lines. Shorten it, then try again.",
       "failed": "The build was not created. Check your connection and try again.",
       "mainChanged": "The main build changed in the meantime, so nothing was created. Press “Create the build” again to start from the main build as it is now.",
-      "emptyList": "This list has no card. Nothing was created.",
+      "emptyList": "There is no card to put in this build. Nothing was created.",
       "noCardData": "The site could not look the cards up. Nothing was created. Try again in a moment.",
       "tooManyBuilds": "A deck can have at most {limit, number} builds. Delete one to create another.",
       "tooManyChanges": "This list has {changes, number} differences from the main build, and a build can have at most {limit, number}. A separate deck suits it better.",
