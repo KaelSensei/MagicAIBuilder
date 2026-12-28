@@ -41,6 +41,8 @@ export interface AISuggestionResult {
   provider: "anthropic" | "openai" | "mock";
   /** The call behind the suggestions, when the done event stated one. */
   reproduction?: ModelCallIdentity | null;
+  /** How many entries of the answer could not be read, so are not shown. */
+  unreadable?: number;
 }
 
 /** Optional knobs sent with an analysis request. */

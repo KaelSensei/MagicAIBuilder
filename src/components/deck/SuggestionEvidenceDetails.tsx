@@ -65,7 +65,8 @@ function useCurveLine({
 /**
  * The checked facts beside one AI suggestion: role, curve position, colour
  * fit, legality in the deck's format and price, each worded in the player's language and
- * number format. An unknown fact reads as unknown, never as a negative.
+ * number format. An unknown fact reads as unknown, never as a negative. The colours of a card stand
+ * alone where no colour identity rule judges them.
  */
 export function SuggestionEvidenceDetails({
   evidence,
@@ -80,9 +81,11 @@ export function SuggestionEvidenceDetails({
     evidence.colorIdentity.length > 0
       ? evidence.colorIdentity.join("/")
       : t("colorless");
-  let colorStatus = t("unknown");
-  if (evidence.colorCompatible !== null) {
-    colorStatus = evidence.colorCompatible ? t("compatible") : t("incompatible");
+  let colorLine = colors;
+  if (!evidence.verified) {
+    colorLine = t("unknown");
+  } else if (evidence.colorCompatible !== null) {
+    colorLine = `${colors} · ${t(evidence.colorCompatible ? "compatible" : "incompatible")}`;
   }
   let legalStatus = t("unknown");
   if (evidence.formatLegality !== null) {
@@ -123,9 +126,7 @@ export function SuggestionEvidenceDetails({
           )}
         >
           <Palette className="h-3 w-3 shrink-0" />
-          {evidence.colorCompatible === null
-            ? colorStatus
-            : `${colors} · ${colorStatus}`}
+          {colorLine}
         </span>
         <span
           className={cn(

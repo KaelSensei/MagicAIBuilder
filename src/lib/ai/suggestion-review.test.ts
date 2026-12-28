@@ -188,3 +188,22 @@ describe("getSuggestionLegality", () => {
     ).toEqual({ status: "valid", reasons: [] });
   });
 });
+
+describe("getSuggestionLegality", () => {
+  it("blocks a suggestion whose name no card has", () => {
+    expect(
+      getSuggestionLegality({
+        role: "ramp",
+        synergy: "",
+        manaValue: null,
+        curve: null,
+        colorIdentity: [],
+        colorCompatible: null,
+        formatLegality: null,
+        priceUsd: null,
+        verified: false,
+        unknownName: true,
+      })
+    ).toEqual({ status: "blocked", reasons: [{ kind: "unknownCard" }] });
+  });
+});

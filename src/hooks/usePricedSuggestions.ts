@@ -10,11 +10,12 @@
  */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { cardsSuggested, priceSuggestions } from "@/lib/ai/suggestion-pricing";
+import { cardsToPrice, priceSuggestions } from "@/lib/ai/suggestion-pricing";
 import { printingsOfSuggestions } from "@/lib/ai/suggestion-printings";
 import type { AISuggestionResult } from "@/lib/ai/suggestion-types";
 import { useCollectionStore } from "@/lib/collection/store";
 import { chooseOwnedPrinting } from "@/lib/deck/owned-printing-choice";
+import { openDeckOf } from "@/lib/deck/open-deck";
 import { useDeckStore } from "@/lib/deck/store";
 import { SUGGESTED_PRINTINGS_KEY } from "./suggested-printings-key";
 
@@ -41,7 +42,10 @@ export function usePricedSuggestions({
   const suggestions = result?.suggestions;
   const cards = useMemo(() => {
     const rows = [...Object.values(nonFoil), ...Object.values(foil)];
-    return cardsSuggested(suggestions ?? []).map((card) => ({
+    // The deck is read once, when the answer comes: following it would ask for every printing again
+    // each time the player adds a suggestion.
+    const deckThen = openDeckOf(useDeckStore.getState());
+    return cardsToPrice(suggestions ?? [], deckThen).map((card) => ({
       ...card,
       owned: chooseOwnedPrinting(card, rows),
     }));

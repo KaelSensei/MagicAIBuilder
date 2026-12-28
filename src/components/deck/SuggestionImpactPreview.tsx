@@ -3,14 +3,15 @@
 import { ArrowRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StatusIcon } from "@/components/ui/StatusIcon";
-import type { CardSuggestion } from "@/hooks/useAISuggestions";
 import type { DeckCard } from "@/lib/deck/types";
 import { buildSuggestionImpact } from "@/lib/ai/suggestion-impact";
+import type { SuggestedName } from "@/lib/ai/suggestion-standing";
 import { useGroupPriceText } from "./use-group-price-text";
 
 interface Props {
   readonly currentCards: readonly DeckCard[];
-  readonly additions: readonly CardSuggestion[];
+  /** The picked suggestions and alternatives. */
+  readonly additions: readonly SuggestedName[];
   readonly removals: readonly string[];
 }
 

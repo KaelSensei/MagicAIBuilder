@@ -55,7 +55,10 @@ import {
   type AiCallTicket,
 } from "@/lib/ai/usage/meter";
 import { reserveAiCallForRoute } from "@/lib/ai/usage/route-gate";
-import { readSuggestReply } from "@/lib/ai/suggest-reply-validation";
+import {
+  countUnreadableSuggestions,
+  readSuggestReply,
+} from "@/lib/ai/suggest-reply-validation";
 
 export const runtime = "nodejs";
 
@@ -172,6 +175,8 @@ export interface SuggestResponse {
   removals: CardRemoval[];
   analysis: string;
   provider: "anthropic" | "openai" | "mock";
+  /** The entries of the reply's suggestions that could not be read; absent when none. */
+  unreadable?: number;
 }
 
 export type StreamEvent =
@@ -186,6 +191,11 @@ export type StreamEvent =
       type: "done";
       /** The call behind the suggestions (I-02 slice 5). */
       reproduction: ModelCallIdentity;
+      /**
+       * How many suggested entries could not be read, so that the panel says so (I-02 slice 4).
+       * Absent when every one was, and on a server that predates it.
+       */
+      unreadable?: number;
     }
   | { type: "error"; message: string };
 
@@ -428,7 +438,15 @@ function interpretSuggestReply(
         error: new Error(`Suggestion reply rejected: ${reading.reason}`),
       };
     }
-    return { ok: true, value: { ...reading.content, provider } };
+    const unreadable = countUnreadableSuggestions(parsed);
+    return {
+      ok: true,
+      value: {
+        ...reading.content,
+        provider,
+        ...(unreadable > 0 && { unreadable }),
+      },
+    };
   };
 }
 
@@ -538,11 +556,13 @@ async function enrichSuggestionEvidence(
   if (result.suggestions.length === 0) return result;
 
   let cards: readonly ScryfallCard[] = [];
+  let notFoundNames: readonly string[] = [];
   try {
     const collection = await getCardCollection(
       suggestionLookupNames(result.suggestions).map((name) => ({ name }))
     );
     cards = collection.data;
+    notFoundNames = collection.not_found.flatMap(({ name }) => name ?? []);
   } catch (error) {
     logScryfallLookupFailure(error, "POST /api/ai/suggest", {
       blocked: "Suggestion evidence not looked up during a Scryfall 429 block",
@@ -558,6 +578,8 @@ async function enrichSuggestionEvidence(
     commandZoneNames: [req.commanderName, req.partnerName].filter(
       isNonEmptyString
     ),
+    notFoundNames,
+    today: new Date(),
   };
   const evidenced = attachSuggestionEvidence(result.suggestions, cards, deck);
   return {
@@ -592,7 +614,12 @@ async function streamResponse(
     await delay(80);
     emit({ type: "removal", data: removal });
   });
-  emit({ type: "done", reproduction });
+  const { unreadable } = result;
+  emit({
+    type: "done",
+    reproduction,
+    ...(unreadable !== undefined && { unreadable }),
+  });
 }
 
 export async function POST(request: Request) {

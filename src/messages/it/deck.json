@@ -946,8 +946,17 @@
       "evidenceWarning": "{count} evidence limitations in this projection"
     },
     "legality": {
-      "title": "Blocked by deck rules",
-      "description": "These verified cards cannot be added. Strategic advice remains separate below.",
+      "title": "Refused by the site’s check",
+      "description": "These cards cannot be added to this deck. The rule is under each name.",
+      "noneFits": "None of the suggested cards can be added to this deck.",
+      "refusedCount": "{count, plural, one {# refused} other {# refused}}",
+      "refusedAlternative": "Refused: {rules}",
+      "unreadable": "{count, plural, one {# suggestion could not be read and is not shown.} other {# suggestions could not be read and are not shown.}}",
+      "unknownCard": "No card has this name",
+      "banned": "Banned in {format}",
+      "preview": "Preview card: not legal in {format} before its release, on {date}",
+      "copyLimit": "Already in the deck, which can hold {limit, plural, one {# copy} other {# copies}}",
+      "commandZone": "Already in the command zone",
       "colorIdentity": "Outside commander color identity",
       "formatLegality": "Not legal in {format}",
       "blockedAction": "Cannot add {name}: deck legality failure"
@@ -986,7 +995,7 @@
     },
     "evidence": {
       "verified": "Scryfall verified",
-      "unavailable": "Verification unavailable",
+      "unavailable": "This card could not be checked",
       "colorless": "Colorless",
       "compatible": "compatible",
       "incompatible": "outside color identity",

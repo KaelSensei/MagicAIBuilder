@@ -31,6 +31,8 @@ const TENTH_EDITION = "409f9b88-f03e-40b6-9883-68c14c37c0de";
 const COMMANDER = {
   scryfallId: "00000000-0000-4000-8000-000000000957",
   name: "Fixture Commander",
+  // The bears are green: a commander without green would have them refused.
+  colorIdentity: ["G"],
 };
 
 const PHONES = [
@@ -271,7 +273,15 @@ test("the AI's cards take the rule's printing, at its price", async ({
   });
 
   await test.step("in French too", async () => {
-    await page.goto(`/fr/builder/${deckId}`);
+    // Another deck: the first one holds the bears now, so they would be refused.
+    const frenchDeckId = await createDeckThroughApi(
+      page.request,
+      "Printing rule, AI, in French"
+    );
+    await addCardsThroughApi(page.request, frenchDeckId, [
+      { ...COMMANDER, category: "commander", isCommander: true },
+    ]);
+    await page.goto(`/fr/builder/${frenchDeckId}`);
     // The back link's name is in English in `waitForBuilder`.
     await expect(
       page.getByRole("button", { name: WORDS.fr.analyze })

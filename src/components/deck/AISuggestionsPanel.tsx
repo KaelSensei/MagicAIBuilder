@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/ui/motion";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
@@ -18,6 +18,7 @@ import { ROW_ICON_BUTTON_SIZE_CLASS } from "@/components/card/row-icon-button";
 import type { AISuggestionResult } from "@/hooks/useAISuggestions";
 import type { AiCallRefusal } from "@/lib/ai/usage/refusal";
 import { AiRefusalNotice } from "./AiRefusalNotice";
+import { AnswerCounts } from "./AnswerCounts";
 import { ARCHETYPES } from "@/lib/ai/archetypes";
 import type { Archetype } from "@/lib/ai/archetypes";
 import type { DeckBrief } from "@/lib/ai/deck-brief";
@@ -43,13 +44,8 @@ import {
   reproductionStatement,
   type ReproductionStatement,
 } from "@/lib/ai/reproduction-statement";
-import {
-  buildSuggestionDiff,
-  filterSuggestionsByPriority,
-  getSuggestionLegality,
-  toggleSuggestionSelection,
-  type SuggestionPriorityFilter,
-} from "@/lib/ai/suggestion-review";
+import type { JudgingDeck } from "@/lib/ai/suggestion-standing";
+import { useSuggestionPicks } from "./use-suggestion-picks";
 
 const UNSTATED_REPRODUCTION: ReproductionStatement = {
   kind: "unstated",
@@ -114,6 +110,8 @@ export interface AISuggestionsPanelProps {
   readonly onClearIgnored?: () => void;
   readonly currentCardNames?: readonly string[];
   readonly currentCards?: readonly DeckCard[];
+  /** The deck the suggestions are judged against; left out, the answer's own facts are read. */
+  readonly deck?: JudgingDeck | null;
   readonly brief?: DeckBrief;
   readonly onBriefChange?: (brief: DeckBrief) => void;
   readonly onAskQuestion?: (question: DeckQuestion) => void;
@@ -151,6 +149,7 @@ export function AISuggestionsPanel({
   onClearIgnored,
   currentCardNames = [],
   currentCards = [],
+  deck = null,
   brief,
   onBriefChange,
   onAskQuestion,
@@ -158,18 +157,32 @@ export function AISuggestionsPanel({
   const t = useTranslations("deck");
   const format = useFormatter();
   const [expanded, setExpanded] = useState(true);
-  const [addedCards, setAddedCards] = useState<Set<string>>(new Set());
-  const [removedCards, setRemovedCards] = useState<Set<string>>(new Set());
-  const [priorityFilter, setPriorityFilter] =
-    useState<SuggestionPriorityFilter>("all");
-  const [showIgnored, setShowIgnored] = useState(false);
+  const {
+    offeredCount,
+    fitsNothing,
+    visible: visibleSuggestions,
+    refused: refusedSuggestions,
+    addedCards,
+    removedCards,
+    toggleAdded: handleAdd,
+    toggleRemoved: handleRemove,
+    priorityFilter,
+    setPriorityFilter,
+    showIgnored,
+    toggleShowIgnored,
+    pendingDiff,
+    selectedAdditions,
+    clearPicks,
+    applyPicks,
+  } = useSuggestionPicks({
+    result,
+    deck,
+    currentCardNames,
+    ignoredSuggestions,
+    onAddCard,
+    onRemoveCard,
+  });
 
-  const handleAdd = (name: string) => {
-    setAddedCards((current) => toggleSuggestionSelection(current, name));
-  };
-  const handleRemove = (name: string) => {
-    setRemovedCards((current) => toggleSuggestionSelection(current, name));
-  };
   const handleIgnore = (name: string) => {
     onIgnoreSuggestion?.(name);
   };
@@ -177,56 +190,6 @@ export function AISuggestionsPanel({
   const ignoredCount = ignoredSuggestions?.size ?? 0;
   const effectiveArchetype = archetypeOverride ?? detectedArchetype;
 
-  const filteredSuggestions = useMemo(
-    () =>
-      filterSuggestionsByPriority(
-        (result?.suggestions ?? []).filter(
-          (suggestion) =>
-            showIgnored || !ignoredSuggestions?.has(suggestion.name)
-        ),
-        priorityFilter
-      ),
-    [ignoredSuggestions, priorityFilter, result?.suggestions, showIgnored]
-  );
-  const blockedSuggestions = useMemo(
-    () =>
-      filteredSuggestions.filter(
-        (suggestion) =>
-          getSuggestionLegality(suggestion.evidence).status === "blocked"
-      ),
-    [filteredSuggestions]
-  );
-  const visibleSuggestions = useMemo(
-    () =>
-      filteredSuggestions.filter(
-        (suggestion) =>
-          getSuggestionLegality(suggestion.evidence).status !== "blocked"
-      ),
-    [filteredSuggestions]
-  );
-  const pendingDiff = useMemo(
-    () =>
-      buildSuggestionDiff(
-        currentCardNames,
-        [...addedCards],
-        (result?.removals ?? []).filter((removal) =>
-          removedCards.has(removal.name)
-        )
-      ),
-    [addedCards, currentCardNames, removedCards, result?.removals]
-  );
-  const selectedAdditions = useMemo(() => {
-    const selectedNames = new Set(pendingDiff.additions);
-    return (result?.suggestions ?? []).filter((suggestion) =>
-      selectedNames.has(suggestion.name)
-    );
-  }, [pendingDiff.additions, result?.suggestions]);
-  const applyPendingChanges = () => {
-    for (const name of pendingDiff.additions) onAddCard(name);
-    for (const name of pendingDiff.removals) onRemoveCard(name);
-    setAddedCards(new Set());
-    setRemovedCards(new Set());
-  };
   const hasSuggestions = visibleSuggestions.length > 0;
   const hasRemovals = (result?.removals?.length ?? 0) > 0;
 
@@ -248,10 +211,11 @@ export function AISuggestionsPanel({
             </span>
           )}
           {result && !isLoading && (
-            <span className="text-xs text-[var(--text-secondary)]">
-              {result.suggestions.length > 0 && `+${result.suggestions.length}`}
-              {result.removals.length > 0 && ` −${result.removals.length}`}
-            </span>
+            <AnswerCounts
+              offered={offeredCount}
+              cuts={result.removals.length}
+              refused={refusedSuggestions.length}
+            />
           )}
           {isLoading && (
             <Loader2 className="w-3.5 h-3.5 text-[var(--accent-text)] animate-spin" />
@@ -444,7 +408,6 @@ export function AISuggestionsPanel({
               )}
 
               {/* Suggestions */}
-              <BlockedSuggestions suggestions={blockedSuggestions} />
               {hasSuggestions && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -454,9 +417,7 @@ export function AISuggestionsPanel({
                     {ignoredCount > 0 && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setShowIgnored((v) => !v);
-                        }}
+                        onClick={toggleShowIgnored}
                         className="text-[0.6875rem] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
                       >
                         {showIgnored
@@ -510,6 +471,7 @@ export function AISuggestionsPanel({
                               {s.alternatives && (
                                 <SuggestionAlternatives
                                   alternatives={s.alternatives}
+                                  deck={deck}
                                   addedCards={addedCards}
                                   onAdd={handleAdd}
                                 />
@@ -583,23 +545,33 @@ export function AISuggestionsPanel({
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={applyPendingChanges}
+                      onClick={applyPicks}
                       className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
                     >
                       {t("ai.applyChanges")}
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setAddedCards(new Set());
-                        setRemovedCards(new Set());
-                      }}
+                      onClick={clearPicks}
                       className="rounded px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                     >
                       {t("ai.clearSelection")}
                     </button>
                   </div>
                 </div>
+              )}
+
+              <BlockedSuggestions
+                suggestions={refusedSuggestions}
+                deck={deck}
+                isAnswerRefused={!isLoading && fitsNothing}
+                addedCards={addedCards}
+                onAdd={handleAdd}
+              />
+              {result?.unreadable !== undefined && (
+                <p className="text-[0.6875rem] text-[var(--text-secondary)]">
+                  {t("ai.legality.unreadable", { count: result.unreadable })}
+                </p>
               )}
 
               {/* Removals */}

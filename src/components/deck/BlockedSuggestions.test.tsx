@@ -30,7 +30,7 @@ describe("BlockedSuggestions", () => {
     );
 
     expect(
-      screen.getByRole("region", { name: "Blocked by deck rules" })
+      screen.getByRole("region", { name: "Refused by the site’s check" })
     ).toBeInTheDocument();
     expect(screen.getByText("Off-color Spell")).toBeInTheDocument();
     expect(
