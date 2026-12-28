@@ -425,6 +425,57 @@
       "busy": "Not saved: this card is being changed somewhere else. Try again in a moment.",
       "notReady": "Not saved: wanted lists are not open yet. Come back in a little while.",
       "failed": "Not saved. Try again in a moment."
+    },
+    "tooMany": "That was a lot of requests. Wait a minute, then try again.",
+    "paste": {
+      "open": "Paste a list",
+      "title": "Paste a list",
+      "label": "Your list, one card per line",
+      "help": "Up to {max, number} lines at a time, in the text format decks are pasted in. Headings, comments and tags are ignored.",
+      "example": "“2 Sol Ring” asks for any printing. “1 Sol Ring (CMM) 396 *F*” asks for that exact printing, in foil.",
+      "check": "Check the list",
+      "checking": "Checking the cards…",
+      "adding": "Adding the cards…",
+      "empty": "There is no card to read here. Paste at least one line, such as “1 Sol Ring”.",
+      "tooLong": "Your text has {count, number} lines of cards and we read {max, number} at a time. Remove some, and paste them afterwards.",
+      "toAdd": "{count, plural, =0 {Nothing to add} one {# card to add} other {# cards to add}}",
+      "notYet": "Nothing is on your list yet. These cards go at the top, in this order.",
+      "cut": "Your lines ask for more: {max, number} copies is the most one card can have.",
+      "listed": "{count, plural, one {# card already on your list} other {# cards already on your list}}",
+      "listedNote": "They stay as they are, number of copies included. To want more copies, edit them on the list.",
+      "leftOut": "{count, plural, one {# line left out} other {# lines left out}}",
+      "line": "Line {line, number}: {text}",
+      "why": {
+        "noName": "We could not read a card on this line.",
+        "noCopies": "It asks for no copy.",
+        "notFound": "We found no card with this name.",
+        "noSuchPrinting": "This card has no such printing. Remove the set and number to accept any printing.",
+        "sharedName": "Several cards have this name. Use the English name.",
+        "notOnPaper": "This printing exists only in digital games."
+      },
+      "back": "Back to the text",
+      "add": "{count, plural, one {Add # card} other {Add # cards}}",
+      "done": "{count, plural, =0 {No card was added.} one {# card is now on your wanted list.} other {# cards are now on your wanted list.}}",
+      "doneListed": "{count, plural, one {# was on it already and did not change.} other {# were on it already and did not change.}}",
+      "another": "Paste another list",
+      "refused": {
+        "signedOut": "Nothing was added: you are no longer signed in here. Your text is kept while this page stays open: sign in again in another tab, then try once more.",
+        "tooMany": "Nothing was added: that was a lot of requests. Your text is kept. Wait a minute, then try again.",
+        "gone": "Nothing was added: Scryfall no longer has one of these printings on paper. Go back to the text and check it again.",
+        "unknown": "Nothing was added: Scryfall did not answer. Your text is kept. Try again in a moment.",
+        "notReady": "Nothing was added: wanted lists are not open yet. Come back in a little while.",
+        "failed": "The list could not be checked, and nothing was added. Your text is kept. Try again in a moment.",
+        "unsure": "We got no confirmation, so the cards may or may not be on your list. You can try again: nothing is added twice."
+      }
+    },
+    "export": {
+      "open": "Copy or download",
+      "title": "Your wanted list as text",
+      "label": "The whole list, in your order",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "note": "The text keeps the cards, the copies, the exact printings, and foil or etched foil. It cannot say the language, the condition, how much you want a card, gifts and trades, “any printing from a set” or “not foil”: those choices stay on your list only."
     }
   }
 }

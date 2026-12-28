@@ -425,6 +425,57 @@
       "busy": "Non enregistré : cette carte est en train de changer ailleurs. Réessayez dans un instant.",
       "notReady": "Non enregistré : les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
       "failed": "Non enregistré. Réessayez dans un instant."
+    },
+    "tooMany": "Cela fait beaucoup de demandes. Attendez une minute, puis réessayez.",
+    "paste": {
+      "open": "Coller une liste",
+      "title": "Coller une liste",
+      "label": "Votre liste, une carte par ligne",
+      "help": "Jusqu’à {max, number} lignes à la fois, dans le même format texte que pour coller un deck. Les titres, les commentaires et les étiquettes sont ignorés.",
+      "example": "« 2 Sol Ring » accepte n’importe quelle édition. « 1 Sol Ring (CMM) 396 *F* » demande cette édition précise, en foil.",
+      "check": "Vérifier la liste",
+      "checking": "Vérification des cartes…",
+      "adding": "Ajout des cartes…",
+      "empty": "Il n’y a aucune carte à lire ici. Collez au moins une ligne, par exemple « 1 Sol Ring ».",
+      "tooLong": "Votre texte a {count, number} lignes de cartes et nous en lisons {max, number} à la fois. Retirez-en, puis collez-les ensuite.",
+      "toAdd": "{count, plural, =0 {Rien à ajouter} one {# carte à ajouter} other {# cartes à ajouter}}",
+      "notYet": "Rien n’est encore dans votre liste. Ces cartes iront en haut, dans cet ordre.",
+      "cut": "Vos lignes en demandent plus : une carte peut avoir {max, number} exemplaires au maximum.",
+      "listed": "{count, plural, one {# carte déjà dans votre liste} other {# cartes déjà dans votre liste}}",
+      "listedNote": "Elles restent telles quelles, nombre d’exemplaires compris. Pour en vouloir plus, modifiez-les dans la liste.",
+      "leftOut": "{count, plural, one {# ligne laissée de côté} other {# lignes laissées de côté}}",
+      "line": "Ligne {line, number} : {text}",
+      "why": {
+        "noName": "Nous n’avons pas pu lire de carte sur cette ligne.",
+        "noCopies": "Elle ne demande aucun exemplaire.",
+        "notFound": "Nous n’avons trouvé aucune carte de ce nom.",
+        "noSuchPrinting": "Cette carte n’a pas cette édition. Retirez l’extension et le numéro pour accepter n’importe quelle édition.",
+        "sharedName": "Plusieurs cartes portent ce nom. Utilisez le nom anglais.",
+        "notOnPaper": "Cette édition n’existe que dans les jeux numériques."
+      },
+      "back": "Revenir au texte",
+      "add": "{count, plural, one {Ajouter # carte} other {Ajouter # cartes}}",
+      "done": "{count, plural, =0 {Aucune carte n’a été ajoutée.} one {# carte est maintenant dans votre liste.} other {# cartes sont maintenant dans votre liste.}}",
+      "doneListed": "{count, plural, one {# y était déjà et n’a pas changé.} other {# y étaient déjà et n’ont pas changé.}}",
+      "another": "Coller une autre liste",
+      "refused": {
+        "signedOut": "Rien n’a été ajouté : vous n’êtes plus connecté ici. Votre texte est gardé tant que cette page reste ouverte : reconnectez-vous dans un autre onglet, puis réessayez.",
+        "tooMany": "Rien n’a été ajouté : cela fait beaucoup de demandes. Votre texte est gardé. Attendez une minute, puis réessayez.",
+        "gone": "Rien n’a été ajouté : Scryfall n’a plus de version papier d’une de ces éditions. Revenez au texte et vérifiez-le de nouveau.",
+        "unknown": "Rien n’a été ajouté : Scryfall n’a pas répondu. Votre texte est gardé. Réessayez dans un instant.",
+        "notReady": "Rien n’a été ajouté : les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
+        "failed": "La liste n’a pas pu être vérifiée et rien n’a été ajouté. Votre texte est gardé. Réessayez dans un instant.",
+        "unsure": "Nous n’avons pas reçu de confirmation : les cartes sont peut-être dans votre liste, ou pas. Vous pouvez réessayer : rien n’est ajouté deux fois."
+      }
+    },
+    "export": {
+      "open": "Copier ou télécharger",
+      "title": "Vos cartes recherchées en texte",
+      "label": "Toute la liste, dans votre ordre",
+      "copy": "Copier",
+      "copied": "Copié",
+      "download": "Télécharger",
+      "note": "Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé. Il ne peut pas dire la langue, l’état, votre envie d’avoir la carte, les cadeaux et échanges, « n’importe quelle édition d’une extension » ni « non foil » : ces choix restent seulement dans votre liste."
     }
   }
 }

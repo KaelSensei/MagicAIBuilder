@@ -41,6 +41,19 @@ const columnsOf = (item: NewWantedItem) => ({
   forTrade: item.forTrade,
 });
 
+const keysOf = (rows: readonly { readonly wishKey: string }[]) =>
+  new Set(rows.map(({ wishKey }) => wishKey));
+
+/** Every item of a list, in the owner's order. */
+async function allOf(client: PrismaClient, userId: string) {
+  const rows = await client.wantedItem.findMany({
+    where: { userId },
+    select: ITEM,
+    orderBy: { position: "asc" },
+  });
+  return rows.map(wantedItemOf);
+}
+
 /** @param client - the application's Prisma client, or a test's */
 export function prismaWantedItemStore(client: PrismaClient): WantedItemStore {
   /** The item that says the wish already, if any. */
@@ -95,6 +108,19 @@ export function prismaWantedItemStore(client: PrismaClient): WantedItemStore {
         throw error;
       }
     },
+
+    all: (userId) => allOf(client, userId),
+
+    heldAmong: async (userId, wishKeys) =>
+      keysOf(
+        await client.wantedItem.findMany({
+          where: { userId, wishKey: { in: [...wishKeys] } },
+          select: { wishKey: true },
+        })
+      ),
+
+    addAll: (userId, items) =>
+      client.$transaction((tx) => addAllIn(tx, userId, items)),
 
     async change(userId, { id, version }, next) {
       try {
@@ -178,6 +204,26 @@ async function addIn(
     data: { ...columnsOf(item), userId, position },
     select: ITEM,
   });
+}
+
+/** The database skips the wishes held, one stored by an edit at this very moment included. */
+async function addAllIn(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  items: readonly NewWantedItem[]
+): Promise<ReadonlySet<string>> {
+  await holdPlaces(tx, userId);
+  const last = await firstPlace(tx, userId);
+  const added = await tx.wantedItem.createManyAndReturn({
+    data: items.map((item, nth) => ({
+      ...columnsOf(item),
+      userId,
+      position: last - (items.length - 1) + nth,
+    })),
+    skipDuplicates: true,
+    select: { wishKey: true },
+  });
+  return keysOf(added);
 }
 
 async function placeIn(

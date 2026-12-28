@@ -1,5 +1,6 @@
 /**
- * What the wanted list's routes accept: known words, bounded numbers and one item at a time.
+ * What the wanted list's routes accept: known words, bounded numbers, and one item at a time or one
+ * bounded paste.
  *
  * Collection context, validation at the border. No field holds typed text, and a card is named by its
  * printing's id alone (I-56 requirement 1.5).
@@ -17,7 +18,9 @@ import {
   WANTED_FINISHES,
   WANTED_LANGUAGES,
 } from "./wanted-item";
+import { MAX_PASTED_LINES } from "./pasted-list";
 import type { WantedCardRequest, WantedItemChange } from "./wanted-list";
+import type { PasteRequest } from "./wanted-paste";
 
 /** PostgreSQL's integer, which a place is kept in. */
 const INT32_MAX = 2_147_483_647;
@@ -65,6 +68,22 @@ export const changeSchema = z
 
 /** `PUT …/place`. */
 export const placeSchema = z.strictObject({ after: afterSchema });
+
+/** `POST /api/wishlist/paste`: only what a line of the deck text format can say of a card. */
+export const pasteSchema = z.strictObject({
+  mode: z.enum(["preview", "apply"]),
+  cards: z
+    .array(
+      z.strictObject({
+        scryfallId: printingIdSchema,
+        quantity: FIELDS.quantity,
+        strictness: FIELDS.strictness.extract(["anyPrinting", "exact"]),
+        finish: FIELDS.finish.extract(["any", "foil", "etched"]),
+      })
+    )
+    .min(1)
+    .max(MAX_PASTED_LINES),
+}) satisfies z.ZodType<PasteRequest>;
 
 /** The `after` of a read, a place: the `next` of the part before. */
 export const cursorSchema = z

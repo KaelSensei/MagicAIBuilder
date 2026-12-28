@@ -116,6 +116,16 @@ export const CARDS_YOU_OWN: HelpArticle = {
       en: "Add to wanted list",
       fr: "Ajouter à ma liste",
     },
+    "collection.wanted.paste.open": {
+      file: `${WANTED}WantedTextButtons.tsx`,
+      en: "Paste a list",
+      fr: "Coller une liste",
+    },
+    "collection.wanted.export.open": {
+      file: `${WANTED}WantedTextButtons.tsx`,
+      en: "Copy or download",
+      fr: "Copier ou télécharger",
+    },
     "collection.wanted.undo": {
       file: `${WANTED}RemovedCard.tsx`,
       en: "Undo",
@@ -140,6 +150,11 @@ export const CARDS_YOU_OWN: HelpArticle = {
     {
       kind: "code",
       file: "src/lib/collection/wanted/wanted-list.ts",
+      initiative: "I-56",
+    },
+    {
+      kind: "code",
+      file: "src/lib/collection/wanted/pasted-list.ts",
       initiative: "I-56",
     },
   ],

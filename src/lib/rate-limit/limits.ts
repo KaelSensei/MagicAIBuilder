@@ -136,6 +136,13 @@ export const RATE_LIMITS = {
   /** Changes, moves or removes a wanted item: a few rows of one's own, moved one press at a time. */
   "wanted-list-edit": shared(120, MINUTE),
   /**
+   * Checks a pasted list or adds it: three Scryfall requests at most for its 200 cards, 500 ms apart
+   * in the queue, and none for the printings read that day. Twelve hold the queue 18 s a minute.
+   */
+  "wanted-list-paste": shared(12, MINUTE),
+  /** The whole wanted list as text: a list has no maximum, so this read is the longest of them. */
+  "wanted-list-export": shared(12, MINUTE),
+  /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.
    */

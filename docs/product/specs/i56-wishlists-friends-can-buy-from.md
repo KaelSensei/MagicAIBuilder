@@ -205,7 +205,7 @@ Routes: `GET|POST /api/wishlist/items`; `PATCH|DELETE /api/wishlist/items/[id]`;
 | #   | Slice                                                                                                                                                                                                                                              | Depends on                                                 |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | 0   | Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton`, and the three models, with a migration that refuses to drop a non-empty table Done (#1433), except the refusal: its migration drops the tables whatever they hold. | —                                                          |
-| 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export. First part done (see As built); paste, text export and sealed items are not                                | —                                                          |
+| 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export. Done but for sealed items, which are slices 11 and 12 (see As built)                                       | —                                                          |
 | 2   | Fill from the acquisition plan: preview with owned copies, intents and borrowed flags; refresh on request                                                                                                                                          | 1                                                          |
 | 3   | Gift link: settings, token, allowlisted page, plain-language items, `noindex` and robots rules for both locales, rotate and disable, dated USD prices                                                                                              | 1                                                          |
 | 4   | Reservations: anonymous and signed in, manage key, quantities, states, expiry on read, spoiler gate, owner-blind responses, blind reset, limits                                                                                                    | 3                                                          |
@@ -230,7 +230,7 @@ Slices 0 to 4 need no I-38 work and no lawyer answer: they show card data to the
 
 A signed-in player has one private wanted list of cards, at `/collection/wanted` (`/fr/collection/wanted` in French), opened from the collection page. `/wishlist` in the data model above became `/collection/wanted`, where a player looks for it; `/wishlist/[token]` stays free for slice 3. The code is `src/lib/collection/wanted/`, `src/app/api/wishlist/items/` and `src/components/collection/wanted/`.
 
-**Not built:** pasting a list, exporting it as text (1.6), and sealed items (1.2, 2.5, 2.6). They are the second part of this slice and slices 11 and 12. Filling from the plan, sharing, the gift page and reservations are slices 2 and later. The table has no `kind`, `source`, `preconId` or `sealedUuid` column: each comes with the slice that writes it.
+**Not built:** sealed items (1.2, 2.5, 2.6), which are slices 11 and 12. Pasting a list and exporting it as text (1.6) came with the second part, below. Filling from the plan, sharing, the gift page and reservations are slices 2 and later. The table has no `kind`, `source`, `preconId` or `sealedUuid` column: each comes with the slice that writes it.
 
 **Nobody else reads it.** There is no public route, link or audience. Every query names the owner, and another player's item answers as one that never existed (404). The two switches are stored (gifts on, trades off at first), and the form says that nobody can see the list, so nobody can give or trade from it yet.
 
@@ -245,6 +245,35 @@ A signed-in player has one private wanted list of cards, at `/collection/wanted`
 - **Before the migration** (`20261228110000_add_wanted_item`, additive) is applied, the page and "I want it" say that wanted lists are not open yet (503), the account export has an empty section, and no other page reads the table.
 - **Account.** The export has a `wantedItems` section, and deleting the account deletes the list.
 - **Out of date above.** The favorites routes and tables described in "Current state in this codebase" left with #1433.
+
+### As built (slice 1, second part, 2026-12-28)
+
+"Paste a list" and "Copy or download" on `/collection/wanted` (1.6). The text is read by the deck import's own line reader (`readDecklistLine`) and written by the deck export's own line writer (`listedCardLine`): there is no second format. The numbered scenarios below are held by `wanted-text.roundtrip.test.ts`, `wanted-paste.test.ts`, `wanted-text-handlers.test.ts` and `WantedTextButtons.test.tsx`.
+
+- **Where a paste is read.** In the browser: the text itself is never sent to our server. The cards are found through the deck import's lookup, 75 a request. The server is sent printings, copies and finishes, reads each printing again from Scryfall's answer, and weighs or adds them (`POST /api/wishlist/paste`, `preview` or `apply`).
+- **200 lines at a time,** stated above the button. Headings, comments, blank lines and tags do not count and are ignored. A preview, an addition and an export are each limited to 12 requests a minute per player.
+- **What a line asks for.** A set and a number ask for that exact printing; a name alone, or with a set and no number, asks for any printing. `*F*` and `*E*` are kept. A printing that does not exist, or that is another card's, leaves the line out: it is never widened to "any printing" without a word. A name printed in the player's language is read; one that several cards share is left out.
+- **All or nothing.** One transaction, under the lock that keeps the order, adds every wish the list does not hold, on top and in the pasted order. When one printing left the catalogue since the preview, or Scryfall does not answer, nothing is added. After an answer that got lost, the page says that it cannot tell, and adding again adds nothing twice.
+- **After an addition,** the page reads the list again from its top: cards loaded with "Show more cards" fold back, and a waiting "Undo" leaves.
+- **What the text cannot say** is written under the export's buttons: language, condition, priority, gifts and trades, "any printing from a set" and "not foil". Such items come out as any printing or any finish, so two wishes that differ only by one of these become one when pasted back, with their copies added up.
+
+### Scenarios (slice 1, second part: paste and text export, 1.6)
+
+Given in all of them: a signed-in player on `/collection/wanted`, unless the scenario says otherwise.
+
+1. **Nothing is written before the player confirms.** Given a pasted list, when the player asks to check it, then the page shows the cards it would add, and the wanted list has not changed until "Add" is pressed.
+2. **A line says how exact the wish is.** Given `2 Sol Ring (CMM) 396 *F*` and `1 Lightning Bolt`, when the list is checked, then the first asks for two copies of that exact printing in foil, and the second for one copy of any printing in any finish. Everything else takes the defaults of an item added by hand.
+3. **No line is dropped in silence.** Given a line that names no card, one that names a printing that does not exist or is another card's, one that asks for 0 copies, one without a card name and one whose card is on no paper, when the list is checked, then each is shown with its line number, its text and its reason, and the other lines can still be added.
+4. **A wish already held does not change.** Given "any Sol Ring" on the list with two copies, when a paste asks for five of any Sol Ring, then the preview says it is on the list already, and after the confirmation it still asks for two.
+5. **The same wish twice in one paste is one item.** Given `2 Sol Ring` and `3 Sol Ring`, then one item asks for five copies. Given lines that add up to more than 99, then the item asks for 99 and the preview says that it was cut.
+6. **The pasted order is kept, on top.** Given a list that holds A, when B then C are pasted, then the list reads B, C, A.
+7. **All of it or none of it.** Given Scryfall gives no answer, or one printing left the catalogue since the preview, or the database fails, when the player confirms, then nothing is written and the page says so. Pressing "Add" again after an answer that got lost adds nothing twice.
+8. **A paste has a limit, which the page states.** Given more than 200 lines of cards, when the list is checked, then nothing is asked of Scryfall and the page says how many lines there are and how many it takes at once.
+9. **The pasted text survives a failure.** Given Scryfall down, a session that ended, too many requests, or a list that is not open yet, when a check or an addition is refused, then a sentence says which, and the text is still in its field.
+10. **The export holds the whole list.** Given 60 items, of which the page shows 50, when the player opens the text, then it holds 60 lines, in the player's order, to copy or to download.
+11. **Out and back in.** Given a list with exact printings, foil and etched wishes and two-faced cards, when its text is pasted into an empty list, then the same cards, copies, exact printings, finishes and order come back.
+12. **What the text cannot say is said beside it.** The language, the condition, how much a card is wanted, gifts and trades, "any printing from this set" and "not foil" are named next to the buttons.
+13. **Nobody else's list.** Given two players, when one pastes or exports, then the other's list is neither read nor written. Without a session, both answer 401.
 
 ## Open questions
 

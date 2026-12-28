@@ -1,6 +1,6 @@
 /**
- * What a player does with their wanted list (I-56 slice 1): read it, add a card, change an item, move
- * it and remove it.
+ * What a player does with their wanted list (I-56 slice 1): read it, add a card or a pasted list,
+ * change an item, move it, remove it, and take the list out as text.
  *
  * Collection context, application. The list is its owner's alone: every use case takes the signed-in
  * player's id, and there is no way in for anyone else. Not responsible for the shape of a request
@@ -11,7 +11,13 @@
 import type { PrintingFacts } from "./printing-facts";
 import type { WantedFields, WantedItem, WantedPrinting } from "./wanted-item";
 import type { WantedItemStore } from "./wanted-item-store";
-import type { PrintingRead, WantedPrintings } from "./wanted-printings";
+import { makeWantedPaste, type WantedPaste } from "./wanted-paste";
+import type {
+  NoPrinting,
+  PrintingRead,
+  WantedPrintings,
+} from "./wanted-printings";
+import { wantedListText } from "./wanted-text";
 
 /** Items read at once: one request to Scryfall describes them all (75 at most). */
 export const WANTED_PAGE_SIZE = 50;
@@ -47,9 +53,6 @@ export interface WantedItemChange {
   readonly fields: Partial<WantedFields>;
 }
 
-/** Why a printing cannot be wanted: it is on no paper, or Scryfall gave no answer. */
-type NoPrinting = "gone" | "unknown";
-
 /** What adding came to. */
 export type AddOutcome =
   | { readonly kind: "added"; readonly row: WantedRow }
@@ -77,6 +80,9 @@ export interface WantedList {
     userId: string,
     request: WantedCardRequest
   ) => Promise<AddOutcome>;
+  readonly paste: WantedPaste;
+  /** @returns the whole list in the deck text format, "" for an empty one */
+  readonly text: (userId: string) => Promise<string>;
   /** Two changes at once to different fields are both kept; to the same field, the last one is. */
   readonly change: (
     userId: string,
@@ -101,10 +107,8 @@ type ServedPrinting = Extract<
   { readonly printing: WantedPrinting }
 >;
 
-export function makeWantedList({
-  store,
-  printings,
-}: WantedListPorts): WantedList {
+export function makeWantedList(ports: WantedListPorts): WantedList {
+  const { store, printings } = ports;
   const readPrinting = async (
     id: string
   ): Promise<ServedPrinting | NoPrinting> => {
@@ -164,6 +168,9 @@ export function makeWantedList({
         ? { kind, item }
         : { kind, row: { item, facts: read.facts } };
     },
+
+    paste: makeWantedPaste(ports),
+    text: async (userId) => wantedListText(await store.all(userId)),
 
     async change(userId, id, { scryfallId, fields }) {
       // Asked first: somebody else's item must not tell which card it is, nor cost a request.

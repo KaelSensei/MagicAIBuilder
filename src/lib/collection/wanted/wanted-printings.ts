@@ -17,6 +17,12 @@ export type PrintingRead =
     }
   | { readonly facts: Exclude<PrintingFacts, { readonly state: "served" }> };
 
+/** Why a printing cannot be wanted: it is on no paper, or Scryfall gave no answer. */
+export type NoPrinting = Exclude<
+  PrintingFacts,
+  { readonly state: "served" }
+>["state"];
+
 /** Where printings are read. It never rejects for the catalogue: an id without an answer is `unknown`. */
 export interface WantedPrintings {
   /** @returns the reading of any of these printings, named by their Scryfall ids */
