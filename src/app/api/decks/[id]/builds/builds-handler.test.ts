@@ -24,6 +24,7 @@ import {
 import type { NewDeckCard } from "@/lib/deck/deck-repository-port";
 import type { PrintingColumns } from "@/lib/deck/types";
 import { lookUpPastedList } from "@/lib/deck/import-printed-names";
+import { versionKeptForRuns } from "@/lib/deck/played-build";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import { toScryfallLang } from "@/lib/scryfall/localized";
 import { aScryfallCard } from "@/test/builders/scryfall";
@@ -554,6 +555,15 @@ describe("a creation that is refused stores nothing", () => {
       status: 409,
       body: { reason: "too-many-builds", limit: MAX_BUILDS_PER_DECK },
     });
+  });
+
+  it("from a build's version the player deleted, as from none", async () => {
+    const kept = versionKeptForRuns({ id: "table", name: "Table B2" });
+    const snapshotId = deck.addSnapshot(kept);
+
+    expect(await refused({ source: { kind: "snapshot", snapshotId } })).toEqual(
+      await refused({ source: { kind: "snapshot", snapshotId: "none" } })
+    );
   });
 
   it("past the changes a build may have, and not at them", async () => {

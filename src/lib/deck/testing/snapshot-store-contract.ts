@@ -24,6 +24,7 @@
 import { expect } from "vitest";
 
 import type { DeckVersionCard } from "@/lib/deck/deck-version";
+import { toJsonPayload } from "@/lib/db/json-payload";
 import { cardsPlayedAs, versionKeptForRuns } from "@/lib/deck/played-build";
 import { restoredDeck, restoredDeckCards } from "@/lib/deck/snapshot-restore";
 import type {
@@ -396,9 +397,7 @@ export const DECK_VERSION_STORE_CONTRACT_CASES: readonly SnapshotStoreContractCa
         const playedAs = (id: string) =>
           versions.createSnapshot({
             ...newSnapshot(deckId, id),
-            cardList: cardsPlayedAs({ ...TABLE, id }, [{ ...SOL_RING }]).map(
-              (row) => ({ ...row, build: { ...row.build } })
-            ),
+            cardList: toJsonPayload(cardsPlayedAs({ ...TABLE, id }, [SOL_RING])),
           });
         const main = await versions.createSnapshot(newSnapshot(deckId, "main"));
         const table = await playedAs("build-1");

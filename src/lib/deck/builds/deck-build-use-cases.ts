@@ -282,6 +282,8 @@ export interface ResolvedDeckBuild {
   readonly mainFingerprint: string;
   readonly deckName: string;
   readonly format: string;
+  /** The target of a build that has none of its own. */
+  readonly mainTargetBracket: number;
   /** The main build's cards, from which the editor shows an edit before it is saved. */
   readonly main: readonly BuildCard[];
   readonly list: BuildList;
@@ -309,6 +311,7 @@ export async function readDeckBuild(
     mainFingerprint: mainFingerprint(main.cards),
     deckName: main.name,
     format: main.format,
+    mainTargetBracket: main.targetBracket,
     main: cards,
     list,
     changes: statuses.map(({ change, status }) => ({

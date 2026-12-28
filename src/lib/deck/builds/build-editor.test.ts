@@ -70,6 +70,7 @@ const answerFor = (buildId: string): DeckBuildAnswer => ({
     manualBracket: null,
   },
   deckName: "Atraxa",
+  mainTargetBracket: 3,
   format: "commander",
   mainFingerprint: fingerprint,
   main,

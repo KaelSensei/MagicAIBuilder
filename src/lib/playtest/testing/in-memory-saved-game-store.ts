@@ -20,8 +20,8 @@ export interface InMemorySavedGameStore extends SavedGameStore {
 export function inMemorySavedGameStore(): InMemorySavedGameStore {
   const games = new Map<string, SavedGame>();
   let accepts = true;
-  const keyOf = ({ accountId, deckId }: SavedGameSlot) =>
-    JSON.stringify([accountId, deckId]);
+  const keyOf = ({ accountId, deckId, buildId }: SavedGameSlot) =>
+    JSON.stringify([accountId, deckId, buildId]);
 
   return {
     read: (slot) => {

@@ -28,6 +28,8 @@ interface RecordResultBarProps {
   readonly additionalCardsSeen: number;
   /** The saved version played, which the run is filed under; left out for the current deck. */
   readonly savedVersion?: PlayedVersion;
+  /** The build played, whose list the run is filed under; left out for the main build. */
+  readonly buildId?: string;
   /** Called once the session is stored. */
   readonly onRecorded: () => void;
   /** Called when the player skips the record; `onRecorded` when left out. */
@@ -66,6 +68,7 @@ export function RecordResultBar({
   cardsSeen,
   additionalCardsSeen,
   savedVersion,
+  buildId,
   onRecorded,
   onSkip = onRecorded,
   blockedReason,
@@ -181,6 +184,7 @@ export function RecordResultBar({
                   notes,
                   proposedChange,
                   snapshotId: savedVersion?.snapshotId,
+                  buildId,
                 })
               }
               className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--surface-hover)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
