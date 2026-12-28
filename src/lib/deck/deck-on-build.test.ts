@@ -28,11 +28,12 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: db.auth }));
 import { GET as readDeck } from "@/app/api/deck/[id]/route";
 import { GET as readShared } from "@/app/api/share/[token]/route";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
+import { PUBLIC_DECK } from "@/lib/community/moderation/public-content";
 import { logger } from "@/lib/logger";
 import { dataCache } from "@/test/data-cache-stand-in";
 import { buildCardOf, changesBetween } from "./builds/build-rows";
 import { changeColumns } from "./builds/stored-change";
-import { buildAskedFor } from "./deck-on-build";
+import { buildAskedFor, creditedBuildOf } from "./deck-on-build";
 import { fetchSharedDeckOnBuild } from "./shared-deck-for-request";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -268,5 +269,45 @@ describe("the build an address asks for", () => {
     ["an empty list", [], null],
   ])("is read from %s", (_what, parameter, slug) => {
     expect(buildAskedFor(parameter)).toBe(slug);
+  });
+});
+
+describe("the build a fork credits (9.5)", () => {
+  it("is read among those visitors of the original may read", async () => {
+    db.builds.mockResolvedValue([{ slug: "table-b2", name: "Table B2" }]);
+
+    expect(await creditedBuildOf("fork-1", "deck-1")).toEqual({
+      slug: "table-b2",
+      name: "Table B2",
+    });
+    expect(db.builds).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: {
+          forks: { some: { deckId: "fork-1" } },
+          visibility: "withDeck",
+          deck: { id: "deck-1", ...PUBLIC_DECK },
+        },
+      })
+    );
+  });
+
+  it("is nobody's for a deck that is no fork, without a read", async () => {
+    db.builds.mockClear();
+
+    expect(await creditedBuildOf("deck-1", null)).toBeNull();
+    expect(db.builds).not.toHaveBeenCalled();
+  });
+
+  it("is left out, and the failure logged, when it cannot be read", async () => {
+    const logged = vi.spyOn(logger, "error").mockReturnValue(undefined);
+    const lost = new Error("DB connection lost");
+    db.builds.mockRejectedValue(lost);
+
+    expect(await creditedBuildOf("fork-1", "deck-1")).toBeNull();
+    expect(logged).toHaveBeenCalledWith(
+      "Could not read the build of a fork",
+      "creditedBuildOf",
+      lost
+    );
   });
 });
