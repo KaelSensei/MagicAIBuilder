@@ -30,6 +30,11 @@ import {
   SUMMARY,
   summaryOf,
 } from "./prisma-build-rows";
+import {
+  buildsOf,
+  readCountedBuilds,
+  separateBuildIds,
+} from "./prisma-counted-builds";
 import { rewriteMainRows } from "./prisma-main-rewrite";
 import { versionOfMain } from "./reviewed-main";
 import { storedChangeOf } from "./stored-change";
@@ -78,6 +83,12 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
     },
 
     readWhole: (userId, deckIds) => readWhole(client, userId, deckIds),
+
+    separateBuilds: (userId, deckIds) =>
+      separateBuildIds(client, buildsOf(userId, deckIds)),
+
+    countedBuilds: (userId, deckIds) =>
+      readCountedBuilds(client, userId, deckIds),
 
     create: (deck, build) =>
       client.$transaction((tx) => createIn(tx, deck, build)),
@@ -207,6 +218,7 @@ async function markReviewedIn(
   });
   await tx.deckBuild.update({
     where: { id },
+    select: { id: true },
     data: { reviewedSnapshotId: snapshotId },
   });
   return { kind: "reviewed", snapshotId };

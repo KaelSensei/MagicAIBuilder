@@ -6,7 +6,7 @@
  *
  * @module builder/builds/BuildList
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -31,6 +31,8 @@ export interface BuildListProps {
   readonly onOpen: (slug: string | null) => void;
   readonly onRenamed: (build: DeckBuildSummary, name: string) => void;
   readonly onDeleted: (build: DeckBuildSummary) => void;
+  /** A build is assembled separately from now on, or no more. */
+  readonly onMarked: () => void;
 }
 
 /** The list. When the figures cannot be read, it says so and every build still opens. */
@@ -42,10 +44,12 @@ export function BuildList({
   onOpen,
   onRenamed,
   onDeleted,
+  onMarked,
 }: BuildListProps) {
   const t = useTranslations("builder.builds");
   // As the main build's editor reads a deck whose format it does not know.
   const format = isDeckFormat(list.format) ? list.format : "commander";
+  const separateHintId = useId();
   const figures = useBuildsFigures(deckId, format, isOpen);
   return (
     <>
@@ -74,12 +78,19 @@ export function BuildList({
                 figures={figures.of(build.id)}
               />
             }
+            separateHintId={separateHintId}
             onOpen={() => onOpen(build.slug)}
             onRenamed={(name) => onRenamed(build, name)}
             onDeleted={() => onDeleted(build)}
+            onMarked={onMarked}
           />
         ))}
       </ul>
+      {list.builds.length > 0 && (
+        <p id={separateHintId} className="text-xs text-[var(--text-secondary)]">
+          {t("dialog.assembledHint")}
+        </p>
+      )}
       {figures.isFailed && (
         <div className="space-y-2">
           <ErrorLine className="text-sm">{t("figures.loadFailed")}</ErrorLine>

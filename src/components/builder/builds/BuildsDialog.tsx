@@ -15,7 +15,7 @@ import { ErrorLine } from "@/components/ui/ErrorLine";
 import { Modal } from "@/components/ui/Modal";
 import type { DeckBuildSummary } from "@/lib/db/deck-build-api";
 import { BuildList } from "./BuildList";
-import { pageBuilds } from "./builds-on-page";
+import { pageBuilds, readCopiesAgain } from "./builds-on-page";
 import { NewBuildForm } from "./NewBuildForm";
 import { failureKind } from "./request-failure";
 import { deckBuildsKey, useDeckBuilds } from "./use-deck-builds";
@@ -42,8 +42,10 @@ export function BuildsDialog({
   const queries = useQueryClient();
   const list = useDeckBuilds(deckId, open);
   useMainChangeNotice(deckId, shownSlug === null);
-  const refresh = () =>
-    queries.invalidateQueries({ queryKey: deckBuildsKey(deckId) });
+  const refresh = () => {
+    readCopiesAgain();
+    return queries.invalidateQueries({ queryKey: deckBuildsKey(deckId) });
+  };
 
   const show = (slug: string | null) => {
     onClose();
@@ -51,8 +53,8 @@ export function BuildsDialog({
   };
   const onDeleted = ({ slug }: DeckBuildSummary) => {
     pageBuilds.forget({ deckId, slug });
+    void refresh();
     if (slug === shownSlug) show(null);
-    else void refresh();
   };
 
   return (
@@ -80,6 +82,7 @@ export function BuildsDialog({
                 void refresh();
               }}
               onDeleted={onDeleted}
+              onMarked={() => void refresh()}
             />
             {list.data.builds.length === 0 && (
               <p className="text-[var(--text-secondary)]">{t("none")}</p>

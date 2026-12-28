@@ -162,6 +162,7 @@ describe("GET /api/user/export", () => {
         position: 0,
         targetBracket: 2,
         manualBracket: null,
+        assembledSeparately: true,
         createdAt: "2026-10-01T09:00:00.000Z",
         updatedAt: "2026-10-01T09:00:00.000Z",
         changes: [

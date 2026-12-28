@@ -560,6 +560,10 @@
       "deleteNamed": "Supprimer {name}",
       "nameTaken": "Ce deck a déjà une configuration de ce nom.",
       "renameFailed": "Le nom n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
+      "assembled": "Montée à part",
+      "assembledNamed": "Montée à part : {name}",
+      "assembledHint": "D’habitude, vous ne montez qu’une configuration du deck à la fois : une carte présente dans plusieurs d’entre elles compte une seule fois. Une configuration montée à part reste montée à côté des autres : ses exemplaires s’ajoutent à ceux du deck.",
+      "assembledFailed": "Ce choix n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
       "signedOut": "Vous êtes déconnecté. Reconnectez-vous, puis réessayez.",
       "tooMany": "Trop de demandes en peu de temps. Attendez une minute, puis réessayez."
     },

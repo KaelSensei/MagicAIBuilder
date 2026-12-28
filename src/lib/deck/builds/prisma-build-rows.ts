@@ -109,6 +109,8 @@ export async function replaceChanges(
 ): Promise<void> {
   await tx.deckBuild.update({
     where: { id: buildId },
+    // Not the whole row: a column whose migration is still to come would fail the write.
+    select: { id: true },
     data: {
       updatedAt: new Date(),
       changes: { deleteMany: {}, createMany: { data: rowsOf(changes) } },

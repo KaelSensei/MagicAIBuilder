@@ -599,6 +599,9 @@ model DeckBuild {
   position      Int
   targetBracket Int? // null = none of its own
   manualBracket Int? // null = none of its own
+  /// Kept beside the main build, so that its copies add to the deck's (I-55 8.2). `dbgenerated`, not
+  /// `false`: Prisma then leaves it out of an insert, which works before the column exists.
+  assembledSeparately Boolean @default(dbgenerated("false"))
   changes       DeckBuildChange[]
   /// The saved version with the main build last reviewed; null = none, or deleted since.
   reviewedSnapshotId String?

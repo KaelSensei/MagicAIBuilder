@@ -700,8 +700,26 @@ describe("changing and deleting a build", () => {
     });
   });
 
+  it("marks a build assembled separately, says so in the list, and takes the mark off", async () => {
+    const id = await created();
+    await created({ name: "Budget" });
+    const marks = async () =>
+      (await (await list()).json()).builds.map(
+        ({ assembledSeparately }: { assembledSeparately: boolean }) =>
+          assembledSeparately
+      );
+    expect(await marks()).toEqual([false, false]);
+
+    expect((await patch(id, { assembledSeparately: true })).status).toBe(200);
+    expect(await marks()).toEqual([true, false]);
+
+    await patch(id, { assembledSeparately: false });
+    expect(await marks()).toEqual([false, false]);
+  });
+
   it.each([
     ["nothing to change", {}, 400],
+    ["a mark that is neither yes nor no", { assembledSeparately: "yes" }, 400],
     ["cards, which are not edited here yet", { changes: [] }, 400],
     ["the name of another build", { name: "Budget" }, 409],
   ])("refuses %s", async (_what, body, status) => {

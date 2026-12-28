@@ -28,9 +28,12 @@ export type DeckBuildSummary = Pick<
   "id" | "slug" | "name" | "changeCount" | "targetBracket" | "manualBracket"
 >;
 
-/** A build in the list: how many of its changes wait for a choice, or say nothing any more. */
+/**
+ * A build in the list: how many of its changes wait for a choice, or say nothing any more, and
+ * whether the player keeps it assembled beside the others.
+ */
 export type ListedBuildSummary = DeckBuildSummary &
-  Pick<ListedDeckBuild, "heldCount" | "absorbedCount">;
+  Pick<ListedDeckBuild, "heldCount" | "absorbedCount" | "assembledSeparately">;
 
 /** The brackets the player gives a build; null is none. */
 export type BuildBrackets = Pick<
@@ -199,6 +202,19 @@ export const setDeckBuildBrackets = (
     sending("PATCH", brackets),
     async (response) => {
       await answerOf("setDeckBuildBrackets")(response);
+    }
+  );
+
+/** Marks a build as assembled separately, or takes the mark off (8.2). @throws {DeckApiError} */
+export const markDeckBuildSeparate = (
+  { deckId, buildId }: BuildIds,
+  assembledSeparately: boolean
+): Promise<void> =>
+  ask(
+    addressOf(deckId, buildId),
+    sending("PATCH", { assembledSeparately }),
+    async (response) => {
+      await answerOf("markDeckBuildSeparate")(response);
     }
   );
 

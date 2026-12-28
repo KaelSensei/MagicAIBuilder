@@ -9,7 +9,7 @@
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
-/** A build's exported columns. */
+/** A build's exported columns, but its mark, read apart (`separateBuildIds`). */
 export const DECK_BUILD = {
   id: true,
   deckId: true,
@@ -37,7 +37,7 @@ export const DECK_BUILD_CHANGE = {
 /** One build as the reader returns it. */
 export type DeckBuildRow = Prisma.DeckBuildGetPayload<{
   select: typeof DECK_BUILD;
-}>;
+}> & { readonly assembledSeparately: boolean };
 
 /** One change of a build as the reader returns it. */
 export type DeckBuildChangeRow = Prisma.DeckBuildChangeGetPayload<{
@@ -55,6 +55,8 @@ export const archivedBuild = z.strictObject({
   position: z.number().int(),
   targetBracket: z.number().int().nullable(),
   manualBracket: z.number().int().nullable(),
+  /** Kept beside the deck's own cards: its copies add to theirs. */
+  assembledSeparately: z.boolean(),
   createdAt: instant,
   updatedAt: instant,
   changes: z.array(
@@ -84,6 +86,7 @@ export function buildOf(
     position: build.position,
     targetBracket: build.targetBracket,
     manualBracket: build.manualBracket,
+    assembledSeparately: build.assembledSeparately,
     createdAt: build.createdAt.toISOString(),
     updatedAt: build.updatedAt.toISOString(),
     changes: changes.map((change) => ({

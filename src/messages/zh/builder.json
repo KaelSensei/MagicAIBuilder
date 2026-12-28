@@ -560,6 +560,10 @@
       "deleteNamed": "Delete {name}",
       "nameTaken": "This deck already has a build with this name.",
       "renameFailed": "The name was not saved. Check your connection and try again.",
+      "assembled": "Assembled separately",
+      "assembledNamed": "Assembled separately: {name}",
+      "assembledHint": "Usually you put together one build of the deck at a time, so a card that several of them play counts once. A build assembled separately stays together beside the others: its copies are added to the deck’s.",
+      "assembledFailed": "This was not saved. Check your connection and try again.",
       "signedOut": "You are signed out. Sign in again, then try once more.",
       "tooMany": "Too many requests in a short time. Wait a minute, then try again."
     },
