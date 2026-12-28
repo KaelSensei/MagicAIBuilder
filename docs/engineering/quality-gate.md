@@ -64,13 +64,13 @@ The Vitest figure is the repository's coverage. By folder, from the same run: `s
 
 ## Mutation testing (advisory)
 
-StrykerJS mutates the pure domain layer, `src/modules/*/domain/**/*.ts` with tests excluded, and runs the modules' own tests that import each mutated file (`vitest.mutation.config.ts`, with `vitest.related` and `coverageAnalysis: perTest` in `stryker.config.mjs`). The app's other tests take no part, for reasons of time and because one of the builder's page tests fails under Stryker, which stops the run; the figures are in `vitest.mutation.config.ts`. A rule that only such a test checks therefore shows as a survivor. A mutant that no longer compiles is reported as an error, not as a survivor (`@stryker-mutator/typescript-checker`). The glob covers every bounded context, so a module that gains a `domain/` folder joins the run without a config change. [ADR 0005](../adr/0005-testing-strategy-fakes-contracts-and-characterization.md) §8 planned the run; owner decision OD-14 (2026-11-10) approved it as advisory.
+StrykerJS mutates the pure domain layer, `src/modules/*/domain/**/*.ts` with tests excluded, and runs the modules' own unit tests (`.test.ts`) that import each mutated file (`vitest.mutation.config.ts`, with `vitest.related` and `coverageAnalysis: perTest` in `stryker.config.mjs`). The other tests, those of components included, take no part, for reasons of time and because one of the builder's page tests fails under Stryker, which stops the run; the figures are in `vitest.mutation.config.ts`. A rule that only one of those checks therefore shows as a survivor. A mutant that no longer compiles is reported as an error, not as a survivor (`@stryker-mutator/typescript-checker`). The glob covers every bounded context, so a module that gains a `domain/` folder joins the run without a config change. [ADR 0005](../adr/0005-testing-strategy-fakes-contracts-and-characterization.md) §8 planned the run; owner decision OD-14 (2026-11-10) approved it as advisory.
 
 **Its Babel stays apart.** `package.json` overrides `@babel/core` to 7 for the whole tree, for a security advisory. Stryker's instrumenter needs Babel 8: with core 7 it parsed a file with one version and printed it with the other, and crashed before the first mutant on a function type or an interface that extends another. The override `@stryker-mutator/instrumenter>@babel/core` gives it Babel 8 back; keep it as long as the other one stands.
 
 **It never blocks.** `thresholds.break` is `null`, so Stryker exits 0 whatever the score. The jobs of `.github/workflows/mutation.yml`, one per context, are not, and must not become, required checks, and on a pull request they have `continue-on-error`. `high: 80` and `low: 60` only colour the report. A survivor is a finding to fix or to explain in the PR, like a Sonar regression.
 
-**A run without a score is red.** On the weekly run, a job fails when Stryker stops before it reports. Until 2026-12-27 `continue-on-error` hid that: the twelve scheduled runs from 2026-12-14 to 2026-12-25 gave no score, and GitHub showed them green.
+**A run without a score is red.** On the weekly run, a job fails when Stryker stops before it reports, or runs past its 60 minutes. Until 2026-12-27 `continue-on-error` hid that: none of the 43 scheduled runs since 2026-11-13 gave a score, and GitHub showed every one of them green.
 
 **When it runs.**
 
@@ -79,13 +79,18 @@ StrykerJS mutates the pure domain layer, `src/modules/*/domain/**/*.ts` with tes
 - on demand (`workflow_dispatch`);
 - locally with `pnpm mutation`; `pnpm mutation --force` ignores the incremental file.
 
-**Where the report is.** `reports/mutation/` (git-ignored): `mutation.html`, `mutation.json` and `stryker-incremental.json`. CI uploads each context's folder as the artifact `mutation-report-<context>` (14 days) and writes its score to its job's step summary through `scripts/mutation-summary.mjs`. The incremental file travels between runs as an Actions cache (`mutation-incremental-<context>-*`), so a later run re-tests only the mutants whose source or tests changed: the second local run below took 56 seconds and re-tested nothing.
+**Where the report is.** `reports/mutation/` (git-ignored): `mutation.html`, `mutation.json` and `stryker-incremental.json`. CI uploads each context's folder as the artifact `mutation-report-<context>` (14 days) and writes its score to its job's step summary through `scripts/mutation-summary.mjs`. The incremental file travels between runs as an Actions cache (`mutation-incremental-<context>-run-*`), so a later run re-tests only the mutants whose source or tests changed: a second local run with no change took 56 seconds (2026-11-12).
 
-**Baseline.** Measured 2026-11-12 on `dev` at `fadd27b4` plus this configuration, on the 4-core VPS with `concurrency: 2`. `lookup-policy.ts` holds numeric constants only and yields no mutant.
+**Baseline.** Measured on 2026-12-28 at `d2d996de`, without a cache, by [run 52191717537](https://github.com/KaelSensei/MagicAIBuilder/actions/runs/52191717537) on GitHub's runners.
 
-| Scope                                         | Mutants | Killed | Survived | No coverage | Compile errors | Score | Duration                                           |
-| --------------------------------------------- | ------- | ------ | -------- | ----------- | -------------- | ----- | -------------------------------------------------- |
-| `combos/domain` (`combo.ts`, `deck-query.ts`) | 37      | 27     | 0        | 0           | 10             | 100%  | 4 min 27 s, of which the dry run 181 tests in 34 s |
+| Context           | Mutants | Killed | Timed out | Survived | No coverage | Compile errors | Score  | Duration    |
+| ----------------- | ------- | ------ | --------- | -------- | ----------- | -------------- | ------ | ----------- |
+| `combos`          | 59      | 29     | 0         | 3        | 0           | 27             | 90.63% | 3 min 31 s  |
+| `format-rules`    | 1079    | 552    | 8         | 108      | 26          | 385            | 80.69% | 25 min 38 s |
+| `meta-insights`   | 143     | 57     | 0         | 10       | 0           | 76             | 85.07% | 9 min 49 s  |
+| `rules-reference` | 365     | 200    | 0         | 60       | 4           | 101            | 75.76% | 13 min 7 s  |
+
+A score can move without a change of code: Stryker counts a mutant that times out as caught. An hour earlier, on a slower runner, the same `format-rules` had 19 time-outs instead of 8 and scored 82.13%. The first baseline, 100% on `combos` (2026-11-12), also counted the builder's page tests.
 
 ## Pre-PR checklist
 

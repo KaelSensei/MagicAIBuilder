@@ -61,7 +61,8 @@ jobs:
     # weekly run has nothing to block: it turns red when a context gives no
     # score, whatever the score of the others.
     continue-on-error: ${{ github.event_name == 'pull_request' }}
-    # `format-rules`, the longest, took 33 minutes without a cache (2026-12-27).
+    # Above the Stryker step's own limit, which is the one to reach: GitHub
+    # fails a job whose step runs out of time, and only cancels a job that does.
     timeout-minutes: 75
     strategy:
       # Each context keeps its own score when another one fails.
@@ -99,14 +100,15 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: mutation-incremental-${{ matrix.context }}-${{ github.run_id }}
-          restore-keys: mutation-incremental-${{ matrix.context }}-
+          key: mutation-incremental-${{ matrix.context }}-run-${{ github.run_id }}
+          restore-keys: mutation-incremental-${{ matrix.context }}-run-
 
       - name: Run Stryker
+        # `format-rules`, the longest, took 33 minutes without a cache (2026-12-27).
+        timeout-minutes: 60
         env:
           CONTEXT: ${{ matrix.context }}
-        # The runner has four cores to itself; the configuration's own figure is
-        # for the machine that agents share.
+        # Four processes: the configuration's two are for a shared machine.
         run: pnpm mutation --concurrency 4 --mutate "src/modules/$CONTEXT/domain/**/*.ts,!**/*.test.ts"
 
       - name: Write the score to the step summary
@@ -129,4 +131,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: mutation-incremental-${{ matrix.context }}-${{ github.run_id }}
+          key: mutation-incremental-${{ matrix.context }}-run-${{ github.run_id }}
