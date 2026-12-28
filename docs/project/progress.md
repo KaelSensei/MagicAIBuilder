@@ -35,6 +35,11 @@
 
 ### Latest delivery
 
+- 2026-12-28, #2439 to #2445, on `dev`, with three more migrations that production does not have, one of which erases stored Google tokens:
+  - #2439 and #2443: a build's held changes reviewed, changes promoted, a build made the main one (I-55 slices 6 and 7).
+  - #2442: Google linked from the settings (I-61 slice 10).
+  - #2441 and #2444: help from empty areas, beside the problem report and in card search (I-64 slices 8 to 10).
+  - #2445: hidden help panels kept on the account.
 - 2026-12-28, #2431 to #2437, on `dev`, with two more migrations that production does not have:
   - #2434 and #2437: two lists of a deck compared, and the figures of each build (I-55 slices 4 and 5).
   - #2431: a deck's own printing rule (I-57 slice 10).
