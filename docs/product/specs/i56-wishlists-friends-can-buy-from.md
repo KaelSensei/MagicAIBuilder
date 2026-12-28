@@ -246,6 +246,24 @@ A signed-in player has one private wanted list of cards, at `/collection/wanted`
 - **Account.** The export has a `wantedItems` section, and deleting the account deletes the list.
 - **Out of date above.** The favorites routes and tables described in "Current state in this codebase" left with #1433.
 
+### Scenarios (slice 1, second part: paste and text export, 1.6)
+
+Given in all of them: a signed-in player on `/collection/wanted`, unless the scenario says otherwise.
+
+1. **Nothing is written before the player confirms.** Given a pasted list, when the player asks to check it, then the page shows the cards it would add, and the wanted list has not changed until "Add" is pressed.
+2. **A line says how exact the wish is.** Given `2 Sol Ring (CMM) 396 *F*` and `1 Lightning Bolt`, when the list is checked, then the first asks for two copies of that exact printing in foil, and the second for one copy of any printing in any finish. Everything else takes the defaults of an item added by hand.
+3. **No line is dropped in silence.** Given a line that names no card, one that names a printing that does not exist or is another card's, one that asks for 0 copies, one without a card name and one whose card is on no paper, when the list is checked, then each is shown with its line number, its text and its reason, and the other lines can still be added.
+4. **A wish already held does not change.** Given "any Sol Ring" on the list with two copies, when a paste asks for five of any Sol Ring, then the preview says it is on the list already, and after the confirmation it still asks for two.
+5. **The same wish twice in one paste is one item.** Given `2 Sol Ring` and `3 Sol Ring`, then one item asks for five copies. Given lines that add up to more than 99, then the item asks for 99 and the preview says that it was cut.
+6. **The pasted order is kept, on top.** Given a list that holds A, when B then C are pasted, then the list reads B, C, A.
+7. **All of it or none of it.** Given Scryfall gives no answer, or one printing left the catalogue since the preview, or the database fails, when the player confirms, then nothing is written and the page says so. Pressing "Add" again after an answer that got lost adds nothing twice.
+8. **A paste has a limit, which the page states.** Given more than 200 lines of cards, when the list is checked, then nothing is asked of Scryfall and the page says how many lines there are and how many it takes at once.
+9. **The pasted text survives a failure.** Given Scryfall down, a session that ended, too many requests, or a list that is not open yet, when a check or an addition is refused, then a sentence says which, and the text is still in its field.
+10. **The export holds the whole list.** Given 60 items, of which the page shows 50, when the player opens the text, then it holds 60 lines, in the player's order, to copy or to download.
+11. **Out and back in.** Given a list with exact printings, foil and etched wishes and two-faced cards, when its text is pasted into an empty list, then the same cards, copies, exact printings, finishes and order come back.
+12. **What the text cannot say is said beside it.** The language, the condition, how much a card is wanted, gifts and trades, "any printing from this set" and "not foil" are named next to the buttons.
+13. **Nobody else's list.** Given two players, when one pastes or exports, then the other's list is neither read nor written. Without a session, both answer 401.
+
 ## Open questions
 
 1. **Lawyer questions** (research, not legal advice), to add to [I-30 7.2](i30-business-model-and-paid-tier.md#7-the-legal-gate):
