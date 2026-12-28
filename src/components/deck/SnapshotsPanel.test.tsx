@@ -19,6 +19,7 @@ import {
 } from "vitest";
 // Loaded with the file, so the slot's own dynamic import answers at once.
 import "@/components/playtest/SavedVersionPlaytest";
+import "./SnapshotList";
 import { SnapshotsPanel } from "./SnapshotsPanel";
 import { useToastStore } from "@/hooks/useToast";
 import { logger } from "@/lib/logger";
