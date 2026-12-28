@@ -34,7 +34,8 @@ import type { NewWantedItem } from "./wanted-item-store";
 import type { PastedCardRequest } from "./wanted-paste";
 
 /** A wish, with what Scryfall says of its printing, for the page to name it. */
-export type PastedWish = NewWantedItem & { readonly facts: PrintingFacts };
+export type PastedWish = NewWantedItem &
+  PastedCardRequest & { readonly facts: PrintingFacts };
 
 /** What a paste would add, and every line that adds nothing, in the order of the text. */
 export interface PasteReading {

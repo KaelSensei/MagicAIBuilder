@@ -9,17 +9,18 @@
  * @module collection/wanted/wanted-paste
  */
 import { gatherWishes } from "./gather-wishes";
-import { WANTED_DEFAULTS, type WantedFields } from "./wanted-item";
+import type { MarkedFinish } from "@/lib/deck/line-printing";
+import { WANTED_DEFAULTS, type Strictness } from "./wanted-item";
 import type { NewWantedItem, WantedItemStore } from "./wanted-item-store";
 import type { NoPrinting, WantedPrintings } from "./wanted-printings";
 import { wishKeyOf } from "./wish-key";
 
 /** What a line of the deck text format says of a card; the rest takes `WANTED_DEFAULTS`. */
-export interface PastedCardRequest extends Pick<
-  WantedFields,
-  "quantity" | "strictness" | "finish"
-> {
+export interface PastedCardRequest {
   readonly scryfallId: string;
+  readonly quantity: number;
+  readonly strictness: Exclude<Strictness, "set">;
+  readonly finish: "any" | MarkedFinish;
 }
 
 /** A paste to add, or only to weigh against the list. */
