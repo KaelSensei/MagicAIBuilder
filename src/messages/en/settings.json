@@ -280,7 +280,7 @@
   },
   "security": {
     "title": "Security",
-    "intro": "Change your password, add a passkey, see where your account is signed in, and sign out a device you no longer use or do not know.",
+    "intro": "Change your password, add a passkey, link Google, see where your account is signed in, and sign out a device you no longer use or do not know.",
     "open": "Open security settings",
     "loading": "Loading your sessions…",
     "failed": "Your sessions could not be loaded. Check your connection, then try again.",
@@ -351,6 +351,26 @@
         "failed": "The site did not confirm the change. Look at the list, then try again."
       }
     },
+    "google": {
+      "heading": "Google",
+      "explain": "Link your Google account to sign in with it too. Its address may differ from the address of your account here. The site gets no access to what your Google account holds.",
+      "linked": "A Google account is linked. You can sign in with it.",
+      "link": "Link a Google account",
+      "leaving": "Opening Google…",
+      "outcome": {
+        "linked": "Your Google account is linked. You can now sign in with it.",
+        "already-linked": "A Google account is already linked to your account. Nothing was changed.",
+        "refused": "This Google account cannot be linked to your account. Choose another one.",
+        "expired": "The way back from Google took too long, or you signed in again meanwhile. Nothing was changed. Try again.",
+        "cancelled": "You stopped on Google’s page. Nothing was changed.",
+        "failed": "Linking Google did not work. Try again in a moment."
+      },
+      "failure": {
+        "wait": "Too many requests. Try again in a few minutes.",
+        "signed-out": "This device is no longer signed in. Sign in again to link Google.",
+        "failed": "Google’s page could not be opened. Try again in a moment."
+      }
+    },
     "sessions": {
       "heading": "Where you are signed in",
       "explain": "Each line is a browser where you signed in. We keep its name, the system and the country, never your IP address. The time of the last use is accurate to the hour.",
@@ -381,7 +401,7 @@
     },
     "events": {
       "heading": "Recent activity",
-      "explain": "Your sign-ins, the changes of your password and passkeys, and the sessions signed out from this page. We delete each line after 90 days.",
+      "explain": "Your sign-ins, the changes to what opens your account, and the sessions signed out from this page. We delete each line after 90 days.",
       "unavailable": "The activity of your account is not recorded yet.",
       "empty": "Nothing in the last 90 days.",
       "signIn": {
@@ -394,6 +414,8 @@
       "passwordChanged": "Password changed",
       "passkeyAdded": "Passkey added",
       "passkeyRemoved": "Passkey removed",
+      "googleLinked": "Google account linked",
+      "emailVerified": "Email address confirmed by Google",
       "passkeyRefused": "Sign-in refused: a passkey may have been copied. If you do not know why, remove it and add a new one.",
       "showAll": "Show all {count} lines",
       "onlyLatest": "Only the latest {count} lines are shown. The download of your data has them all."

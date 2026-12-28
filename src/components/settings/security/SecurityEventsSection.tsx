@@ -1,7 +1,7 @@
 "use client";
 /**
  * The account's security log on Settings → Security: its sign-ins, its changes
- * of password and of passkeys, and the sessions its owner ended, for 90 days
+ * of what opens it, and the sessions its owner ended, for 90 days
  * (I-61 requirement 9.1).
  *
  * @module components/settings/security/SecurityEventsSection
@@ -95,6 +95,10 @@ function EventName({ event }: { readonly event: ListedEvent }) {
       return t("passkeyRemoved");
     case "passkey-refused":
       return t("passkeyRefused");
+    case "google-linked":
+      return t("googleLinked");
+    case "email-verified":
+      return t("emailVerified");
     default: {
       const unhandled: never = event.type;
       return unhandled;

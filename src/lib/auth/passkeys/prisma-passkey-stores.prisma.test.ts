@@ -148,5 +148,8 @@ describe.skipIf(!databaseUrl)("Prisma passkey stores, contract", () => {
       const sent = challengeFor(randomUUID(), purpose, now);
       expect(await prismaChallengeStore(tx).issue(sent, now)).toBe(false);
     });
+    await without("AuthChallenge", async (tx) => {
+      expect(await prismaChallengeStore(tx).consume("any")).toBeNull();
+    });
   });
 });

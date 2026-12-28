@@ -15,7 +15,7 @@ place or tracked in **Follow-ups** below. Companion to the fuller
 | 3   | Rate limiting on login  | ✅     | 50 wrong passwords / 15 min per IP, a growing wait per email after 5 in a row (`src/lib/auth/password-attempt.ts`), signup 5 / 15 min per IP. Counted in PostgreSQL for all instances, once the migration `20261226220000_add_rate_limit_counter` is applied; in each instance's memory until then |
 | 4   | Hashed passwords        | ✅     | Argon2id, 19 MiB and 2 passes (`src/lib/auth/password-hash.ts`); a bcrypt hash is replaced at the next sign-in                                                                                                                                                                                     |
 | 5   | Expiring sessions       | ✅     | _fixed 2026-08-20_ — JWT `maxAge` 7 days, `updateAge` 24 h (`src/lib/auth/edge-config.ts`). Was the library default of 30 days with nothing asserted                                                                                                                                               |
-| 6   | Confirmed email         | ❌     | `emailVerified` and `VerificationToken` exist in the schema but no mail is ever sent; signup creates the account directly — see follow-up                                                                                                                                                          |
+| 6   | Confirmed email         | ❌     | Only by Google: a sign-in with it notes `emailVerified` for the account's own address (I-61 slice 10). No mail is ever sent; signup creates the account directly — see follow-up                                                                                                                   |
 
 ## Authorization & permissions
 

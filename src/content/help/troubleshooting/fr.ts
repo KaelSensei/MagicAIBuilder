@@ -66,7 +66,7 @@ export const fr: ArticleText = {
         {
           kind: "list",
           items: [
-            text`Vous avez créé votre compte avec un mot de passe : utilisez votre adresse e-mail et ce mot de passe, pas Google.`,
+            text`Vous avez créé votre compte avec un mot de passe : utilisez votre adresse e-mail et ce mot de passe. Google ne l’ouvre que si vous l’avez lié dans vos réglages de sécurité.`,
             text`Vous l’avez créé avec Google : utilisez Google. Ce compte n’a pas de mot de passe ici.`,
             text`Vous avez oublié votre mot de passe : le site ne peut pas le réinitialiser. Si vous êtes encore connecté sur un autre appareil, téléchargez-y vos données depuis la page ${ui("auth.userMenu.account")}.`,
           ],

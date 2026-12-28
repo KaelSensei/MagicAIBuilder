@@ -90,6 +90,7 @@ const readSecurity = (over: Partial<SecurityHandlerPorts> = {}) =>
     sessions: registry.store,
     log: registry.eventLog,
     passkeys,
+    passkeysOffered: true,
     ...over,
   })();
 
@@ -188,12 +189,14 @@ describe("GET /api/user/security", () => {
     expect(text).not.toContain("publicKey");
   });
 
-  it("says nothing of passkeys where the site does not offer them", async () => {
-    expect(await (await readSecurity({ passkeys: null })).json()).toMatchObject(
-      {
-        waysIn: null,
-      }
-    );
+  it("still says what opens the account where passkeys are not offered", async () => {
+    passkeys.setAccount("ada", WAYS.google);
+    const answer = await readSecurity({ passkeysOffered: false });
+
+    expect(await answer.json()).toMatchObject({
+      waysIn: { hasGoogle: true, hasPassword: false },
+      passkeysOffered: false,
+    });
   });
 
   it("needs no proof, and refuses a guest", async () => {

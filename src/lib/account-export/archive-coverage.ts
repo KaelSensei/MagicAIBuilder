@@ -16,6 +16,7 @@ import type { ArchiveSection } from "./archive-schema";
 /** The archive section each exported relation to `User` lands in. */
 export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
   {
+    "Account.user": "linkedAccounts",
     "AcquisitionIntent.user": "acquisitionIntents",
     "AiUsage.user": "aiUsage",
     "ApiKey.user": "apiKeys",
@@ -47,12 +48,10 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
 
 /** The relations to `User` kept out of the archive on purpose, with the reason. */
 export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
-  "Account.user":
-    "OAuth link: its rows hold the provider's access, refresh and id tokens, which are credentials. The provider name is not worth the risk of a select drifting.",
   "Session.user":
     "Session rows of Auth.js hold session tokens, which are credentials. Nothing writes the table: sessions are kept in UserSession, which is exported.",
   "AuthChallenge.user":
-    "The random question behind a passkey being added or shown: it lasts five minutes, serves once and says nothing of the player. While it waits, it is half of a credential.",
+    "The random question behind a passkey being added or shown, or behind Google being linked: it lasts five minutes, serves once and says nothing of the player. While it waits, it is half of a credential.",
   "DeckReport.user":
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
   "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",

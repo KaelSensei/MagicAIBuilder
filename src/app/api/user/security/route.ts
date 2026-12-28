@@ -1,6 +1,6 @@
 /**
  * `GET /api/user/security`: where the signed-in player's account is signed in, what opens it
- * and what happened to it in the last 90 days (I-61 slices 4 and 8).
+ * and what happened to it in the last 90 days (I-61 slices 4, 8 and 10).
  *
  * Identity context. Session only. The answer is `accountSecuritySchema`: no IP
  * address, no user agent, and never the name of a session or of a browser.
@@ -17,7 +17,8 @@ const handle = securityHandler({
   requireAuth,
   sessions: sessionStore,
   log: securityLog,
-  passkeys: passkeyPorts.party && passkeyPorts.passkeys,
+  passkeys: passkeyPorts.passkeys,
+  passkeysOffered: passkeyPorts.party !== null,
   now: () => new Date(),
 });
 

@@ -16,6 +16,7 @@
 import "server-only";
 import type { Account, NextAuthConfig, Profile, User } from "next-auth";
 import Google from "next-auth/providers/google";
+import { verifiedAddressIn } from "./google-link/google-claim";
 import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
 import {
   leakedHashMarkOf,
@@ -38,19 +39,16 @@ interface SignIn {
 /**
  * Whether this sign-in shows that the account's owner is there.
  *
- * Auth.js links a new Google identity to the account that is already signed in
- * (`handleLoginOrRegister` in @auth/core 0.41.3, read 2026-12-26). Whoever
- * holds the session could therefore sign in with a Google account of their
- * own, so only the address the account was opened with counts, once Google has
- * verified it.
+ * An account can have a Google identity with another address. Before 2026-12-28
+ * Auth.js linked any to the session that was open, without a proof, and nothing
+ * tells those rows from the ones their owner linked since
+ * (`google-link/link-google.ts`). So only the address the account was opened
+ * with counts, once Google has verified it.
  */
 function provesOwnership({ user, account, profile }: SignIn): boolean {
   if (account?.provider !== "google") return true;
-  return (
-    profile?.email_verified === true &&
-    typeof profile.email === "string" &&
-    profile.email.toLowerCase() === user.email?.toLowerCase()
-  );
+  const address = verifiedAddressIn(profile);
+  return address !== null && address === user.email?.toLowerCase();
 }
 
 /**

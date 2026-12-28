@@ -257,11 +257,11 @@ model Passkey {
   @@index([userId])
 }
 
-/// A challenge the server sent for a passkey to sign, until it comes back or
-/// five minutes pass. Presenting it deletes the row, so it serves once.
+/// A challenge the server sent for a passkey to sign, or the digest of the state
+/// of a round trip to Google that links it, until it comes back or five minutes pass. Presenting it deletes the row, so it serves once.
 model AuthChallenge {
   challenge String   @id
-  kind      String // "passkey-register" | "passkey-sign-in" | "passkey-proof"
+  kind      String // "passkey-register" | "passkey-sign-in" | "passkey-proof" | "google-link"
   userId    String? // null for a sign-in: nobody is known yet
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   sid       String? // the session that asked; null for a sign-in

@@ -60,6 +60,11 @@ export const YOUR_ACCOUNT: HelpArticle = {
       en: "Sign in with a passkey",
       fr: "Se connecter avec une clé d’accès",
     },
+    "settings.security.google.link": {
+      file: "src/components/settings/security/GoogleSection.tsx",
+      en: "Link a Google account",
+      fr: "Lier un compte Google",
+    },
     "settings.security.sessions.end": {
       file: SESSIONS,
       en: "Sign out",
