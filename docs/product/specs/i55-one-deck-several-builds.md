@@ -298,6 +298,21 @@ DeckSnapshot     + buildId?   -- null: the main build
 - Migration `20261228090000` adds the column and the table. Before it is applied, every build reads as private, showing one fails with a message, and everything else works.
 - Not built: a field for a build's description in the interface, which only the API sets today.
 
+**As built (slice 12, 2026-12-28).**
+
+- Where: "Builds of this deck" has a button, "Swap kit", once the deck has a build. It opens one dialog with the kit (7.4), a swap sheet per build and the switch list (7.5). Nothing else on the page changed, and the code is loaded on the press. It is on the owner's page only: nothing of it is on a public or a share page.
+- There is no route. `GET …/swap-list` and `GET …/swap-kit`, planned in the data model above, are not built: the dialog reads the list of builds and `GET …/build-cards`, both the owner's, and computes the rest ([swap-kit.ts](../../../src/lib/deck/builds/swap-kit.ts), [swap-sheet.ts](../../../src/lib/deck/builds/swap-sheet.ts)). No migration.
+- 8.3: for each printing, the kit has the copies that the build with the largest need plays beyond the main build's, and names the builds that need some. It reads the counting rule of slice 9, `copiesNeeded`; a sheet reads the comparison of slice 4, `differenceBetween`, one printing at a time. So the kit always holds what each sheet puts in. Basic lands count like any card: the player has to carry them.
+- **Another printing is a card to carry**, since copies are counted by printing (8.1). The kit says "another printing than the main build's", and the sheet takes one printing out and puts the other in. Slice 4's comparison shows the same change as one line.
+- **A build assembled separately** is a deck of its own (8.2): the player carries it whole. It is not in the kit, has no sheet and is not offered in the switch list, and the dialog says so by name.
+- The command zone comes first, on screen and on paper. A card that only changes place, such as from the main deck to the sideboard, is under "Move" and is not in the kit. The sideboard is carried. **Considering is not**: a card the build moves there is taken out, and one it takes from there is put in and carried.
+- **A held change** reads as the main build has it, as everywhere else. The dialog lists what waits, and the paper says how many changes do. An absorbed change changes nothing and is not mentioned.
+- Every build is chosen at first. The switch list goes from the main build to the build on screen, or to the first one; either end can be any build or the main one. The same build twice, two builds with the same cards, no build chosen and nothing to carry each have a sentence.
+- The lists are those saved: the dialog waits for the edits of the page, names a build whose last edits could not be saved, and reads the builds again when the player comes back to the tab. A build deleted elsewhere leaves the kit, and the switch list asks for another choice.
+- The kit is copied as `1 Mystic Remora` lines and downloaded as a CSV with the builds and the Scryfall id of each card. A sheet and a switch list are copied and downloaded in slice 4's format, by the same code. That text names no printing, so another printing reads `OUT 1 Sol Ring` then `IN 1 Sol Ring`; the CSV has the ids. Cells that start like a formula are neutralised in both.
+- Printing goes through the hidden document the registration sheet uses, so nothing of the site is on the paper: black on white, the deck's name, the build's name and the date on each sheet, a box beside each line, names wrapped and never cut. The kit is on the first page, and each build that differs has a page of its own.
+- Not built: lists by place in the player's storage. They wait for the pull list of [I-43](i43-physical-collection-storage-and-pull-lists.md) (its slice 5), which does not exist yet.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -337,7 +352,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately" Done (see As built)                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
 | 10  | Playtest a build; sessions filed under that build's snapshots Done (see As built)                                                                 | 2                                              |
 | 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison Done (see As built)                  | 5; I-36 slice 1                                |
-| 12  | Swap kit, swap sheets and switch lists                                                                                                            | 4; I-43 slice 5 for lists by place             |
+| 12  | Swap kit, swap sheets and switch lists Done (see As built)                                                                                        | 4; I-43 slice 5 for lists by place             |
 | 13  | Rule 0 sheet per build, offline download of a build, build on a game seat                                                                         | 5; I-15 slice 2, I-19 slice 2, I-35 slice 2    |
 | 14  | I-48 report per build; replacement candidates applied into a build                                                                                | 5; I-48 slices 5 and 7                         |
 | 15  | Package applied into a build; an I-17 upgrade tier applied as a build                                                                             | 3; I-17 slice 3 for tiers                      |
@@ -807,7 +822,7 @@ Players keep several versions of one deck at the same time, and Wizards' bracket
 - [ ] **Make this deck cheaper (gap sweep, 2026-11-10),** with [I-14](i14-verifiable-natural-language-search.md) and [I-59](i59-prices-over-time-and-alerts.md). EDHREC publishes budget and expensive average-deck variants per commander (URL pattern `…/average-decks/<commander>/…/expensive`, seen in search results on 2026-11-10).
   - [ ] For a target total, list each card above a per-card threshold with I-14's visible `otag:` similar-card query, filtered to cheaper cards with dated prices. No model chooses. Done means: every swap row shows its query, price date and legality.
   - [ ] Apply the chosen swaps into a new build. Done means: the build's diff against the main list is reversible, and its bracket estimate is shown beside the main list's.
-- [ ] Later: a build from another owned deck and a near-duplicate suggestion (slice 8); a playtest of a build (slice 10); shown builds on public and share pages, forks of a build and builds in the public comparison (slice 11); the swap kit and switch lists (slice 12); a Rule 0 sheet, an offline download and a game seat per build (slice 13); I-48's report per build (slice 14); and packages and I-17 upgrade tiers applied as a build (slice 15).
+- [ ] Later: a build from another owned deck and a near-duplicate suggestion (slice 8); a playtest of a build (slice 10); shown builds on public and share pages, forks of a build and builds in the public comparison (slice 11); the swap kit and switch lists (slice 12, done 2026-12-28); a Rule 0 sheet, an offline download and a game seat per build (slice 13); I-48's report per build (slice 14); and packages and I-17 upgrade tiers applied as a build (slice 15).
 - [ ] After I-30's decision: fit a build to its target bracket with deterministic swap candidates (slice 16).
 
 ### Engineering enablers

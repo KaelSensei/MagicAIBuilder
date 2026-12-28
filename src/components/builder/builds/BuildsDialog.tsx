@@ -16,6 +16,7 @@ import { BuildList } from "./BuildList";
 import { pageBuilds, readCopiesAgain } from "./builds-on-page";
 import { BuildsLoadFailure } from "./BuildsLoadFailure";
 import { NewBuildForm } from "./NewBuildForm";
+import { SwapKitButton } from "./SwapKitSlot";
 import { deckBuildsKey, useDeckBuilds } from "./use-deck-builds";
 import { useMainChangeNotice } from "./use-main-change-notice";
 import { showBuild } from "./use-shown-build";
@@ -82,6 +83,9 @@ export function BuildsDialog({
               onDeleted={onDeleted}
               onMarked={() => void refresh()}
             />
+            {list.data.builds.length > 0 && (
+              <SwapKitButton deckId={deckId} shownSlug={shownSlug} />
+            )}
             {list.data.builds.length === 0 && (
               <p className="text-[var(--text-secondary)]">{t("none")}</p>
             )}
