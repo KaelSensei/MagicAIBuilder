@@ -7,10 +7,12 @@
  * @module deck/builds/build-deck
  */
 import type { CommandSlot } from "@/lib/deck/bulk-edit-command-zone";
+import { parseBracketLevel } from "@/lib/constants/brackets";
 import { isDeckFormat } from "@/lib/deck/formats";
 import { apiCardToDeckCard, createEmptyDeck } from "@/lib/deck/store-factories";
 import { CARD_CATEGORIES, type Deck, type DeckCard } from "@/lib/deck/types";
 import type { EditableBuild } from "./build-edit";
+import { shownBuild, type OpenBuild } from "./open-build";
 import type { BuildCard } from "./build-rows";
 import { buildView } from "./build-view";
 
@@ -43,5 +45,24 @@ export function deckOfBuild(build: EditableBuild, name: string): Deck {
     companion: inSlot("companion"),
     cards,
     maybeboard: cards.filter(({ zone }) => zone === "maybeboard"),
+  };
+}
+
+/**
+ * The deck a playtest of the build deals (I-55 7.6): the build's own list under the deck's name.
+ *
+ * @param deckId - the deck, whose hands and runs these still are
+ * @param build - the build as the page holds it
+ */
+export function playedDeckOfBuild(deckId: string, build: OpenBuild): Deck {
+  const deck = deckOfBuild(shownBuild(build), build.deckName);
+  return {
+    ...deck,
+    id: deckId,
+    // A build without a target of its own is played for the main build's.
+    targetBracket:
+      parseBracketLevel(build.build.targetBracket) ??
+      parseBracketLevel(build.mainTargetBracket) ??
+      deck.targetBracket,
   };
 }

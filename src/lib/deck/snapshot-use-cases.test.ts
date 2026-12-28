@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { toJsonPayload } from "@/lib/db/json-payload";
+import { cardsPlayedAs } from "@/lib/deck/played-build";
 import { makeSnapshotUseCases } from "@/lib/deck/snapshot-use-cases";
 import { inMemorySnapshotStore } from "@/lib/deck/testing/in-memory-snapshot-store";
 import { deckCard, type FakeDeckCard } from "@/test/playtest-db-fake";
@@ -355,6 +357,35 @@ describe("deleteSnapshot", () => {
 
     expect(result).toEqual({ kind: "deleted" });
     expect(fake.storedSnapshots()).toEqual([]);
+  });
+
+  it("keeps the build's name alone of a version a build was played as, and shows it no more", async () => {
+    const { fake, snapshots } = setUp();
+    const build = { id: "build-1", name: "Table B2" };
+    const { id: snapshotId } = await fake.snapshots.create({
+      deckId: DECK.id,
+      name: "Playtest · Table B2",
+      cardList: toJsonPayload(cardsPlayedAs(build, [SOL_RING])),
+      commander: ATRAXA.name,
+      cardCount: 1,
+    });
+    const ref = { deckId: DECK.id, snapshotId };
+    expect(await snapshots.listSnapshots(DECK.id)).toHaveLength(1);
+
+    expect(await snapshots.deleteSnapshot(ref)).toEqual({ kind: "deleted" });
+
+    expect(fake.storedSnapshots()).toEqual([
+      expect.objectContaining({
+        cardList: [{ build }],
+        commander: null,
+        cardCount: 0,
+      }),
+    ]);
+    const gone = { kind: "snapshot-not-found" };
+    expect(await snapshots.listSnapshots(DECK.id)).toEqual([]);
+    expect(await snapshots.readPlayedCards(ref)).toEqual(gone);
+    expect(await snapshots.restoreSnapshot(ref)).toEqual(gone);
+    expect(await snapshots.deleteSnapshot(ref)).toEqual(gone);
   });
 
   it("answers snapshot-not-found for another deck's snapshot, and deletes nothing", async () => {

@@ -57,6 +57,8 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     ...db,
     user: { findUnique: fake.findUser },
     playtestSession: { findMany: fake.playtestSessions },
+    // No build of the deck was ever played.
+    $queryRaw: async () => [],
   });
 });
 

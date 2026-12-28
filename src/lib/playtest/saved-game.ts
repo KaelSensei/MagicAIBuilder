@@ -3,7 +3,7 @@
  * the port it is kept behind.
  *
  * Context: playtest, pure. Saving is the player's own act: closing the playtest without it still
- * ends the game. One game is kept per deck and per account, in one browser. The moves to undo and
+ * ends the game. One game is kept per deck, or per build of it, and per account, in one browser. The moves to undo and
  * to redo are left out, because each holds every zone twice (`engine/history.ts`); undo starts
  * again from the resumed state.
  * Not responsible for: how a game is written down and checked (`saved-game-text.ts`), where
@@ -50,6 +50,8 @@ export interface SavedGame extends PlayedDeck {
 export interface SavedGameSlot {
   readonly accountId: string;
   readonly deckId: string;
+  /** The build of the deck, which has a game of its own (I-55 7.6); left out for the main build. */
+  readonly buildId?: string;
 }
 
 /**

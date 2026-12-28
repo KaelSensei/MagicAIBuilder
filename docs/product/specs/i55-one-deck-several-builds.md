@@ -258,6 +258,18 @@ DeckSnapshot     + buildId?   -- null: the main build
 - 8.4 needed no code: builds are not deck rows. `builds-in-aggregates.prisma.test.ts` pins it for discovery, the sitemap and the player's statistics, and `build-privacy.test.ts` keeps any other module from reading builds. I-29, I-34 and I-35 have no aggregate yet.
 - Making a build the main one leaves the old main list as a new build, and the mark goes with that list: when the build made main was marked, its mark comes off and "Previous main build" takes it, in the same write, so two physical decks stay two. When it was not, nothing is marked. A promotion moves no mark.
 
+**As built (slice 10, 2026-12-28).**
+
+- A build's screen has a button, "Playtest this build". It waits until the build's own edits are saved, and says so when they cannot be: the server files a run under the build as stored, so the game deals that list. The game is the solo playtest of the main build, dealt from the build's command zone, zones and printings, with the build's target bracket, or the main build's when it has none.
+- The build is named under the deck's name for the whole game, and before it starts with where its results go. A held change is not applied, as on the build's screen: the main build's copies are played in its place, and the start says how many changes wait.
+- A run is filed under a snapshot named "Playtest · Table B2 · 2026-12-28 14:32 UTC". The same list played again uses the same snapshot, by the rule of the main build ([deck-version.ts](../../../src/lib/deck/deck-version.ts)): another printing alone makes no new one. A snapshot is never shared between the main build and a build, or between two builds, even for the same cards.
+- No migration, so the `DeckSnapshot.buildId` of the data model above is not added: each row of such a snapshot's `cardList` names the build (`build: { id, name }`, [played-build.ts](../../../src/lib/deck/played-build.ts)). Reading or restoring the snapshot passes over that mark.
+- `POST /api/decks/[id]/playtest-sessions` takes a `buildId`, or a `snapshotId`, never both. `GET` answers the main build's runs, with the name and the number of runs of each build played; `?build=<id>` answers that build's alone. The start of the main build's playtest lists the builds played, "not counted in the main build's record".
+- The runs of the main build alone feed its record, the comparison of versions, "Since your last playtest" and the AI suggestions.
+- A renamed build shows its name of now. A deleted one keeps its runs, under the name it was last played as, marked as deleted. Deleting a build's snapshot from the history empties it of its cards and hides it; the mark alone stays, so its runs are never counted for the main build. After "Make this the main build", the runs stay with the build they were played with.
+- A build has a saved game of its own, in the browser. A run recorded from a build's snapshot in the history counts for that build.
+- An edit made in another tab during a game is not seen by it: the run is filed under the build as stored when it is recorded, as the main build's are.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -295,7 +307,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore Done (see As built)                 | 6                                              |
 | 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                             | 2, 4                                           |
 | 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately" Done (see As built)                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
-| 10  | Playtest a build; sessions filed under that build's snapshots                                                                                     | 2                                              |
+| 10  | Playtest a build; sessions filed under that build's snapshots Done (see As built)                                                                 | 2                                              |
 | 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                      | 5; I-36 slice 1                                |
 | 12  | Swap kit, swap sheets and switch lists                                                                                                            | 4; I-43 slice 5 for lists by place             |
 | 13  | Rule 0 sheet per build, offline download of a build, build on a game seat                                                                         | 5; I-15 slice 2, I-19 slice 2, I-35 slice 2    |

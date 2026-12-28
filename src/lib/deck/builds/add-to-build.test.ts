@@ -59,6 +59,7 @@ beforeEach(async () => {
         manualBracket: null,
       },
       deckName: "Atraxa",
+      mainTargetBracket: 3,
       format: "commander",
       mainFingerprint: "f",
       main: MAIN,

@@ -21,28 +21,28 @@
  * Otherwise the choice is `snapshotOfSavedDeck`
  * (`lib/deck/snapshot-of-saved-deck.ts`), run inside the recording
  * transaction.
+ *
+ * A run of a build names it (`buildId`), and is filed the same way under a
+ * snapshot of that build's list as stored now (I-55 7.6). GET answers the main
+ * build's runs and only names the builds played; `?build=<id>` asks for one's.
  */
 
-import type { PlaytestSession as StoredPlaytestSession } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logRouteFailure, type RouteParams } from "@/lib/api/route-kit";
-import { logger } from "@/lib/logger";
-import type { PlaytestSession } from "@/lib/playtest/analytics";
-import {
-  isSessionDifficulty,
-  isSessionResult,
-} from "@/lib/playtest/session-enums";
-import { parseSessionInput, summarizeSessions } from "@/lib/playtest/session-input";
+import { readRecordedRuns } from "@/lib/playtest/recorded-runs";
+import { parseSessionInput } from "@/lib/playtest/session-input";
 import { readJsonBody } from "@/lib/api/json-body";
 import { compareSessionGroups } from "@/lib/playtest/comparison";
 import { prismaDeckVersionStore } from "@/lib/deck/prisma-snapshot-store";
-import { snapshotOfSavedDeck } from "@/lib/deck/snapshot-of-saved-deck";
-
-/** Rows are capped so one enthusiastic tester cannot make the panel unbounded. */
-const MAX_SESSIONS = 500;
+import {
+  snapshotOfBuild,
+  snapshotOfSavedDeck,
+} from "@/lib/deck/snapshot-of-saved-deck";
+import { playedBuildList } from "@/lib/deck/builds/played-build-list";
+import { prismaDeckBuildStore } from "@/lib/deck/builds/prisma-deck-build-store";
 
 /**
  * Confirms the caller owns the deck.
@@ -64,66 +64,6 @@ async function findOwnedDeck(deckId: string, userId: string) {
   return deck;
 }
 
-/**
- * Narrows one stored row to the session the aggregates read.
- *
- * `result` and `difficulty` are plain strings in Postgres, written only
- * through `parseSessionInput`, so a value outside the known sets means a row
- * edited behind the API. A row whose result no aggregate can count is skipped
- * and logged rather than inflating the totals; a difficulty nobody knows is
- * read as not recorded.
- *
- * @param row - the row as Prisma returns it
- * @returns the session, or null when its result is not one the app records
- */
-function toPlaytestSession(row: StoredPlaytestSession): PlaytestSession | null {
-  if (!isSessionResult(row.result)) {
-    logger.warn(
-      "Skipping a playtest session with an unknown result",
-      "GET /api/decks/:id/playtest-sessions",
-      { sessionId: row.id, result: row.result }
-    );
-    return null;
-  }
-  return {
-    id: row.id,
-    deckId: row.deckId,
-    userId: row.userId,
-    result: row.result,
-    turns: row.turns,
-    mulliganCount: row.mulliganCount,
-    difficulty: isSessionDifficulty(row.difficulty)
-      ? row.difficulty
-      : undefined,
-    notes: row.notes ?? undefined,
-    proposedChange: row.proposedChange ?? undefined,
-    snapshotId: row.snapshotId ?? undefined,
-    cardsSeen: row.cardsSeen ?? undefined,
-    additionalCardsSeen: row.additionalCardsSeen ?? undefined,
-    createdAt: row.createdAt,
-  };
-}
-
-/**
- * Loads the caller's sessions for a deck, newest first.
- *
- * @param deckId Deck identifier.
- * @param userId Signed-in user id.
- * @returns The sessions, capped at MAX_SESSIONS.
- */
-async function loadSessions(deckId: string, userId: string): Promise<PlaytestSession[]> {
-  const rows = await prisma.playtestSession.findMany({
-    where: { deckId, userId },
-    orderBy: { createdAt: "desc" },
-    take: MAX_SESSIONS,
-  });
-
-  return rows.flatMap((row) => {
-    const session = toPlaytestSession(row);
-    return session === null ? [] : [session];
-  });
-}
-
 // GET /api/decks/[id]/playtest-sessions
 export async function GET(request: Request, { params }: RouteParams<"id">) {
   const { id } = await params;
@@ -134,6 +74,7 @@ export async function GET(request: Request, { params }: RouteParams<"id">) {
     const userId = authResult.session.user.id;
     const searchParams = new URL(request.url).searchParams;
     const beforeSnapshotId = searchParams.get("beforeSnapshotId")?.trim() ?? "";
+    const buildId = searchParams.get("build")?.trim() || undefined;
     const afterSnapshotId = searchParams.get("afterSnapshotId")?.trim() ?? "";
     const hasBeforeSnapshot = beforeSnapshotId.length > 0;
     const hasAfterSnapshot = afterSnapshotId.length > 0;
@@ -156,20 +97,30 @@ export async function GET(request: Request, { params }: RouteParams<"id">) {
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });
     }
 
-    const sessions = await loadSessions(id, userId);
-    const summary = summarizeSessions(sessions);
-    if (!hasBeforeSnapshot) return NextResponse.json({ sessions, summary });
+    const runs = await readRecordedRuns(prisma, {
+      deckId: id,
+      userId,
+      buildId,
+    });
+    if (!hasBeforeSnapshot) return NextResponse.json(runs);
 
-    const before = sessions.filter((session) => session.snapshotId === beforeSnapshotId);
-    const after = sessions.filter((session) => session.snapshotId === afterSnapshotId);
+    const { sessions } = runs;
+    const before = sessions.filter(
+      (session) => session.snapshotId === beforeSnapshotId
+    );
+    const after = sessions.filter(
+      (session) => session.snapshotId === afterSnapshotId
+    );
     return NextResponse.json({
-      sessions,
-      summary,
+      ...runs,
       comparison: compareSessionGroups(before, after),
     });
   } catch (error) {
     logRouteFailure(error, "GET /api/decks/:id/playtest-sessions");
-    return NextResponse.json({ error: "Failed to fetch playtest sessions" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch playtest sessions" },
+      { status: 500 }
+    );
   }
 }
 
@@ -200,31 +151,56 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
         select: { id: true },
       });
       if (!snapshot) {
-        return NextResponse.json({ error: "Snapshot not found for this deck" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Snapshot not found for this deck" },
+          { status: 400 }
+        );
       }
+    }
+
+    const { buildId, ...run } = parsed.value;
+    const playedBuild =
+      buildId === undefined
+        ? null
+        : await playedBuildList(
+            { userId, deckId: id, buildId },
+            prismaDeckBuildStore(prisma)
+          );
+    if (buildId !== undefined && playedBuild === null) {
+      return NextResponse.json({ error: "Build not found" }, { status: 404 });
+    }
+    if (playedBuild?.cards.length === 0) {
+      return NextResponse.json(
+        { error: "This build has no card" },
+        { status: 422 }
+      );
     }
 
     // One transaction, so a snapshot created for a run is never left behind
     // without it. An explicit snapshotId, validated above, is the saved version
     // that was played instead of the current deck (I-07, US-07-14-02).
-    const explicitSnapshotId = parsed.value.snapshotId;
     await prisma.$transaction(async (tx) => {
+      const versions = prismaDeckVersionStore(tx);
       const snapshotId =
-        explicitSnapshotId ??
-        (await snapshotOfSavedDeck(prismaDeckVersionStore(tx), deck, new Date()));
+        run.snapshotId ??
+        (playedBuild
+          ? await snapshotOfBuild(versions, playedBuild, new Date())
+          : await snapshotOfSavedDeck(versions, deck, new Date()));
       // No upsert: every run is its own row, which is the whole point of a trend.
       await tx.playtestSession.create({
-        data: { ...parsed.value, snapshotId, deckId: id, userId },
+        data: { ...run, snapshotId, deckId: id, userId },
       });
     });
 
-    const sessions = await loadSessions(id, userId);
     return NextResponse.json(
-      { sessions, summary: summarizeSessions(sessions) },
+      await readRecordedRuns(prisma, { deckId: id, userId, buildId }),
       { status: 201 }
     );
   } catch (error) {
     logRouteFailure(error, "POST /api/decks/:id/playtest-sessions");
-    return NextResponse.json({ error: "Failed to record playtest session" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to record playtest session" },
+      { status: 500 }
+    );
   }
 }

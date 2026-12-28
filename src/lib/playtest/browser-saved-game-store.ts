@@ -24,9 +24,10 @@ function keyPrefixOf(accountId: string): string {
   return `magic-ai-builder:saved-playtest:${accountId}:`;
 }
 
-/** The storage key of a slot. */
-function keyOf({ accountId, deckId }: SavedGameSlot): string {
-  return `${keyPrefixOf(accountId)}${deckId}`;
+/** The storage key of a slot: the deck's, followed by the build's when it is a build's game. */
+function keyOf({ accountId, deckId, buildId }: SavedGameSlot): string {
+  const main = `${keyPrefixOf(accountId)}${deckId}`;
+  return buildId === undefined ? main : `${main}:${buildId}`;
 }
 
 /** This browser's local storage, or null on the server. */

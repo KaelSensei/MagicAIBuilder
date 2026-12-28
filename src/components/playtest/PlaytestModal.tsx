@@ -33,6 +33,12 @@ import { GraveyardZone } from "@/components/playtest/GraveyardZone";
 import { CommandZone } from "@/components/playtest/CommandZone";
 import { RecordResultBar } from "@/components/playtest/RecordResultBar";
 import { PlaytestHistoryPanel } from "@/components/playtest/PlaytestHistoryPanel";
+import { BuildRunsNote } from "@/components/playtest/BuildRunsNote";
+import {
+  PlayedBuildName,
+  PlayedBuildNotice,
+  type PlayedBuildShown,
+} from "@/components/playtest/PlayedBuildName";
 import { DrawProgressEvidence } from "@/components/playtest/DrawProgressEvidence";
 import { OpeningHandEvidence } from "@/components/playtest/OpeningHandEvidence";
 import { DiceRoller } from "@/components/playtest/DiceRoller";
@@ -69,6 +75,8 @@ interface PlaytestModalProps {
   readonly deck: Deck;
   /** The saved version `deck` was built from; left out for the current deck. */
   readonly savedVersion?: PlayedVersion;
+  /** The build `deck` is the list of (I-55 7.6); left out for the main build. */
+  readonly build?: PlayedBuildShown;
   /** The deck as it is now, when `deck` is a saved version of it. */
   readonly currentDeck?: Deck;
   readonly onClose: () => void;
@@ -80,23 +88,27 @@ const BOARD_GROUP_CLASS = "m-0 min-w-0 space-y-4 border-0 p-0";
 /** The battlefield before a game starts; one array, so the selection's memo holds. */
 const NO_PERMANENTS: readonly BattlefieldCard[] = [];
 
-function PlaytestStartScreen({
-  deck,
-  savedVersion,
-  slot,
-  drilling,
-  onDrill,
-  onStart,
-}: {
+interface PlaytestStartScreenProps {
   readonly deck: Deck;
   readonly savedVersion: PlayedVersion | undefined;
+  readonly build: PlayedBuildShown | undefined;
   /** Where the player's saved game is; null for a guest, who has none. */
   readonly slot: SavedGameSlot | null;
   /** While the keep drill takes the place of the choices, which stay as they were. */
   readonly drilling: boolean;
   readonly onDrill: (drilling: boolean) => void;
   readonly onStart: (options: PlaytestOptions) => void;
-}) {
+}
+
+function PlaytestStartScreen({
+  deck,
+  savedVersion,
+  build,
+  slot,
+  drilling,
+  onDrill,
+  onStart,
+}: PlaytestStartScreenProps) {
   const t = useTranslations("playtest");
   const { format } = deck;
   // Commander, Brawl and Oathbreaker are usually multiplayer. A one-on-one game
@@ -130,6 +142,7 @@ function PlaytestStartScreen({
         />
       )}
       <SavedVersionNotice version={savedVersion} />
+      <PlayedBuildNotice build={build} />
       <div className="text-center">
         <p className="text-[var(--text-secondary)] text-sm mb-1">
           {t("start.prompt")}
@@ -166,7 +179,8 @@ function PlaytestStartScreen({
         </div>
       )}
       {/* Past runs, so the deck's record is in front of you before the next one */}
-      <PlaytestHistoryPanel deckId={deck.id} />
+      <PlaytestHistoryPanel deckId={deck.id} buildId={build?.id} />
+      {!build && <BuildRunsNote deckId={deck.id} />}
     </div>
   );
 }
@@ -174,6 +188,7 @@ function PlaytestStartScreen({
 export function PlaytestModal({
   deck,
   savedVersion,
+  build,
   currentDeck = deck,
   onClose,
 }: PlaytestModalProps) {
@@ -208,7 +223,7 @@ export function PlaytestModal({
   const forgetFinishedGame = usePlaytestStore((s) => s.forgetFinishedGame);
 
   const played = usePlayedGame(deck, savedVersion);
-  const slot = useSavedGameSlot(deck.id);
+  const slot = useSavedGameSlot(deck.id, build?.id);
   useRememberHandDealt(deck, engine?.hand.length ?? 0);
 
   const selection = useBattlefieldSelection(
@@ -357,6 +372,7 @@ export function PlaytestModal({
                 {tCommon("labelValue", { label: t("title"), value: deck.name })}
               </ModalTitle>
               <SavedVersionName version={played.savedVersion} />
+              <PlayedBuildName build={build} />
               {engine && (
                 <PlayedTableSize format={played.format} engine={engine} />
               )}
@@ -378,6 +394,7 @@ export function PlaytestModal({
                 cardsSeen={drawEvidence?.cardsSeen ?? 0}
                 additionalCardsSeen={drawEvidence?.additionalCardsSeen ?? 0}
                 savedVersion={played.savedVersion}
+                buildId={build?.id}
                 onRecorded={handleRecorded}
                 onSkip={handleClose}
                 blockedReason={recordBlockedReason}
@@ -408,6 +425,7 @@ export function PlaytestModal({
             <PlaytestStartScreen
               deck={deck}
               savedVersion={savedVersion}
+              build={build}
               slot={slot}
               drilling={drilling}
               onDrill={setDrilling}
@@ -545,6 +563,7 @@ export function PlaytestModal({
           </div>
         )}
         <UndoBar
+          isBuild={build !== undefined}
           saveButton={slot && <SaveGameButton slot={slot} played={played} />}
         />
         {engine !== null && searchingLibrary && (

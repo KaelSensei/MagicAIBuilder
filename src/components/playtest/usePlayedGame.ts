@@ -54,11 +54,17 @@ export function usePlayedGame(
   }, [resumed, setup, deck, savedVersion]);
 }
 
-/** Where this player's saved game of the deck is kept; null for a guest, who has none. */
-export function useSavedGameSlot(deckId: string): SavedGameSlot | null {
+/**
+ * Where this player's saved game of the deck, or of one of its builds, is kept; null for a guest,
+ * who has none.
+ */
+export function useSavedGameSlot(
+  deckId: string,
+  buildId?: string
+): SavedGameSlot | null {
   const accountId = useAccountId();
   return useMemo(
-    () => (accountId === null ? null : { accountId, deckId }),
-    [accountId, deckId]
+    () => (accountId === null ? null : { accountId, deckId, buildId }),
+    [accountId, deckId, buildId]
   );
 }
