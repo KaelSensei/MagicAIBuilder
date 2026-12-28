@@ -33,6 +33,7 @@ import {
   deleteBuild,
   editBuild,
   listBuilds,
+  listBuildCards,
   readBuild,
 } from "./builds-handler";
 
@@ -744,6 +745,35 @@ describe("changing and deleting a build", () => {
     const lists = [await list(DECK_ID), await list("no-deck")];
     expect(lists.map(({ status }) => status)).toEqual([404, 404]);
     expect(await lists[0].json()).toEqual(await lists[1].json());
+  });
+});
+
+describe("the cards of every build", () => {
+  const cardsOf = async (id?: string) =>
+    listBuildCards(ports())(new Request(url), inDeck(id));
+
+  it("are the main list once, and what each build changes in it", async () => {
+    const id = await created({ source: pasted("1 Mystic Remora") });
+
+    const { main, builds } = await (await cardsOf()).json();
+
+    expect(main.map(({ name }: { name: string }) => name)).toEqual(
+      MAIN.map(({ name }) => name)
+    );
+    expect(builds).toEqual([{ id, changes: expect.any(Array) }]);
+    expect(builds[0].changes).toHaveLength(3);
+  });
+
+  it("answer 404 for another player's deck, as for one that does not exist", async () => {
+    expect((await cardsOf("no-deck")).status).toBe(404);
+  });
+});
+
+it("lists the builds with the main build's format and brackets", async () => {
+  expect(await (await list()).json()).toMatchObject({
+    format: "commander",
+    main: { targetBracket: 3, manualBracket: null },
+    builds: [],
   });
 });
 

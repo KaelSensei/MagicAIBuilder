@@ -19,6 +19,7 @@ import {
   MAX_BUILDS_PER_DECK,
   MAX_CHANGES_PER_BUILD,
 } from "@/lib/deck/builds/build-limits";
+import { readBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import {
   createDeckBuild,
   listDeckBuilds,
@@ -60,7 +61,7 @@ const nameTaken = () =>
     reason: "name-taken",
   });
 
-/** GET /api/decks/[id]/builds — `{ mainFingerprint, builds }`, by position. */
+/** GET /api/decks/[id]/builds — `{ mainFingerprint, format, main, builds }`, by position. */
 export const listBuilds =
   (ports: BuildRoutePorts) =>
   (_request: Request, { params }: RouteParams<"id">) =>
@@ -68,6 +69,16 @@ export const listBuilds =
       const { id: deckId } = await params;
       const list = await listDeckBuilds({ userId, deckId }, ports.store);
       return list ? NextResponse.json(list) : deckNotFound();
+    });
+
+/** GET /api/decks/[id]/build-cards — `{ main, builds: [{ id, changes }] }`, for the figures of each. */
+export const listBuildCards =
+  (ports: Pick<BuildRoutePorts, "requireAuth" | "store">) =>
+  (_request: Request, { params }: RouteParams<"id">) =>
+    forPlayer(ports, "GET /api/decks/:id/build-cards", async (userId) => {
+      const { id: deckId } = await params;
+      const cards = await readBuildCards({ userId, deckId }, ports.store);
+      return cards ? NextResponse.json(cards) : deckNotFound();
     });
 
 /**

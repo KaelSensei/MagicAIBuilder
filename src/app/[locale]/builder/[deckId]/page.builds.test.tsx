@@ -28,6 +28,7 @@ import {
   deleteBuild,
   editBuild,
   listBuilds,
+  listBuildCards,
   readBuild,
 } from "@/app/api/decks/[id]/builds/builds-handler";
 import { buildBulkEditCode } from "@/components/builder/builds/BuildBulkEditSlot";
@@ -126,6 +127,10 @@ const server = setupMsw(
   http.get<Pick<Ids, "id">>("/api/decks/:id/builds", ({ request, params }) =>
     listBuilds(ports)(request, inDeck(params))
   ),
+  http.get<Pick<Ids, "id">>(
+    "/api/decks/:id/build-cards",
+    ({ request, params }) => listBuildCards(ports)(request, inDeck(params))
+  ),
   http.post<Pick<Ids, "id">>("/api/decks/:id/builds", ({ request, params }) =>
     createBuild(ports)(request, inDeck(params))
   ),
@@ -144,8 +149,16 @@ const server = setupMsw(
   http.post("/api/printings/resolve", () =>
     HttpResponse.json({ hasRule: false, printings: [] })
   ),
-  http.post("https://api.scryfall.com/cards/collection", () =>
-    HttpResponse.json({ data: [], not_found: [] })
+  http.post<never, { identifiers: { id?: string }[] }>(
+    "https://api.scryfall.com/cards/collection",
+    async ({ request }) => {
+      // A printing asked for by its id is legal; no card is known by its name.
+      const { identifiers } = await request.json();
+      const data = identifiers.flatMap(({ id }) =>
+        id ? [aScryfallCard({ id, legalities: { commander: "legal" } })] : []
+      );
+      return HttpResponse.json({ data, not_found: [] });
+    }
   ),
   http.get("https://api.scryfall.com/cards/search", () =>
     HttpResponse.json({ object: "error", status: 404 }, { status: 404 })
@@ -277,7 +290,7 @@ describe("creating a build", () => {
     expect(window.location.search).toBe("?build=table-b2");
     expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
     expect(
-      screen.getByText(/^Statistics, legality, bracket, price/)
+      screen.getByText(/^Statistics, notes, export/)
     ).toBeInTheDocument();
     expect(document.activeElement).toHaveTextContent("You are editing");
   });

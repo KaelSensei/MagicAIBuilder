@@ -41,15 +41,19 @@ export interface InMemoryDeckBuilds {
   readonly addSnapshot: (cardList: unknown) => string;
 }
 
+/** A deck to hold: its target is 3 and it has no bracket set by hand, unless told otherwise. */
+type HeldDeck = PlayerDeck &
+  Omit<MainBuild, "targetBracket" | "manualBracket"> &
+  Partial<MainBuild>;
+
 /** @param deck - the only deck there is */
-export function inMemoryDeckBuildStore(
-  deck: PlayerDeck & MainBuild
-): InMemoryDeckBuilds {
+export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
   const { userId, deckId, name, format, cards } = deck;
+  const { targetBracket = 3, manualBracket = null } = deck;
   const held: StoredDeck = {
     userId,
     deckId,
-    main: { name, format, cards },
+    main: { name, format, targetBracket, manualBracket, cards },
     snapshots: new Map(),
     builds: [],
   };
@@ -78,6 +82,16 @@ export function inMemoryDeckBuildStore(
       const build = buildOf(asked);
       return build ? { main: held.main, ...build } : null;
     },
+    decksWithBuilds: async (userId, deckIds) =>
+      held.builds.length > 0
+        ? deckIds.filter((deckId) => owned({ userId, deckId }))
+        : [],
+    readWhole: async (userId, deckIds) =>
+      deckIds.flatMap((deckId) =>
+        owned({ userId, deckId })
+          ? [{ deckId, main: held.main, builds: held.builds }]
+          : []
+      ),
     create: async (asked, { details, changes, mainFingerprint: expected }) => {
       if (!owned(asked)) return { kind: "not-found" };
       if (mainFingerprint(held.main.cards) !== expected) {

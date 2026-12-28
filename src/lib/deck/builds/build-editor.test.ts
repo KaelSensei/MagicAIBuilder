@@ -60,7 +60,14 @@ let failures: string[];
 let editor: BuildEditor;
 
 const answerFor = (buildId: string): DeckBuildAnswer => ({
-  build: { id: buildId, slug: buildId, name: buildId, changeCount: 0 },
+  build: {
+    id: buildId,
+    slug: buildId,
+    name: buildId,
+    changeCount: 0,
+    targetBracket: null,
+    manualBracket: null,
+  },
   deckName: "Atraxa",
   format: "commander",
   mainFingerprint: fingerprint,
@@ -349,7 +356,7 @@ describe("opening a build", () => {
 
   it("forgets a deleted build and renames one in place", async () => {
     await editor.open(TABLE);
-    editor.rename(TABLE, "Shop night");
+    editor.describe(TABLE, { name: "Shop night" });
     expect(openBuild(TABLE).build.name).toBe("Shop night");
 
     editor.forget(TABLE);

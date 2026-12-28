@@ -608,7 +608,7 @@
       "notFound": "This deck has no build at this address. It may have been deleted.",
       "cards": "{count, plural, one {# card} other {# cards}} (main build: {main, number})",
       "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
-      "mainOnly": "Statistics, legality, bracket, price, notes, export, sharing and playtest are not available in a build yet. In the main build, they describe the main build only.",
+      "mainOnly": "Statistics, notes, export, sharing and playtest are not available in a build yet. In the main build, they describe the main build only.",
       "add": "Add a card",
       "addTo": "Add to",
       "added": "Added {name} to the build “{build}” ({zone}).",
@@ -742,6 +742,43 @@
       "gone": "“{name}” no longer exists.",
       "loadFailed": "The cards of “{name}” could not be loaded.",
       "retry": "Try again"
+    },
+    "figures": {
+      "title": "Legality, bracket and price",
+      "estimate": {
+        "found": "Estimated bracket {level}: {name}",
+        "pending": "Estimated bracket {level}: {name} (combos not checked yet)",
+        "notChecked": "Estimated bracket {level}: {name} (combos not checked)"
+      },
+      "setByYou": "Bracket {level}, set by you",
+      "target": "Target bracket {level}",
+      "noTarget": "No target",
+      "manual": "Bracket set by hand",
+      "noManual": "None, use the estimate",
+      "saveFailed": "The bracket was not saved. Check your connection and try again.",
+      "notChecked": "Legality not checked",
+      "noCards": "No card to check",
+      "price": "Estimated price",
+      "more": "{amount} more than the main build",
+      "less": "{amount} less than the main build",
+      "same": "Same price as the main build",
+      "unknown": "The difference from the main build is not known: one of the two has no price.",
+      "incomplete": "Cards without a price are left out, so the difference is not exact.",
+      "readAt": "Prices from Scryfall, not a quote. Read {date}.",
+      "stored": "The main build’s own total adds up the prices saved with each card, so it can differ.",
+      "loadFailed": "The brackets and the legality of the builds could not be loaded.",
+      "compared": {
+        "title": "Bracket, legality and price before and after",
+        "figure": "Figure",
+        "bracket": "Estimated bracket",
+        "noBrackets": "None in this format",
+        "legality": "Legality",
+        "price": "Price",
+        "more": "The price goes up by {amount}.",
+        "less": "The price goes down by {amount}.",
+        "same": "The price stays the same.",
+        "unknown": "The difference in price is not known: one of the two lists has no price."
+      }
     }
   }
 }

@@ -360,7 +360,11 @@
     "manualBracket": "Bracket manuel",
     "gameChanger": "Game Changer",
     "aiBadge": "IA",
-    "complete": "Compléter {name} avec votre collection"
+    "complete": "Compléter {name} avec votre collection",
+    "builds": "{count, plural, one {# configuration} other {# configurations}}",
+    "buildsOneBracket": "{count, plural, one {# configuration} other {# configurations}}, bracket estimé {level}",
+    "buildsBrackets": "{count, plural, one {# configuration} other {# configurations}}, brackets estimés {lowest} à {highest}",
+    "buildsHint": "La configuration principale est comptée. Les combos ne sont pas vérifiés pour ces estimations."
   },
   "table": {
     "deck": "Deck",

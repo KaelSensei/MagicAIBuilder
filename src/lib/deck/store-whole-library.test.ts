@@ -150,6 +150,17 @@ describe("loadDecks over a library of several pages", () => {
     );
   });
 
+  it("gives a deck whose cards are loaded the builds the listing counts (I-55 6.5)", async () => {
+    api.seedDeck(emptyApiDeck("deck-1", "Goblins"));
+    await useDeckStore.getState().setActiveDeck("deck-1");
+    const builds = { count: 2, brackets: { lowest: 1, highest: 3 } } as const;
+    api.seedDeck({ ...emptyApiDeck("deck-1", "Goblins"), builds });
+
+    await useDeckStore.getState().loadDecks();
+
+    expect(useDeckStore.getState().getActiveDeck()?.builds).toEqual(builds);
+  });
+
   it("dates a deck whose cards are loaded by its last edit on the server, so the newest edit sorts first", async () => {
     api.seedDeck({
       ...emptyApiDeck("deck-1", "Goblins"),

@@ -10,4 +10,5 @@
  * @module combos/client
  */
 export { fetchCombosForDeck } from "@/modules/combos/client/api";
+export { combosQuery } from "@/modules/combos/client/combos-query";
 export { useCombos } from "@/modules/combos/client/useCombos";

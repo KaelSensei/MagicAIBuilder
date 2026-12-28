@@ -31,6 +31,9 @@ export interface MainBuild {
   /** The deck's name. */
   readonly name: string;
   readonly format: string;
+  readonly targetBracket: number;
+  /** Null when the player set none by hand. */
+  readonly manualBracket: number | null;
   readonly cards: readonly StoredDeckCard[];
 }
 
@@ -53,6 +56,20 @@ export interface BuildSummary extends BuildDetails {
   readonly changeCount: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+}
+
+/** A build with its changes. */
+export interface BuildWithChanges {
+  readonly summary: BuildSummary;
+  readonly changes: readonly BuildChangeWithCard[];
+}
+
+/** A deck with every build of it, cards included. */
+export interface DeckWithBuilds {
+  readonly deckId: string;
+  readonly main: MainBuild;
+  /** By position. */
+  readonly builds: readonly BuildWithChanges[];
 }
 
 /** A build to store, computed against the main build of that fingerprint. */
@@ -80,6 +97,16 @@ export type BuildNotCreated =
 export interface DeckBuildStore {
   /** @returns null when the player has no such deck */
   readonly readMain: (deck: PlayerDeck) => Promise<MainBuild | null>;
+  /** @returns those of these decks that are the player's and have a build besides the main one */
+  readonly decksWithBuilds: (
+    userId: string,
+    deckIds: readonly string[]
+  ) => Promise<readonly string[]>;
+  /** @returns those of these decks that are the player's, whole: ask for a few at a time */
+  readonly readWhole: (
+    userId: string,
+    deckIds: readonly string[]
+  ) => Promise<readonly DeckWithBuilds[]>;
   /** @returns the snapshot's stored card list, or null when this deck of the player has none such */
   readonly readSnapshot: (
     deck: PlayerDeck,
@@ -91,11 +118,9 @@ export interface DeckBuildStore {
     readonly builds: readonly BuildSummary[];
   } | null>;
   /** @returns null when no deck of the player has this build */
-  readonly find: (build: PlayerBuild) => Promise<{
-    readonly main: MainBuild;
-    readonly summary: BuildSummary;
-    readonly changes: readonly BuildChangeWithCard[];
-  } | null>;
+  readonly find: (
+    build: PlayerBuild
+  ) => Promise<(BuildWithChanges & { readonly main: MainBuild }) | null>;
   /**
    * In one unit of work, one creation of a deck after the other: checks the fingerprint, the number
    * of builds and the name, then stores the build last in the deck, with its changes.

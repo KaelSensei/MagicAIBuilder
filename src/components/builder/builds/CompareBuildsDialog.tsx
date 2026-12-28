@@ -4,8 +4,7 @@
  * (I-55 3.6 to 3.8).
  *
  * Deck building (ui), loaded on demand by `CompareBuildsSlot`. The dialog keeps one height and the
- * controls stay over the cards, so nothing moves when a list arrives. Not responsible for: price,
- * legality and bracket, which each build gets in I-55 slice 5.
+ * controls stay over the cards, so nothing moves when a list arrives.
  *
  * @module builder/builds/CompareBuildsDialog
  */

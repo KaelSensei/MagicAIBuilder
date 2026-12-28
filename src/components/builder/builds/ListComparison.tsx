@@ -14,6 +14,7 @@ import {
   differenceBetween,
   differenceCount,
 } from "@/lib/deck/builds/build-difference";
+import { ComparedFigures } from "./ComparedFigures";
 import { DifferenceGroups } from "./DifferenceGroups";
 import { SwapListActions } from "./SwapListActions";
 import type { Choice } from "./use-compared-choices";
@@ -61,6 +62,13 @@ export function ListComparison({
       />
       <ListFailure of={before} name={first.label} />
       {!isSameChoice && <ListFailure of={after} name={second.label} />}
+      {!isSameChoice && before.kind === "ready" && after.kind === "ready" && (
+        <ComparedFigures
+          format={from.cards.format}
+          before={{ name: first.label, cards: before.cards }}
+          after={{ name: second.label, cards: after.cards }}
+        />
+      )}
       {difference && (
         <DifferenceGroups
           difference={difference}

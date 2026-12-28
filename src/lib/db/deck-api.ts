@@ -24,6 +24,7 @@ import type {
   DeckZone,
   CardCategory,
   CommanderPairingType,
+  ListedBuilds,
 } from "@/lib/deck/types";
 import {
   rowFillsCommandSlot,
@@ -67,6 +68,8 @@ export interface ApiDeck extends Omit<
   cards: ApiDeckCard[];
   /** Prisma _count — present on listing responses: card rows, not copies */
   _count?: { cards: number };
+  /** Present on listing responses, for a deck with a build besides its main one. */
+  builds?: ListedBuilds;
 }
 
 export interface ApiDeckCard extends Omit<DeckCard, "id" | "zone"> {

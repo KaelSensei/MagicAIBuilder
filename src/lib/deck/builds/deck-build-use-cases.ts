@@ -7,7 +7,7 @@
  * when the build is stored. Nothing here changes the main build.
  *
  * Not responsible for: what an edit does to a build (`build-edits.ts`), its legality and bracket
- * estimate (slice 5) or a review of its held changes (slice 6), whose status is only read.
+ * estimate (`build-figures.ts`) or a review of its held changes (slice 6), whose status is only read.
  *
  * @module deck/builds/deck-build-use-cases
  */
@@ -42,6 +42,7 @@ import type {
   BuildNotCreated,
   BuildSummary,
   DeckBuildStore,
+  MainBuild,
   PlayerBuild,
   PlayerDeck,
 } from "./deck-build-store";
@@ -336,6 +337,9 @@ export const editBuildCards = (
 /** The builds of a deck, and the fingerprint the next creation has to name. */
 export interface DeckBuildList {
   readonly mainFingerprint: string;
+  readonly format: string;
+  /** The main build's own brackets: the deck's. */
+  readonly main: Pick<MainBuild, "targetBracket" | "manualBracket">;
   readonly builds: readonly BuildSummary[];
 }
 
@@ -345,10 +349,12 @@ export async function listDeckBuilds(
   store: DeckBuildStore
 ): Promise<DeckBuildList | null> {
   const stored = await store.list(deck);
-  return (
-    stored && {
-      mainFingerprint: mainFingerprint(stored.main.cards),
-      builds: stored.builds,
-    }
-  );
+  if (stored === null) return null;
+  const { format, targetBracket, manualBracket, cards } = stored.main;
+  return {
+    mainFingerprint: mainFingerprint(cards),
+    format,
+    main: { targetBracket, manualBracket },
+    builds: stored.builds,
+  };
 }

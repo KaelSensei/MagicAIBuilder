@@ -32,6 +32,7 @@ import {
 
 const {
   mockFindMany,
+  mockBuildFindMany,
   mockFindFirst,
   mockCount,
   mockCreate,
@@ -40,6 +41,7 @@ const {
   mockGroupBy,
 } = vi.hoisted(() => ({
   mockFindMany: vi.fn(),
+  mockBuildFindMany: vi.fn(),
   mockFindFirst: vi.fn(),
   mockCount: vi.fn(),
   mockCreate: vi.fn(),
@@ -59,6 +61,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     },
     user: { findUnique: mockUserFindUnique, upsert: mockUserUpsert },
     deckCard: { groupBy: mockGroupBy },
+    deckBuild: { findMany: mockBuildFindMany },
   });
 });
 
@@ -257,6 +260,7 @@ describe("GET /api/decks card copies", () => {
     return {
       id: deckId,
       name: deckId,
+      userId: OWNER,
       cards: deckRows.filter(
         (stored) => stored.isCommander || stored.isPartner || stored.category === "companion"
       ),
@@ -276,7 +280,30 @@ describe("GET /api/decks card copies", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGroupBy.mockResolvedValue([]);
+    mockBuildFindMany.mockResolvedValue([]);
     authed();
+  });
+
+  // A database without the builds' table must not take My Decks down (I-55 6.5).
+  it("lists the decks without their builds when the builds cannot be read", async () => {
+    storeRows(["deck-1"], storedHundredCardDeck("deck-1"));
+    mockBuildFindMany.mockRejectedValue(new Error("no such table"));
+
+    const response = await GET(listRequest());
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.decks[0]).toMatchObject({ id: "deck-1", cardCopyCount: 100 });
+    expect(body.decks[0]).not.toHaveProperty("builds");
+  });
+
+  it("reads no card of the decks when none has a build besides the main one", async () => {
+    storeRows(["deck-1"], storedHundredCardDeck("deck-1"));
+
+    await GET(listRequest());
+
+    expect(mockBuildFindMany).toHaveBeenCalledTimes(1);
+    expect(mockFindMany).toHaveBeenCalledTimes(1);
   });
 
   it("lists a deck with one row of 30 Forests and 70 other cards as 100 cards", async () => {

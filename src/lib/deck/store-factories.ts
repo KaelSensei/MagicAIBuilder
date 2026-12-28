@@ -178,6 +178,7 @@ export function apiDeckToStoreDeck(d: deckApi.ApiDeck): Deck {
     cards: deckCards.map(apiCardToDeckCard),
     cardRowCount: d._count?.cards ?? 0,
     cardCopyCount: d.cardCopyCount,
+    builds: d.builds,
     maybeboard: deckCards
       .filter((card) => (card.zone ?? "main") === "maybeboard")
       .map(apiCardToDeckCard),

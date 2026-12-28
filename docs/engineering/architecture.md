@@ -295,12 +295,12 @@ src/modules/combos/
   application/         ports.ts: ComboCache, ComboSourceBudget, ComboSource; lookup-deck-combos.ts
   infrastructure/      find-my-combos.ts and spellbook-variant.ts: the ACL; combo-cache.ts;
                        spellbook-budget.ts; fixtures/find-my-combos-v1.ts
-  client/              api.ts: the typed client of POST /api/combos; useCombos.ts
+  client/              api.ts: the typed client of POST /api/combos; combos-query.ts; useCombos.ts
   ui/                  CombosPanel.tsx; ComboLookupFailed.tsx
   testing/             in-memory-combo-source.ts; combo-source-contract.ts; spellbook-msw.ts
   index.ts             export { isTwoCardInfiniteCombo, type Combo, … } from "./domain/…"
   server.ts            import "server-only"; export const lookupDeckCombos = makeLookupDeckCombos({ … })
-  client.ts            export { fetchCombosForDeck, useCombos }
+  client.ts            export { combosQuery, fetchCombosForDeck, useCombos }
   entry-points.test.ts pins the runtime export list of each entry point
 ```
 
