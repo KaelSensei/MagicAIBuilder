@@ -296,7 +296,7 @@ describe("AcquisitionPlanPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the acquisition plan.");
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("Create a deck to start a purchase plan.")).toBeInTheDocument();
+    expect(await screen.findByText(/starts with your first deck/)).toBeInTheDocument();
     expect(fetchPlan).toHaveBeenCalledTimes(2);
   });
 

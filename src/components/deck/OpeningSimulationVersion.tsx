@@ -10,6 +10,7 @@
  */
 import { useId, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import type { SnapshotMeta } from "@/lib/db/snapshot-api";
@@ -44,7 +45,11 @@ export function OpeningSimulationVersion({
       return <Failed text={t("listFailed")} onRetry={versions.retry} />;
     case "list":
       if (versions.versions.length === 0)
-        return <Sentence>{t("noVersion")}</Sentence>;
+        return (
+          <EmptyState className="text-xs leading-snug" help="glossary#snapshot">
+            {t("noVersion")}
+          </EmptyState>
+        );
       return (
         <div className="space-y-2">
           <VersionSelect

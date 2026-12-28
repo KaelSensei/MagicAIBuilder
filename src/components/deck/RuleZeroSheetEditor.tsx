@@ -11,6 +11,7 @@
  */
 import { useId } from "react";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { RuleZeroCalculatedColumn } from "@/components/deck/RuleZeroCalculatedColumn";
 import { RuleZeroDraftFields } from "@/components/deck/RuleZeroDraftFields";
@@ -81,7 +82,7 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
       <p className="text-sm text-[var(--text-secondary)]">{t("disclaimer")}</p>
       <p className="text-sm text-[var(--text-secondary)]">{t("privateNote")}</p>
       {props.empty ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
+        <EmptyState help="brackets-and-game-changers">{t("empty")}</EmptyState>
       ) : null}
       {props.calculated ? (
         <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">

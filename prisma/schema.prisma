@@ -54,6 +54,7 @@ model User {
   usageCounters     UsageCounter[]
   bugReports        BugReport[]
   releaseNotesSeen  ReleaseNotesSeen?
+  helpPanelDismissals HelpPanelDismissal[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -386,6 +387,16 @@ model ReleaseNotesSeen {
   userId  String @id
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   version String
+}
+
+/// A "What's this" panel an account dismissed (I-64 slice 8). No row: the panel
+/// is shown. `panel` is a name of `src/lib/help/help-panels.ts`.
+model HelpPanelDismissal {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  panel  String
+
+  @@id([userId, panel])
 }
 
 /// What a player told the team about a bug, wrong data or an idea (I-52 slice 3).

@@ -23,10 +23,11 @@ import {
   type CopiedPrintingsRefusal,
   type CopiedPrintingsSummary,
 } from "@/lib/deck/copied-printings";
-import { STATUS_TEXT_CLASS, StatusIcon } from "@/components/ui/StatusIcon";
-import { cn } from "@/components/ui/utils";
+import { EmptyState } from "@/components/help/EmptyState";
+import { Button } from "@/components/ui/Button";
 import { HiddenNotice } from "@/components/community/HiddenNotice";
 import { ReportButton } from "@/components/community/ReportButton";
+import { ApplyOutcomeLine } from "./CardPackageApplyOutcome";
 import { CardPackagePreviewRow } from "./CardPackagePreviewRow";
 import { CopiedPrintingsNote } from "./CopiedPrintingsNote";
 import { PackagePrintings } from "./PackagePrintings";
@@ -48,34 +49,12 @@ interface CardPackageLibraryProps {
   readonly refreshKey: number;
   readonly scope: "library" | "mine";
   readonly onApplied?: () => void | Promise<void>;
-}
-
-/**
- * The apply's outcome line: how many were added and, when the deck changed, how many were not. A
- * partial apply is a warning, by its icon and its colour, not the success of a full one.
- */
-function ApplyOutcomeLine({ outcome }: { readonly outcome: ApplyAnswer | null }) {
-  const t = useTranslations("deck.cardPackages");
-  const added = outcome?.addedCount ?? 0;
-  const blocked = outcome?.blockedCount ?? 0;
-  const message = blocked > 0 ? t("appliedPartly", { added, blocked }) : t("applied", { added });
-  const status = blocked > 0 ? "warn" : "ok";
-  // A native <output> is a polite status (Sonar S6819); it stays mounted so the
-  // screen reader announces the line when it fills.
-  return (
-    <output aria-live="polite" aria-atomic="true" className="block text-xs">
-      {outcome !== null && (
-        <span className={cn("flex items-start gap-1.5", STATUS_TEXT_CLASS[status])}>
-          <StatusIcon status={status} className="mt-0.5" />
-          <span>{message}</span>
-        </span>
-      )}
-    </output>
-  );
+  /** Opens the form that makes a package, from a list that holds none. */
+  readonly onCreate: () => void;
 }
 
 /** The package list of one scope, with the preview and apply of the open package. */
-export function CardPackageLibrary({ deckId, refreshKey, scope, onApplied }: CardPackageLibraryProps) {
+export function CardPackageLibrary({ deckId, refreshKey, scope, onApplied, onCreate }: CardPackageLibraryProps) {
   const t = useTranslations("deck.cardPackages");
   const [packages, setPackages] = useState<readonly PackageSummary[]>([]);
   const [preview, setPreview] = useState<readonly PreviewCardAnswer[]>([]);
@@ -170,7 +149,20 @@ export function CardPackageLibrary({ deckId, refreshKey, scope, onApplied }: Car
   };
 
   if (status === "loading") return <p className="text-xs text-[var(--text-secondary)]">{t("loading")}</p>;
-  if (packages.length === 0 && status !== "error") return <p className="text-xs text-[var(--text-secondary)]">{t(scope === "mine" ? "emptyMine" : "empty")}</p>;
+  if (packages.length === 0 && status !== "error") {
+    return (
+      <EmptyState
+        action={
+          <Button variant="secondary" onClick={onCreate}>
+            {t("createFirst")}
+          </Button>
+        }
+        help="glossary#package"
+      >
+        {t(scope === "mine" ? "emptyMine" : "empty")}
+      </EmptyState>
+    );
+  }
 
   return (
     <div className="space-y-2">

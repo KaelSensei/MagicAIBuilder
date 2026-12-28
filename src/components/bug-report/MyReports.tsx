@@ -9,6 +9,7 @@
  */
 import { useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { BUG_REPORT_KINDS } from "@/lib/bug-report/bug-report";
 import type { SentBugReport } from "@/lib/bug-report/bug-report-store";
 import { IssueLink } from "./IssueLink";
@@ -24,7 +25,8 @@ interface MyReportsProps {
 export function MyReports({ reports, limit }: MyReportsProps) {
   const t = useTranslations("problemReport.mine");
   if (reports.length === 0) {
-    return <p className="text-sm text-[var(--text-primary)]">{t("empty")}</p>;
+    // The page has the button that sends one, above.
+    return <EmptyState help="troubleshooting">{t("empty")}</EmptyState>;
   }
   return (
     <div className="space-y-4">

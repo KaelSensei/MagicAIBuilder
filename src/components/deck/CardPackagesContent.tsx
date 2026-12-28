@@ -51,6 +51,7 @@ export function CardPackagesContent({
           refreshKey={refreshKey}
           scope={mode}
           onApplied={onApplied}
+          onCreate={() => setMode("create")}
         />
       ) : (
         <CardPackageCreator

@@ -46,6 +46,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `passkeys`                        | Each passkey: its name, its dates and whether it is synced, never the credential id nor the key (I-61)                   |
 | `linkedAccounts`                  | Each account elsewhere that opens this one: the provider and its own id of the player (I-61)                             |
 | `releaseNotesSeen`                | The newest version **What's new** has shown the account (I-52), or `null` before the first visit                         |
+| `helpPanelsDismissed`             | The **What's this** panels the account dismissed, by name (I-64)                                                         |
 | `aiUsage`                         | Metered AI calls per key and month (`monthlyCounts`), and each call's route, provider, model, outcome and date (`calls`) |
 
 A deck's `changeSets` are the cards added, resized, removed or given another printing in one press from a reviewed proposal (I-58 slice 16, I-57 slice 9): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.

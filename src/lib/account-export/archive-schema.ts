@@ -20,6 +20,7 @@ import { archivedApiKey } from "./archive-api-keys";
 import { archivedBuild } from "./archive-builds";
 import { archivedLinkedAccount } from "./archive-linked-accounts";
 import { archivedPasskey } from "./archive-passkeys";
+import { archivedPrintingRule } from "./archive-printing-rule";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 
 /** The version of the archive this code writes. */
@@ -80,18 +81,6 @@ const deckChangeSet = z.strictObject({
   changeSet: z.unknown(),
 });
 
-/**
- * A printing rule, the player's or one deck's own (I-57). Its words are those of
- * `lib/printing/printing-rule.ts`, as stored: a later version may know others.
- */
-const printingPreference = z.strictObject({
-  order: z.string(),
-  frame: z.string().nullable(),
-  exclusions: z.array(z.string()),
-  ownedFirst: z.boolean(),
-  updatedAt: instant,
-});
-
 const deck = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -114,7 +103,7 @@ const deck = z.strictObject({
   /** The theme the owner named, exactly as stored (a JSON column); null for none. */
   theme: z.unknown(),
   /** The deck's own printing rule; null while it follows the player's `printingPreference`. */
-  printingRule: printingPreference.nullable(),
+  printingRule: archivedPrintingRule.nullable(),
   createdAt: instant,
   updatedAt: instant,
   cards: z.array(deckCard),
@@ -351,7 +340,7 @@ export const accountArchiveSchema = z.strictObject({
   savedDecks: z.array(savedDeck),
   publicDeckFolders: z.array(folder),
   notificationPreferences: notificationPreferences.nullable(),
-  printingPreference: printingPreference.nullable(),
+  printingPreference: archivedPrintingRule.nullable(),
   printingPins: z.array(printingPin),
   apiKeys: z.array(archivedApiKey),
   reportsFiled: z.array(reportFiled),
@@ -363,6 +352,8 @@ export const accountArchiveSchema = z.strictObject({
   linkedAccounts: z.array(archivedLinkedAccount),
   /** The newest version `/whats-new` has shown the account; null before the first visit. */
   releaseNotesSeen: z.strictObject({ version: z.string() }).nullable(),
+  /** The "What's this" panels the account dismissed, by name (I-64 slice 8). */
+  helpPanelsDismissed: z.array(z.string()),
   aiUsage,
 });
 

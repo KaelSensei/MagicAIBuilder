@@ -79,6 +79,13 @@
         "signed-out": "You are no longer signed in. Sign in again, then retry.",
         "failed": "Your username could not be saved. Try again in a moment."
       }
+    },
+    "helpPanels": {
+      "heading": "Help panels",
+      "explain": "Some pages start with a line that says what they are for. You can hide each one. This button shows them all again.",
+      "button": "Show help panels again",
+      "done": "The help panels show again.",
+      "failed": "The help panels could not be shown again. Try again."
     }
   },
   "notifications": {
@@ -116,7 +123,7 @@
     "create": "Create key",
     "existing": "Your keys",
     "loading": "Loading your keys…",
-    "empty": "No keys yet. Create one above to start using the API.",
+    "empty": "No keys yet. A key lets a program read your decks or your collection. Create one above.",
     "revoke": "Revoke",
     "revokeNamed": "Revoke the key {name}",
     "confirmRevoke": "Revoke for good",

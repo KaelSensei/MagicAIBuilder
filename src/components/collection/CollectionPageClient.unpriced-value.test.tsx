@@ -13,7 +13,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useCollectionStore } from "@/lib/collection/store";
 import { setupMsw } from "@/test/msw";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 import { CollectionPageClient } from "./CollectionPageClient";
 
 /** An owned row as `GET /api/collection` sends it, reduced to what sets its value. */
@@ -67,7 +67,7 @@ describe("the collection's Total Value, when a price is unknown", () => {
   it("totals the known prices and says how many copies have none", async () => {
     thePlayerOwns(TWO_SOL_RINGS, TEN_UNPRICED_ISLANDS);
 
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await totalValueCard()).toBe(
       "Total Value$3.00Price unavailable for 10 copies"
@@ -77,7 +77,7 @@ describe("the collection's Total Value, when a price is unknown", () => {
   it("shows a dash, never $0.00, when no owned card has a price", async () => {
     thePlayerOwns(TEN_UNPRICED_ISLANDS);
 
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await totalValueCard()).toBe(
       "Total Value—Price unavailable for 10 copies"
@@ -87,7 +87,7 @@ describe("the collection's Total Value, when a price is unknown", () => {
   it("says it in the player's language, for a single copy too", async () => {
     thePlayerOwns(TWO_SOL_RINGS, { ...TEN_UNPRICED_ISLANDS, quantity: 1 });
 
-    renderWithIntl(<CollectionPageClient />, { locale: "fr" });
+    renderWithProviders(<CollectionPageClient />, { locale: "fr" });
 
     expect(await totalValueCard("Valeur totale")).toMatch(
       /^Valeur totale3,00.*Prix indisponible pour 1 exemplaire$/
@@ -99,7 +99,7 @@ describe("the collection's Total Value, when every price is known", () => {
   it("shows the total alone", async () => {
     thePlayerOwns(TWO_SOL_RINGS);
 
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await totalValueCard()).toBe("Total Value$3.00");
   });
@@ -107,7 +107,7 @@ describe("the collection's Total Value, when every price is known", () => {
   it("keeps $0.00 for an empty collection, whose value is known", async () => {
     thePlayerOwns();
 
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await totalValueCard()).toBe("Total Value$0.00");
   });

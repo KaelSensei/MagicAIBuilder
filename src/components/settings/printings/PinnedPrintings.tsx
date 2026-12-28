@@ -12,6 +12,7 @@ import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { WholeCard } from "@/components/deck/WholeCard";
+import { HelpLink } from "@/components/help/HelpLink";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { MAX_PRINTING_PINS, type ListedPin } from "@/lib/printing/printing-pin";
@@ -147,6 +148,8 @@ export function PinnedPrintings() {
             : t("loading")}
         </p>
       )}
+      {/* How to pin one is said above. */}
+      {pins.data?.length === 0 && <HelpLink to="choose-a-printing" />}
       {pins.data && pins.data.length > 0 && (
         <ul className="divide-y divide-[var(--line)]">
           {pins.data.map((pin) => (

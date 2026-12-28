@@ -11,7 +11,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useCollectionStore } from "@/lib/collection/store";
 import { setupMsw } from "@/test/msw";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 import { CollectionPageClient } from "./CollectionPageClient";
 
 setupMsw(
@@ -42,7 +42,7 @@ it("says the collection was not copied, and to take the file, when the browser r
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new DOMException("denied", "NotAllowedError")
   );
-  renderWithIntl(<CollectionPageClient />, { locale: "fr" });
+  renderWithProviders(<CollectionPageClient />, { locale: "fr" });
 
   await user.click(await screen.findByRole("button", { name: "Copier" }));
 

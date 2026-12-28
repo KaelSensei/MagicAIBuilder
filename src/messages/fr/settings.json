@@ -79,6 +79,13 @@
         "signed-out": "Vous n’êtes plus connecté. Reconnectez-vous, puis réessayez.",
         "failed": "Votre nom d’utilisateur n’a pas pu être enregistré. Réessayez dans un instant."
       }
+    },
+    "helpPanels": {
+      "heading": "Aides en haut des pages",
+      "explain": "Certaines pages commencent par une ligne qui dit à quoi elles servent. Vous pouvez masquer chacune d’elles. Ce bouton les affiche toutes de nouveau.",
+      "button": "Afficher de nouveau les aides",
+      "done": "Les aides s’affichent de nouveau.",
+      "failed": "Les aides n’ont pas pu être rétablies. Réessayez."
     }
   },
   "notifications": {
@@ -116,7 +123,7 @@
     "create": "Créer la clé",
     "existing": "Vos clés",
     "loading": "Chargement de vos clés…",
-    "empty": "Aucune clé pour l'instant. Créez-en une ci-dessus pour utiliser l'API.",
+    "empty": "Aucune clé pour l’instant. Une clé permet à un programme de lire vos decks ou votre collection. Créez-en une ci-dessus.",
     "revoke": "Révoquer",
     "revokeNamed": "Révoquer la clé {name}",
     "confirmRevoke": "Révoquer définitivement",

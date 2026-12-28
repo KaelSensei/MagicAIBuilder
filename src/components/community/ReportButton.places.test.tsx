@@ -172,6 +172,7 @@ describe("a report names the item it stands beside", () => {
         deckId="deck-1"
         refreshKey={0}
         scope="library"
+        onCreate={vi.fn()}
       />,
       "Report package",
       { type: "package", id: "package-1" },
@@ -219,6 +220,7 @@ describe("the author is not offered to report themselves", () => {
         deckId="deck-1"
         refreshKey={0}
         scope="mine"
+        onCreate={vi.fn()}
       />,
       "Ramp",
     ],

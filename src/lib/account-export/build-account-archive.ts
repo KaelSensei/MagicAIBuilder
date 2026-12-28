@@ -75,6 +75,7 @@ export function buildAccountArchive(
     passkeys: rows.passkeys.map(passkeyOf),
     linkedAccounts: rows.linkedAccounts.map(linkedAccountOf),
     releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
+    helpPanelsDismissed: rows.helpPanelDismissals.map(({ panel }) => panel),
     aiUsage: aiUsageOf(rows),
   };
 }

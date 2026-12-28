@@ -7,6 +7,7 @@
  * @module deck/DeckCompletionNothing
  */
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import type { CompletionAnswer } from "@/lib/deck/completion-answer";
@@ -25,11 +26,15 @@ export function DeckCompletionNothing({
   if (answer.drops.total > 0) return <p>{t("allKeptOut")}</p>;
   if (answer.ownedCards > 0) return <p>{t("none")}</p>;
   return (
-    <div className="space-y-3">
-      <p>{t("emptyCollection")}</p>
-      <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
-        {t("openCollection")}
-      </ButtonLink>
-    </div>
+    <EmptyState
+      action={
+        <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
+          {t("openCollection")}
+        </ButtonLink>
+      }
+      help="cards-you-own"
+    >
+      {t("emptyCollection")}
+    </EmptyState>
   );
 }

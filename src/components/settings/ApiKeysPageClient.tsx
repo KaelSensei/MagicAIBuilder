@@ -16,6 +16,9 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 // From `scopes`, never `keys`: the latter imports node:crypto, and pulling it
 // into a client component would ship the minting code to the browser.
 import { API_SCOPES } from "@/lib/api/scopes";
+import type { HelpPanelId } from "@/lib/help/help-panels";
+import { EmptyState } from "@/components/help/EmptyState";
+import { WhatsThisPanel } from "@/components/help/WhatsThisPanel";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { StatusIcon } from "@/components/ui/StatusIcon";
@@ -165,7 +168,12 @@ function KeyRow({
   );
 }
 
-export function ApiKeysPageClient() {
+interface ApiKeysPageClientProps {
+  /** The help panels the account dismissed, as the page's server read them; null when it could not. */
+  readonly dismissedPanels: readonly HelpPanelId[] | null;
+}
+
+export function ApiKeysPageClient({ dismissedPanels }: ApiKeysPageClientProps) {
   const t = useTranslations("settings");
   const {
     keys,
@@ -226,6 +234,7 @@ export function ApiKeysPageClient() {
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.intro")}</p>
       </header>
+      <WhatsThisPanel panel="api-keys" dismissed={dismissedPanels} />
 
       {freshToken && (
         <FreshTokenPanel token={freshToken} onDismiss={dismissFreshToken} />
@@ -322,7 +331,7 @@ export function ApiKeysPageClient() {
         {isLoading && <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.loading")}</p>}
 
         {!isLoading && keys.length === 0 && (
-          <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.empty")}</p>
+          <EmptyState help="your-account">{t("apiKeys.empty")}</EmptyState>
         )}
 
         {keys.length > 0 && (

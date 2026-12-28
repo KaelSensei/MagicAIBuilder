@@ -97,9 +97,12 @@ beforeEach(() => {
   revoked = [];
 });
 
+/** The page of a player who hid its help panel, which has tests of its own. */
+const PAGE = <ApiKeysPageClient dismissedPanels={["api-keys"]} />;
+
 /** Renders the page and waits for the first listing to settle. */
 async function openPage() {
-  const view = renderWithProviders(<ApiKeysPageClient />);
+  const view = renderWithProviders(PAGE);
   await waitFor(() =>
     expect(screen.queryByText("Loading your keys…")).not.toBeInTheDocument()
   );
@@ -120,13 +123,11 @@ function revealPanel(): HTMLElement {
 
 describe("ApiKeysPageClient — the list", () => {
   it("shows a loading line first, then the empty state when the player has no key", async () => {
-    renderWithProviders(<ApiKeysPageClient />);
+    renderWithProviders(PAGE);
 
     expect(screen.getByText("Loading your keys…")).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        "No keys yet. Create one above to start using the API."
-      )
+      await screen.findByText(/^No keys yet\. .* Create one above\.$/)
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
@@ -491,7 +492,7 @@ describe("a proof that the owner is there", () => {
 
   it("sends a player without a password to Google and back to this page", async () => {
     server.use(refuseWith("sign-in-again"));
-    renderWithProviders(<ApiKeysPageClient />, {
+    renderWithProviders(PAGE, {
       session: { user: { id: "ada", email: "ada@test.com" }, expires: "" },
     });
     await submitKey();

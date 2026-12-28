@@ -155,7 +155,7 @@ test("a player follows the problem they reported, and reads the answer", async (
   const neighbour = await newPlayer(browser, NEIGHBOUR);
   await neighbour.goto("/settings/my-reports");
   await expect(
-    neighbour.getByText("You have not sent a report from this account.")
+    neighbour.getByText(/^You have not sent a report from this account\./)
   ).toBeVisible();
   await expect(neighbour.getByText(PROBLEM)).toHaveCount(0);
   await neighbour.close();

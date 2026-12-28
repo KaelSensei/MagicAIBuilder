@@ -10,6 +10,7 @@
  */
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { EmptyState } from "@/components/help/EmptyState";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import type { SubstituteProposalAnswer } from "@/hooks/useOwnedSwap";
@@ -153,11 +154,15 @@ function NoSubstitute({
   if (drops.total > 0) return <p>{t("substitute.keptOut")}</p>;
   if (ownedCards > 0) return <p>{t("substitute.none")}</p>;
   return (
-    <div className="space-y-3">
-      <p>{t("completion.emptyCollection")}</p>
-      <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
-        {t("completion.openCollection")}
-      </ButtonLink>
-    </div>
+    <EmptyState
+      action={
+        <ButtonLink href="/collection" className={TOUCH_MIN_HEIGHT}>
+          {t("completion.openCollection")}
+        </ButtonLink>
+      }
+      help="cards-you-own"
+    >
+      {t("completion.emptyCollection")}
+    </EmptyState>
   );
 }

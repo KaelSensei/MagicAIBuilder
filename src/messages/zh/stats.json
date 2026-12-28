@@ -12,7 +12,7 @@
   "allDecks": {
     "title": "All your decks",
     "description": "Counts across every deck you have, whenever you created or last changed it. New commanders and decks added or changed only show when you pick a year. Each figure links to the decks behind it. Nothing here compares you with other players.",
-    "empty": "You have no deck to count yet.",
+    "empty": "You have no deck to count yet. This page sums up your decks: their colours, commanders, cards and formats.",
     "noCommanderDecks": "You have no Commander deck, so there are no colour, commander, card or bracket figures.",
     "formatsCaption": "Decks per format"
   },
