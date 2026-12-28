@@ -63,7 +63,7 @@ export function rowsInBuild<Row extends StoredRow>(
     if (status !== "applied") continue;
     const card = cardOf.get(change);
     if (change.target === "commandSlot") {
-      places.set(change.slot, change.value !== null && card ? [card] : []);
+      places.set(change.slot, card ? [card] : []);
       continue;
     }
     const { name, zone, value } = change;
