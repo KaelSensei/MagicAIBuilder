@@ -19,6 +19,7 @@ import {
 } from "vitest";
 // Loaded with the file, so the slot's own dynamic import answers at once.
 import "@/components/playtest/SavedVersionPlaytest";
+import "@/components/builder/builds/RestorePreview";
 import "./SnapshotList";
 import { SnapshotsPanel } from "./SnapshotsPanel";
 import { useToastStore } from "@/hooks/useToast";
@@ -56,7 +57,11 @@ function snapshotHolding(cardCount: number) {
 }
 
 const server = setupMsw(
-  http.get(`/api/decks/${DECK_ID}/snapshots`, () => HttpResponse.json([]))
+  http.get(`/api/decks/${DECK_ID}/snapshots`, () => HttpResponse.json([])),
+  // No build besides the main one: a restore has nothing to show first.
+  http.get(`/api/decks/${DECK_ID}/build-cards`, () =>
+    HttpResponse.json({ version: 1, listsFingerprint: "", main: [], builds: [] })
+  )
 );
 
 /** Serves one snapshot holding `cardCount` cards for the rest of the test. */

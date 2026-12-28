@@ -95,6 +95,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Snapshot list, in the History panel",
   },
   {
+    file: "src/components/builder/builds/RestorePreview.tsx",
+    loadedBy: "src/components/deck/SnapshotsPanel.tsx",
+    shown:
+      "once the player confirms the restore of a snapshot, in the History panel",
+  },
+  {
     file: "src/components/deck/PlaytestChanges.tsx",
     loadedBy: "src/components/deck/PlaytestChangesSlot.tsx",
     shown:
