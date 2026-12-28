@@ -46,6 +46,14 @@ function fromNow(ms: Prisma.Sql | number): Prisma.Sql {
   return Prisma.sql`now() + ${ms}::double precision * interval '1 millisecond'`;
 }
 
+/**
+ * The end of a wait, rounded down to the millisecond its column keeps. PostgreSQL rounds to the
+ * nearest one, so a wait of none could end after the request that follows it at once.
+ */
+function waitEnd(ms: Prisma.Sql): Prisma.Sql {
+  return Prisma.sql`date_trunc('milliseconds', ${fromNow(ms)})`;
+}
+
 const EXPIRED = Prisma.sql`held."expiresAt" <= now()`;
 const COUNT_AFTER = Prisma.sql`CASE WHEN ${EXPIRED} THEN 1 ELSE held."count" + 1 END`;
 
@@ -66,10 +74,10 @@ function countStatement(id: string, rule: RateLimitRule): Prisma.Sql {
       const wait = Prisma.sql`(${waits})[LEAST(${COUNT_AFTER}, ${rule.waitsMs.length}::int)]`;
       return Prisma.sql`
         INSERT INTO "RateLimitCounter" AS held ("id", "count", "blockedUntil", "expiresAt")
-        VALUES (${id}, 1, ${fromNow(Prisma.sql`(${waits})[1]`)}, ${fromNow(rule.forgetAfterMs)})
+        VALUES (${id}, 1, ${waitEnd(Prisma.sql`(${waits})[1]`)}, ${fromNow(rule.forgetAfterMs)})
         ON CONFLICT ("id") DO UPDATE SET
           "count" = ${COUNT_AFTER},
-          "blockedUntil" = ${fromNow(wait)},
+          "blockedUntil" = ${waitEnd(wait)},
           "expiresAt" = EXCLUDED."expiresAt"
         WHERE ${EXPIRED} OR held."blockedUntil" <= now()
         RETURNING "count"`;
