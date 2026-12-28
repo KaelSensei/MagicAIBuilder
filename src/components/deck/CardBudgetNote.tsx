@@ -25,7 +25,7 @@ export function CardBudgetNote({
   return (
     <div aria-live="polite" className="text-sm empty:sr-only">
       {check && (
-        <div className="mt-3 text-[var(--text-secondary)]">
+        <div className="text-[var(--text-secondary)]">
           <p className="font-medium text-[var(--text-primary)]">
             {t("title", { limit: dollars(check.maxPerCard) })}
           </p>
