@@ -110,7 +110,8 @@ export async function undoPromotion(
 
 /**
  * Makes a build the main one (5.3). The old main build stays as a build, with the brackets the
- * deck had, and the deck takes the build's: they are said of a list of cards.
+ * deck had, and the deck takes the build's: they are said of a list of cards. "Assembled separately" goes with the old main
+ * build too: the two physical decks stay as they are.
  */
 export const makeBuildMain = (
   { build, listsFingerprint, previousName, madeAt }: MakeMainRequest,
@@ -142,6 +143,8 @@ export const makeBuildMain = (
             ...brackets,
           },
           changes: previous,
+          // The other cards on the table are the old main build's from now on.
+          takesMarkOf: build.buildId,
         },
       };
     },

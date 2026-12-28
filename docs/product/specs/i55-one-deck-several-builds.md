@@ -256,7 +256,7 @@ DeckSnapshot     + buildId?   -- null: the main build
 - `DeckBuild.assembledSeparately` comes with migration `20261228050000`. Before it is applied, no build reads as marked, marking one fails with a message, and everything else works.
 - A player without builds costs the commitment index no statement more, and the plan and the dialog one. With builds, the plan and the index read them all in three statements, and the dialog in five, whatever their number.
 - 8.4 needed no code: builds are not deck rows. `builds-in-aggregates.prisma.test.ts` pins it for discovery, the sitemap and the player's statistics, and `build-privacy.test.ts` keeps any other module from reading builds. I-29, I-34 and I-35 have no aggregate yet.
-- For slice 7: making a build main leaves the old main list as a new build, and the mark follows the list. When the build made main was marked, its mark comes off and goes to the build that holds the old list, so the deck needs what it needed. When it was not, nothing is marked. A promotion moves no mark.
+- Making a build the main one leaves the old main list as a new build, and the mark goes with that list: when the build made main was marked, its mark comes off and "Previous main build" takes it, in the same write, so two physical decks stay two. When it was not, nothing is marked. A promotion moves no mark.
 
 ## Non-goals
 

@@ -330,6 +330,35 @@ describe("POST …/builds/[buildId]/make-main", () => {
     ]);
   });
 
+  it("leaves the mark of a build assembled separately to the old main build (8.2)", async () => {
+    await deck.store.edit(
+      { ...DECK, buildId: b2 },
+      { assembledSeparately: true }
+    );
+
+    await makeMainNow("Previous main");
+
+    const [read] = await deck.store.readWhole(DECK.userId, [DECK.deckId]);
+    const previous = read.builds.at(-1)?.summary;
+    expect(previous?.name).toBe("Previous main");
+    expect(await deck.store.separateBuilds(DECK.userId, [DECK.deckId])).toEqual(
+      [previous?.id]
+    );
+  });
+
+  it("marks nothing when only another build was assembled separately", async () => {
+    await deck.store.edit(
+      { ...DECK, buildId: budget },
+      { assembledSeparately: true }
+    );
+
+    await makeMainNow();
+
+    expect(await deck.store.separateBuilds(DECK.userId, [DECK.deckId])).toEqual(
+      [budget]
+    );
+  });
+
   it("keeps the deck's target for a build that has none", async () => {
     await makeMainNow("Previous main", budget);
     expect(await deck.store.readMain(DECK)).toMatchObject({

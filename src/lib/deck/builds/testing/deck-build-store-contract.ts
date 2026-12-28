@@ -742,6 +742,33 @@ export function describeDeckBuildStoreContract(
       );
     });
 
+    it("moves the mark of the build named to the new one, and marks nothing without it", async () => {
+      const { store, deck } = harness;
+      const paper = await created("Paper");
+      const separate = async () => {
+        const marked = await store.separateBuilds(deck.userId, [deck.deckId]);
+        const all = await store.countedBuilds(deck.userId, [deck.deckId]);
+        return all
+          .filter(({ id }) => marked.includes(id))
+          .map(({ name }) => name);
+      };
+      const taking = async (name: string, takesMarkOf: string) => ({
+        ...(await asked()),
+        rewrite: ({ rows }: StoredDeckLists) => ({
+          write: mainWrite(rows, []),
+          builds: [],
+          newBuild: { details: details(name), changes: CHANGES, takesMarkOf },
+        }),
+      });
+
+      await store.rewriteMain(paper, await taking("First", paper.buildId));
+      expect(await separate()).toEqual([]);
+
+      await store.edit(paper, { assembledSeparately: true });
+      await store.rewriteMain(paper, await taking("Second", paper.buildId));
+      expect(await separate()).toEqual(["Second"]);
+    });
+
     it("keeps no version when none is asked for", async () => {
       const build = await created("Table B2");
 

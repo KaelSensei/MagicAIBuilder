@@ -24,6 +24,7 @@ const ALLOWED = [
   // The count of the copies the owner needs (8.1), for their own collection.
   "lib/deck/builds/prisma-counted-builds.ts",
   "lib/deck/builds/prisma-deck-build-store.ts",
+  "lib/deck/builds/prisma-main-rewrite.ts",
 ];
 
 const sources = readdirSync(SRC, { recursive: true, withFileTypes: true })

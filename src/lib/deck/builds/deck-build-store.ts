@@ -136,6 +136,12 @@ export interface StoredDeckLists extends DeckLists {
   readonly builds: readonly (ListedBuild & Brackets)[];
 }
 
+/** A build a rewrite of the main build adds. */
+export interface AddedBuild extends Pick<NewBuild, "details" | "changes"> {
+  /** The build whose "assembled separately" it takes over: that one then has it no more (8.2). */
+  readonly takesMarkOf?: string;
+}
+
 /** What a rewrite of the main build stores, in one unit of work. */
 export interface MainRewrite {
   /** The deck's rows, and its own record of its command zone. */
@@ -145,7 +151,7 @@ export interface MainRewrite {
   /** The deck's own brackets, when they change too. */
   readonly brackets?: StoredDeckLists["brackets"];
   /** A build to store last in the deck; its name is one no other build has. */
-  readonly newBuild?: Pick<NewBuild, "details" | "changes">;
+  readonly newBuild?: AddedBuild;
 }
 
 /** A rewrite of the main build from one of its builds, asked by a player who saw those lists. */

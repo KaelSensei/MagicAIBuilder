@@ -279,6 +279,10 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
         cards,
         version: main.version + 1,
       };
+      const [taker] = added;
+      if (taker && separate.delete(answer.newBuild?.takesMarkOf ?? "")) {
+        separate.add(taker.summary.id);
+      }
       held.zone = { ...held.zone, ...write.fields };
       held.builds = [
         ...held.builds.map((build) => {
