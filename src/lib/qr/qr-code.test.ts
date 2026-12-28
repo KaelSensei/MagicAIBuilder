@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { correctionFor } from "./error-correction";
 import { drawFormat, gridFor, isDark } from "./grid";
+import { MASKS } from "./mask";
 import { qrCode, type QrCode } from "./qr-code";
 import { alignmentCentres, dataCodewords, versionFor } from "./versions";
 
@@ -107,9 +108,30 @@ describe("what a reader finds first", () => {
   });
 });
 
+// The corner of each mask, as ISO/IEC 18004 draws them: they repeat every six squares or fewer.
+describe("the masks", () => {
+  it.each([
+    [0, "#.#.#. .#.#.# #.#.#. .#.#.# #.#.#. .#.#.#"],
+    [1, "###### ...... ###### ...... ###### ......"],
+    [2, "#..#.. #..#.. #..#.. #..#.. #..#.. #..#.."],
+    [3, "#..#.. ..#..# .#..#. #..#.. ..#..# .#..#."],
+    [4, "###... ###... ...### ...### ###... ###..."],
+    [5, "###### #..... #..#.. #.#.#. #..#.. #....."],
+    [6, "###### ###... ##.##. #.#.#. #.##.# #...##"],
+    [7, "#.#.#. ...### #...## .#.#.# ###... .###.."],
+  ])("number %i turns over the squares of the standard", (number, corner) => {
+    const turnsOver = MASKS[number];
+    const places = [0, 1, 2, 3, 4, 5];
+    const rows = places.map((y) =>
+      places.map((x) => (turnsOver?.(x, y) ? "#" : ".")).join("")
+    );
+    expect(rows.join(" ")).toBe(corner);
+  });
+});
+
 /**
  * What jsQR 1.4.0, a reader written by others, read back on 2026-12-28, together
- * with 96 texts of 1 to 666 bytes. It is not a dependency: the codes it read are
+ * with 136 texts of 1 to 666 bytes. It is not a dependency: the codes it read are
  * pinned here instead.
  */
 const READ_BACK = [
@@ -150,5 +172,16 @@ describe("a whole code", () => {
   ])("of %i bytes has not changed since it was read", (length, digest) => {
     const { path } = qrCode("a".repeat(length));
     expect(createHash("sha256").update(path).digest("hex")).toBe(digest);
+  });
+
+  // Between them they use six masks, and leave room that has to be filled.
+  it("of forty texts has not changed since they were read", () => {
+    const digest = createHash("sha256");
+    for (let length = 1; length <= 40; length += 1) {
+      digest.update(qrCode("MagicAIBuilder ".repeat(3).slice(0, length)).path);
+    }
+    expect(digest.digest("hex")).toBe(
+      "3a724b5d2d948ab6035cef48397c594720ae3bfb3f08397882828062b0d23a0c"
+    );
   });
 });
