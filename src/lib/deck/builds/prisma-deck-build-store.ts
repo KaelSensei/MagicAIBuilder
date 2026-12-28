@@ -1,22 +1,19 @@
 /**
  * Builds in PostgreSQL: the `DeckBuild` and `DeckBuildChange` rows.
  *
- * Deck building, Prisma adapter of `deck-build-store.ts`, and the only module but the account
- * export that reads these tables (`build-privacy.test.ts` holds it to that).
+ * Deck building, Prisma adapter of `deck-build-store.ts`, and with `prisma-build-rows.ts` and the
+ * account export the only module that reads these tables (`build-privacy.test.ts` holds it to that).
  *
  * @module deck/builds/prisma-deck-build-store
  */
 import "server-only";
-import { Prisma, type PrismaClient } from "@prisma/client";
-import { toJsonPayload } from "@/lib/db/json-payload";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { prismaDeckVersionStore } from "@/lib/deck/prisma-snapshot-store";
 import { MAX_BUILDS_PER_DECK } from "./build-limits";
-import { buildCardOf, type BuildChangeWithCard } from "./build-rows";
-import { buildSlug } from "./build-slug";
+import { buildCardOf } from "./build-rows";
 import type {
   BuildCardsEdit,
-  BuildSummary,
   DeckBuildStore,
   DeckWithBuilds,
   MainReviewed,
@@ -25,8 +22,15 @@ import type {
   PlayerDeck,
 } from "./deck-build-store";
 import { mainFingerprint } from "./main-fingerprint";
+import {
+  addBuild,
+  holdDeck,
+  rowsOf,
+  SUMMARY,
+  summaryOf,
+} from "./prisma-build-rows";
 import { versionOfMain } from "./reviewed-main";
-import { changeColumns, storedChangeOf } from "./stored-change";
+import { storedChangeOf } from "./stored-change";
 
 const MAIN = {
   name: true,
@@ -35,26 +39,6 @@ const MAIN = {
   manualBracket: true,
   cards: true,
 } as const satisfies Prisma.DeckSelect;
-
-const SUMMARY = {
-  id: true,
-  slug: true,
-  name: true,
-  description: true,
-  position: true,
-  targetBracket: true,
-  manualBracket: true,
-  createdAt: true,
-  updatedAt: true,
-  _count: { select: { changes: true } },
-} as const satisfies Prisma.DeckBuildSelect;
-
-type SummaryRow = Prisma.DeckBuildGetPayload<{ select: typeof SUMMARY }>;
-
-const summaryOf = ({ _count, ...columns }: SummaryRow): BuildSummary => ({
-  ...columns,
-  changeCount: _count.changes,
-});
 
 const owned = ({ deckId, userId }: PlayerDeck) => ({ id: deckId, userId });
 
@@ -145,25 +129,6 @@ async function isOwned(
   return (await client.deckBuild.count({ where })) > 0;
 }
 
-/**
- * Holds the deck until the transaction ends, so that two writes of its builds go one after the
- * other, and no card write lands between the fingerprint and the build: every card write updates
- * its deck, which this lock makes wait
- * (https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS, read 2026-12-27).
- *
- * @returns false when the player has no such deck
- */
-async function holdDeck(
-  tx: Prisma.TransactionClient,
-  { deckId, userId }: PlayerDeck
-): Promise<boolean> {
-  const held = await tx.$executeRaw`
-    SELECT 1 FROM "Deck"
-    WHERE "id" = ${deckId} AND "userId" = ${userId}
-    FOR NO KEY UPDATE`;
-  return held > 0;
-}
-
 async function createIn(
   tx: Prisma.TransactionClient,
   deck: PlayerDeck,
@@ -183,22 +148,8 @@ async function createIn(
   if (others.some(({ name }) => name === details.name)) {
     return { kind: "name-taken" };
   }
-  const row = await tx.deckBuild.create({
-    data: {
-      ...details,
-      deckId,
-      slug: buildSlug(
-        details.name,
-        others.map(({ slug }) => slug)
-      ),
-      position: Math.max(-1, ...others.map(({ position }) => position)) + 1,
-      changes: {
-        createMany: { data: rowsOf(changes) },
-      },
-    },
-    select: SUMMARY,
-  });
-  return { kind: "created", summary: summaryOf(row) };
+  const summary = await addBuild(tx, { deckId, others }, { details, changes });
+  return { kind: "created", summary };
 }
 
 /** The build as stored, its deck held, for a write made against the main build of that fingerprint. */
@@ -271,20 +222,6 @@ async function markReviewedIn(
   });
   return { kind: "reviewed", snapshotId };
 }
-
-const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
-  changes.map((change, position) => {
-    const columns = changeColumns(change, position);
-    return {
-      ...columns,
-      expected: jsonOrNull(columns.expected),
-      value: jsonOrNull(columns.value),
-    };
-  });
-
-/** An empty column, not the JSON word `null`. */
-const jsonOrNull = (value: unknown) =>
-  value === null ? Prisma.DbNull : toJsonPayload(value);
 
 async function readWhole(
   client: PrismaClient,
