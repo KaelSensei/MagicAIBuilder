@@ -77,11 +77,21 @@ test("a player keeps a private list of the cards they want", async ({
     .getByRole("listitem")
     .getByRole("heading", { level: 2 });
 
-  await test.step("a visitor who is not signed in is sent to sign in, and reads nothing", async () => {
+  await test.step("a visitor who is not signed in reads nothing", async () => {
     const context = await browser.newContext();
     const visitor = await context.newPage();
     await visitor.goto("/en/collection/wanted");
-    await expect(visitor).toHaveURL(/\/auth\/signin\?/);
+    // This stack leaves the pages open; elsewhere `middleware.test.ts` holds the way to sign in.
+    await expect(
+      visitor.getByText(
+        "You are no longer signed in here. Sign in again to see your wanted list."
+      )
+    ).toBeVisible();
+    await expect(
+      visitor.getByRole("button", { name: "Add a wanted card" })
+    ).toHaveCount(0);
+    const refused = await visitor.request.get("/api/wishlist/items");
+    expect(refused.status()).toBe(401);
     await context.close();
   });
 
