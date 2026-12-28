@@ -14,6 +14,7 @@ import type {
   BuildChangeWithCard,
 } from "@/lib/deck/builds/build-rows";
 import type { ReviewDecision } from "@/lib/deck/builds/build-review";
+import type { BuildVisibility } from "@/lib/deck/builds/build-visibility";
 import type { ListedDeckBuild } from "@/lib/deck/builds/deck-build-list";
 import type { BuildSummary } from "@/lib/deck/builds/deck-build-store";
 import type { NearDuplicates } from "@/lib/deck/builds/find-near-duplicates";
@@ -30,11 +31,14 @@ export type DeckBuildSummary = Pick<
 >;
 
 /**
- * A build in the list: how many of its changes wait for a choice, or say nothing any more, and
- * whether the player keeps it assembled beside the others.
+ * A build in the list: how many of its changes wait for a choice, or say nothing any more,
+ * whether the player keeps it assembled beside the others, and who sees it.
  */
 export type ListedBuildSummary = DeckBuildSummary &
-  Pick<ListedDeckBuild, "heldCount" | "absorbedCount" | "assembledSeparately">;
+  Pick<
+    ListedDeckBuild,
+    "heldCount" | "absorbedCount" | "assembledSeparately" | "visibility"
+  >;
 
 /** The brackets the player gives a build; null is none. */
 export type BuildBrackets = Pick<
@@ -235,6 +239,19 @@ export const markDeckBuildSeparate = (
     sending("PATCH", { assembledSeparately }),
     async (response) => {
       await answerOf("markDeckBuildSeparate")(response);
+    }
+  );
+
+/** Shows a build with its deck, or hides it (9.1). @throws {DeckApiError} */
+export const setDeckBuildVisibility = (
+  { deckId, buildId }: BuildIds,
+  visibility: BuildVisibility
+): Promise<void> =>
+  ask(
+    addressOf(deckId, buildId),
+    sending("PATCH", { visibility }),
+    async (response) => {
+      await answerOf("setDeckBuildVisibility")(response);
     }
   );
 

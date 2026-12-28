@@ -8,8 +8,12 @@
  */
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
+import {
+  BUILD_VISIBILITIES,
+  type BuildVisibility,
+} from "@/lib/deck/builds/build-visibility";
 
-/** A build's exported columns, but its mark, read apart (`separateBuildIds`). */
+/** A build's exported columns, but its two marks, read apart (`prisma-counted-builds.ts`). */
 export const DECK_BUILD = {
   id: true,
   deckId: true,
@@ -37,7 +41,10 @@ export const DECK_BUILD_CHANGE = {
 /** One build as the reader returns it. */
 export type DeckBuildRow = Prisma.DeckBuildGetPayload<{
   select: typeof DECK_BUILD;
-}> & { readonly assembledSeparately: boolean };
+}> & {
+  readonly assembledSeparately: boolean;
+  readonly visibility: BuildVisibility;
+};
 
 /** One change of a build as the reader returns it. */
 export type DeckBuildChangeRow = Prisma.DeckBuildChangeGetPayload<{
@@ -57,6 +64,8 @@ export const archivedBuild = z.strictObject({
   manualBracket: z.number().int().nullable(),
   /** Kept beside the deck's own cards: its copies add to theirs. */
   assembledSeparately: z.boolean(),
+  /** Who sees it: its owner alone, or whoever reads the deck. */
+  visibility: z.enum(BUILD_VISIBILITIES),
   createdAt: instant,
   updatedAt: instant,
   changes: z.array(
@@ -87,6 +96,7 @@ export function buildOf(
     targetBracket: build.targetBracket,
     manualBracket: build.manualBracket,
     assembledSeparately: build.assembledSeparately,
+    visibility: build.visibility,
     createdAt: build.createdAt.toISOString(),
     updatedAt: build.updatedAt.toISOString(),
     changes: changes.map((change) => ({

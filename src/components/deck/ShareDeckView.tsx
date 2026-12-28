@@ -10,7 +10,7 @@
  *
  * @module components/deck/ShareDeckView
  */
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
@@ -21,6 +21,7 @@ import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
+import { useExportedDeck } from "@/hooks/useExportedDeck";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
 import { Link } from "@/i18n/navigation";
 import {
@@ -31,6 +32,7 @@ import {
   AVERAGE_MANA_VALUE_FORMAT,
   averageManaValue,
 } from "@/lib/deck/average-mana-value";
+import { pathOnBuild } from "@/lib/deck/builds/build-path";
 import { manaCurveOf } from "@/lib/deck/curve-breakdown";
 import type { PlayedDeckCounts } from "@/lib/deck/played-deck-counts";
 import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
@@ -127,9 +129,15 @@ const FORK_LABEL = {
 } as const satisfies Record<DeckForkState["status"], string>;
 
 /** Copies the deck into the reader's own decks and opens it, or says why not. */
-function ForkButton({ deckId }: { readonly deckId: string }) {
+function ForkButton({
+  deckId,
+  buildSlug,
+}: {
+  readonly deckId: string;
+  readonly buildSlug?: string;
+}) {
   const t = useTranslations("deck.share");
-  const { state, fork, stopChoosing } = useDeckFork(deckId);
+  const { state, fork, stopChoosing } = useDeckFork(deckId, { buildSlug });
   const Icon = state.status === "copied" ? Check : CopyPlus;
 
   return (
@@ -146,6 +154,7 @@ function ForkButton({ deckId }: { readonly deckId: string }) {
       </Button>
       <ForkFollowUp
         deckId={deckId}
+        buildSlug={buildSlug}
         state={state}
         onStopChoosing={stopChoosing}
         className="mt-2"
@@ -255,6 +264,8 @@ interface ShareDeckViewProps {
   readonly deck: ApiSharedDeck;
   /** The link's token: its table view's address, and what a report names. */
   readonly token: string;
+  /** The choice of the builds the owner shows, which the page renders on the server (I-55 9.3). */
+  readonly builds?: ReactNode;
 }
 
 /**
@@ -262,7 +273,9 @@ interface ShareDeckViewProps {
  *
  * @param props - the deck as the share link serves it, and the link's token
  */
-export function ShareDeckView({ deck, token }: ShareDeckViewProps) {
+export function ShareDeckView({ deck, token, builds }: ShareDeckViewProps) {
+  const buildSlug = deck.shownBuild?.slug;
+  const exported = useExportedDeck(deck);
   const commandZone = useMemo(
     () => commandZoneRowsOf(deck.cards),
     [deck.cards]
@@ -292,17 +305,28 @@ export function ShareDeckView({ deck, token }: ShareDeckViewProps) {
           commandZone={commandZone}
           cards={mainCards}
           header={
-            <ShareHeader deck={deck} commanders={commanders} counts={counts} />
+            <>
+              <ShareHeader
+                deck={deck}
+                commanders={commanders}
+                counts={counts}
+              />
+              {builds}
+            </>
           }
           actions={
             <>
-              <ForkButton deckId={deck.id} />
+              <ForkButton
+                key={buildSlug}
+                deckId={deck.id}
+                buildSlug={buildSlug}
+              />
               <CopyLinkButton />
               <TableViewLink
-                href={`/share/${token}/table`}
+                href={pathOnBuild(`/share/${token}/table`, buildSlug)}
                 className="mt-2 w-full"
               />
-              <ViewerExportButton deck={deck} className="mt-2 w-full" />
+              <ViewerExportButton deck={exported} className="mt-2 w-full" />
               <ReportButton
                 target={{ type: "shareLink", id: token }}
                 className="mt-3"

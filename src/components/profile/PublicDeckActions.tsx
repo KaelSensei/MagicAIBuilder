@@ -15,7 +15,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Bookmark, CopyPlus, Printer, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import {
   AccountRequired,
   DeckActionFailure,
@@ -26,7 +25,9 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/utils";
 import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { useDeckFork } from "@/hooks/useDeckFork";
+import { pathOnBuild } from "@/lib/deck/builds/build-path";
 import type { ForkCredit } from "@/lib/deck/fork-credit";
+import { ForkCreditLine } from "./ForkCreditLine";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import { shareLinkOrCopy } from "@/lib/share-or-copy";
 import { printPageWithoutText } from "@/lib/ui/print-page";
@@ -53,6 +54,8 @@ function saveStatusOf(response: Response): SaveStatus {
 interface PublicDeckActionsProps {
   readonly deckId: string;
   readonly deckName: string;
+  /** The build being read, which a fork copies (I-55 9.5); left out for the main build. */
+  readonly buildSlug?: string;
   readonly isSignedIn: boolean;
   /** The deck this one was copied from; absent or null shows no credit. */
   readonly forkCredit?: ForkCredit | null;
@@ -62,63 +65,11 @@ interface PublicDeckActionsProps {
   readonly exportAction?: ReactNode;
 }
 
-interface ForkSourceLinkProps {
-  /** Id of the public deck this one was forked from. */
-  readonly sourceDeckId: string;
-  /** The link text: the chunks of the message's `<link>` tag. */
-  readonly children: ReactNode;
-}
-
-/**
- * Links the fork credit to the source deck's public page, in the reader's
- * locale: the localized `Link` adds the `/fr` prefix a plain anchor dropped
- * (#1842).
- */
-function ForkSourceLink({ sourceDeckId, children }: ForkSourceLinkProps) {
-  return (
-    <Link
-      href={`/deck/${sourceDeckId}`}
-      className="font-medium text-[var(--accent-text)] hover:underline"
-    >
-      {children}
-    </Link>
-  );
-}
-
-/**
- * The `<link>` tag handler of `deck.public.forkedFrom`. It is built out here,
- * so no component is declared while one renders (Sonar S6478), and the source
- * deck reaches the link as a prop. Without a deck to link, the names stay text.
- */
-function forkSourceLinkTag(sourceDeckId: string | null) {
-  return function renderForkSource(chunks: ReactNode) {
-    return sourceDeckId === null ? (
-      chunks
-    ) : (
-      <ForkSourceLink sourceDeckId={sourceDeckId}>{chunks}</ForkSourceLink>
-    );
-  };
-}
-
-/** The "Forked from" line, linked while the source deck is public (I-36 requirement 6.3). */
-function ForkCreditLine({ credit }: { readonly credit: ForkCredit }) {
-  const t = useTranslations("deck.public");
-  const { name, author, linkedDeckId } = credit;
-
-  return (
-    <p className="pb-1 text-xs text-[var(--text-secondary)]">
-      {t.rich("forkedFrom", {
-        source: author ? t("forkSource", { name, author }) : name,
-        link: forkSourceLinkTag(linkedDeckId),
-      })}
-    </p>
-  );
-}
-
 /** Actions that preserve ownership boundaries on a public deck page. */
 export function PublicDeckActions({
   deckId,
   deckName,
+  buildSlug,
   isSignedIn,
   forkCredit,
   inspiredForks,
@@ -129,7 +80,7 @@ export function PublicDeckActions({
     state: forkState,
     fork,
     stopChoosing,
-  } = useDeckFork(deckId, { isSignedOut: !isSignedIn });
+  } = useDeckFork(deckId, { isSignedOut: !isSignedIn, buildSlug });
   const checking = forkState.status === "checking";
   const copying =
     forkState.status === "copying" || forkState.status === "copied";
@@ -196,6 +147,7 @@ export function PublicDeckActions({
       </Button>
       <ForkFollowUp
         deckId={deckId}
+        buildSlug={buildSlug}
         state={forkState}
         onStopChoosing={stopChoosing}
       />
@@ -243,7 +195,7 @@ export function PublicDeckActions({
       {shareStatus === "failed" ? (
         <DeckActionFailure>{t("share.copyLinkFailed")}</DeckActionFailure>
       ) : null}
-      <TableViewLink href={`/deck/${deckId}/table`} />
+      <TableViewLink href={pathOnBuild(`/deck/${deckId}/table`, buildSlug)} />
       {exportAction}
       <div className="text-xs text-[var(--text-secondary)]">
         <InspiredForksLine inspiredForks={inspiredForks} />

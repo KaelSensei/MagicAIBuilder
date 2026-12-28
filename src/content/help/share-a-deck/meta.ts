@@ -50,6 +50,16 @@ export const SHARE_A_DECK: HelpArticle = {
       en: "Public",
       fr: "Public",
     },
+    "builder.builds.dialog.title": {
+      file: "src/components/builder/builds/BuildsDialog.tsx",
+      en: "Builds of this deck",
+      fr: "Configurations de ce deck",
+    },
+    "builder.builds.dialog.shown": {
+      file: "src/components/builder/builds/BuildShownMark.tsx",
+      en: "Show with the deck",
+      fr: "Montrer avec le deck",
+    },
     "deck.embed.openDeck": {
       file: SHARE_PANEL,
       en: "Embed this deck",

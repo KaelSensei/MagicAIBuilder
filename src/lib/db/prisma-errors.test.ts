@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isForeignKeyViolation,
   isMissingColumn,
   isMissingTable,
   isUniqueViolation,
@@ -33,6 +34,14 @@ describe("isUniqueViolation", () => {
       expect(isUniqueViolation(reason)).toBe(false);
     }
   );
+});
+
+describe("isForeignKeyViolation", () => {
+  it("recognises a write that names a row the database does not have, and nothing else", () => {
+    expect(isForeignKeyViolation({ code: "P2003" })).toBe(true);
+    expect(isForeignKeyViolation({ code: "P2002" })).toBe(false);
+    expect(isForeignKeyViolation(null)).toBe(false);
+  });
 });
 
 describe("isMissingColumn", () => {

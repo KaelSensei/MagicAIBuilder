@@ -21,6 +21,7 @@ const PUBLIC_READS: readonly string[] = [
   "lib/community/prisma-rating-store.ts",
   "lib/community/prisma-saved-deck-library.ts",
   "lib/community/visible-deck.ts",
+  "lib/deck/builds/prisma-shown-builds.ts",
   "lib/deck/deck-for-viewer.ts",
   "lib/deck/public-fork-source.ts",
   "lib/deck/public-fork-store.ts",
@@ -83,6 +84,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/deck/bracket-shift-read.ts": "the caller's own decks",
   "lib/deck/builds/prisma-build-rows.ts": "the caller's own decks",
   "lib/deck/builds/prisma-compared-decks.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-counted-builds.ts": "the caller's own decks",
   "lib/deck/builds/prisma-deck-build-store.ts": "the caller's own decks",
   "lib/deck/change-set/prisma-change-set-store.ts":
     "behind the deck's ownership check",
@@ -92,6 +94,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/deck/deck-repository.ts": "behind the deck's ownership check",
   "lib/deck/player-stats-read.ts": "the caller's own decks",
   "lib/deck/prisma-snapshot-store.ts": "behind the deck's ownership check",
+  "lib/deck/forget-share-page.ts": "the link whose kept page is dropped",
   "lib/printing/deck-printing-rule-store.ts": "the caller's own decks",
   "lib/social/own-username.ts": "the caller's own account",
 };

@@ -229,6 +229,7 @@ function seedAccountsAndDecks(tables: InMemoryTables): void {
     targetBracket: 2,
     manualBracket: null,
     assembledSeparately: true,
+    visibility: "withDeck",
     ...dates,
   });
   tables.set("deckBuild", [

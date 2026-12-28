@@ -614,11 +614,6 @@
       "count": 1
     }
   },
-  "src/components/deck/DeckComparisonPanel.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/deck/DeckDescriptionEditor.test.tsx": {
     "no-restricted-syntax": {
       "count": 1

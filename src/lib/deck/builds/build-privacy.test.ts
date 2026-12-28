@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Builds are private until I-55 slice 11 lets the owner show one.
+ * A build is private until its owner shows it (I-55 9.1).
  *
  * Prisma answers a relation only when a query names it, so a page, a share link, a fork, a
  * comparison, an embed or an export can send a build only from a file that names the tables or the
@@ -25,6 +25,8 @@ const ALLOWED = [
   "lib/deck/builds/prisma-counted-builds.ts",
   "lib/deck/builds/prisma-deck-build-store.ts",
   "lib/deck/builds/prisma-main-rewrite.ts",
+  // The one read for others: it asks for the builds shown, and for a deck they may read.
+  "lib/deck/builds/prisma-shown-builds.ts",
 ];
 
 const sources = readdirSync(SRC, { recursive: true, withFileTypes: true })
@@ -34,7 +36,7 @@ const sources = readdirSync(SRC, { recursive: true, withFileTypes: true })
   .filter((path) => !/\.test\.tsx?$/.test(path));
 
 describe("a deck's builds", () => {
-  it("are read by the owner's routes and archive, and by nothing public", () => {
+  it("are read by the owner's routes and archive, and by one module for others", () => {
     const readers = sources.filter((path) =>
       READS_BUILDS.test(readFileSync(join(SRC, path), "utf8"))
     );

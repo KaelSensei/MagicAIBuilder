@@ -107,6 +107,8 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
   };
   /** The ids of the builds assembled separately. */
   const separate = new Set<string>();
+  /** The ids of the builds shown with the deck. */
+  const shown = new Set<string>();
   let ids = 0;
   const owned = (asked: PlayerDeck) =>
     asked.userId === held.userId && asked.deckId === held.deckId ? held : null;
@@ -179,6 +181,8 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
         : [],
     separateBuilds: async (userId, deckIds) =>
       deckIds.some((deckId) => owned({ userId, deckId })) ? [...separate] : [],
+    shownBuilds: async (userId, deckIds) =>
+      deckIds.some((deckId) => owned({ userId, deckId })) ? [...shown] : [],
     countedBuilds: async (userId, deckIds) =>
       deckIds.some((deckId) => owned({ userId, deckId }))
         ? held.builds.map(({ summary: { id, name }, changes }) => ({
@@ -217,12 +221,14 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       held.builds = [...held.builds, build];
       return { kind: "created", summary: build.summary };
     },
-    edit: async (asked, { assembledSeparately, ...details }) => {
+    edit: async (asked, { assembledSeparately, visibility, ...details }) => {
       const edited = buildOf(asked);
       if (!edited) return "not-found";
       if (isNameTaken(details.name, asked.buildId)) return "name-taken";
       if (assembledSeparately === true) separate.add(asked.buildId);
       if (assembledSeparately === false) separate.delete(asked.buildId);
+      if (visibility === "withDeck") shown.add(asked.buildId);
+      if (visibility === "private") shown.delete(asked.buildId);
       held.builds = held.builds.map((build) =>
         build === edited
           ? {
@@ -321,6 +327,7 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
       const removed = buildOf(asked);
       if (!removed) return "not-found";
       separate.delete(asked.buildId);
+      shown.delete(asked.buildId);
       held.builds = held.builds.filter((build) => build !== removed);
       return "removed";
     },

@@ -109,6 +109,8 @@ let deck: InMemoryDeckBuilds;
 let player: string;
 let isAllowed: boolean;
 let isListAllowed: boolean;
+/** The decks whose kept share page was dropped. */
+let forgotten: string[];
 /** The printings the player's saved rule gives, by card, and the cards it was asked for. */
 let ruled: ReadonlyMap<string, PrintingColumns>;
 let ruleAskedFor: {
@@ -127,6 +129,7 @@ beforeEach(() => {
   player = OWNER;
   isAllowed = true;
   isListAllowed = true;
+  forgotten = [];
   ruled = new Map();
   ruleAskedFor = null;
 });
@@ -157,6 +160,9 @@ const ports = () => ({
   }),
   writeBudget: async () => budget(isAllowed),
   listBudget: async () => budget(isListAllowed),
+  forgetSharePage: async (deckId: string) => {
+    forgotten.push(deckId);
+  },
 });
 
 const url = "http://localhost/api/decks/deck-1/builds";
@@ -418,7 +424,10 @@ describe("creating a build from another deck of the player", () => {
         isCommander: true,
         category: "commander",
       }),
-      newDeckCard("Tymna the Weaver", { isPartner: true, category: "commander" }),
+      newDeckCard("Tymna the Weaver", {
+        isPartner: true,
+        category: "commander",
+      }),
       FOREST,
       STUDY,
     ]);
@@ -922,7 +931,49 @@ describe("changing and deleting a build", () => {
     expect(await marks()).toEqual([false, false]);
   });
 
+  describe("who sees a build (9.1)", () => {
+    const seen = async () =>
+      (await (await list()).json()).builds.map(
+        ({ visibility }: { visibility: string }) => visibility
+      );
+
+    it("is private until its owner shows it, and private again once they hide it", async () => {
+      const id = await created();
+      await created({ name: "Budget" });
+      expect(await seen()).toEqual(["private", "private"]);
+
+      expect((await patch(id, { visibility: "withDeck" })).status).toBe(200);
+      expect(await seen()).toEqual(["withDeck", "private"]);
+
+      expect((await patch(id, { visibility: "private" })).status).toBe(200);
+      expect(await seen()).toEqual(["private", "private"]);
+    });
+
+    it("leaves the kept share page at once when it is hidden or deleted", async () => {
+      const id = await created();
+      await patch(id, { visibility: "withDeck" });
+      forgotten = [];
+
+      await patch(id, { visibility: "private" });
+      expect(forgotten).toEqual([DECK_ID]);
+
+      await remove(id);
+      expect(forgotten).toEqual([DECK_ID, DECK_ID]);
+    });
+
+    it("drops no page for a build that is not the player's", async () => {
+      const id = await created();
+      player = "player-2";
+
+      await patch(id, { visibility: "withDeck" });
+      await remove(id);
+
+      expect(forgotten).toEqual([]);
+    });
+  });
+
   it.each([
+    ["a visibility that does not exist", { visibility: "public" }, 400],
     ["nothing to change", {}, 400],
     ["a mark that is neither yes nor no", { assembledSeparately: "yes" }, 400],
     ["cards, which are not edited here yet", { changes: [] }, 400],

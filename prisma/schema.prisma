@@ -364,6 +364,7 @@ model Deck {
   snapshots          DeckSnapshot[]
   changeSets         DeckChangeSetApply[]
   builds             DeckBuild[]
+  forkedBuild        DeckForkBuild?
   ratings            DeckRating[]
   votes              DeckVote[]
   playtests          PlaytestSession[]
@@ -649,16 +650,32 @@ model DeckBuild {
   /// Kept beside the main build, so that its copies add to the deck's (I-55 8.2). `dbgenerated`, not
   /// `false`: Prisma then leaves it out of an insert, which works before the column exists.
   assembledSeparately Boolean @default(dbgenerated("false"))
+  /// Who sees it: "private", its owner alone, or "withDeck", whoever may read its deck (I-55 9.1,
+  /// src/lib/deck/builds/build-visibility.ts). `dbgenerated` for the reason above.
+  visibility    String            @default(dbgenerated("'private'::text"))
   changes       DeckBuildChange[]
   /// The saved version with the main build last reviewed; null = none, or deleted since.
   reviewedSnapshotId String?
   reviewedSnapshot   DeckSnapshot? @relation(fields: [reviewedSnapshotId], references: [id], onDelete: SetNull)
+  forks         DeckForkBuild[]
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
   @@unique([deckId, slug])
   @@unique([deckId, name])
   @@index([reviewedSnapshotId])
+}
+
+/// The build a forked deck was copied from (I-55 9.5), when it was not the main build. A table and
+/// not a column of `Deck`: the owner's reads take the whole deck row, and would fail before the
+/// migration. No name is copied, so a build its owner hides or deletes is credited no more.
+model DeckForkBuild {
+  deckId  String    @id
+  deck    Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  buildId String
+  build   DeckBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([buildId])
 }
 
 /// One difference of a build from the main build, on one line (`zone`) or one

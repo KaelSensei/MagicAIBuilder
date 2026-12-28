@@ -10,8 +10,12 @@
  */
 import "server-only";
 import { cache } from "react";
+import type { DeckOnBuild } from "@/lib/deck/deck-on-build";
 import type { ApiSharedDeck } from "@/lib/deck/share-types";
-import { findSharedDeckCached } from "@/lib/deck/shared-deck-lookup";
+import {
+  findSharedDeckCached,
+  findSharedDeckOnBuildCached,
+} from "@/lib/deck/shared-deck-lookup";
 import { logger } from "@/lib/logger";
 
 /**
@@ -39,3 +43,18 @@ export const fetchSharedDeck = cache(
     }
   }
 );
+
+/**
+ * The deck behind `token`, on one of the builds its owner shows (I-55 9.3).
+ *
+ * @param slug - the build the address names, unchecked; null for the main build
+ * @returns null as {@link fetchSharedDeck} does
+ * @throws when a build the deck shows cannot be read
+ */
+export async function fetchSharedDeckOnBuild(
+  token: string,
+  slug: string | null
+): Promise<DeckOnBuild<ApiSharedDeck> | null> {
+  const deck = await fetchSharedDeck(token);
+  return deck && findSharedDeckOnBuildCached(deck, token, slug);
+}

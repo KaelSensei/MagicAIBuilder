@@ -16,6 +16,8 @@ import ts from "typescript";
 const CONTENT_TABLES: ReadonlySet<string> = new Set([
   "deck",
   "deckComment",
+  "deckBuild",
+  "deckForkBuild",
   "deckRating",
   "cardPackage",
   "user",

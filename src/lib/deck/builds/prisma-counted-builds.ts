@@ -1,12 +1,12 @@
 /**
  * The builds of a player's decks as the count of copies reads them (I-55 8.1, 8.2), and which ones
- * the player keeps assembled separately.
+ * the player keeps assembled separately or shows with their deck (9.1).
  *
  * Deck building, Prisma adapter, part of `prisma-deck-build-store.ts`; the collection's reads call
  * it too. Three statements at most, whatever the number of decks and builds, and one when none has
  * a build.
  *
- * The mark is read apart from the rest: until its migration is applied no build has it, and every
+ * Each mark is read apart from the rest: until its migration is applied no build has it, and every
  * other read of a build works.
  *
  * @module deck/builds/prisma-counted-builds
@@ -18,6 +18,7 @@ import {
   isMissingTable,
   noneWhileMissing,
 } from "@/lib/db/prisma-errors";
+import { SHOWN_WITH_DECK } from "./build-visibility";
 import type { CountedBuild } from "./deck-build-store";
 import { storedChangeOf } from "./stored-change";
 
@@ -69,16 +70,30 @@ export async function readCountedBuilds(
  * @param where - whose builds: the caller answers for the player's id in it
  * @returns the ids of those marked as assembled separately
  */
-export async function separateBuildIds(
+export const separateBuildIds = (
+  client: BuildsClient,
+  where: Prisma.DeckBuildWhereInput
+): Promise<readonly string[]> =>
+  markedBuildIds(client, { ...where, assembledSeparately: true });
+
+/**
+ * @param where - whose builds: the caller answers for the player's id in it
+ * @returns the ids of those the player shows with their deck (9.1)
+ */
+export const shownBuildIds = (
+  client: BuildsClient,
+  where: Prisma.DeckBuildWhereInput
+): Promise<readonly string[]> =>
+  markedBuildIds(client, { ...where, visibility: SHOWN_WITH_DECK });
+
+/** @param where - names the mark; until its migration is applied, no build has it */
+async function markedBuildIds(
   client: BuildsClient,
   where: Prisma.DeckBuildWhereInput
 ): Promise<readonly string[]> {
   const rows = await noneWhileMissing(
     isMissingColumn,
-    client.deckBuild.findMany({
-      where: { ...where, assembledSeparately: true },
-      select: { id: true },
-    })
+    client.deckBuild.findMany({ where, select: { id: true } })
   );
   return rows.map(({ id }) => id);
 }

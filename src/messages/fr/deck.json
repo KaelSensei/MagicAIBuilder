@@ -335,7 +335,9 @@
       "main": "Deck principal",
       "sideboard": "Réserve",
       "maybeboard": "À considérer"
-    }
+    },
+    "build": "{deck}, configuration",
+    "mainBuild": "Configuration principale"
   },
   "similar": {
     "open": "Chercher les decks similaires",
@@ -1518,7 +1520,8 @@
     "signUp": "Créer un compte",
     "signIn": "Se connecter",
     "notPublic": "Ce deck n’est pas public : il ne peut pas être copié. Son propriétaire peut le rendre public.",
-    "failed": "Impossible de copier le deck. Réessayez."
+    "failed": "Impossible de copier le deck. Réessayez.",
+    "buildNotShown": "Le propriétaire du deck ne montre plus cette configuration : elle n’a pas été copiée. Vous pouvez toujours copier la configuration principale."
   },
   "embed": {
     "open": "Intégrer",
@@ -2445,5 +2448,27 @@
       "tutorsAllowed": "Les tuteurs sont autorisés, sauf ceux qui sont des Game Changers",
       "expectedTurns": "Comptez environ {turns} tours de jeu avant de perdre"
     }
+  },
+  "shownBuilds": {
+    "title": "Configurations de ce deck",
+    "main": "Configuration principale",
+    "missing": "Cette configuration n’est pas disponible : elle n’existe pas, ou le propriétaire du deck ne la montre pas. Vous lisez la configuration principale.",
+    "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
+    "copies": "{quantity, plural, =1 {{name}} other {{quantity} {name}}}",
+    "add": "Ajout : {card}",
+    "out": "Retrait : {card}",
+    "quantity": "{name} : {quantity, plural, one {# exemplaire} other {# exemplaires}}, contre {mainQuantity} dans la configuration principale",
+    "printing": "{name} : autre impression",
+    "slotInstead": "{slot} : {name}, à la place de {mainName}",
+    "slotAdded": "{slot} : {name}, sans équivalent dans la configuration principale",
+    "slotEmpty": "{slot} : aucun, contre {mainName} dans la configuration principale",
+    "inSideboard": "{line} (réserve)",
+    "inMaybeboard": "{line} (à considérer)",
+    "slots": {
+      "commander": "Commandant",
+      "partner": "Partenaire",
+      "companion": "Compagnon"
+    },
+    "ofDeck": "{deck}, configuration « {build} »"
   }
 }

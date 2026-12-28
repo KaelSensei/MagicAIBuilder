@@ -50,6 +50,7 @@ export function BuildList({
   // As the main build's editor reads a deck whose format it does not know.
   const format = isDeckFormat(list.format) ? list.format : "commander";
   const separateHintId = useId();
+  const shownHintId = useId();
   const figures = useBuildsFigures(deckId, format, isOpen);
   return (
     <>
@@ -79,6 +80,7 @@ export function BuildList({
               />
             }
             separateHintId={separateHintId}
+            shownHintId={shownHintId}
             onOpen={() => onOpen(build.slug)}
             onRenamed={(name) => onRenamed(build, name)}
             onDeleted={() => onDeleted(build)}
@@ -87,9 +89,10 @@ export function BuildList({
         ))}
       </ul>
       {list.builds.length > 0 && (
-        <p id={separateHintId} className="text-xs text-[var(--text-secondary)]">
-          {t("dialog.assembledHint")}
-        </p>
+        <div className="space-y-2 text-xs text-[var(--text-secondary)]">
+          <p id={separateHintId}>{t("dialog.assembledHint")}</p>
+          <p id={shownHintId}>{t("dialog.shownHint")}</p>
+        </div>
       )}
       {figures.isFailed && (
         <div className="space-y-2">

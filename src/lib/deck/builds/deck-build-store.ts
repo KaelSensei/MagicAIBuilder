@@ -17,6 +17,7 @@ import type {
 } from "@/lib/deck/deck-repository-port";
 import type { BuildEditResult, EditableBuild, RefusedEdit } from "./build-edit";
 import type { BuildChangeWithCard } from "./build-rows";
+import type { BuildVisibility } from "./build-visibility";
 import type { DeckLists, ListedBuild, MainMove } from "./main-move";
 
 /** A deck, as one player asks for it. */
@@ -99,6 +100,8 @@ export interface CountedBuild {
 export interface BuildDetailsEdit extends Partial<BuildDetails> {
   /** Read back with {@link DeckBuildStore.separateBuilds}. */
   readonly assembledSeparately?: boolean;
+  /** Read back with {@link DeckBuildStore.shownBuilds}. */
+  readonly visibility?: BuildVisibility;
 }
 
 /** A build to store, computed against the main build of that fingerprint. */
@@ -201,6 +204,11 @@ export interface DeckBuildStore {
   ) => Promise<readonly DeckWithBuilds[]>;
   /** @returns the ids of the builds of these decks that the player keeps assembled separately */
   readonly separateBuilds: (
+    userId: string,
+    deckIds: readonly string[]
+  ) => Promise<readonly string[]>;
+  /** @returns the ids of the builds of these decks that the player shows with their deck (9.1) */
+  readonly shownBuilds: (
     userId: string,
     deckIds: readonly string[]
   ) => Promise<readonly string[]>;

@@ -1,7 +1,7 @@
 "use client";
 /**
  * One build in the list of a deck's builds: open it, rename it, delete it, mark it as assembled
- * separately.
+ * separately, show it with the deck.
  *
  * Deck building (ui), loaded with `BuildsDialog`.
  *
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import type { ListedBuildSummary } from "@/lib/db/deck-build-api";
 import { BuildSeparateMark } from "./BuildSeparateMark";
+import { BuildShownMark } from "./BuildShownMark";
 import { DeleteBuildDialog } from "./DeleteBuildDialog";
 import { RenameBuildForm } from "./RenameBuildForm";
 
@@ -27,6 +28,8 @@ export interface BuildRowProps {
   readonly figures: ReactNode;
   /** The id of the text that says what "assembled separately" does. */
   readonly separateHintId: string;
+  /** The id of the text that says who sees a build that is shown. */
+  readonly shownHintId: string;
   readonly onOpen: () => void;
   readonly onRenamed: (name: string) => void;
   readonly onDeleted: () => void;
@@ -40,6 +43,7 @@ export function BuildRow({
   isShown,
   figures,
   separateHintId,
+  shownHintId,
   onOpen,
   onRenamed,
   onDeleted,
@@ -48,6 +52,7 @@ export function BuildRow({
   const t = useTranslations("builder.builds.dialog");
   const { name, changeCount, heldCount, absorbedCount } = build;
   const [asks, setAsks] = useState<"name" | "deletion" | null>(null);
+  const mark = { deckId, build, onMarked };
   const row = useRef<HTMLLIElement>(null);
 
   // The button the player pressed left with the row's first face.
@@ -96,12 +101,8 @@ export function BuildRow({
             onAsk={setAsks}
           />
           {figures}
-          <BuildSeparateMark
-            deckId={deckId}
-            build={build}
-            hintId={separateHintId}
-            onMarked={onMarked}
-          />
+          <BuildSeparateMark {...mark} hintId={separateHintId} />
+          <BuildShownMark {...mark} hintId={shownHintId} />
         </>
       )}
       <DeleteBuildDialog

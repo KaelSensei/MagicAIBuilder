@@ -1,5 +1,5 @@
 /**
- * The request bodies of the deck build routes (I-55 slices 2, 3, 6, 7 and 8).
+ * The request bodies of the deck build routes (I-55 slices 2, 3, 6, 7, 8 and 11).
  *
  * Deck building. Strict: a body with any other field is refused.
  *
@@ -16,6 +16,7 @@ import {
   MAX_EDITS_TOGETHER,
   MAX_PASTED_LIST_LENGTH,
 } from "@/lib/deck/builds/build-limits";
+import { BUILD_VISIBILITIES } from "@/lib/deck/builds/build-visibility";
 import { lineKey } from "@/lib/deck/bulk-edit";
 import { rowFillsCommandSlot } from "@/lib/deck/bulk-edit-command-zone";
 import { sanitizeDisplayName } from "@/lib/deck/display-name";
@@ -87,6 +88,8 @@ export const editBuildSchema = z
     manualBracket: bracket.optional(),
     /** Kept beside the main build: its copies add to the deck's (I-55 8.2). */
     assembledSeparately: z.boolean().optional(),
+    /** Who sees it (I-55 9.1). */
+    visibility: z.enum(BUILD_VISIBILITIES).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, "Nothing to change");
 

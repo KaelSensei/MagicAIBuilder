@@ -11,6 +11,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { cn } from "@/components/ui/utils";
+import type { DeckWithShownBuilds } from "@/lib/deck/builds/shown-build-head";
 import type { ReadOnlyCard, ReadOnlyDeck } from "./ReadOnlyCardGroups";
 import { ReadOnlyDeckList } from "./ReadOnlyDeckList";
 import { WholeCard } from "./WholeCard";
@@ -21,8 +22,8 @@ import {
 } from "./deck-showcase-layout";
 
 interface DeckShowcaseProps {
-  /** The deck's name and format. */
-  readonly deck: ReadOnlyDeck;
+  /** The deck's name and format, and the build it is read on. */
+  readonly deck: ReadOnlyDeck & Pick<DeckWithShownBuilds, "shownBuild">;
   /** The commander, then its partner and its companion when the deck has them. */
   readonly commandZone: readonly ReadOnlyCard[];
   /** Every other card of the deck. */
@@ -86,6 +87,8 @@ export function DeckShowcase({
       </aside>
       <div className="min-w-0 lg:col-start-2">
         <ReadOnlyDeckList
+          // Another build may not have the category the reader chose.
+          key={deck.shownBuild?.slug}
           deck={deck}
           commandZone={commandZone}
           cards={cards}

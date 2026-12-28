@@ -6,6 +6,9 @@ import {
   publicNameOf,
 } from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
+import { isForeignKeyViolation } from "@/lib/db/prisma-errors";
+import { forkSourceOnBuild } from "@/lib/deck/builds/fork-of-build";
+import { findShownBuild } from "@/lib/deck/builds/prisma-shown-builds";
 import { withCurrentCommanderStatus } from "@/modules/format-rules";
 import { requireAuth } from "@/lib/auth/helpers";
 import {
@@ -25,6 +28,10 @@ export const maxDuration = 60;
 
 type SourceDeck = Prisma.DeckGetPayload<{ select: typeof FORK_SOURCE_SELECT }>;
 
+/** One answer for a build hidden, deleted or never there: it must not tell them apart (I-55 9.4). */
+const buildNotShown = () =>
+  jsonError(409, "This build is not shown", { reason: "build-not-shown" });
+
 /** The source deck as a fork reads it, credited to the name its owner shows. */
 function forkSourceOf(source: SourceDeck): ForkSourceDeck {
   const author = source.user && publicNameOf(source.user);
@@ -41,7 +48,7 @@ function forkSourceOf(source: SourceDeck): ForkSourceDeck {
     pairingType: source.pairingType,
     userId: source.user?.id ?? null,
     userName: author?.name ?? author?.username ?? null,
-    cards: withCurrentCommanderStatus(source).cards.map((card) => ({
+    cards: source.cards.map((card) => ({
       ...card,
       zone:
         card.zone === "sideboard" || card.zone === "maybeboard"
@@ -49,6 +56,47 @@ function forkSourceOf(source: SourceDeck): ForkSourceDeck {
           : "main",
     })),
   };
+}
+
+/** What to copy: the main build, or the build named and its id for the credit; else the refusal. */
+type SourceRead =
+  | { readonly deck: ForkSourceDeck; readonly buildId: string | null }
+  | { readonly refusal: NextResponse };
+
+async function readSource(
+  id: string,
+  slug: string | undefined
+): Promise<SourceRead> {
+  const source = await prisma.deck.findUnique({
+    where: { id, ...PUBLIC_DECK },
+    select: FORK_SOURCE_SELECT,
+  });
+  if (!source) return { refusal: jsonError(404, "Public deck not found") };
+  const main = forkSourceOf(source);
+  if (slug === undefined) return { deck: main, buildId: null };
+  const build = await findShownBuild(
+    prisma,
+    { kind: "visitor", deckId: id },
+    slug
+  );
+  return build
+    ? { deck: forkSourceOnBuild(main, build), buildId: build.id }
+    : { refusal: buildNotShown() };
+}
+
+function failureOf(
+  error: unknown,
+  id: string,
+  slug: string | undefined
+): NextResponse {
+  // The build was deleted while the copy was made: its credit has nothing to name.
+  if (slug && isForeignKeyViolation(error)) return buildNotShown();
+  logger.error(
+    error instanceof Error ? error.message : "unknown",
+    "POST /api/decks/:id/fork",
+    { id }
+  );
+  return jsonError(500, "Failed to fork deck");
 }
 
 /**
@@ -60,6 +108,10 @@ function forkSourceOf(source: SourceDeck): ForkSourceDeck {
  * The copy keeps the source's printings, or takes those of the player's saved rule with
  * `{ printings: "rule" }` (I-57 requirement 3.3): the answer then says how they were chosen, in
  * `printings`. A printing Scryfall did not give is a 424, and nothing is written.
+ *
+ * `{ build: "<slug>" }` copies one of the builds the owner shows: its resolved list becomes the
+ * copy's main build (I-55 9.5). A build that is not shown, whatever the reason, is a 409, and
+ * nothing is written.
  */
 export async function POST(request: Request, { params }: RouteParams<"id">) {
   const { id } = await params;
@@ -76,25 +128,18 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
   const options = forkDeckSchema.safeParse(body.value ?? {});
   if (!options.success) return jsonError(400, "Invalid request body");
 
+  const { build: slug, printings } = options.data;
+
   try {
-    const source = await prisma.deck.findUnique({
-      where: { id, ...PUBLIC_DECK },
-      select: FORK_SOURCE_SELECT,
-    });
-
-    if (!source) {
-      return NextResponse.json(
-        { error: "Public deck not found" },
-        { status: 404 }
-      );
-    }
-
-    const forkData = buildForkData(forkSourceOf(source), userId);
+    const source = await readSource(id, slug);
+    if ("refusal" in source) return source.refusal;
+    const { deck, buildId } = source;
+    const forkData = buildForkData(withCurrentCommanderStatus(deck), userId);
 
     const rule = await ruleForCopy(
       // The copy is a new deck: the source's own rule is its owner's affair, and stays unread.
       { userId, deckId: null },
-      options.data.printings,
+      printings,
       namesToReview(forkData.cards)
     );
     if (!rule.ok) return rule.response;
@@ -109,6 +154,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
       data: {
         ...deckData,
         cards: { create: cards.map((card) => ({ ...card })) },
+        ...(buildId && { forkedBuild: { create: { buildId } } }),
       },
       include: { cards: true },
     });
@@ -118,11 +164,6 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
       { status: 201 }
     );
   } catch (error) {
-    logger.error(
-      error instanceof Error ? error.message : "unknown",
-      "POST /api/decks/:id/fork",
-      { id }
-    );
-    return NextResponse.json({ error: "Failed to fork deck" }, { status: 500 });
+    return failureOf(error, id, slug);
   }
 }

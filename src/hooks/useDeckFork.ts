@@ -17,8 +17,8 @@ import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { forkPublicDeck } from "@/lib/db/deck-api";
 import {
-  deckRequestFailureOf,
-  type DeckRequestFailure,
+  forkFailureOf,
+  type ForkFailure,
 } from "@/lib/deck/deck-request-failure";
 import { logger } from "@/lib/logger";
 import { hasSavedPrintingRule } from "@/lib/printing/has-saved-rule";
@@ -29,7 +29,7 @@ import { hasSavedPrintingRule } from "@/lib/printing/has-saved-rule";
  */
 export type DeckForkState =
   | { readonly status: "idle" | "checking" | "choosing" | "copying" | "copied" }
-  | { readonly status: "refused"; readonly reason: DeckRequestFailure };
+  | { readonly status: "refused"; readonly reason: ForkFailure };
 
 /** The copy's state, and the action of the button that asks for it. */
 export interface DeckFork {
@@ -48,6 +48,8 @@ export interface DeckForkOptions {
    * link holder and learns it from the server's 401.
    */
   readonly isSignedOut?: boolean;
+  /** The build being read, which is the one copied (I-55 9.5); left out for the main build. */
+  readonly buildSlug?: string;
 }
 
 /**
@@ -59,7 +61,7 @@ export interface DeckForkOptions {
  */
 export function useDeckFork(
   deckId: string,
-  { isSignedOut = false }: DeckForkOptions = {}
+  { isSignedOut = false, buildSlug }: DeckForkOptions = {}
 ): DeckFork {
   const router = useRouter();
   const [state, setState] = useState<DeckForkState>({ status: "idle" });
@@ -77,11 +79,11 @@ export function useDeckFork(
     }
     setState({ status: "copying" });
     try {
-      const copy = await forkPublicDeck(deckId);
+      const copy = await forkPublicDeck(deckId, "source", buildSlug);
       setState({ status: "copied" });
       router.push(`/builder/${copy.id}`);
     } catch (error) {
-      const reason = deckRequestFailureOf(error);
+      const reason = forkFailureOf(error);
       if (reason === "failed")
         logger.error("Fork failed", "useDeckFork", error);
       setState({ status: "refused", reason });

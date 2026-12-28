@@ -539,7 +539,7 @@
     "openList": "{name}: see the builds of this deck",
     "dialog": {
       "title": "Builds of this deck",
-      "explanation": "A build is another version of this deck, for example for a lower bracket or a smaller budget. It follows the main build, except for the cards you change in it. Changing a build never changes the main build. Only you can see your builds.",
+      "explanation": "A build is another version of this deck, for example for a lower bracket or a smaller budget. It follows the main build, except for the cards you change in it. Changing a build never changes the main build. A build is private until you show it.",
       "mainHint": "The deck’s own list. Every build follows it.",
       "loading": "Loading the builds…",
       "loadFailed": "The builds could not be loaded. The deck itself still works.",
@@ -565,7 +565,12 @@
       "assembledHint": "Usually you put together one build of the deck at a time, so a card that several of them play counts once. A build assembled separately stays together beside the others: its copies are added to the deck’s.",
       "assembledFailed": "This was not saved. Check your connection and try again.",
       "signedOut": "You are signed out. Sign in again, then try once more.",
-      "tooMany": "Too many requests in a short time. Wait a minute, then try again."
+      "tooMany": "Too many requests in a short time. Wait a minute, then try again.",
+      "shown": "Show with the deck",
+      "shownNamed": "Show with the deck: {name}",
+      "shownHint": "A build is private: only you see it. Once you show it, visitors of the deck’s public page and anyone who has its share link can read its name, its cards and what it changes, and copy it if the deck is public. While the deck is private and has no share link, nobody else sees it. Changes that need your review are never shown. You can hide the build again at any time.",
+      "shownAddress": "Address on the deck’s page: ?build={slug}",
+      "shownFailed": "This was not saved. Check your connection and try again."
     },
     "delete": {
       "title": "Delete the build “{name}”?",

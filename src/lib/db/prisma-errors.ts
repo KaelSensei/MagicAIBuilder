@@ -1,9 +1,10 @@
 /**
  * Recognising the Prisma errors that a caller handles instead of failing on.
  *
- * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers three
+ * Shared kernel, next to the Prisma client (`lib/db/prisma.ts`). It answers four
  * questions. Is a table or a column missing (the session registry, the deck builds)? Did a
  * transaction lose to another writer (the collection import)?
+ * Did a write name a row deleted meanwhile (the fork of a build)?
  * And did a write lose a race to a concurrent insert? For that one, the
  * idempotent create (`lib/db/create-once.ts`), the collection add route and
  * the Playwright user provisioning (`lib/auth/helpers.ts`) each read the
@@ -32,6 +33,18 @@ const UNIQUE_VIOLATION = "P2002";
  */
 export function isUniqueViolation(error: unknown): boolean {
   return hasCode(error, UNIQUE_VIOLATION);
+}
+
+/** P2003, "Foreign key constraint failed on the field". */
+const FOREIGN_KEY_VIOLATION = "P2003";
+
+/**
+ * Whether a write named a row that is gone: another request deleted it first.
+ *
+ * @param error - the reason a Prisma promise rejected with; any value
+ */
+export function isForeignKeyViolation(error: unknown): boolean {
+  return hasCode(error, FOREIGN_KEY_VIOLATION);
 }
 
 /** P2034, "Transaction failed due to a write conflict or a deadlock". */
