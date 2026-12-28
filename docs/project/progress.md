@@ -35,6 +35,10 @@
 
 ### Latest delivery
 
+- 2026-12-28, #2450 and #2452 to #2454, on `dev`, with one more migration that production does not have (`add_deck_build_visibility`; until it is applied, no build can be shown):
+  - #2452 and #2454: a build from another deck, similar decks, and builds shown on public and share pages (I-55 slices 8 and 11).
+  - #2453: the AI's cards priced in the printing the player gets, against their limit (I-57 slice 7).
+  - #2450: the meta panel's hover titles said in words (I-64 slice 11, first part).
 - 2026-12-28, #2438 and #2447 to #2449, on `dev`, with two more migrations that production does not have; production also needs the key `TWO_STEP_KEY` before it can offer two-step sign-in:
   - #2449: two-step sign-in with an app and recovery codes (I-61 slice 9).
   - #2447 and #2448: copies counted over the builds of a deck, a build playtested (I-55 slices 9 and 10).
