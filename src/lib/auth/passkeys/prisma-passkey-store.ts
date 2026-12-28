@@ -1,15 +1,15 @@
 /**
  * The PostgreSQL adapter of the passkey store.
  *
- * Identity context, infrastructure. Adding and removing first lock the
- * account's row, so that two at once run one after the other: neither the limit
- * nor the last way in can be passed by a race. **Whatever takes another way in
- * away must lock that row too**, as an update of `User.password` does.
+ * Identity context, infrastructure. Adding and removing first hold the
+ * account's row (`account-lock.ts`): neither the limit nor the last way in can be
+ * passed by a race.
  *
  * @module auth/passkeys/prisma-passkey-store
  */
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { lockAccount } from "@/lib/auth/account-lock";
 import { prismaSecurityLog } from "@/lib/auth/security-log/prisma-security-log";
 import { prismaOwnSessions } from "@/lib/auth/session-registry/prisma-own-sessions";
 import { prisma } from "@/lib/db/prisma";
@@ -51,18 +51,6 @@ async function beforeTheTable<Value, Fallback>(
     if (!isMissingTable(error)) throw error;
     return fallback;
   }
-}
-
-/**
- * Holds the account's row until the transaction ends.
- *
- * @returns whether it has a password, or null when it is gone
- */
-async function lockAccount(tx: Prisma.TransactionClient, userId: string) {
-  const [account] = await tx.$queryRaw<{ readonly hasPassword: boolean }[]>`
-    SELECT "password" IS NOT NULL AS "hasPassword"
-    FROM "User" WHERE "id" = ${userId} FOR NO KEY UPDATE`;
-  return account ?? null;
 }
 
 async function addLocked(
