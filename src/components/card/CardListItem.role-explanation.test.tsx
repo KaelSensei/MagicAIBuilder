@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardListItem } from "./CardListItem";
 
 vi.mock(import("./CardTooltip"), () => ({
-  CardTooltip: ({ children }: { readonly children: React.ReactNode }) => <>{children}</>,
+  CardTooltip: ({ children }: { readonly children: React.ReactNode }) => (
+    <>{children}</>
+  ),
 }));
 
 const solRing: DeckCard = {
@@ -27,12 +30,14 @@ const solRing: DeckCard = {
 };
 
 describe("CardListItem role explanation", () => {
-  it("reveals the card's locally assigned deck role", () => {
+  it("reveals the card's locally assigned deck role", async () => {
     renderWithIntl(<CardListItem card={solRing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Why Sol Ring is in the deck" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Why Sol Ring is in the deck" })
+    );
 
-    expect(screen.getByRole("note")).toHaveTextContent(
+    expect(await screen.findByRole("note")).toHaveTextContent(
       "Its assigned role in this deck is Ramp."
     );
   });
@@ -65,7 +70,12 @@ describe("CardListItem role explanation", () => {
 
     expect(
       screen.getByRole("button", { name: "Why Sol Ring is in the deck" })
-    ).toHaveClass("h-6", "w-6", "[@media(hover:none)]:h-8", "[@media(hover:none)]:w-8");
+    ).toHaveClass(
+      "h-6",
+      "w-6",
+      "[@media(hover:none)]:h-8",
+      "[@media(hover:none)]:w-8"
+    );
   });
 
   it("keeps its explanation button visible at rest, without the row's hover reveal", () => {
@@ -88,8 +98,22 @@ describe("CardListItem role explanation", () => {
         card={{
           ...solRing,
           cardFaces: [
-            { name: "Front Face", manaCost: "{1}", typeLine: "Artifact", oracleText: "", imageUri: "", artCropUri: "" },
-            { name: "Back Face", manaCost: "{2}", typeLine: "Artifact", oracleText: "", imageUri: "", artCropUri: "" },
+            {
+              name: "Front Face",
+              manaCost: "{1}",
+              typeLine: "Artifact",
+              oracleText: "",
+              imageUri: "",
+              artCropUri: "",
+            },
+            {
+              name: "Back Face",
+              manaCost: "{2}",
+              typeLine: "Artifact",
+              oracleText: "",
+              imageUri: "",
+              artCropUri: "",
+            },
           ],
         }}
       />
@@ -98,5 +122,42 @@ describe("CardListItem role explanation", () => {
     expect(screen.getByRole("button", { name: /back face/i })).toHaveClass(
       "focus-visible:opacity-100"
     );
+  });
+});
+
+describe("closing the explanation of a row (I-64 requirement 4.1)", () => {
+  async function openRole() {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <>
+        <CardListItem card={solRing} />
+        <p>Elsewhere</p>
+      </>
+    );
+    const why = screen.getByRole("button", {
+      name: "Why Sol Ring is in the deck",
+    });
+    await user.click(why);
+    await screen.findByRole("note");
+    return { user, why };
+  }
+
+  it("closes on Escape, with the focus back on its button", async () => {
+    const { user, why } = await openRole();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(why).toHaveFocus();
+    expect(why).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes on a press elsewhere, with the focus back on its button", async () => {
+    const { user, why } = await openRole();
+
+    await user.click(screen.getByText("Elsewhere"));
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    await waitFor(() => expect(why).toHaveFocus());
   });
 });

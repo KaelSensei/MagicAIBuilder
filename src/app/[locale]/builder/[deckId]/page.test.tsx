@@ -1133,7 +1133,7 @@ describe("characterization: builder page shell", () => {
       expect(
         screen.getByRole("button", { name: "Hide filters" })
       ).toBeInTheDocument();
-      expect(screen.getByText("Colors")).toBeInTheDocument();
+      expect(await screen.findByText("Colors")).toBeInTheDocument();
 
       await userEvent.click(
         screen.getByRole("button", { name: "Hide filters" })

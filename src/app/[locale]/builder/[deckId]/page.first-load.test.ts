@@ -29,6 +29,11 @@ const PAGE = "src/app/[locale]/builder/[deckId]/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
+    file: "src/components/search/SearchFilters.tsx",
+    loadedBy: "src/components/builder/SearchFiltersSlot.tsx",
+    shown: "after a press on Show filters, under the search field",
+  },
+  {
     file: "src/components/builder/builds/BuildsDialog.tsx",
     loadedBy: "src/components/builder/builds/BuildSwitcher.tsx",
     shown: "after a press on the button that names the build on screen",
@@ -99,6 +104,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     file: "src/components/deck/RuleExplanation.tsx",
     loadedBy: "src/components/deck/WarningWhy.tsx",
     shown: "after a press on the Why? of a deck warning",
+  },
+  {
+    file: "src/components/help/HelpTipPanel.tsx",
+    loadedBy: "src/components/help/HelpTip.tsx",
+    shown: "after a press on an info button, beside a figure or on a card row",
   },
   {
     file: "src/components/onboarding/FirstBuildChecklist.tsx",
@@ -258,6 +268,14 @@ describe("the builder page's first load", () => {
   it("loads each of those parts through a dynamic import", () => {
     const loadedOnDemand = dynamicTargetsOf(firstLoad);
     expect(parts.filter((part) => !loadedOnDemand.has(part))).toEqual([]);
+  });
+
+  // Each info button shows one definition; the glossary and the methods hold them all (I-64 slice 4).
+  it("holds neither the glossary nor the methods", () => {
+    const texts = [...firstLoad.keys()].filter((file) =>
+      /^src\/content\/(?:glossary|methods|help-tips)\//.test(file)
+    );
+    expect(texts).toEqual([]);
   });
 
   // Zod came with six modules and weighed more than any part above. A schema belongs to a route, or

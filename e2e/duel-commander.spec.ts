@@ -57,7 +57,7 @@ test("a deck created in Duel Commander is named so, and its playtest starts at 2
   await page.screenshot({ path: testInfo.outputPath("duel-commander.png") });
 
   // CR 103.5: the first mulligan already costs a card, since the game has two players.
-  await page.getByRole("button", { name: /mulligan/i }).click();
+  await page.getByRole("button", { name: /^mulligan/i }).click();
   await expect(
     page.getByRole("group", { name: /choose 1 card to put on the bottom/i })
   ).toBeVisible();

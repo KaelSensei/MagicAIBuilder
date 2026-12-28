@@ -1,6 +1,8 @@
 "use client";
 // Live stats panel with bracket-aware benchmarks
+import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatTip } from "@/components/help/StatTip";
 import {
   STATUS_TEXT_CLASS,
   StatusIcon,
@@ -28,6 +30,7 @@ import type { TurnOnePlayability } from "@/lib/deck/turn-one";
 import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
+import { FigureTitle } from "@/components/help/FigureTitle";
 import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
 import { ThemeDetector } from "./ThemeDetector";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
@@ -140,15 +143,18 @@ interface StatRowProps {
   readonly value: string | number;
   /** The row's verdict; a plain fact when absent. */
   readonly status?: CheckStatus;
+  /** The info button beside the label. */
+  readonly tip?: ReactNode;
 }
 
-function StatRow({ label, value, status }: StatRowProps) {
+function StatRow({ label, value, status, tip }: StatRowProps) {
   return (
     // `relative` keeps the hidden verdict, which is absolute, on its row.
     <div className="relative flex items-center justify-between py-1">
       <div className="flex items-center gap-1.5">
         {status && <StatusIcon status={status} />}
         <span className="text-xs text-[var(--text-secondary)]">{label}</span>
+        {tip}
       </div>
       <span className="text-xs font-medium text-[var(--text-primary)]">
         {value}
@@ -307,9 +313,11 @@ function TurnOnePanel({
 
   return (
     <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-        {t("stats.turnOne")}
-      </h3>
+      <FigureTitle
+        className="mb-2"
+        stat="turn-one"
+        title={t("stats.turnOne")}
+      />
       <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.turnOneAny")}
@@ -393,9 +401,18 @@ export function DeckStats({
 
       {/* Deck checks with bracket targets */}
       <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-        <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-          {t("stats.deckChecks")}
-        </h3>
+        {config.hasBracketScoring ? (
+          <FigureTitle
+            className="mb-2"
+            stat="deck-checks"
+            title={t("stats.deckChecks")}
+          />
+        ) : (
+          // Without a bracket, no count has a target to explain.
+          <h3 className="text-xs text-[var(--text-secondary)] mb-2">
+            {t("stats.deckChecks")}
+          </h3>
+        )}
         <div className="divide-y divide-[var(--line)]">
           <StatRow
             label={t("stats.totalCards")}
@@ -444,6 +461,9 @@ export function DeckStats({
               label={t("stats.bannedCards")}
               value={stats.bannedCards.length}
               status="error"
+              tip={
+                <StatTip stat="banned-cards" term={t("stats.bannedCards")} />
+              }
             />
           )}
         </div>

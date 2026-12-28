@@ -7,6 +7,7 @@ import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
 import { DeckPrintingRuleSlot } from "./DeckPrintingRuleSlot";
+import { FigureTitle } from "@/components/help/FigureTitle";
 import { PrintingRuleDialogSlot } from "./PrintingRuleDialogSlot";
 import { ScryfallTotalsSlot } from "./ScryfallTotalsSlot";
 
@@ -38,9 +39,11 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
         className
       )}
     >
-      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-        {t("stats.deckPrice")}
-      </h3>
+      <FigureTitle
+        className="mb-2"
+        stat="deck-price"
+        title={t("stats.deckPrice")}
+      />
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">

@@ -36,7 +36,6 @@ import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { Header } from "@/components/layout/Header";
 import { SearchBar } from "@/components/search/SearchBar";
-import { SearchFilters } from "@/components/search/SearchFilters";
 import { SearchResults } from "@/components/search/SearchResults";
 import { searchWaitingFor } from "@/components/builder/search-waiting-for";
 import {
@@ -73,6 +72,10 @@ import {
   SetAutocompleteSlot,
   setAutocompleteCode,
 } from "@/components/builder/SetAutocompleteSlot";
+import {
+  SearchFiltersSlot,
+  searchFiltersCode,
+} from "@/components/builder/SearchFiltersSlot";
 import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import type { SearchFilters as Filters } from "@/lib/scryfall/search-types";
 import { NO_SEARCH_FILTERS } from "@/lib/scryfall/search-filters";
@@ -514,6 +517,7 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
   const [pinnedQuery, setPinnedQuery] = useState<string | null>(null);
   const [selectedSet, setSelectedSet] = useState<string>("");
   useWarmUpWhenIdle(setAutocompleteCode);
+  useWarmUpWhenIdle(searchFiltersCode);
   const [colorFilter, setColorFilter] = useState<string[]>([]);
   const toggleColorFilter = useCallback((code: string) => {
     setColorFilter((prev) =>
@@ -1257,7 +1261,10 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
                     </div>
                   </div>
                   {showFilters && (
-                    <SearchFilters filters={filters} onChange={setFilters} />
+                    <SearchFiltersSlot
+                      filters={filters}
+                      onChange={setFilters}
+                    />
                   )}
                   {companionMode && <CompanionPickHint format={deck.format} />}
                   <CommanderIdentityChip

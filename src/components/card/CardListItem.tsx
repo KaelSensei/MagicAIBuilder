@@ -12,6 +12,7 @@
  *
  * @module card/CardListItem
  */
+import { HelpTip } from "@/components/help/HelpTip";
 import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -21,7 +22,6 @@ import {
   Bookmark,
   RefreshCw,
   Layers,
-  CircleHelp,
   ChevronDown,
   FileText,
 } from "lucide-react";
@@ -149,7 +149,6 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
 function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
   const tBuilder = useTranslations("builder");
-  const [isOpen, setIsOpen] = useState(false);
   const name = useLocalizedDeckName(card.name);
   const explanation = getCardRoleExplanation(card);
   let description: string;
@@ -169,25 +168,12 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   }
 
   return (
-    <div className="relative shrink-0 stacked-row:group-data-[actions=closed]:hidden">
-      <button
-        type="button"
-        aria-label={t("roleExplanation.label", { name })}
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-        className={ROLE_EXPLANATION_BUTTON_CLASS}
-      >
-        <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-      {isOpen && (
-        <div
-          role="note"
-          className="absolute right-0 top-full z-30 mt-1 w-56 stacked-row:left-0 stacked-row:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
-        >
-          {description}
-        </div>
-      )}
-    </div>
+    <HelpTip
+      label={t("roleExplanation.label", { name })}
+      explains={{ text: description }}
+      className="stacked-row:group-data-[actions=closed]:hidden"
+      buttonClassName={ROLE_EXPLANATION_BUTTON_CLASS}
+    />
   );
 }
 
@@ -295,7 +281,10 @@ export function CardListItem({
           {card.isBanned && <CardWarning icon={XCircle} label={t("banned")} />}
           {showNotes && card.notes && (
             <span title={card.notes} className="line-row:hidden">
-              <FileText className="h-3 w-3 text-[var(--text-primary)]" aria-hidden="true" />
+              <FileText
+                className="h-3 w-3 text-[var(--text-primary)]"
+                aria-hidden="true"
+              />
               <span className="sr-only">{card.notes}</span>
             </span>
           )}

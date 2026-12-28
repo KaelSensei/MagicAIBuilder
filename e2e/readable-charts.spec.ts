@@ -180,13 +180,15 @@ test.describe("Deck charts everyone can read", () => {
     const bar = page.getByRole("button", { name: /^Mana value 2:/ });
     await expect(bar).toBeVisible();
     const heightOf = async () => (await bar.boundingBox())?.height ?? 0;
-    // A chart's panel: the innermost box that holds its title and its button.
+    // A chart's panel: the innermost box that holds its title and the button that swaps its view.
     const cutOff = (title: string) =>
       page
         .locator("div")
         .filter({ has: page.getByRole("heading", { name: title }) })
         .filter({
-          has: page.getByRole("button", { name: new RegExp(` ${title}$`) }),
+          has: page.getByRole("button", {
+            name: new RegExp(`^Show as .* ${title}$`),
+          }),
         })
         .last()
         .evaluate((panel) => panel.scrollWidth - panel.clientWidth);

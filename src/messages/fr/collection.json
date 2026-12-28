@@ -4,6 +4,7 @@
     "title": "Collection du deck",
     "signIn": "Connectez-vous pour suivre votre collection",
     "progress": "{owned, plural, one {# possédée} other {# possédées}} · {missing, plural, one {# manquante} other {# manquantes}}",
+    "missing": "Manquante",
     "missingCost": "Coût des cartes manquantes",
     "complete": "Deck complet : vous possédez toutes ses cartes !",
     "shoppingList": "Liste d’achats ({count, plural, one {# carte} other {# cartes}})",

@@ -289,7 +289,10 @@ test(
         .getByRole("list", { name: "Cartes en main" })
         .getByRole("listitem")
     ).toHaveCount(7);
-    const mulligan = playtest.getByRole("button", { name: "Mulligan" });
+    const mulligan = playtest.getByRole("button", {
+      name: "Mulligan",
+      exact: true,
+    });
     await expect(mulligan).toBeInViewport({ ratio: 1 });
     await expect(playtest.getByText(/Bracket 3/)).toHaveCount(0);
     expect(await badControls(playtest)).toEqual([]);

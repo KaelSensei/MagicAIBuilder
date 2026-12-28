@@ -61,6 +61,13 @@
     "reference": "Reference",
     "tooManyRequests": "Too many actions in a short time. Wait a minute, then try again."
   },
+  "helpTip": {
+    "about": "About {term}",
+    "readMore": "Read more",
+    "glossary": "See it in the glossary",
+    "method": "How it is computed",
+    "keepAdvice": "Keep or mulligan"
+  },
   "onDemand": {
     "loading": "Loading…",
     "failed": "This could not load. Check your connection and try again, or reload the page.",
