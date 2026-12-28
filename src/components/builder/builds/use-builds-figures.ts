@@ -7,14 +7,11 @@
  * @module builder/builds/use-builds-figures
  */
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { fetchDeckBuildCards } from "@/lib/db/deck-build-api";
 import type { BuildCard } from "@/lib/deck/builds/build-rows";
 import { buildView, cardsOfView } from "@/lib/deck/builds/build-view";
 import type { DeckBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import type { DeckFormat } from "@/lib/deck/formats";
-import { mainBuildSaved } from "./builds-on-page";
-import { buildCardsKey } from "./use-deck-builds";
+import { useDeckBuildCards } from "./use-deck-builds";
 import { useListFigures, type ListFigures } from "./use-list-figures";
 
 const MAIN = "main";
@@ -48,15 +45,7 @@ export function useBuildsFigures(
   format: DeckFormat,
   isOpen: boolean
 ): BuildsFigures {
-  const { data, isError, refetch } = useQuery({
-    queryKey: buildCardsKey(deckId),
-    queryFn: async () => {
-      await mainBuildSaved();
-      return fetchDeckBuildCards(deckId);
-    },
-    enabled: isOpen,
-    staleTime: 0,
-  });
+  const { data, isError, refetch } = useDeckBuildCards(deckId, isOpen);
   const lists = useMemo(() => (data ? listsOf(data) : NO_LISTS), [data]);
   const cards = useMemo(() => [...lists.values()], [lists]);
   const { figures } = useListFigures(cards, format);

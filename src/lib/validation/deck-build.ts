@@ -1,5 +1,5 @@
 /**
- * The request bodies of the deck build routes (I-55 slices 2, 3 and 6).
+ * The request bodies of the deck build routes (I-55 slices 2, 3, 6 and 7).
  *
  * Deck building. Strict: a body with any other field is refused.
  *
@@ -197,3 +197,22 @@ export const reviewBuildSchema = z.union([
   }),
   z.strictObject({ mainFingerprint, reviewed: z.literal(true) }),
 ]);
+
+/** From `GET /api/decks/[id]/build-cards`: every list the player saw in the preview. */
+const listsFingerprint = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** Body of POST /api/decks/[id]/builds/[buildId]/promote: changes to give, or a promotion to undo. */
+export const promoteChangesSchema = z.union([
+  z.strictObject({
+    listsFingerprint,
+    places: z.array(place).min(1).max(MAX_CHANGES_PER_BUILD),
+  }),
+  z.strictObject({ listsFingerprint, undo: z.string().min(1).max(100) }),
+]);
+
+/** Body of POST /api/decks/[id]/builds/[buildId]/make-main. */
+export const makeMainSchema = z.strictObject({
+  listsFingerprint,
+  /** Names the build that keeps the old main build, in the player's language. */
+  previousName: name,
+});

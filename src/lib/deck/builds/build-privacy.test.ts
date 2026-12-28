@@ -20,6 +20,7 @@ const READS_BUILDS =
 const ALLOWED = [
   // The owner's own archive (I-38 requirement 7).
   "lib/account-export/prisma-account-rows.ts",
+  "lib/deck/builds/prisma-build-rows.ts",
   "lib/deck/builds/prisma-deck-build-store.ts",
 ];
 

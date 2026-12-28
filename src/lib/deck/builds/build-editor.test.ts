@@ -593,3 +593,40 @@ describe("a build with a change to review", () => {
     expect(openBuild(TABLE).reviewedSnapshotId).toBe("version-of-second");
   });
 });
+
+describe("a build read again after the main build moved from it", () => {
+  it("shows what is stored, with nothing left to undo", async () => {
+    await editor.open(BUDGET);
+    editor.edit(BUDGET, drop("Sol Ring"));
+    await settled();
+    stored.set("budget", []);
+    main = [card("Rhystic Study")];
+    fingerprint = "second";
+
+    await editor.refresh(BUDGET);
+
+    expect(openBuild(BUDGET)).toMatchObject({
+      mainFingerprint: "second",
+      saved: [],
+      undo: [],
+      failure: null,
+    });
+  });
+
+  it("offers to read it again when it could not be, and says when it is gone", async () => {
+    await editor.open(BUDGET);
+    unreadable = new DeckApiError("read", 500);
+    await editor.refresh(BUDGET);
+    expect(editor.entries.getState()[buildKey(BUDGET)]).toEqual({
+      kind: "failed",
+      isSignedOut: false,
+    });
+
+    unreadable = null;
+    stored.delete("budget");
+    await editor.refresh(BUDGET);
+    expect(editor.entries.getState()[buildKey(BUDGET)]).toEqual({
+      kind: "gone",
+    });
+  });
+});
