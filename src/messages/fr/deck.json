@@ -1390,6 +1390,14 @@
       "curveBelow": "Valeur de mana {manaValue} · sous la moyenne du deck ({average})",
       "curveNear": "Valeur de mana {manaValue} · proche de la moyenne du deck ({average})",
       "curveAbove": "Valeur de mana {manaValue} · au-dessus de la moyenne du deck ({average})",
+      "pricedAs": {
+        "pin": "Prix de l’édition que vous avez épinglée",
+        "owned": "Prix d’une édition que vous possédez",
+        "rule": "Prix de l’édition choisie par votre règle",
+        "fallback": "Votre règle écarte toutes les éditions : prix de la meilleure de celles qui restent"
+      },
+      "overLimit": "Au-dessus de votre limite de {limit}",
+      "limitUnchecked": "Pas de prix connu, votre limite de {limit} n’a donc pas pu être vérifiée",
       "curveUnknown": "Valeur de mana inconnue"
     }
   },
@@ -1670,6 +1678,13 @@
     "none": "Vous ne possédez aucun commandant dans exactement ces couleurs.",
     "partial": "{checked, plural, one {Seul # commandant sur {total, number} a pu être vérifié} other {Seuls # commandants sur {total, number} ont pu être vérifiés}} : certains des vôtres peuvent manquer.",
     "failed": "Vos commandants n’ont pas pu être chargés. Recherchez plutôt par nom ci-dessus."
+  },
+  "cardBudget": {
+    "title": "Votre limite : {limit} par carte",
+    "card": "{name} ({price})",
+    "over": "{count, plural, one {# carte coûte} other {# cartes coûtent}} plus cher dans l’édition obtenue : {cards}.",
+    "unpriced": "{count, plural, one {# carte n’a} other {# cartes n’ont}} pas de prix connu, votre limite n’a donc pas pu être vérifiée : {names}.",
+    "next": "Le deck garde ces cartes. Ouvrez-le pour en remplacer une ou choisir une autre édition."
   },
   "wizard": {
     "title": "Constructeur de deck IA",

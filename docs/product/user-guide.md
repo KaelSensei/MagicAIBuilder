@@ -338,7 +338,7 @@ The right panel shows:
 - **⚡ Game Changer badge** — any GC forces Bracket 3 minimum; >3 forces Bracket 4
 - **∞ 2-card combo badge** — if your deck contains an infinite combo with exactly 2 cards, Bracket 4 is the minimum: Brackets 1 to 3 allow no two-card combos. Shown with a red ∞ icon
 - **Tutors** do not change the bracket: Wizards removed the tutor restriction on 2025-10-21, and the most efficient tutors are Game Changers
-- **AI suggestions** for improvement. Pick cards to add or cut, and **Before and after** shows what the change does to the card count, the average mana value and the known card value before you apply it. When some cards have no price, the value shows the known total and how many cards are without a price ("$12.40 · 2 without price"); when none has a price, it says "no price" rather than $0
+- **AI suggestions** for improvement. Pick cards to add or cut, and **Before and after** shows what the change does to the card count, the average mana value and the known card value before you apply it. When some cards have no price, the value shows the known total and how many cards are without a price ("$12.40 · 2 without price"); when none has a price, it says "no price" rather than $0. The price of a suggestion is that of the printing adding it would give, by your pin, your collection or your printing rule, and the panel says when it is over your **Budget/card** or has no known price
 - **Combo detection** via Commander Spellbook
 - **Mana curve**, color distribution, category breakdown
 

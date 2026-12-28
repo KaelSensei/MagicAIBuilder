@@ -20,7 +20,7 @@ export const en: ArticleText = {
   title: "Choose which printing of a card you use",
   summary:
     "Change the printing of one card, pin the one you always want, or save a rule that chooses for the cards you add.",
-  checkedOn: "2026-12-27",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "change-one-card",
@@ -62,6 +62,7 @@ export const en: ArticleText = {
             text`It does not replace a printing that you chose, or that a list names, unless you ask the import to use your rule for every card.`,
             text`When you choose a printing for a deck, ${ui("card.printing.rulePick")} marks the one it would take.`,
             text`One deck can follow a rule of its own instead: open it and press ${ui("deck.ownPrintingRule.title")}, under its price in the statistics.`,
+            text`The cards the AI proposes follow it too. The price shown is that of the printing you get, and you are told when it is over your limit per card or has no known price.`,
             text`It does not touch the cards already in your decks.`,
           ],
         },

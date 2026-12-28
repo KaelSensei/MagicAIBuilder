@@ -18,8 +18,10 @@ import {
 } from "@/lib/deck/color-identity";
 import { formatStanding, isLegalInMainDeck } from "@/lib/deck/format-standing";
 import { isDeckFormat, type DeckFormat } from "@/lib/deck/formats";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import type { BudgetStanding } from "./card-budget";
 
 /** What evidence needs from a suggestion: the model's card name, rationale and role. */
 export interface SuggestionEvidenceInput {
@@ -57,6 +59,23 @@ export interface FormatLegality {
   readonly legal: boolean;
 }
 
+/** The card found for a suggestion: its usual printing, and Scryfall's English name. */
+export interface SuggestedCard {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** What the browser adds once it knows which printing the player would get (I-57 slice 7). */
+export interface SuggestionPricing {
+  /** Why that printing is chosen; `legacy` for the card's usual one. */
+  readonly source: PrintingSource;
+  /** Null when the player set no limit per card, in US dollars. */
+  readonly limit: {
+    readonly maxPerCard: number;
+    readonly standing: BudgetStanding;
+  } | null;
+}
+
 /**
  * The facts streamed beside one suggestion. `null` means the fact is unknown
  * (no card, or Scryfall gave no value), never "false". `verified` is true only
@@ -70,8 +89,13 @@ export interface SuggestionEvidence {
   readonly colorIdentity: readonly string[];
   readonly colorCompatible: boolean | null;
   readonly formatLegality: FormatLegality | null;
+  /** The usual printing's from the server; with `pricing`, the chosen printing's. */
   readonly priceUsd: number | null;
   readonly verified: boolean;
+  /** Absent when no card has the name. */
+  readonly card?: SuggestedCard;
+  /** Absent from the server's answer. */
+  readonly pricing?: SuggestionPricing;
 }
 
 /** How far from the deck average a mana value still counts as "near", either way. */
@@ -143,6 +167,7 @@ export function buildSuggestionEvidence(
     formatLegality: formatLegalityOf(card, context.format),
     priceUsd: priceUsdOf(card),
     verified: true,
+    card: { id: card.id, name: card.name },
   };
 }
 

@@ -469,7 +469,9 @@ async function generateDeckInFrench(): Promise<void> {
   await chooseInFrench(/Contrôle Contrer et contrôler/);
   await chooseInFrench(/Affrontement \(bracket 3\)/);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Passer et laisser l’IA choisir" })
+    await screen.findByRole("button", {
+      name: "Passer et laisser l’IA choisir",
+    })
   );
   await screen.findByRole("heading", { name: "Vérifiez le plan du deck" });
   fireEvent.click(screen.getByRole("button", { name: "Générer le deck" }));
@@ -925,6 +927,86 @@ describe("DeckWizard flow (characterization)", () => {
         ...ruledRow(TALRAND),
       });
       expect(cardBody("Island")).toMatchObject(ruledRow("Island"));
+      await waitForDeckOpened();
+    });
+
+    /** Answers the rule's request with these prices; a card left out keeps its usual printing. */
+    function ruleGives(prices: Readonly<Record<string, number | null>>): void {
+      server.use(
+        http.post("/api/printings/resolve", () =>
+          HttpResponse.json({
+            hasRule: true,
+            printings: Object.entries(prices).map(([name, price]) => ({
+              name,
+              columns: {
+                scryfallId: `${name} by rule`,
+                imageUri: "",
+                artCropUri: "",
+                price,
+                printingSource: "rule",
+              },
+            })),
+          })
+        )
+      );
+      printingRuleWasSaved();
+    }
+
+    it("checks the limit against the printing the rule gives, not the usual one (I-57 slice 7)", async () => {
+      ruleGives({ [TALRAND]: 1, Counterspell: 80, "Sol Ring": null });
+      await generateDeck();
+
+      expect(
+        await screen.findByText("Your limit: $50.00 per card")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "1 card costs more in the printing you get: Counterspell ($80.00)."
+        )
+      ).toBeInTheDocument();
+      // Island has no price in the recording, in its usual printing.
+      expect(
+        screen.getByText(
+          "2 cards have no known price, so your limit could not be checked: Sol Ring, Island."
+        )
+      ).toBeInTheDocument();
+      await waitForDeckOpened();
+    });
+
+    it("says nothing of the limit when every printing given is under it", async () => {
+      ruleGives({ Island: 0.1 });
+      await generateDeck();
+
+      await screen.findByRole("button", { name: OPEN_THE_DECK });
+      expect(screen.queryByText(/^Your limit/)).toBeNull();
+    });
+
+    it("says nothing of a limit the player did not set", async () => {
+      ruleGives({ Counterspell: 80 });
+      await generateDeck({ ...CONTROL_BRACKET_3, budget: /^No Limit/ });
+
+      await screen.findByRole("button", { name: OPEN_THE_DECK });
+      expect(screen.queryByText(/^Your limit/)).toBeNull();
+    });
+
+    it("keeps the whole deck, checked in its usual printings, when the rule's printings cannot be read", async () => {
+      server.use(
+        http.post(
+          "/api/printings/resolve",
+          () => new HttpResponse(null, { status: 502 })
+        )
+      );
+      printingRuleWasSaved();
+      await generateDeck();
+
+      expect(
+        await screen.findByText(
+          "1 card has no known price, so your limit could not be checked: Island."
+        )
+      ).toBeInTheDocument();
+      expect(
+        storedDeckCards().reduce((sum, { quantity }) => sum + quantity, 0)
+      ).toBe(STREAMED_COPIES);
       await waitForDeckOpened();
     });
 

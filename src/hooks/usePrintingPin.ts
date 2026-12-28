@@ -19,6 +19,7 @@ import {
   type PinRefusal,
 } from "@/lib/printing/printing-pin-requests";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { SUGGESTED_PRINTINGS_KEY } from "./suggested-printings-key";
 import { pickKey } from "./useRulePick";
 
 /** What the last press came to. A pin saved shows as the pick itself. */
@@ -59,6 +60,9 @@ export function usePrintingPin({
       if (isPinned) {
         const why = await unpinPrinting(printing.id);
         if (why) return { kind: "refused", why };
+        void queryClient.invalidateQueries({
+          queryKey: SUGGESTED_PRINTINGS_KEY,
+        });
         await queryClient.cancelQueries({ queryKey: key });
         queryClient.setQueryData<PickedPrinting>(key, { isPinLost: false });
         void queryClient.invalidateQueries({ queryKey: key });
@@ -66,6 +70,7 @@ export function usePrintingPin({
       }
       const outcome = await pinPrinting(printing.id);
       if (outcome.kind === "refused") return outcome;
+      void queryClient.invalidateQueries({ queryKey: SUGGESTED_PRINTINGS_KEY });
       // An answer asked before the pin would hide it.
       await queryClient.cancelQueries({ queryKey: key });
       queryClient.setQueryData<PickedPrinting>(key, {

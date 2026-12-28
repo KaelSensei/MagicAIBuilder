@@ -213,7 +213,8 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Simulated Opening Hands, in the Stats panel",
   },
   {
-    file: "src/components/deck/AISuggestionsPanel.tsx",
+    // It brings the panel itself, AISuggestionsPanel, out of the first load with it.
+    file: "src/components/deck/PricedSuggestionsPanel.tsx",
     loadedBy: "src/components/deck/AISuggestionsPanelSlot.tsx",
     shown: "in the Stats panel, under the deck's details and its bracket",
   },

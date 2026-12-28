@@ -102,6 +102,37 @@ describe("readSuggestReply", () => {
     });
   });
 
+  it("reads past the printing a card is named in, which the site chooses (I-57 3.4)", () => {
+    const reply = {
+      suggestions: [
+        {
+          ...SWAN_SONG,
+          name: " Swan Song (THS) 65 ",
+          alternatives: [
+            { name: "Dispel (BFZ)", reason: "Cheaper.", dimension: "budget" },
+          ],
+        },
+      ],
+      removals: [{ name: "Opt (XLN) 65", reason: "Weak." }],
+    };
+
+    expect(readSuggestReply(reply)).toEqual({
+      ok: true,
+      content: {
+        analysis: "",
+        suggestions: [
+          {
+            ...SWAN_SONG,
+            alternatives: [
+              { name: "Dispel", reason: "Cheaper.", dimension: "budget" },
+            ],
+          },
+        ],
+        removals: [{ name: "Opt", reason: "Weak." }],
+      },
+    });
+  });
+
   it("keeps a suggestion whose alternatives are not a list, without them", () => {
     const reply = { suggestions: [{ ...SWAN_SONG, alternatives: "Dispel" }] };
 

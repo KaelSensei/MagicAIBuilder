@@ -386,6 +386,7 @@ describe("POST /api/ai/suggest event stream", () => {
             formatLegality: { format: "commander", legal: true },
             priceUsd: 9.8,
             verified: true,
+            card: { id: "swan-song", name: "Swan Song" },
           },
           claims: [
             { kind: "reasoned", text: "Protects Talrand." },

@@ -11,6 +11,7 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DeckPrintingRules } from "@/lib/printing/deck-printing-rule";
+import { SUGGESTED_PRINTINGS_KEY } from "./suggested-printings-key";
 
 const rulesKey = (deckId: string) => ["deck-printing-rule", deckId] as const;
 
@@ -37,6 +38,7 @@ export function useKeepDeckPrintingRules(deckId: string) {
       // An answer asked before the save would hide it.
       await queryClient.cancelQueries({ queryKey: rulesKey(deckId) });
       queryClient.setQueryData(rulesKey(deckId), rules);
+      void queryClient.invalidateQueries({ queryKey: SUGGESTED_PRINTINGS_KEY });
     },
     [queryClient, deckId]
   );

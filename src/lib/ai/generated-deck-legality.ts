@@ -62,6 +62,7 @@ import {
 import { gameChangerSlots } from "./generated-deck-game-changers";
 import { fitToDeckSizeCoded, type KeptCard } from "./generated-deck-size";
 import { producedColoursOf, sourceNeeds } from "./generated-deck-sources";
+import { withCardNamesOnly } from "./model-card-name";
 import { describeRejectionRule } from "./rejection-rule";
 import { cutCardName } from "./rejection-rule-card-name";
 import type { RejectionRule } from "./rejection-rule-code";
@@ -393,21 +394,23 @@ export function checkGeneratedDeckLegalityCoded(
 
 /**
  * Resolves every name of a generated deck through Scryfall's collection
- * endpoint, in batches of 75 names, then checks the deck against that data.
+ * endpoint, in batches of 75 names, then checks the deck against that data. A
+ * printing the model wrote after a name is not read (I-57 requirement 3.4).
  *
- * @param deck - The model's reply, already past the shape check of `validateGeneratedDeck`
+ * @param reply - The model's reply, already past the shape check of `validateGeneratedDeck`
  * @param check - The bracket the player asked for, and `today`, the day a
  *   preview card's status is read on (now when absent)
  * @returns The verdict of `checkGeneratedDeckLegalityCoded`: a rejection names coded rules
  * @throws When Scryfall cannot be reached: a deck that was not checked is never accepted
  */
 export async function verifyGeneratedDeck(
-  deck: AIDeckResponse,
+  reply: AIDeckResponse,
   {
     bracket,
     today = new Date(),
   }: Pick<GeneratedDeckCheck, "bracket"> & Partial<GeneratedDeckCheck>
 ): Promise<GeneratedDeckVerdict<RejectionRule>> {
+  const deck = withCardNamesOnly(reply);
   const names = new Set(
     [deck.commander, deck.partner ?? "", ...deck.cards.map((card) => card.name)]
       .map((name) => name.trim())
