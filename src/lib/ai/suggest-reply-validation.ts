@@ -14,6 +14,7 @@
  * an analysis alone, is an answer and is kept.
  */
 import { isRecord } from "@/lib/guards";
+import { cardNameOf } from "./model-card-name";
 import type {
   CardAlternative,
   CardRemoval,
@@ -105,14 +106,26 @@ function isCardRemoval(entry: unknown): entry is CardRemoval {
   return isRecord(entry) && namesCard(entry);
 }
 
+/** The entry under its card's name alone: a printing the model adds is not read (I-57 requirement 3.4). */
+const named = <Entry extends { readonly name: string }>(entry: Entry) => ({
+  ...entry,
+  name: cardNameOf(entry.name),
+});
+
 function readSuggestion(entry: unknown): CardSuggestion[] {
   if (!isCardSuggestion(entry)) return [];
-  const { alternatives, ...suggestion } = entry;
+  const { alternatives, ...rest } = entry;
+  const suggestion = named(rest);
   return Array.isArray(alternatives)
-    ? [{ ...suggestion, alternatives: alternatives.filter(isCardAlternative) }]
+    ? [
+        {
+          ...suggestion,
+          alternatives: alternatives.filter(isCardAlternative).map(named),
+        },
+      ]
     : [suggestion];
 }
 
 function readRemoval(entry: unknown): CardRemoval[] {
-  return isCardRemoval(entry) ? [entry] : [];
+  return isCardRemoval(entry) ? [named(entry)] : [];
 }
