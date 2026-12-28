@@ -17,7 +17,8 @@ export function inMemoryPrintings(
 ): WantedPrintings {
   const byId = new Map(cards.map((card) => [card.id, card]));
   return {
-    read: async () => (id) => {
+    read: async (asked) => (id) => {
+      if (!asked.includes(id)) throw new Error(`${id} was not asked for`);
       if (unanswered.includes(id)) return { facts: { state: "unknown" } };
       const card = byId.get(id);
       return card

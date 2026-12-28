@@ -308,6 +308,25 @@ describe("changing an item", () => {
     ).toEqual({ kind: "refused", why: "busy" });
   });
 
+  it("finds nothing to change when another tab removed the item meanwhile", async () => {
+    const { store, want } = aWantedList();
+    const ring = await wanted(want(RING.id));
+    const list = makeWantedList({
+      store: {
+        ...store,
+        change: async () => {
+          await store.remove("ana", ring.id);
+          return "stale";
+        },
+      },
+      printings: inMemoryPrintings([]),
+    });
+
+    expect(
+      await list.change("ana", ring.id, { fields: { quantity: 4 } })
+    ).toEqual({ kind: "refused", why: "notFound" });
+  });
+
   it("is refused when another item already says the same wish", async () => {
     const { list, want, items } = aWantedList();
     await want(RING.id, { finish: "foil" });

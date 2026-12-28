@@ -1,9 +1,11 @@
 /** What the form of a wanted card accepts, and what it sends (I-56 slice 1). */
 import { describe, expect, it } from "vitest";
+import { aScryfallCard } from "@/test/builders/scryfall";
 import {
   changeBetween,
   fieldsOf,
   formPrintingOf,
+  formPrintingOfCard,
   formValuesOf,
 } from "./wanted-form";
 import { WANTED_DEFAULTS, type WantedFields } from "./wanted-item";
@@ -80,5 +82,41 @@ describe("the form of a wanted card", () => {
       fields: {},
     });
     expect(changeBetween(ROW, WANTED_DEFAULTS, "printing-1")).toBeNull();
+  });
+});
+
+describe("a printing just chosen", () => {
+  it("is named as Scryfall names it, a card with one name on both sides once", () => {
+    const card = aScryfallCard({
+      id: "printing-2",
+      oracle_id: "oracle-closet",
+      name: "Conjurer's Closet // Conjurer's Closet",
+      set: "sld",
+      set_name: "Secret Lair Drop",
+      collector_number: "1",
+    });
+
+    expect(formPrintingOfCard(card)).toMatchObject({
+      scryfallId: "printing-2",
+      cardName: "Conjurer's Closet",
+      setCode: "sld",
+      collectorNumber: "1",
+      facts: { state: "served", setName: "Secret Lair Drop" },
+    });
+  });
+
+  it("has no invented set or number when Scryfall gives none", () => {
+    const card = aScryfallCard({
+      oracle_id: "oracle-1",
+      set: undefined,
+      set_name: undefined,
+      collector_number: undefined,
+    });
+
+    expect(formPrintingOfCard(card)).toMatchObject({
+      setCode: "",
+      collectorNumber: "",
+      facts: { setName: "" },
+    });
   });
 });
