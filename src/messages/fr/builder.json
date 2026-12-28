@@ -613,7 +613,7 @@
       "notFound": "Ce deck n’a pas de configuration à cette adresse. Elle a peut-être été supprimée.",
       "cards": "{count, plural, one {# carte} other {# cartes}} (configuration principale : {main, number})",
       "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
-      "mainOnly": "Les statistiques, les notes, l’export, le partage et le test ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
+      "mainOnly": "Les statistiques, les notes, l’export et le partage ne sont pas encore disponibles dans une configuration. Dans la configuration principale, ils ne décrivent qu’elle.",
       "add": "Ajouter une carte",
       "addTo": "Ajouter à",
       "added": "{name} est dans la configuration « {build} » ({zone}).",

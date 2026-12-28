@@ -55,6 +55,7 @@ export interface DeckBuildAnswer {
   readonly build: DeckBuildSummary;
   readonly deckName: string;
   readonly format: string;
+  readonly mainTargetBracket: number;
   readonly mainFingerprint: string;
   readonly main: readonly BuildCard[];
   readonly changes: readonly BuildChangeWithCard[];

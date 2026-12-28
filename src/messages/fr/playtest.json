@@ -41,6 +41,17 @@
     "name": "Version sauvegardée : {name}",
     "notice": "Vous jouez la version sauvegardée « {name} ». Votre deck actuel ne change pas."
   },
+  "build": {
+    "open": "Tester cette configuration",
+    "name": "Configuration : {name}",
+    "notice": "Vous jouez la configuration « {name} », pas la configuration principale. Les résultats que vous enregistrez restent avec cette configuration.",
+    "held": "{count, plural, one {# changement attend votre vérification. D’ici là, la version de cette carte dans la configuration principale est jouée.} other {# changements attendent votre vérification. D’ici là, la version de ces cartes dans la configuration principale est jouée.}}",
+    "notSaved": "Les dernières modifications de cette configuration ne sont pas enregistrées : elle ne peut pas encore être jouée. Enregistrez-les, puis rouvrez le test.",
+    "runsTitle": "Parties jouées avec une configuration, non comptées dans l’historique de la configuration principale",
+    "games": "{count, plural, one {# partie} other {# parties}}",
+    "deleted": "{name} (supprimée)",
+    "record": "Historique de cette configuration"
+  },
   "savedGame": {
     "title": "Partie sauvegardée",
     "summary": "Tour {turn}, {life, plural, one {# point de vie} other {# points de vie}}. Sauvegardée le {date}.",
@@ -52,7 +63,10 @@
     "save": "Sauvegarder la partie",
     "saved": "Partie sauvegardée dans ce navigateur. Reprenez-la depuis le test de jeu de ce deck.",
     "failed": "La partie n’a pas pu être sauvegardée : le stockage de ce navigateur est peut-être plein ou bloqué. La partie continue, mais la fermer la perdra.",
-    "recordBlocked": "Le deck a changé depuis la distribution de cette partie : son résultat n’est pas enregistré."
+    "recordBlocked": "Le deck a changé depuis la distribution de cette partie : son résultat n’est pas enregistré.",
+    "buildHint": "L’annulation repart de la partie reprise. Chaque configuration garde une seule partie, la sienne : en sauvegarder une autre la remplace.",
+    "buildSaved": "Partie sauvegardée dans ce navigateur. Reprenez-la depuis le test de cette configuration.",
+    "buildUnreadable": "La partie sauvegardée de cette configuration ne peut plus être ouverte : elle est abîmée ou vient d’une autre version de l’application. Commencez une nouvelle partie."
   },
   "trialCards": {
     "legend": "Commencer avec ces cartes",

@@ -613,7 +613,7 @@
       "notFound": "This deck has no build at this address. It may have been deleted.",
       "cards": "{count, plural, one {# card} other {# cards}} (main build: {main, number})",
       "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
-      "mainOnly": "Statistics, notes, export, sharing and playtest are not available in a build yet. In the main build, they describe the main build only.",
+      "mainOnly": "Statistics, notes, export and sharing are not available in a build yet. In the main build, they describe the main build only.",
       "add": "Add a card",
       "addTo": "Add to",
       "added": "Added {name} to the build “{build}” ({zone}).",

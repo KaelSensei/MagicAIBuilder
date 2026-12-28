@@ -16,6 +16,8 @@ import { PlaytestComparisonPanel } from "./PlaytestComparisonPanel";
 
 interface PlaytestHistoryPanelProps {
   readonly deckId: string;
+  /** The build whose runs to show; left out for the main build. */
+  readonly buildId?: string;
 }
 
 /** @returns the icon for a trend verdict, or null when there is nothing to claim */
@@ -53,10 +55,13 @@ function Figure({
  * zeroes would read as "this deck loses every game" rather than "you have not
  * recorded anything yet", which is the opposite of the truth.
  */
-export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
+export function PlaytestHistoryPanel({
+  deckId,
+  buildId,
+}: PlaytestHistoryPanelProps) {
   const t = useTranslations("playtest");
   const format = useFormatter();
-  const { data } = usePlaytestHistory(deckId);
+  const { data } = usePlaytestHistory(deckId, buildId);
   const recentSessions = useMemo(
     () => data?.sessions.slice(0, 10) ?? [],
     [data?.sessions]
@@ -77,7 +82,7 @@ export function PlaytestHistoryPanel({ deckId }: PlaytestHistoryPanelProps) {
     <div className="w-full max-w-md rounded-lg border border-[var(--line)] bg-[var(--surface-hover)] p-4">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs text-[var(--text-secondary)]">
-          {t("history.title")}
+          {t(buildId === undefined ? "history.title" : "build.record")}
         </p>
         <span className="flex items-center gap-1 text-[0.6875rem] text-[var(--text-secondary)]">
           <TrendIcon direction={direction} />

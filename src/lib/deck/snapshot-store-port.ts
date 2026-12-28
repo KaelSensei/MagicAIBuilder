@@ -22,10 +22,7 @@ import type {
   SnapshotContent,
   VersionedSnapshot,
 } from "@/lib/deck/deck-version";
-import type {
-  DeckCommanders,
-  RestoredDeck,
-} from "@/lib/deck/snapshot-restore";
+import type { DeckCommanders, RestoredDeck } from "@/lib/deck/snapshot-restore";
 
 /** One saved snapshot as the history list shows it, without its card list. */
 export interface SnapshotSummary {
@@ -90,6 +87,7 @@ export interface DeckWithCards extends CapturableDeck, DeckCommanders {
  * - `findDeckWithCards` and `findInDeck` answer null when nothing matches;
  *   `findInDeck` never answers a snapshot of another deck;
  * - `create` stores the snapshot and answers the stored row;
+ * - `empty` leaves nothing of the snapshot's cards or commander;
  * - `restoreDeck` replaces every card row of the deck, writes the deck
  *   fields `restoredDeckFields` names (commander fields, and the companion
  *   when the snapshot recorded it) and moves the deck to its next version,
@@ -110,6 +108,8 @@ export interface SnapshotStore {
     snapshotId: string
   ): Promise<StoredSnapshot | null>;
   remove(snapshotId: string): Promise<void>;
+  /** Puts these rows in the place of the snapshot's, which then counts no card. */
+  empty(snapshotId: string, kept: readonly object[]): Promise<void>;
   restoreDeck(
     deckId: string,
     restored: RestoredDeck,
@@ -123,15 +123,17 @@ export interface SnapshotStore {
  *
  * An implementation guarantees:
  * - `listCards` answers the deck's saved card rows, whole;
- * - `listRecentSnapshots` answers at most `limit` snapshots of the deck,
- *   newest first;
+ * - `listRecentSnapshots` answers at most `limit` snapshots of one list of the
+ *   deck, newest first: the main build's, or those the build named was played
+ *   as (I-55 7.6), never both;
  * - `createSnapshot` stores the snapshot and answers its id.
  */
 export interface DeckVersionStore {
   listCards(deckId: string): Promise<readonly CapturableCard[]>;
   listRecentSnapshots(
     deckId: string,
-    limit: number
+    limit: number,
+    buildId?: string
   ): Promise<readonly VersionedSnapshot[]>;
   createSnapshot(snapshot: NewSnapshot): Promise<string>;
 }

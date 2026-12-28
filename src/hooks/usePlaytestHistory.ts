@@ -18,6 +18,16 @@ import type { SessionSummary } from "@/lib/playtest/session-input";
 export interface PlaytestHistory {
   readonly sessions: readonly PlaytestSession[];
   readonly summary: SessionSummary;
+  /** The builds with runs of their own, beside the main build's (I-55 7.6). */
+  readonly builds?: readonly BuildPlayed[];
+}
+
+/** A build the player recorded runs with. */
+export interface BuildPlayed {
+  readonly id: string;
+  readonly name: string;
+  readonly games: number;
+  readonly isDeleted: boolean;
 }
 
 /**
@@ -27,10 +37,15 @@ export interface PlaytestHistory {
  * function: a key spelled inline elsewhere would silently stop matching the
  * cached entry the next time its shape changed.
  *
+ * Without a build it is the main build's key, and the start of each build's:
+ * invalidating it makes every history of the deck stale.
+ *
  * @param deckId - the deck, or null while no deck is open (the query is then disabled)
+ * @param buildId - the build whose runs are read; left out for the main build
  */
-export function playtestHistoryKey(deckId: string | null) {
-  return ["playtest", "history", deckId] as const;
+export function playtestHistoryKey(deckId: string | null, buildId?: string) {
+  const main = ["playtest", "history", deckId] as const;
+  return buildId === undefined ? main : ([...main, buildId] as const);
 }
 
 /**
@@ -43,13 +58,18 @@ export function playtestHistoryKey(deckId: string | null) {
  * `DeckApiError`, whose status tells an ended session (401) from the rest.
  *
  * @param deckId - deck to read history for, or null to skip the query
+ * @param buildId - the build whose runs to read; left out for the main build's
  * @returns the react-query result for that deck's history
  */
-export function usePlaytestHistory(deckId: string | null) {
+export function usePlaytestHistory(deckId: string | null, buildId?: string) {
+  const query =
+    buildId === undefined ? "" : `?build=${encodeURIComponent(buildId)}`;
   return useQuery({
-    queryKey: playtestHistoryKey(deckId),
+    queryKey: playtestHistoryKey(deckId, buildId),
     queryFn: async (): Promise<PlaytestHistory | null> => {
-      const response = await fetch(`/api/decks/${deckId}/playtest-sessions`);
+      const response = await fetch(
+        `/api/decks/${deckId}/playtest-sessions${query}`
+      );
       if (response.status === 404) return null;
       if (!response.ok) {
         throw new DeckApiError("usePlaytestHistory", response.status);

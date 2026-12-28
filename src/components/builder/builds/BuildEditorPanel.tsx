@@ -20,6 +20,7 @@ import {
 import { buildView } from "@/lib/deck/builds/build-view";
 import { isDeckFormat } from "@/lib/deck/formats";
 import { AbsorbedChanges } from "./AbsorbedChanges";
+import { BuildActions } from "./BuildActions";
 import { BuildAddBar } from "./BuildAddBar";
 import { BuildBanner } from "./BuildBanner";
 import { BuildCommandZone } from "./BuildCommandZone";
@@ -27,7 +28,6 @@ import { BuildFigures } from "./BuildFigures";
 import { BuildLines } from "./BuildLines";
 import { BuildSaving } from "./BuildSaving";
 import { HeldChanges } from "./HeldChanges";
-import { MoveMainButtons } from "./MoveMainButtons";
 import { MainSinceReview } from "./MainSinceReview";
 import { OutOfThisBuild } from "./OutOfThisBuild";
 import { useBuildEdits } from "./use-build-edits";
@@ -76,7 +76,7 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
           view={view}
           edits={edits}
         />
-        <MoveMainButtons address={address} build={build} />
+        <BuildActions address={address} build={build} />
         <BuildFigures
           address={address}
           build={build.build}

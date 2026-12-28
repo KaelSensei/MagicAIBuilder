@@ -27,10 +27,12 @@ import { SaveFailedAlert, UNDO_BAR_ICON } from "./SaveGame";
 interface UndoBarProps {
   /** The button that saves the game; null for a visitor, who has no saved game. */
   readonly saveButton: ReactNode;
+  /** Whether a build is played, whose saved game is resumed from its own playtest. */
+  readonly isBuild?: boolean;
 }
 
 /** The strip while a game is running; nothing before the hand is dealt. */
-export function UndoBar({ saveButton }: UndoBarProps) {
+export function UndoBar({ saveButton, isBuild = false }: UndoBarProps) {
   const t = useTranslations("playtest.undo");
   const inGame = usePlaytestStore((state) => state.engine !== null);
   const canUndo = usePlaytestStore(
@@ -90,7 +92,7 @@ export function UndoBar({ saveButton }: UndoBarProps) {
         )}
       >
         {notice === null ? (
-          <SavedGameText />
+          <SavedGameText isBuild={isBuild} />
         ) : (
           // A new element per move, so two moves that say the same are both said.
           <HistoryNoticeText key={notice.timestamp} notice={notice} />
@@ -102,10 +104,11 @@ export function UndoBar({ saveButton }: UndoBarProps) {
 }
 
 /** That the game was saved, or is back; nothing once the player has moved on. */
-function SavedGameText() {
+function SavedGameText({ isBuild }: { readonly isBuild: boolean }) {
   const t = useTranslations("playtest.savedGame");
   const notice = usePlaytestStore((state) => state.saveNotice);
-  return notice === "saved" || notice === "resumed" ? t(notice) : null;
+  if (notice === "saved") return t(isBuild ? "buildSaved" : "saved");
+  return notice === "resumed" ? t("resumed") : null;
 }
 
 /** What was undone or restored, cut after three lines so a long list leaves the board room. */

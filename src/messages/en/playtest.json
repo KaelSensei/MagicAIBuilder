@@ -41,6 +41,17 @@
     "name": "Saved version: {name}",
     "notice": "You are playing the saved version “{name}”. Your current deck does not change."
   },
+  "build": {
+    "open": "Playtest this build",
+    "name": "Build: {name}",
+    "notice": "You are playing the build “{name}”, not the main build. The results you record stay with this build.",
+    "held": "{count, plural, one {# change waits for your review. The main build’s version of that card is played until then.} other {# changes wait for your review. The main build’s version of those cards is played until then.}}",
+    "notSaved": "The last changes of this build are not saved, so it cannot be played yet. Save them, then open the playtest again.",
+    "runsTitle": "Played as a build, not counted in the main build’s record",
+    "games": "{count, plural, one {# game} other {# games}}",
+    "deleted": "{name} (deleted)",
+    "record": "This build's record"
+  },
   "savedGame": {
     "title": "Saved game",
     "summary": "Turn {turn}, {life} life. Saved on {date}.",
@@ -52,7 +63,10 @@
     "save": "Save game",
     "saved": "Game saved in this browser. Resume it from the playtest of this deck.",
     "failed": "The game could not be saved: this browser's storage may be full or blocked. The game goes on, but closing it will lose it.",
-    "recordBlocked": "The deck has changed since this game was dealt, so its result is not recorded."
+    "recordBlocked": "The deck has changed since this game was dealt, so its result is not recorded.",
+    "buildHint": "Undo starts again from the resumed game. Each build keeps one saved game of its own: saving another replaces it.",
+    "buildSaved": "Game saved in this browser. Resume it from the playtest of this build.",
+    "buildUnreadable": "The saved game of this build can no longer be opened: it is damaged or comes from another version of the app. Start a new game."
   },
   "trialCards": {
     "legend": "Start with these cards",

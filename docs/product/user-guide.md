@@ -561,6 +561,8 @@ Three things worth knowing about that verdict:
 - **Busy days count for more.** Twenty games at 40% outweigh one game at 100%, so a single fluke cannot swing it.
 - **Small movements read as steady.** Win rates over a handful of games bounce around; the panel only calls a direction once the change is large enough to mean something.
 
+**Builds have their own record.** A run played from a build's screen is never counted here. Under the record, the main build's playtest names the builds you have played and how many games each has; open the playtest of a build to read its record.
+
 The panel stays hidden entirely until you have recorded your first game — it will not show you a wall of zeroes and imply the deck has been losing.
 
 These bands are **guidance, not rules** — a deliberate combo deck can sit far outside them and still be excellent. Treat an out-of-range reading as a reason to look, not a verdict.
@@ -570,6 +572,8 @@ These bands are **guidance, not rules** — a deliberate combo deck can sit far 
 Click **Playtest** in the builder toolbar to goldfish your deck — play it solo, with no opponent, to see how it opens and flows.
 
 **Starting a game.** Choose _Draw opening hand_ to shuffle and deal seven cards.
+
+**Playtesting a build.** On the screen of a build, _Playtest this build_ deals that build's list, with its own commander and printings, instead of the main build's. The name of the build stays under the deck's name during the game. The result you record stays with that build, and so does a game you save. A change that waits for your review is not played yet: the main build's version of the card is, and the start screen says so. If your last changes could not be saved, save them first.
 
 **Two players, or more.** For a Commander, Brawl or Oathbreaker deck, the start screen has a box, _Multiplayer game (more than two players)_. It is ticked at first; untick it for a two-player game. The line under it says what your answer changes:
 
