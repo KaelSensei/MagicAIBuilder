@@ -194,7 +194,9 @@ const READS: readonly BudgetedRead[] = [
   },
   {
     name: "My Decks: GET /api/decks",
-    budget: 5,
+    // The sixth finds which decks of the page have another build (I-55 6.5). It is apart from the
+    // deck query, so that the list still answers when it fails.
+    budget: 6,
     request: async ({ ownerId }) => {
       signIn(ownerId);
       const { GET } = await import("@/app/api/decks/route");
