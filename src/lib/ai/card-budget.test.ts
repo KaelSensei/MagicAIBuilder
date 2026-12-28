@@ -37,6 +37,16 @@ describe("checkCardBudget", () => {
     });
   });
 
+  it("names both at once", () => {
+    const rows = [card("Promo", null), card("Ring", 6)];
+
+    expect(checkCardBudget(rows, 5)).toEqual({
+      maxPerCard: 5,
+      over: [card("Ring", 6)],
+      unpriced: ["Promo"],
+    });
+  });
+
   it("has nothing to say when every card is within the limit", () => {
     expect(checkCardBudget([card("Signet", 5)], 5)).toBeNull();
   });

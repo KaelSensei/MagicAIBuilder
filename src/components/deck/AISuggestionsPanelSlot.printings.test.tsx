@@ -411,13 +411,51 @@ describe("the price of an AI suggestion", () => {
 
   it("is asked for once the answer is complete, not at each suggestion", async () => {
     ruleGives({ "Sol Ring": [80, "rule"] });
-    const { rerender } = openPanel({ isLoading: true });
+    const { rerender } = openPanel({
+      isLoading: true,
+      suggestions: [suggestionOf("Arcane Signet", 1)],
+    });
     await screen.findByText("AI Suggestions");
     expect(asked).toEqual([]);
 
     rerender(panelOf({ isLoading: false }));
 
-    await waitFor(() => expect(asked).toHaveLength(1));
+    await waitFor(() =>
+      expect(asked).toEqual([{ deckId: DECK_ID, names: ["Sol Ring"] }])
+    );
+  });
+
+  it("asks nothing before the first answer", async () => {
+    ruleGives({ "Sol Ring": [80, "rule"] });
+    renderWithProviders(
+      <AISuggestionsPanelSlot
+        result={null}
+        isLoading={false}
+        error={null}
+        onAnalyze={vi.fn()}
+        onAddCard={vi.fn()}
+        onRemoveCard={vi.fn()}
+      />
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Analyze Deck" })
+    ).toBeInTheDocument();
+    expect(asked).toEqual([]);
+  });
+
+  it("leaves a suggestion without checked facts as it came", async () => {
+    ruleGives({ "Sol Ring": [80, "rule"] });
+    openPanel({
+      suggestions: [
+        suggestionOf("Sol Ring", 4),
+        { ...suggestionOf("Mind Stone", 1), evidence: undefined },
+      ],
+    });
+
+    expect(await screen.findByText("$80.00")).toBeInTheDocument();
+    expect(screen.getByText("Mind Stone")).toBeInTheDocument();
+    expect(asked).toEqual([{ deckId: DECK_ID, names: ["Sol Ring"] }]);
   });
 
   it("asks nothing for a guest's deck", async () => {
