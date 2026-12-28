@@ -21,7 +21,12 @@ export type NewBuildFailureReason =
   | CreateRefusal
   | {
       readonly reason:
-        "signedOut" | "tooMany" | "other" | "name-needed" | "list-needed";
+        | "signedOut"
+        | "tooMany"
+        | "other"
+        | "name-needed"
+        | "list-needed"
+        | "deck-needed";
     }
   | { readonly reason: "list-too-long"; readonly limit: number };
 
@@ -33,7 +38,10 @@ export interface NewBuildInput {
   readonly onOpen: (slug: string) => void;
 }
 
-/** @returns the creation, its state, and the build created when some printings were not found */
+/**
+ * @returns the creation, its state, and the build created when something is left to say of it:
+ *   printings that were not found, or the deck its cards come from, which stays as it was
+ */
 export function useNewBuild({
   deckId,
   mainFingerprint,
@@ -54,7 +62,8 @@ export function useNewBuild({
       // The list then shows the new build; after a refusal, it holds the main build as it is now.
       await refresh();
       if (outcome.kind === "refused") setFailure(outcome.refusal);
-      else if (outcome.printingsNotFound.length > 0) setCreated(outcome);
+      else if (source.kind === "deck" || outcome.printingsNotFound.length > 0)
+        setCreated(outcome);
       else onOpen(outcome.build.slug);
     } catch (error) {
       setFailure({ reason: failureKind(error) });
@@ -64,6 +73,9 @@ export function useNewBuild({
   const create = async (name: string, source: BuildSource) => {
     setFailure(null);
     if (name === "") return setFailure({ reason: "name-needed" });
+    if (source.kind === "deck" && source.deckId === "") {
+      return setFailure({ reason: "deck-needed" });
+    }
     if (source.kind === "list") {
       if (source.text.trim() === "")
         return setFailure({ reason: "list-needed" });

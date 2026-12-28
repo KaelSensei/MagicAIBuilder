@@ -337,6 +337,28 @@
       "maybeboard": "Considering"
     }
   },
+  "similar": {
+    "open": "Find similar decks",
+    "title": "Similar decks",
+    "explanation": "Do you keep the same deck twice? One of the two can become a build of the other, so that you maintain a single deck.",
+    "rule": "Two decks are similar when they have the same format and the same commander, or the same two partners, and at least {percent, number}% of the cards of their main decks in common. Every copy counts, basic lands included, and the percentage is that of the larger of the two main decks. The commanders, the sideboard and the cards you are considering do not count. A deck without a commander is not compared.",
+    "loading": "Comparing your decks…",
+    "failed": "Your decks could not be compared. Check your connection and try again.",
+    "retry": "Try again",
+    "none": "None of your decks are similar.",
+    "count": "{count, plural, one {# pair of similar decks} other {# pairs of similar decks}}",
+    "closest": "The {shown, number} closest pairs are listed.",
+    "partial": "You have more than {limit, number} decks: only the {limit, number} you edited last were compared.",
+    "pair": "{first} and {second}",
+    "share": "{percent, number}% in common: {shared, number} of {size, number} cards",
+    "make": "Make one a build of the other",
+    "makeNamed": "Make one a build of the other: {first} and {second}",
+    "which": "Which deck keeps the build?",
+    "result": "“{kept}” gets a build with the cards of “{source}”. “{source}” stays in My Decks as it is.",
+    "preparing": "Reading “{kept}”…",
+    "prepareFailed": "“{kept}” could not be read. Check your connection and try again.",
+    "openBuild": "Open the build in “{kept}”"
+  },
   "controls": {
     "grid": "Grid",
     "list": "List",

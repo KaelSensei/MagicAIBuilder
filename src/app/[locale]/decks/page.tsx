@@ -36,6 +36,7 @@ import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeLinks } from "@/components/deck/DecksHomeLinks";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
+import { SimilarDecksButton } from "@/components/deck/similar-decks/SimilarDecksButton";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
 import { useLibraryCardSearch } from "@/hooks/useLibraryCardSearch";
 import {
@@ -205,7 +206,7 @@ export default function DecksPage() {
     reportCreateFailure,
   ]);
 
-  const handleGuestDeckSaved = useCallback(() => {
+  const readLibraryAgain = useCallback(() => {
     void loadDecks();
   }, [loadDecks]);
 
@@ -246,6 +247,10 @@ export default function DecksPage() {
         <LibraryTool label={t("comparison.toggle")} icon={ArrowLeftRight}>
           <DeckComparisonPanel decks={sortedDeckList} />
         </LibraryTool>
+      )}
+      {/* It reads the whole library, whatever the filters show. */}
+      {hasDecksToSearch && deckList.length > 1 && (
+        <SimilarDecksButton onCreated={readLibraryAgain} />
       )}
     </div>
   );
@@ -469,7 +474,7 @@ export default function DecksPage() {
 
         <GuestDeckClaimOffer
           placement="inline"
-          onSaved={handleGuestDeckSaved}
+          onSaved={readLibraryAgain}
         />
 
         {libraryView.kind !== "sessionBlocked" &&

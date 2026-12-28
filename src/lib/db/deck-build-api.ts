@@ -16,6 +16,7 @@ import type {
 import type { ReviewDecision } from "@/lib/deck/builds/build-review";
 import type { ListedDeckBuild } from "@/lib/deck/builds/deck-build-list";
 import type { BuildSummary } from "@/lib/deck/builds/deck-build-store";
+import type { NearDuplicates } from "@/lib/deck/builds/find-near-duplicates";
 import type { DeckBuildCards } from "@/lib/deck/builds/deck-build-cards";
 import type { BuildSource } from "@/lib/deck/builds/deck-build-use-cases";
 
@@ -74,7 +75,13 @@ export interface NewDeckBuild {
 export type CreateRefusal =
   | {
       readonly reason:
-        "main-changed" | "name-taken" | "empty-list" | "no-card-data";
+        | "main-changed"
+        | "name-taken"
+        | "empty-list"
+        | "no-card-data"
+        | "source-deck-not-found"
+        | "same-deck"
+        | "other-format";
     }
   | { readonly reason: "too-many-builds"; readonly limit: number }
   | {
@@ -163,6 +170,12 @@ export async function fetchDeckBuild(
 /** The refusals that say why; any other status is a failure. */
 const REFUSED: ReadonlySet<number> = new Set([409, 422, 424]);
 
+/** A 404 is about the deck that gets the build, unless it names the deck the cards come from. */
+async function isSourceDeckMissing(response: Response): Promise<boolean> {
+  const text = await response.clone().text();
+  return text.includes('"source-deck-not-found"');
+}
+
 /** @throws {DeckApiError} when the route fails, or refuses for another cause than the list or the deck */
 export const createDeckBuildThroughApi = (
   deckId: string,
@@ -172,6 +185,12 @@ export const createDeckBuildThroughApi = (
     if (REFUSED.has(response.status)) {
       const refusal: CreateRefusal = await response.json();
       return { kind: "refused", refusal };
+    }
+    if (response.status === 404 && (await isSourceDeckMissing(response))) {
+      return {
+        kind: "refused",
+        refusal: { reason: "source-deck-not-found" },
+      };
     }
     const created = await answerOf<CreatedBuild>("createDeckBuild")(response);
     return { kind: "created", ...created };
@@ -305,3 +324,11 @@ export const markDeckBuildReviewed = async (
   }>(build, { mainFingerprint, reviewed: true });
   return reviewedSnapshotId;
 };
+
+/** @throws {DeckApiError} when the route refuses or fails */
+export const fetchNearDuplicates = (): Promise<NearDuplicates> =>
+  ask(
+    "/api/decks/near-duplicates",
+    { method: "GET", cache: "no-store" },
+    answerOf<NearDuplicates>("fetchNearDuplicates")
+  );

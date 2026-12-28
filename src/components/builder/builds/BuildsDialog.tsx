@@ -90,6 +90,7 @@ export function BuildsDialog({
             <NewBuildForm
               deckId={deckId}
               mainFingerprint={list.data.mainFingerprint}
+              format={list.data.format}
               refresh={refresh}
               onOpen={show}
             />
