@@ -163,6 +163,7 @@ describe("GET /api/user/export", () => {
         targetBracket: 2,
         manualBracket: null,
         assembledSeparately: true,
+        visibility: "withDeck",
         createdAt: "2026-10-01T09:00:00.000Z",
         updatedAt: "2026-10-01T09:00:00.000Z",
         changes: [

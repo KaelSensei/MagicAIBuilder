@@ -125,6 +125,7 @@ const ports = {
     },
   }),
   writeBudget: async () => ({ allowed: true, retryAfterMs: 0 }) as const,
+  forgetSharePage: async () => undefined,
   listBudget: async () => ({ allowed: true, retryAfterMs: 0 }) as const,
   cardsBudget: async () => ({ allowed: true, retryAfterMs: 0 }) as const,
 };

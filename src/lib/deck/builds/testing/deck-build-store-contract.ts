@@ -148,6 +148,41 @@ export function describeDeckBuildStoreContract(
   const fingerprint = async () => listsFingerprint(await readWhole());
   const names = async () => (await summaries()).map(({ name }) => name);
 
+  describe("who sees a build (9.1)", () => {
+    const shown = () => {
+      const { userId, deckId } = harness.deck;
+      return harness.store.shownBuilds(userId, [deckId, "no-deck"]);
+    };
+
+    it("is its owner alone until they show it, and again once they hide it", async () => {
+      const { store } = harness;
+      const b2 = await created("Table B2");
+      await created("Budget");
+      expect(await shown()).toEqual([]);
+
+      expect(await store.edit(b2, { visibility: "withDeck" })).toBe("edited");
+      expect(await shown()).toEqual([b2.buildId]);
+
+      // Another edit says nothing of who sees it.
+      await store.edit(b2, { name: "B2", assembledSeparately: true });
+      expect(await shown()).toEqual([b2.buildId]);
+
+      await store.edit(b2, { visibility: "private" });
+      expect(await shown()).toEqual([]);
+    });
+
+    it("is not told of a deck that is not the player's", async () => {
+      const b2 = await created("Table B2");
+      await harness.store.edit(b2, { visibility: "withDeck" });
+      for (const [whose, { userId, deckId }] of elsewhere) {
+        expect(
+          await harness.store.shownBuilds(userId, [deckId]),
+          whose
+        ).toEqual([]);
+      }
+    });
+  });
+
   describe("the count of copies", () => {
     const decks = () => [harness.deck.deckId, "no-deck"];
     const counted = () =>

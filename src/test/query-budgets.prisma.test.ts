@@ -158,21 +158,24 @@ async function openCommanderPage(
  * A page opened by a signed-in player costs one more since then too: it used to
  * believe the cookie, and now checks that its session stands (I-61 slice 2). The
  * API routes check it in the statement that already read the account.
+ * A deck costs one more since 2026-12-28, the builds its owner shows, and the page of a copy
+ * another, the build it was copied from (I-55 slice 11); no index could spare them, and each is
+ * read beside the rest.
  */
 const READS: readonly BudgetedRead[] = [
   {
     name: "/deck/[id], signed out",
-    budget: 10,
+    budget: 12,
     request: (fixture) => openDeckPage(fixture, null),
   },
   {
     name: "/deck/[id], opened by its owner",
-    budget: 10,
+    budget: 12,
     request: (fixture) => openDeckPage(fixture, fixture.ownerId),
   },
   {
     name: "GET /api/deck/[id]",
-    budget: 5,
+    budget: 6,
     request: async ({ featuredDeckId }) => {
       signIn(null);
       const { GET } = await import("@/app/api/deck/[id]/route");

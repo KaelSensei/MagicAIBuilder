@@ -20,6 +20,7 @@ import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import type { ForkCredit } from "@/lib/deck/fork-credit";
 import type { InspiredForks } from "@/lib/deck/inspired-forks";
 import type { PublicDeck } from "@/lib/deck/public-deck";
+import { useExportedDeck } from "@/hooks/useExportedDeck";
 import { CopyPageLinkButton } from "./CopyPageLinkButton";
 import { PublicDeckActions } from "./PublicDeckActions";
 
@@ -60,6 +61,7 @@ export function PublicDeckPageActions({
   forkCredit,
   inspiredForks,
 }: PublicDeckPageActionsProps) {
+  const exported = useExportedDeck(deck);
   return (
     <>
       {deck.isHidden ? (
@@ -70,10 +72,11 @@ export function PublicDeckPageActions({
       <PublicDeckActions
         deckId={deck.id}
         deckName={deck.name}
+        buildSlug={deck.shownBuild?.slug}
         isSignedIn={isSignedIn}
         forkCredit={forkCredit}
         inspiredForks={inspiredForks}
-        exportAction={<ViewerExportButton deck={deck} />}
+        exportAction={<ViewerExportButton deck={exported} />}
       />
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         {deck.isOwner ? <OwnerActions deck={deck} /> : null}

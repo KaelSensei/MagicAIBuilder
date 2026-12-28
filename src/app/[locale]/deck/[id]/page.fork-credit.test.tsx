@@ -22,6 +22,7 @@ const { mockAuth, mockFindUnique, mockFindFirst } = vi.hoisted(() => ({
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: {
       findUnique: mockFindUnique,
       findFirst: mockFindFirst,

@@ -417,17 +417,20 @@ export async function duplicateDeck(
  *
  * @param id - the deck to copy
  * @param printings - its own printings, or those of the player's saved rule
+ * @param build - the address of the shown build to copy; left out for the main build (I-55 9.5)
  * @returns the copy; under a rule `copiedPrintingsOf` reads how its printings were chosen
- * @throws DeckApiError when the server refuses, 424 when Scryfall did not give the printings
+ * @throws DeckApiError when the server refuses, 424 when Scryfall did not give the printings,
+ *   409 when the build is not shown
  */
 export async function forkPublicDeck(
   id: string,
-  printings: CopiedPrintingsChoice = "source"
+  printings: CopiedPrintingsChoice = "source",
+  build?: string
 ): Promise<ApiDeck> {
   const res = await fetch(`/api/decks/${id}/fork`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ printings }),
+    body: JSON.stringify({ printings, build }),
   });
   if (!res.ok) await handleApiError(res, "forkPublicDeck");
   return res.json();

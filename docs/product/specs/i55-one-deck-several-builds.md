@@ -282,6 +282,22 @@ DeckSnapshot     + buildId?   -- null: the main build
 - A build has a saved game of its own, in the browser. A run recorded from a build's snapshot in the history counts for that build.
 - An edit made in another tab during a game is not seen by it: the run is filed under the build as stored when it is recorded, as the main build's are.
 
+**As built (slice 11, 2026-12-28).**
+
+- 9.1: `DeckBuild.visibility` is `private` or `withDeck`, `private` for every build that existed. A box in the list of builds, "Show with the deck", changes it in one press, and the text beside it says who will see the build. A build made by a snapshot, a copy, another deck or "Make this the main build" is private.
+- A shown build follows its deck: its public page while the deck is public, its share link while the link works. A deck hidden by a moderator hides its builds from everyone but its owner. The owner sees on the public page what a visitor sees: the builds shown, and no other.
+- 9.2, 9.3: `/deck/[id]`, `/share/[token]` and their table views read `?build=<slug>`. The choice is a row of links made on the server, without code for the browser. The page's title, its canonical address, its image and its structured data stay the deck's, and builds are not in the sitemap. The public page always opens on the main build: the build viewed last (3.1) is remembered for the builder alone.
+- 9.4: the build is sent field by field ([shown-build.ts](../../../src/lib/deck/builds/shown-build.ts)): name, address, description, bracket, cards through the allowlist of the page, and its changes in words. **A held change** reads as the main build has it, as on the owner's screen, and is not in the list of changes; nothing says that one waits. Never sent: notes, the review state, the manual bracket, the mark "assembled separately", playtest results, and any private build.
+- A private build, a deleted one and an address nobody gave get the same answer after the same queries: the pages show the main build with one notice, `GET /api/deck/[id]` and `GET /api/share/[token]` answer 404 "Build not found", and a fork 409.
+- Two weak signals remain. The address comes from the build's first name and stays after a rename, so it is shown to the owner. An address that ends in `-2` says that another build of the deck had the same name in letters and digits.
+- 9.5: `POST /api/decks/[id]/fork` takes `build`. The copy has the build's list, command zone and bracket (the deck's when it has none), and the deck's name and description. A build hidden since the page was opened is refused in words. The credit names the deck and the build, and links to it, while the owner shows it; once hidden or deleted, it names the deck alone. The link is a table of its own, `DeckForkBuild`: reads of a whole deck row must work before the migration, and no name of a build is copied.
+- 9.6: the public comparison offers a deck's shown builds once it was compared, since the lists of decks are cached and do not name builds. Two builds of one deck can be compared.
+- Hiding, renaming, editing or deleting a build leaves the public page at once, which is read on each request, and the share page at once, whose cache is dropped by the link's tag as when the link is turned off.
+- Everywhere else a deck is its main build: embeds, oEmbed, Discord, images, profiles, commander pages, search, the sitemap and the API with a key. `GET /api/v1/decks/[id]?build=`, planned in the data model above, is not built.
+- A build's name and description are limited (60 and 300 characters) and shown as text, never as links. A report of the deck covers its builds.
+- Migration `20261228090000` adds the column and the table. Before it is applied, every build reads as private, showing one fails with a message, and everything else works.
+- Not built: a field for a build's description in the interface, which only the API sets today.
+
 ## Non-goals
 
 - **Keeping separate decks in sync.** Duplicates stay independent; builds are the answer to drift.
@@ -320,7 +336,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 8   | Create a build from another owned deck; the near-duplicate suggestion Done (see As built)                                                         | 2, 4                                           |
 | 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately" Done (see As built)                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
 | 10  | Playtest a build; sessions filed under that build's snapshots Done (see As built)                                                                 | 2                                              |
-| 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                      | 5; I-36 slice 1                                |
+| 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison Done (see As built)                  | 5; I-36 slice 1                                |
 | 12  | Swap kit, swap sheets and switch lists                                                                                                            | 4; I-43 slice 5 for lists by place             |
 | 13  | Rule 0 sheet per build, offline download of a build, build on a game seat                                                                         | 5; I-15 slice 2, I-19 slice 2, I-35 slice 2    |
 | 14  | I-48 report per build; replacement candidates applied into a build                                                                                | 5; I-48 slices 5 and 7                         |

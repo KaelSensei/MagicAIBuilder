@@ -18,6 +18,7 @@ const forkPrintingsCode = onDemandPart("ForkPrintingsDialog", () =>
 
 interface ForkPrintingsSlotProps {
   readonly deckId: string;
+  readonly buildSlug?: string;
   readonly onClose: () => void;
 }
 

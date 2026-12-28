@@ -7,6 +7,7 @@
  */
 import { resolveBuild, type BuildChangeStatus } from "@/lib/deck/deck-build";
 import { buildCardOf, buildListOf } from "./build-rows";
+import type { BuildVisibility } from "./build-visibility";
 import type {
   BuildSummary,
   BuildWithChanges,
@@ -24,6 +25,8 @@ export interface ListedDeckBuild extends BuildSummary {
   readonly absorbedCount: number;
   /** Kept beside the main build: its copies add to the deck's (8.2). */
   readonly assembledSeparately: boolean;
+  /** Who sees it (9.1). */
+  readonly visibility: BuildVisibility;
 }
 
 /** The builds of a deck, and the fingerprint the next creation has to name. */
@@ -38,15 +41,17 @@ export interface DeckBuildList {
 /** @returns null when the player has no such deck */
 export async function listDeckBuilds(
   { userId, deckId }: PlayerDeck,
-  store: Pick<DeckBuildStore, "readWhole" | "separateBuilds">
+  store: Pick<DeckBuildStore, "readWhole" | "separateBuilds" | "shownBuilds">
 ): Promise<DeckBuildList | null> {
-  const [[stored], marked] = await Promise.all([
+  const [[stored], marked, shownIds] = await Promise.all([
     store.readWhole(userId, [deckId]),
     store.separateBuilds(userId, [deckId]),
+    store.shownBuilds(userId, [deckId]),
   ]);
   if (!stored) return null;
   const { format, targetBracket, manualBracket, cards } = stored.main;
   const separate = new Set(marked);
+  const shown = new Set(shownIds);
   const main = buildListOf(cards.map(buildCardOf));
   const listed = ({ summary, changes }: BuildWithChanges): ListedDeckBuild => {
     const { statuses } = resolveBuild(
@@ -60,6 +65,7 @@ export async function listDeckBuilds(
       heldCount: countOf("held"),
       absorbedCount: countOf("absorbed"),
       assembledSeparately: separate.has(summary.id),
+      visibility: shown.has(summary.id) ? "withDeck" : "private",
     };
   };
   return {

@@ -10,7 +10,7 @@ export const en: ArticleText = {
   title: "Share a deck",
   summary:
     "Send a link to the people you choose, or make your deck public for everyone.",
-  checkedOn: "2026-12-27",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "send-a-link",
@@ -51,6 +51,20 @@ export const en: ArticleText = {
         {
           kind: "paragraph",
           text: text`Press the switch again to make the deck private. The share link is a separate switch: a private deck stays readable by link until you turn the link off.`,
+        },
+      ],
+    },
+    {
+      id: "show-a-build",
+      title: "Show a build with the deck",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`The builds of a deck are private: only you see them, even when the deck is public. In the builder, press the name of the build above the cards to open ${ui("builder.builds.dialog.title")}, then tick ${ui("builder.builds.dialog.shown")} beside the build.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Visitors of the public page and anyone who has the share link can then choose that build and read its name, its cards and what it changes. The changes you still have to review stay private. Untick the box and the build is gone from both pages at once. The other sites that show your deck, your profile and the search show the main build only.`,
         },
       ],
     },

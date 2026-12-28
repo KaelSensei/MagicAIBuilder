@@ -3,7 +3,7 @@
  * the real use cases on an in-memory store.
  *
  * Deck building, HTTP edge. The deck's owner only: a deck or a build of somebody else answers the
- * same 404 as one that does not exist. Builds are private (I-55 9.1), so no answer is cached.
+ * same 404 as one that does not exist. These answers hold private builds (I-55 9.1), so none is cached.
  *
  * @module api/decks/[id]/builds/builds-handler
  */
@@ -44,6 +44,12 @@ import {
 export interface BuildRoutePorts extends DeckBuildPorts, PlayerPorts {
   /** Spent by every write. */
   readonly writeBudget: Budget;
+}
+
+/** What a change of a build as others read it needs besides. */
+export interface ChangeBuildPorts extends BuildRoutePorts {
+  /** Drops the share page kept for the deck, so that a build hidden or deleted leaves it at once (9.1). */
+  readonly forgetSharePage: (deckId: string) => Promise<void>;
 }
 
 /** What the creation needs besides. */
@@ -193,9 +199,9 @@ export const readBuild =
       return build ? NextResponse.json(build) : buildNotFound();
     });
 
-/** PATCH /api/decks/[id]/builds/[buildId] — its name, description or brackets; never its cards. */
+/** PATCH /api/decks/[id]/builds/[buildId] — its name, description, brackets or marks; never its cards. */
 export const editBuild =
-  (ports: BuildRoutePorts) =>
+  (ports: ChangeBuildPorts) =>
   (request: Request, { params }: BuildParams) =>
     forPlayer(ports, "PATCH /api/decks/:id/builds/:buildId", async (userId) => {
       const { id: deckId, buildId } = await params;
@@ -208,6 +214,7 @@ export const editBuild =
       const edited = await ports.store.edit(build, read.body);
       switch (edited) {
         case "edited":
+          await ports.forgetSharePage(deckId);
           return NextResponse.json({ success: true });
         case "name-taken":
           return nameTaken();
@@ -222,7 +229,7 @@ export const editBuild =
 
 /** DELETE /api/decks/[id]/builds/[buildId] — the build and its changes; the deck stays as it is. */
 export const deleteBuild =
-  (ports: BuildRoutePorts) =>
+  (ports: ChangeBuildPorts) =>
   (_request: Request, { params }: BuildParams) =>
     forPlayer(
       ports,
@@ -232,8 +239,8 @@ export const deleteBuild =
         const tooMany = await overBudget(ports.writeBudget, userId);
         if (tooMany) return tooMany;
         const removed = await ports.store.remove({ userId, deckId, buildId });
-        return removed === "removed"
-          ? NextResponse.json({ success: true })
-          : buildNotFound();
+        if (removed === "not-found") return buildNotFound();
+        await ports.forgetSharePage(deckId);
+        return NextResponse.json({ success: true });
       }
     );

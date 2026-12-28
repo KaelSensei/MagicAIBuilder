@@ -539,7 +539,7 @@
     "openList": "{name} : voir les configurations de ce deck",
     "dialog": {
       "title": "Configurations de ce deck",
-      "explanation": "Une configuration est une autre version de ce deck, par exemple pour un bracket plus bas ou un budget plus petit. Elle suit la configuration principale, sauf pour les cartes que vous y changez. Modifier une configuration ne change jamais la configuration principale. Vous seul pouvez voir vos configurations.",
+      "explanation": "Une configuration est une autre version de ce deck, par exemple pour un bracket plus bas ou un budget plus petit. Elle suit la configuration principale, sauf pour les cartes que vous y changez. Modifier une configuration ne change jamais la configuration principale. Une configuration est privée tant que vous ne la montrez pas.",
       "mainHint": "La liste du deck lui-même. Chaque configuration la suit.",
       "loading": "Chargement des configurations…",
       "loadFailed": "Impossible de charger les configurations. Le deck lui-même fonctionne toujours.",
@@ -565,7 +565,12 @@
       "assembledHint": "D’habitude, vous ne montez qu’une configuration du deck à la fois : une carte présente dans plusieurs d’entre elles compte une seule fois. Une configuration montée à part reste montée à côté des autres : ses exemplaires s’ajoutent à ceux du deck.",
       "assembledFailed": "Ce choix n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
       "signedOut": "Vous êtes déconnecté. Reconnectez-vous, puis réessayez.",
-      "tooMany": "Trop de demandes en peu de temps. Attendez une minute, puis réessayez."
+      "tooMany": "Trop de demandes en peu de temps. Attendez une minute, puis réessayez.",
+      "shown": "Montrer avec le deck",
+      "shownNamed": "Montrer avec le deck : {name}",
+      "shownHint": "Une configuration est privée : vous seul la voyez. Une fois montrée, les visiteurs de la page publique du deck et toute personne qui a son lien de partage peuvent lire son nom, ses cartes et ce qu’elle change, et la copier si le deck est public. Tant que le deck est privé et sans lien de partage, personne d’autre ne la voit. Les changements que vous devez encore vérifier ne sont jamais montrés. Vous pouvez masquer la configuration à tout moment.",
+      "shownAddress": "Adresse sur la page du deck : ?build={slug}",
+      "shownFailed": "Ce choix n’a pas été enregistré. Vérifiez votre connexion et réessayez."
     },
     "delete": {
       "title": "Supprimer la configuration « {name} » ?",

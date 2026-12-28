@@ -84,6 +84,7 @@ const ports = {
     },
   }),
   writeBudget: budget,
+  forgetSharePage: async () => undefined,
 };
 
 type Ids = { id: string; buildId: string };

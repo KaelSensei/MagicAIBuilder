@@ -49,6 +49,7 @@ const ports = {
   },
   printingsByRule: async () => new Map(),
   writeBudget: budget,
+  forgetSharePage: async () => undefined,
 };
 type Ids = { id: string; buildId: string };
 const server = setupMsw(

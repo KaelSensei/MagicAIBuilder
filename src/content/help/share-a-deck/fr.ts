@@ -10,7 +10,7 @@ export const fr: ArticleText = {
   title: "Partager un deck",
   summary:
     "Envoyez un lien aux personnes de votre choix, ou rendez votre deck public pour tout le monde.",
-  checkedOn: "2026-12-27",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "send-a-link",
@@ -51,6 +51,20 @@ export const fr: ArticleText = {
         {
           kind: "paragraph",
           text: text`Appuyez de nouveau sur l’interrupteur pour rendre le deck privé. Le lien de partage est un réglage à part : un deck privé reste lisible par son lien tant que vous n’avez pas désactivé ce lien.`,
+        },
+      ],
+    },
+    {
+      id: "show-a-build",
+      title: "Montrer une configuration avec le deck",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Les configurations d’un deck sont privées : vous seul les voyez, même quand le deck est public. Dans l’éditeur, appuyez sur le nom de la configuration au-dessus des cartes pour ouvrir ${ui("builder.builds.dialog.title")}, puis cochez ${ui("builder.builds.dialog.shown")} à côté de la configuration.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Les visiteurs de la page publique et toute personne qui a le lien de partage peuvent alors choisir cette configuration et lire son nom, ses cartes et ce qu’elle change. Les changements que vous devez encore vérifier restent privés. Décochez la case et la configuration disparaît aussitôt des deux pages. Les autres sites qui montrent votre deck, votre profil et la recherche ne montrent que la configuration principale.`,
         },
       ],
     },

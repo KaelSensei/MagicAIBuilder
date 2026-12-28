@@ -15,7 +15,11 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
-import { separateBuildIds } from "@/lib/deck/builds/prisma-counted-builds";
+import {
+  separateBuildIds,
+  shownBuildIds,
+} from "@/lib/deck/builds/prisma-counted-builds";
+import { SHOWN_WITH_DECK } from "@/lib/deck/builds/build-visibility";
 import { PRINTING_PIN_ROW } from "@/lib/printing/printing-pin-row";
 import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
@@ -43,7 +47,11 @@ import {
   type AccountRows,
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
-import { DECK_BUILD, DECK_BUILD_CHANGE } from "./archive-builds";
+import {
+  DECK_BUILD,
+  DECK_BUILD_CHANGE,
+  type DeckBuildRow,
+} from "./archive-builds";
 import { LINKED_ACCOUNT } from "./archive-linked-accounts";
 import { PASSKEY } from "./archive-passkeys";
 import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
@@ -143,18 +151,21 @@ async function readBuildRows(deckIds: {
     })
   );
   if (builds.length === 0) return { deckBuilds: [], deckBuildChanges: [] };
-  const [deckBuildChanges, marked] = await Promise.all([
+  const [deckBuildChanges, marked, shownIds] = await Promise.all([
     prisma.deckBuildChange.findMany({
       where: { buildId: { in: builds.map(({ id }) => id) } },
       select: DECK_BUILD_CHANGE,
       orderBy: { position: "asc" },
     }),
     separateBuildIds(prisma, { deckId: deckIds }),
+    shownBuildIds(prisma, { deckId: deckIds }),
   ]);
   const separate = new Set(marked);
-  const deckBuilds = builds.map((build) => ({
+  const shown = new Set(shownIds);
+  const deckBuilds = builds.map((build): DeckBuildRow => ({
     ...build,
     assembledSeparately: separate.has(build.id),
+    visibility: shown.has(build.id) ? SHOWN_WITH_DECK : "private",
   }));
   return { deckBuilds, deckBuildChanges };
 }

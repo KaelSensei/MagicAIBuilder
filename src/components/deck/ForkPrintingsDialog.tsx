@@ -25,8 +25,8 @@ import {
   type CopiedPrintingsSummary,
 } from "@/lib/deck/copied-printings";
 import {
-  deckRequestFailureOf,
-  type DeckRequestFailure,
+  forkFailureOf,
+  type ForkFailure as ForkRefusal,
 } from "@/lib/deck/deck-request-failure";
 import { logger } from "@/lib/logger";
 import { CopiedPrintingsChoice } from "./CopiedPrintingsChoice";
@@ -35,7 +35,7 @@ import { ForkRefusalNotice } from "./DeckActionRefusal";
 
 type Failure =
   | { readonly kind: "rule"; readonly why: CopiedPrintingsRefusal }
-  | { readonly kind: "deck"; readonly why: DeckRequestFailure };
+  | { readonly kind: "deck"; readonly why: ForkRefusal };
 
 /** Where the copy stands. */
 type Step =
@@ -60,21 +60,21 @@ function failureOf(error: unknown): Failure {
       ? copiedPrintingsRefusalOf(error.status)
       : null;
   if (refusal) return { kind: "rule", why: refusal };
-  const why = deckRequestFailureOf(error);
+  const why = forkFailureOf(error);
   if (why === "failed")
     logger.error("Fork failed", "ForkPrintingsDialog", error);
   return { kind: "deck", why };
 }
 
 /** The copy of one deck, from the choice to the page it opens. */
-function useForkInPrintings(deckId: string) {
+function useForkInPrintings(deckId: string, buildSlug?: string) {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "choosing", failure: null });
   const open = (copyId: string) => router.push(`/builder/${copyId}`);
   const copy = async (choice: Choice) => {
     setStep({ kind: "copying" });
     try {
-      const fork = await forkPublicDeck(deckId, choice);
+      const fork = await forkPublicDeck(deckId, choice, buildSlug);
       const summary = copiedPrintingsOf(fork);
       if (summary) setStep({ kind: "copied", deckId: fork.id, summary });
       else open(fork.id);
@@ -87,16 +87,19 @@ function useForkInPrintings(deckId: string) {
 
 interface ForkPrintingsDialogProps {
   readonly deckId: string;
+  /** The build being read, which is the one copied; left out for the main build. */
+  readonly buildSlug?: string;
   readonly onClose: () => void;
 }
 
 /** Open for as long as it is mounted. Once the deck is copied, closing it opens the copy. */
 export function ForkPrintingsDialog({
   deckId,
+  buildSlug,
   onClose,
 }: ForkPrintingsDialogProps) {
   const t = useTranslations("deck.copiedPrintings");
-  const { step, copy, open } = useForkInPrintings(deckId);
+  const { step, copy, open } = useForkInPrintings(deckId, buildSlug);
   const [choice, setChoice] = useState<Choice>("source");
   const isCopying = step.kind === "copying";
 

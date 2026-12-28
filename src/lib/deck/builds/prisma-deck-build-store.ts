@@ -34,6 +34,7 @@ import {
   buildsOf,
   readCountedBuilds,
   separateBuildIds,
+  shownBuildIds,
 } from "./prisma-counted-builds";
 import { rewriteMainRows } from "./prisma-main-rewrite";
 import { versionOfMain } from "./reviewed-main";
@@ -86,6 +87,9 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
 
     separateBuilds: (userId, deckIds) =>
       separateBuildIds(client, buildsOf(userId, deckIds)),
+
+    shownBuilds: (userId, deckIds) =>
+      shownBuildIds(client, buildsOf(userId, deckIds)),
 
     countedBuilds: (userId, deckIds) =>
       readCountedBuilds(client, userId, deckIds),

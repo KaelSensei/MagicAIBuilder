@@ -52,7 +52,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 
 A deck's `changeSets` are the cards added, resized, removed or given another printing in one press from a reviewed proposal (I-58 slice 16, I-57 slice 9): what proposed them (`kind`), when they were added and taken back, the snapshot taken just before, and the lines as stored.
 
-A deck's `builds` are its named builds (I-55): what the owner says of each, and its changes to the deck's own cards as stored, each with what the deck held (`expected`) and what the build holds (`value`).
+A deck's `builds` are its named builds (I-55): what the owner says of each, and its changes to the deck's own cards as stored, each with what the deck held (`expected`) and what the build holds (`value`). `visibility` says who sees the build: `private`, the owner alone, or `withDeck`, whoever may read the deck.
 
 A snapshot's `cardCount` is the cards it holds, counted as the deck list and the builder's history count them (`snapshotCardCopies` in `src/lib/deck/snapshot-card-count.ts`): every copy in the main zone, plus the commander and the partner; the sideboard, Considering and the companion stay out. It is read from the snapshot's `cardList`, so a snapshot saved when the database stored its row count exports its copies too. When the card list cannot be read, it is the stored number.
 

@@ -9,6 +9,7 @@
 import type { RouteParams } from "@/lib/api/route-kit";
 import { requireAuth } from "@/lib/auth/helpers";
 import { deckBuildPorts } from "@/lib/deck/builds/deck-builds.server";
+import { forgetSharePage } from "@/lib/deck/forget-share-page";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   deleteBuild,
@@ -20,6 +21,7 @@ const ports = {
   ...deckBuildPorts,
   requireAuth,
   writeBudget: (userId: string) => checkRateLimit("deck-build", userId),
+  forgetSharePage,
 };
 const read = readBuild(ports);
 const edit = editBuild(ports);

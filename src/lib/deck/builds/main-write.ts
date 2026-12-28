@@ -114,7 +114,7 @@ export function writeBackTo(
     removeCardIds,
     clearSlots: [],
     addCards: [...missing.values()].flat(),
-    fields: zoneFields([], [], earlier),
+    fields: commandZoneFieldsOf(earlier),
     quantityChanges: [],
     printingChanges: [],
   };
@@ -215,12 +215,17 @@ function resizedLine(
   return { ...NOTHING, removed, resized };
 }
 
+/** The record a deck keeps of its command zone, when it holds these cards and no other. */
+export const commandZoneFieldsOf = (
+  cards: readonly NewDeckCard[]
+): Required<CommandZoneFields> => zoneFields([], [], cards);
+
 /** The deck's record of its command zone, once the slots cleared are filled again. */
 function zoneFields(
   rows: readonly StoredDeckCard[],
   cleared: readonly CommandSlot[],
   seated: readonly NewDeckCard[]
-): CommandZoneFields {
+): Required<CommandZoneFields> {
   const cards = [
     ...seated,
     ...rows.filter(

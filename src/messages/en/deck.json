@@ -335,7 +335,9 @@
       "main": "Main deck",
       "sideboard": "Sideboard",
       "maybeboard": "Considering"
-    }
+    },
+    "build": "{deck}, build",
+    "mainBuild": "Main build"
   },
   "similar": {
     "open": "Find similar decks",
@@ -1526,7 +1528,8 @@
     "signUp": "Create account",
     "signIn": "Sign in",
     "notPublic": "This deck is not public, so it cannot be copied. Its owner can make it public.",
-    "failed": "The deck could not be copied. Try again."
+    "failed": "The deck could not be copied. Try again.",
+    "buildNotShown": "This build is no longer shown by the deck’s owner, so it was not copied. You can still copy the main build."
   },
   "embed": {
     "open": "Embed",
@@ -2460,5 +2463,27 @@
       "tutorsAllowed": "Tutors are allowed unless they are Game Changers",
       "expectedTurns": "Expect to play about {turns} turns before you lose"
     }
+  },
+  "shownBuilds": {
+    "title": "Builds of this deck",
+    "main": "Main build",
+    "missing": "This build is not available: it does not exist, or the deck’s owner does not show it. You are reading the main build.",
+    "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
+    "copies": "{quantity, plural, =1 {{name}} other {{quantity} {name}}}",
+    "add": "Added: {card}",
+    "out": "Left out: {card}",
+    "quantity": "{name}: {quantity, plural, one {# copy} other {# copies}}, {mainQuantity} in the main build",
+    "printing": "{name}: another printing",
+    "slotInstead": "{slot}: {name}, in place of {mainName}",
+    "slotAdded": "{slot}: {name}, none in the main build",
+    "slotEmpty": "{slot}: none, {mainName} in the main build",
+    "inSideboard": "{line} (sideboard)",
+    "inMaybeboard": "{line} (considering)",
+    "slots": {
+      "commander": "Commander",
+      "partner": "Partner",
+      "companion": "Companion"
+    },
+    "ofDeck": "{deck}, build “{build}”"
   }
 }
