@@ -237,6 +237,8 @@ async function openBuilder(deckName: string = DECK.name) {
 async function openBuilderWithFilters() {
   const { user } = await openBuilder();
   await user.click(button("Show filters"));
+  // The filters arrive in a chunk of their own.
+  await findButton("Land");
   // Talrand leads the deck, so the name search stays inside blue (I-01, AC-01-160).
   await lastSearchIs("legal:commander id<=U");
   return user;
@@ -595,7 +597,7 @@ describe("the builder's name search inside the commander's colour identity (I-01
     const { user } = await openBuilder();
     await user.click(button("Show filters"));
 
-    await user.click(button("White"));
+    await user.click(await findButton("White"));
 
     await lastSearchIs("id<=W legal:commander id<=WB");
   });

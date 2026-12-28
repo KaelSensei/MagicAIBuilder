@@ -29,6 +29,11 @@ const PAGE = "src/app/[locale]/builder/[deckId]/page.tsx";
 
 const ON_DEMAND: readonly OnDemandPartFiles[] = [
   {
+    file: "src/components/search/SearchFilters.tsx",
+    loadedBy: "src/components/builder/SearchFiltersSlot.tsx",
+    shown: "after a press on Show filters, under the search field",
+  },
+  {
     file: "src/components/builder/builds/BuildsDialog.tsx",
     loadedBy: "src/components/builder/builds/BuildSwitcher.tsx",
     shown: "after a press on the button that names the build on screen",

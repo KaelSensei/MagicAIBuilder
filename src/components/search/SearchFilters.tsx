@@ -75,7 +75,7 @@ function persistPresets(presets: FilterPreset[]): void {
   localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
 }
 
-interface SearchFiltersProps {
+export interface SearchFiltersProps {
   readonly filters: SearchFilters;
   readonly onChange: (filters: SearchFilters) => void;
   readonly className?: string;
