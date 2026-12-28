@@ -163,6 +163,8 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: limited("deck-build"),
   },
   "decks/[id]/builds/[buildId]/cards": { PATCH: limited("deck-build-cards") },
+  "decks/[id]/builds/[buildId]/make-main": { POST: limited("deck-build") },
+  "decks/[id]/builds/[buildId]/promote": { POST: limited("deck-build") },
   "decks/[id]/builds/[buildId]/review": { POST: limited("deck-build-cards") },
   "decks/[id]/cards": {
     POST: openWrite(OWN_ROWS),

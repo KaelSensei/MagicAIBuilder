@@ -24,6 +24,7 @@ function aDeck() {
     deckId: "deck-1",
     name: "Elves",
     format: "commander",
+    version: 0,
     cards: ROWS,
   }).store;
 }

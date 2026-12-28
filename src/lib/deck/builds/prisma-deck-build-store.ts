@@ -15,7 +15,6 @@ import { buildCardOf } from "./build-rows";
 import type {
   BuildCardsEdit,
   DeckBuildStore,
-  DeckWithBuilds,
   MainReviewed,
   NewBuild,
   PlayerBuild,
@@ -25,20 +24,15 @@ import { mainFingerprint } from "./main-fingerprint";
 import {
   addBuild,
   holdDeck,
-  rowsOf,
+  MAIN,
+  readWhole,
+  replaceChanges,
   SUMMARY,
   summaryOf,
 } from "./prisma-build-rows";
+import { rewriteMainRows } from "./prisma-main-rewrite";
 import { versionOfMain } from "./reviewed-main";
 import { storedChangeOf } from "./stored-change";
-
-const MAIN = {
-  name: true,
-  format: true,
-  targetBracket: true,
-  manualBracket: true,
-  cards: true,
-} as const satisfies Prisma.DeckSelect;
 
 const owned = ({ deckId, userId }: PlayerDeck) => ({ id: deckId, userId });
 
@@ -111,6 +105,11 @@ export function prismaDeckBuildStore(client: PrismaClient): DeckBuildStore {
         ? client.$transaction((tx) => markReviewedIn(tx, build, reviewed))
         : { kind: "not-found" },
 
+    rewriteMain: async (build, request) =>
+      (await isOwned(client, build))
+        ? rewriteMainRows(client, build, request)
+        : { kind: "not-found" },
+
     remove: async ({ buildId, ...deck }) => {
       const { count } = await client.deckBuild.deleteMany({
         where: { id: buildId, deck: owned(deck) },
@@ -175,7 +174,6 @@ async function heldBuild(
   return { kind: "held", cards, stored: { format, main, changes } } as const;
 }
 
-/** Replaces every change of the build: at most 150 small rows, in the transaction that read them. */
 async function editCardsIn(
   tx: Prisma.TransactionClient,
   build: PlayerBuild,
@@ -186,16 +184,7 @@ async function editCardsIn(
 
   const edited = edit(held.stored);
   if (edited.kind === "refused") return edited;
-  await tx.deckBuild.update({
-    where: { id: build.buildId },
-    data: {
-      updatedAt: new Date(),
-      changes: {
-        deleteMany: {},
-        createMany: { data: rowsOf(edited.changes) },
-      },
-    },
-  });
+  await replaceChanges(tx, build.buildId, edited.changes);
   return edited;
 }
 
@@ -221,30 +210,4 @@ async function markReviewedIn(
     data: { reviewedSnapshotId: snapshotId },
   });
   return { kind: "reviewed", snapshotId };
-}
-
-async function readWhole(
-  client: PrismaClient,
-  userId: string,
-  deckIds: readonly string[]
-): Promise<readonly DeckWithBuilds[]> {
-  const rows = await client.deck.findMany({
-    where: { userId, id: { in: [...deckIds] } },
-    select: {
-      id: true,
-      ...MAIN,
-      builds: {
-        select: { ...SUMMARY, changes: { orderBy: { position: "asc" } } },
-        orderBy: { position: "asc" },
-      },
-    },
-  });
-  return rows.map(({ id: deckId, builds, ...main }) => ({
-    deckId,
-    main,
-    builds: builds.map(({ changes, ...summary }) => ({
-      summary: summaryOf(summary),
-      changes: changes.map(storedChangeOf),
-    })),
-  }));
 }

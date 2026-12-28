@@ -83,7 +83,7 @@ function cardOf(
  *
  * @throws MissingRowError for a removed, resized or reprinted row the deck does not hold
  */
-function bulkEditedRows(
+export function bulkEditedRows(
   cards: readonly StoredDeckCard[],
   edit: BulkEditWrite,
   added: readonly StoredDeckCard[]

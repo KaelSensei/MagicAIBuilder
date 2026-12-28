@@ -11,8 +11,23 @@ import { Prisma } from "@prisma/client";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import type { BuildChangeWithCard } from "./build-rows";
 import { buildSlug } from "./build-slug";
-import type { BuildSummary, NewBuild, PlayerDeck } from "./deck-build-store";
-import { changeColumns } from "./stored-change";
+import type {
+  BuildSummary,
+  DeckWithBuilds,
+  NewBuild,
+  PlayerDeck,
+} from "./deck-build-store";
+import { changeColumns, storedChangeOf } from "./stored-change";
+
+/** The columns of the main build, its cards included. */
+export const MAIN = {
+  name: true,
+  format: true,
+  version: true,
+  targetBracket: true,
+  manualBracket: true,
+  cards: true,
+} as const satisfies Prisma.DeckSelect;
 
 /** The columns of {@link BuildSummary}. */
 export const SUMMARY = {
@@ -86,8 +101,23 @@ export async function addBuild(
   return summaryOf(row);
 }
 
+/** Replaces every change of a build: at most 150 small rows, in the transaction that read them. */
+export async function replaceChanges(
+  tx: Prisma.TransactionClient,
+  buildId: string,
+  changes: readonly BuildChangeWithCard[]
+): Promise<void> {
+  await tx.deckBuild.update({
+    where: { id: buildId },
+    data: {
+      updatedAt: new Date(),
+      changes: { deleteMany: {}, createMany: { data: rowsOf(changes) } },
+    },
+  });
+}
+
 /** The changes as rows, each at its place. */
-export const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
+const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
   changes.map((change, position) => {
     const columns = changeColumns(change, position);
     return {
@@ -100,3 +130,30 @@ export const rowsOf = (changes: readonly BuildChangeWithCard[]) =>
 /** An empty column, not the JSON word `null`. */
 const jsonOrNull = (value: unknown) =>
   value === null ? Prisma.DbNull : toJsonPayload(value);
+
+/** @returns those of these decks that are the player's, each with every build of it */
+export async function readWhole(
+  client: Prisma.TransactionClient,
+  userId: string,
+  deckIds: readonly string[]
+): Promise<readonly DeckWithBuilds[]> {
+  const rows = await client.deck.findMany({
+    where: { userId, id: { in: [...deckIds] } },
+    select: {
+      id: true,
+      ...MAIN,
+      builds: {
+        select: { ...SUMMARY, changes: { orderBy: { position: "asc" } } },
+        orderBy: { position: "asc" },
+      },
+    },
+  });
+  return rows.map(({ id: deckId, builds, ...main }) => ({
+    deckId,
+    main,
+    builds: builds.map(({ changes, ...summary }) => ({
+      summary: summaryOf(summary),
+      changes: changes.map(storedChangeOf),
+    })),
+  }));
+}

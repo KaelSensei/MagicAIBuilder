@@ -21,7 +21,8 @@
  * repository move the version too, unconditionally, through
  * {@link deckVersionStep}: the snapshot restore and the card package apply.
  * A reviewed change set (`change-set/prisma-change-set-store.ts`) writes its
- * rows through this module's own steps, beside its snapshot and its record.
+ * rows through this module's own steps, beside its snapshot and its record, and so does a move of
+ * the main build from one of its builds (`builds/prisma-main-rewrite.ts`).
  * The other deck writes (the metadata PATCH, deck creation, imports) do not
  * move it.
  * Port and contract: `deck-repository-port.ts`,
@@ -266,7 +267,7 @@ async function writeCommandZone(
  * @throws MissingRowError when the deck holds no row for one of
  *   `removeCardIds`, `quantityChanges` or `printingChanges`
  */
-async function applyBulkEdit(
+export async function applyBulkEdit(
   tx: Transaction,
   deckId: string,
   edit: BulkEditWrite

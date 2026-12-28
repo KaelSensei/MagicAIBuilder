@@ -11,9 +11,13 @@
  *
  * @module deck/builds/deck-build-store
  */
-import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import type {
+  BulkEditWrite,
+  StoredDeckCard,
+} from "@/lib/deck/deck-repository-port";
 import type { BuildEditResult, EditableBuild, RefusedEdit } from "./build-edit";
 import type { BuildChangeWithCard } from "./build-rows";
+import type { DeckLists, ListedBuild, MainMove } from "./main-move";
 
 /** A deck, as one player asks for it. */
 export interface PlayerDeck {
@@ -31,6 +35,8 @@ export interface MainBuild {
   /** The deck's name. */
   readonly name: string;
   readonly format: string;
+  /** Moves with every write of the deck's cards. */
+  readonly version: number;
   readonly targetBracket: number;
   /** Null when the player set none by hand. */
   readonly manualBracket: number | null;
@@ -102,6 +108,54 @@ export interface MainReviewed {
   readonly snapshotName: string;
 }
 
+/** The brackets a player gives a list. */
+type Brackets = Pick<BuildDetails, "targetBracket" | "manualBracket">;
+
+/** Every list of a deck, as stored when its main build is rewritten. */
+export interface StoredDeckLists extends DeckLists {
+  /** The main build's rows. */
+  readonly rows: readonly StoredDeckCard[];
+  readonly brackets: Pick<MainBuild, "targetBracket" | "manualBracket">;
+  /** By position. */
+  readonly builds: readonly (ListedBuild & Brackets)[];
+}
+
+/** What a rewrite of the main build stores, in one unit of work. */
+export interface MainRewrite {
+  /** The deck's rows, and its own record of its command zone. */
+  readonly write: BulkEditWrite;
+  /** The builds whose changes are written anew; the others are left alone. */
+  readonly builds: MainMove["builds"];
+  /** The deck's own brackets, when they change too. */
+  readonly brackets?: StoredDeckLists["brackets"];
+  /** A build to store last in the deck; its name is one no other build has. */
+  readonly newBuild?: Pick<NewBuild, "details" | "changes">;
+}
+
+/** A rewrite of the main build from one of its builds, asked by a player who saw those lists. */
+export interface MainRewriteRequest<Refusal> {
+  /** From `listsFingerprint`: the main build and every build of it. */
+  readonly listsFingerprint: string;
+  /** Names the version that keeps the main build of before; null to keep none. */
+  readonly snapshotName: string | null;
+  /** The rule: the lists as stored now, to what is stored in their place. */
+  readonly rewrite: (
+    stored: StoredDeckLists
+  ) => MainRewrite | { readonly refusal: Refusal };
+}
+
+/** How a rewrite of the main build ended; only `rewritten` stored something. */
+export type MainRewriteResult<Refusal> =
+  | {
+      readonly kind: "rewritten";
+      /** The version with the main build of before; null when none was asked for. */
+      readonly snapshotId: string | null;
+      /** Of the lists as they are now. */
+      readonly listsFingerprint: string;
+    }
+  | { readonly kind: "refused"; readonly refusal: Refusal }
+  | { readonly kind: "stale" | "not-found" };
+
 /**
  * Why a creation stored nothing: the main build is not the one named, the deck has as many builds
  * as it may, another build has the name, or the player has no such deck.
@@ -167,6 +221,16 @@ export interface DeckBuildStore {
     | ({ readonly kind: "refused" } & RefusedEdit)
     | { readonly kind: "stale" | "not-found" }
   >;
+  /**
+   * In one unit of work, one write of a deck after the other: checks the fingerprint of every list,
+   * asks the rule, keeps the main build of before as a version, and stores the deck's rows, its
+   * command zone, its version step and the builds' changes. The build named is the one the rewrite
+   * comes from: without it, nothing is asked.
+   */
+  readonly rewriteMain: <Refusal>(
+    build: PlayerBuild,
+    request: MainRewriteRequest<Refusal>
+  ) => Promise<MainRewriteResult<Refusal>>;
   /** Deletes the build and its changes, nothing of the main build. */
   readonly remove: (build: PlayerBuild) => Promise<"removed" | "not-found">;
 }
