@@ -161,6 +161,7 @@ const ROUTE_POLICIES: Readonly<
   "decks/[id]/snapshots/[snapshotId]/cards": { GET: "deck-owner" },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: "deck-owner" },
   "decks/folders": { PATCH: "session" },
+  "decks/near-duplicates": { GET: "session" },
   "decks/rules-changes": { GET: "session" },
   "decks/search": { GET: "session" },
   health: { GET: "public" },

@@ -216,6 +216,7 @@ export const ROUTE_LIMITS: RouteLimits = {
   "decks/[id]/snapshots/[snapshotId]/cards": { GET: OPEN_READ },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: openWrite(OWN_ROWS) },
   "decks/folders": { PATCH: openWrite(OWN_ROWS) },
+  "decks/near-duplicates": { GET: limited("deck-near-duplicates") },
   "decks/rules-changes": { GET: OPEN_READ },
   "decks/search": { GET: OPEN_READ },
   health: { GET: OPEN_READ },
