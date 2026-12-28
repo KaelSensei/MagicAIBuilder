@@ -142,6 +142,11 @@ function createdResponse(result: CreateBuildResult): NextResponse {
         unreadLines,
       });
     }
+    case "swaps-do-not-fit":
+      return jsonError(422, "The main build cannot follow these swaps", {
+        reason: result.kind,
+        lines: result.lines,
+      });
     default: {
       const unknown: never = result;
       return unknown;

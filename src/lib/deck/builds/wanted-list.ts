@@ -61,12 +61,12 @@ export function wantedCards(
         printing: list.commandZonePrintings?.[slot],
       };
       const card = line ? cardOfLine(line) : null;
-      return card ? [inSlot(card, slot)] : [];
+      return card ? [cardInSlot(card, slot)] : [];
     }),
     ...linesOfDeck(list.cards, keptSlots).flatMap((line) => {
       const card = cardOfLine(line, zoneOf(line));
       return card
-        ? [inZone({ ...card, quantity: line.quantity, zone: zoneOf(line) })]
+        ? [cardInZone({ ...card, quantity: line.quantity, zone: zoneOf(line) })]
         : [];
     }),
     ...main.filter(
@@ -112,7 +112,7 @@ function linesOfDeck(
 }
 
 /** Reads a line's card: the printing it names, else the one main holds, else the found one. */
-function lineReader(
+export function lineReader(
   main: readonly BuildCard[],
   lookup: DecklistLookup
 ): (line: DecklistLine, zone?: DeckZone) => DeckCard | null {
@@ -146,9 +146,11 @@ function lineReader(
 }
 
 /** The row the editor would send for the card. */
-const inZone = (card: DeckCard): BuildCard => buildCardOf(addCardPayload(card));
+export const cardInZone = (card: DeckCard): BuildCard =>
+  buildCardOf(addCardPayload(card));
 
-const inSlot = (card: DeckCard, slot: CommandSlot): BuildCard =>
+/** The same for the card of a command-zone slot. */
+export const cardInSlot = (card: DeckCard, slot: CommandSlot): BuildCard =>
   buildCardOf(commandCardPayload(card, slot));
 
 /**

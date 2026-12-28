@@ -576,7 +576,7 @@
       "fromMain": "Les cartes de la configuration principale",
       "fromList": "Une liste que je colle",
       "list": "Liste de cartes",
-      "listHint": "Une carte par ligne, par exemple « 1 Sol Ring ». Les cartes de la configuration principale absentes de la liste sont laissées de côté. Une réserve ou un commandant que la liste ne mentionne pas reste comme dans la configuration principale.",
+      "listHint": "Une carte par ligne, par exemple « 1 Sol Ring ». Les cartes de la configuration principale absentes de la liste sont laissées de côté. Une réserve ou un commandant que la liste ne mentionne pas reste comme dans la configuration principale. Vous pouvez aussi coller une liste d’échanges copiée depuis « Comparer » : elle ne change alors que les cartes qu’elle nomme.",
       "submit": "Créer la configuration",
       "creating": "Création…",
       "mainSaving": "La configuration principale est encore en cours d’enregistrement. Vous pourrez créer une configuration juste après.",
@@ -592,7 +592,8 @@
       "nothingCreated": "Rien n’a été créé, car une partie de la liste n’a pas pu être lue.",
       "unknownCards": "Cartes que le site ne connaît pas : {names}",
       "unreadLines": "Lignes que le site ne peut pas lire : {lines}",
-      "printingsNotFound": "La configuration « {name} » est créée. Ces éditions sont introuvables : les cartes y sont dans une autre édition. {names}"
+      "printingsNotFound": "La configuration « {name} » est créée. Ces éditions sont introuvables : les cartes y sont dans une autre édition. {names}",
+      "swapsDoNotFit": "Rien n’a été créé : la configuration principale n’a pas les cartes ou la place pour ces lignes de la liste d’échanges : {lines}"
     },
     "screen": {
       "editing": "Vous modifiez la configuration « {name} »",
@@ -706,6 +707,41 @@
       "twoPrintings": "Rien n’a été enregistré : cette liste contient {name} en deux éditions dans la même zone. Une configuration a une seule édition d’une carte par zone.",
       "slotPrinting": "Rien n’a été enregistré : {name} est aussi dans la zone de commandement de la configuration principale, donc son édition est celle de la principale. Changez-la là-bas.",
       "dropped": "Rien n’a été enregistré : cette liste n’est plus possible, car la configuration principale ou celle-ci a changé entre-temps. Votre texte est conservé ici : vérifiez-le, puis enregistrez de nouveau."
+    },
+    "compare": {
+      "open": "Comparer",
+      "title": "Comparer deux listes de ce deck",
+      "from": "Liste de départ",
+      "to": "Liste d’arrivée",
+      "builds": "Configurations",
+      "versions": "Versions sauvegardées",
+      "version": "{name} ({date})",
+      "loading": "Chargement des cartes…",
+      "notRead": "Ces listes ne peuvent pas encore être comparées.",
+      "sameChoice": "Choisissez deux listes différentes pour les comparer.",
+      "count": "{count, plural, =0 {Ces deux listes ont les mêmes cartes.} one {# différence} other {# différences}}",
+      "copy": "Copier la liste d’échanges",
+      "copied": "Copié",
+      "download": "Télécharger en CSV",
+      "groups": {
+        "out": "À retirer ({count, number})",
+        "in": "À ajouter ({count, number})",
+        "move": "À déplacer ({count, number})",
+        "quantity": "Nombre d’exemplaires ({count, number})",
+        "printing": "Édition ({count, number})",
+        "commandZone": "Zone de commandement ({count, number})",
+        "held": "À vérifier dans {name} ({count, number})"
+      },
+      "heldNote": "La configuration principale a changé sur ces cartes : ces changements sont mis de côté. Ils ne comptent pas dans les différences, et ni la liste d’échanges ni le CSV ne les contiennent.",
+      "printingNote": "La même carte dans une autre édition. Le CSV indique les deux éditions ; la liste d’échanges ne contient pas ces cartes.",
+      "otherPrinting": "autre édition",
+      "copies": "{before, number} avant, {after, number} après",
+      "moved": "{from}, puis {to}",
+      "slot": "{slot} : {before} avant, {after} après",
+      "choicesFailed": "Certaines configurations ou versions sauvegardées de ce deck n’ont pas pu être chargées.",
+      "gone": "« {name} » n’existe plus.",
+      "loadFailed": "Impossible de charger les cartes de « {name} ».",
+      "retry": "Réessayer"
     }
   }
 }

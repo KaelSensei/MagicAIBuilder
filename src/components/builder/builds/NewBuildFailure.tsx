@@ -49,6 +49,12 @@ export function NewBuildFailure({
         </div>
       );
     }
+    case "swaps-do-not-fit":
+      return (
+        <ErrorLine className="text-sm [overflow-wrap:anywhere]">
+          {t("create.swapsDoNotFit", { lines: failure.lines.join(", ") })}
+        </ErrorLine>
+      );
     case "too-many-builds":
       return (
         <ErrorLine className="text-sm">

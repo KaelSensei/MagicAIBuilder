@@ -12,8 +12,11 @@ import {
   MAX_BUILDS_PER_DECK,
   MAX_CHANGES_PER_BUILD,
 } from "@/lib/deck/builds/build-limits";
+import { differenceBetween } from "@/lib/deck/builds/build-difference";
+import { buildCardOf } from "@/lib/deck/builds/build-rows";
 import type { PlayerDeck } from "@/lib/deck/builds/deck-build-store";
 import type { DeckBuildPorts } from "@/lib/deck/builds/deck-build-use-cases";
+import { swapListText } from "@/lib/deck/builds/swap-list";
 import {
   inMemoryDeckBuildStore,
   type InMemoryDeckBuilds,
@@ -137,10 +140,7 @@ const budget = (allowed: boolean) =>
 const ports = () => ({
   store: deck.store,
   lookUpList,
-  printingsByRule: async (
-    { deckId }: PlayerDeck,
-    names: readonly string[]
-  ) => {
+  printingsByRule: async ({ deckId }: PlayerDeck, names: readonly string[]) => {
     ruleAskedFor = { deckId, names };
     return ruled;
   },
@@ -365,6 +365,96 @@ describe("creating a build", () => {
     expect((await response.json()).printingsNotFound).toEqual([
       "Mystic Remora (ZZZ) 9",
     ]);
+  });
+});
+
+describe("creating a build from a swap list", () => {
+  it("changes only what the list names", async () => {
+    const id = await created({
+      source: pasted(
+        "OUT 2 Forest\nMOVE 1 Rhystic Study > Sideboard\nIN 1 Mystic Remora"
+      ),
+    });
+
+    expect(await shown(id)).toMatchObject({
+      commander: ATRAXA.name,
+      lines: [
+        "4 Forest (main)",
+        "1 Mystic Remora (main)",
+        "1 Rhystic Study (sideboard)",
+      ],
+    });
+  });
+
+  it("gives back the list the text was copied from, command zone included", async () => {
+    const wanted = [
+      newDeckCard(COUNTERSPELL.name, {
+        isCommander: true,
+        category: "commander",
+      }),
+      { ...FOREST, quantity: 7 },
+      newDeckCard(REMORA.name, { zone: "maybeboard" }),
+      newDeckCard(ATRAXA.name, { zone: "sideboard" }),
+    ].map(buildCardOf);
+    const main = MAIN.map(buildCardOf);
+
+    const id = await created({
+      source: pasted(swapListText(differenceBetween(main, wanted))),
+    });
+
+    expect(await shown(id)).toMatchObject({
+      commander: COUNTERSPELL.name,
+      lines: [
+        "7 Forest (main)",
+        `1 ${ATRAXA.name} (sideboard)`,
+        "1 Mystic Remora (maybeboard)",
+      ],
+    });
+  });
+
+  it("empties a zone the list takes the last card of", async () => {
+    deck.setCards(stored([...MAIN, newDeckCard("Opt", { zone: "sideboard" })]));
+
+    const id = await created({ source: pasted("Sideboard\nOUT 1 Opt") });
+
+    expect((await shown(id)).changes).toEqual(["remove Opt: applied"]);
+  });
+
+  it("keeps a card's own printing when it moves, and asks the rule for new cards only", async () => {
+    await created({
+      source: pasted("MOVE 1 Rhystic Study > Sideboard\nIN 1 Mystic Remora"),
+    });
+    expect(ruleAskedFor).toEqual({ deckId: DECK_ID, names: [REMORA.name] });
+  });
+
+  it.each([
+    "OUT 7 Forest",
+    "OUT 1 Mystic Remora",
+    "OUT 1 Forest\n\nCommander\nOUT 1 Forest",
+    "Commander\nIN 1 Mystic Remora",
+  ])("refuses one the main build cannot follow: %s", async (text) => {
+    const before = await buildCount();
+    const response = await post({ source: pasted(text) });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      reason: "swaps-do-not-fit",
+      lines: [text.split("\n").at(-1)],
+    });
+    expect(await buildCount()).toBe(before);
+  });
+
+  it("names the cards it does not know and the lines it cannot read", async () => {
+    const response = await post({
+      source: pasted("IN 1 Nonesuch\n1 Sol Ring"),
+    });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      reason: "unread-lines",
+      unknownCards: ["Nonesuch"],
+      unreadLines: ["1 Sol Ring"],
+    });
   });
 });
 

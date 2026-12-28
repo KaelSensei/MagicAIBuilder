@@ -328,7 +328,14 @@
       "protection": "Protection",
       "winCondition": "Conditions de victoire"
     },
-    "error": "Impossible de comparer les decks. Réessayez."
+    "error": "Impossible de comparer les decks. Réessayez.",
+    "moved": "Changées de zone",
+    "movedFromTo": "{from}, puis {to}",
+    "zones": {
+      "main": "Deck principal",
+      "sideboard": "Réserve",
+      "maybeboard": "À considérer"
+    }
   },
   "controls": {
     "grid": "Grille",

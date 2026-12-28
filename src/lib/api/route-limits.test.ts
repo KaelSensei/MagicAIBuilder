@@ -2,14 +2,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RATE_LIMITS } from "@/lib/rate-limit/limits";
+import { routeLimitGaps, type RouteOnDisk } from "./route-limit-gaps";
 import {
   HTTP_VERBS,
   limitsOf,
   ROUTE_LIMITS,
-  routeLimitGaps,
   type HttpVerb,
   type RouteLimits,
-  type RouteOnDisk,
 } from "./route-limits";
 
 const SUGGEST = {

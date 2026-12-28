@@ -1,0 +1,30 @@
+"use client";
+/**
+ * The builds of a deck, read again each time a dialog that lists them opens.
+ *
+ * Deck building (ui).
+ *
+ * @module builder/builds/use-deck-builds
+ */
+import { useQuery } from "@tanstack/react-query";
+import { fetchDeckBuilds } from "@/lib/db/deck-build-api";
+import { mainBuildSaved } from "./builds-on-page";
+
+/** The query's key, to read the list again after a change. */
+export const deckBuildsKey = (deckId: string): readonly string[] => [
+  "deck-builds",
+  deckId,
+];
+
+/** @param isOpen - whether the dialog is on screen */
+export const useDeckBuilds = (deckId: string, isOpen: boolean) =>
+  useQuery({
+    queryKey: deckBuildsKey(deckId),
+    queryFn: async () => {
+      // Else a creation would name a main build older than the one on screen.
+      await mainBuildSaved();
+      return fetchDeckBuilds(deckId);
+    },
+    enabled: isOpen,
+    staleTime: 0,
+  });

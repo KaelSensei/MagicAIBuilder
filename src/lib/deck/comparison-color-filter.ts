@@ -46,10 +46,11 @@ export function filterComparisonByColors(
     onlyLeft: cards.onlyLeft.filter(isShown),
     onlyRight: cards.onlyRight.filter(isShown),
     quantityChanges: cards.quantityChanges.filter(isShown),
+    moved: cards.moved.filter(isShown),
   };
 }
 
-/** The cards a comparison lists. A quantity change is also a shared card, so it counts once. */
+/** The cards a comparison lists. A quantity change or a move is also a shared card, so it counts once. */
 function listedCards(cards: DeckCardComparison): number {
   return cards.shared.length + cards.onlyLeft.length + cards.onlyRight.length;
 }
