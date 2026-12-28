@@ -1,6 +1,6 @@
 /**
- * A deck's builds (I-55 slice 2): GET lists them, POST creates one from the main build, a snapshot
- * or a pasted list. The answers are in `builds-handler.ts`.
+ * A deck's builds (I-55 slice 2): GET lists them, POST creates one from the main build, a snapshot,
+ * another deck of the player (slice 8) or a pasted list. The answers are in `builds-handler.ts`.
  *
  * Deck building. The deck's owner only.
  *

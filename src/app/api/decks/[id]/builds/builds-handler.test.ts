@@ -370,6 +370,200 @@ describe("creating a build", () => {
   });
 });
 
+describe("creating a build from another deck of the player", () => {
+  const SHOP = "deck-2";
+  const fromDeck = (deckId = SHOP) => ({ source: { kind: "deck", deckId } });
+  const addDeck = (
+    cards: readonly NewDeckCard[],
+    other: { userId?: string; format?: string } = {}
+  ) =>
+    deck.addDeck({
+      userId: OWNER,
+      deckId: SHOP,
+      name: "Atraxa for the shop",
+      format: "commander",
+      cards: stored(cards),
+      ...other,
+    });
+
+  it("stores what sets the two main builds apart, zones included", async () => {
+    addDeck([
+      ATRAXA,
+      { ...FOREST, quantity: 4 },
+      newDeckCard("Mystic Remora", { zone: "sideboard" }),
+    ]);
+
+    const id = await created(fromDeck());
+
+    expect(await shown(id)).toEqual({
+      commander: ATRAXA.name,
+      lines: ["4 Forest (main)", "1 Mystic Remora (sideboard)"],
+      changes: [
+        "quantity Forest: applied",
+        "remove Rhystic Study: applied",
+        "add Mystic Remora: applied",
+      ],
+    });
+  });
+
+  it("takes the other deck's commander, partner and companion", async () => {
+    deck.setCards(
+      stored([
+        ...MAIN,
+        newDeckCard("Lurrus of the Dream-Den", { category: "companion" }),
+      ])
+    );
+    addDeck([
+      newDeckCard("Thrasios, Triton Hero", {
+        isCommander: true,
+        category: "commander",
+      }),
+      newDeckCard("Tymna the Weaver", { isPartner: true, category: "commander" }),
+      FOREST,
+      STUDY,
+    ]);
+
+    const id = await created(fromDeck());
+
+    const { list: resolved, changes } = await (await read(id)).json();
+    expect(resolved.commandZone).toEqual({
+      commander: "Thrasios, Triton Hero",
+      partner: "Tymna the Weaver",
+      companion: null,
+    });
+    expect(changes).toHaveLength(3);
+  });
+
+  it("leaves both decks as they were, and keeps no private note", async () => {
+    const theirs = stored([
+      ATRAXA,
+      { ...newDeckCard("Mystic Remora"), notes: "Lent to Ana" },
+    ]);
+    addDeck(theirs);
+    const before = await fingerprint();
+
+    const id = await created(fromDeck());
+
+    expect(await fingerprint()).toBe(before);
+    expect(
+      (await deck.store.readMain({ userId: OWNER, deckId: SHOP }))?.cards
+    ).toEqual(theirs);
+    expect(JSON.stringify(await (await read(id)).json())).not.toContain("Lent");
+  });
+
+  it("holds no difference when both decks have the same cards", async () => {
+    addDeck(MAIN);
+
+    const response = await post(fromDeck());
+
+    expect(response.status).toBe(201);
+    expect((await response.json()).build.changeCount).toBe(0);
+  });
+
+  it("reads one card in two printings of a zone as one line, as a pasted list", async () => {
+    addDeck([
+      ATRAXA,
+      { ...FOREST, scryfallId: "a-forest", quantity: 2 },
+      { ...FOREST, scryfallId: "b-forest", quantity: 3 },
+      STUDY,
+    ]);
+
+    const id = await created(fromDeck());
+
+    const { list: resolved } = await (await read(id)).json();
+    expect(resolved.lines[0]).toEqual({
+      name: "Forest",
+      zone: "main",
+      quantity: 5,
+      printing: "a-forest",
+    });
+  });
+
+  const refusal = async (body: object) => {
+    const before = await buildCount();
+    const response = await post(body);
+    expect(await buildCount()).toBe(before);
+    return { status: response.status, body: await response.json() };
+  };
+
+  it("answers for another player's deck as for one that does not exist", async () => {
+    addDeck(MAIN, { userId: "player-2" });
+
+    const theirs = await refusal(fromDeck());
+
+    expect(theirs).toMatchObject({
+      status: 404,
+      body: { reason: "source-deck-not-found" },
+    });
+    expect(await refusal(fromDeck("no-deck"))).toEqual(theirs);
+  });
+
+  it("refuses a deck of another format", async () => {
+    addDeck(MAIN, { format: "duel" });
+
+    expect(await refusal(fromDeck())).toMatchObject({
+      status: 422,
+      body: { reason: "other-format" },
+    });
+  });
+
+  it("refuses the deck itself", async () => {
+    expect(await refusal(fromDeck(DECK_ID))).toMatchObject({
+      status: 422,
+      body: { reason: "same-deck" },
+    });
+  });
+
+  it("refuses a deck without a card, as it does an empty list", async () => {
+    addDeck([]);
+
+    expect(await refusal(fromDeck())).toMatchObject({
+      status: 422,
+      body: { reason: "empty-list" },
+    });
+  });
+
+  it("refuses a deck that differs by more than 150 changes, and not by 150", async () => {
+    const extra = (count: number) =>
+      Array.from({ length: count }, (_, i) => newDeckCard(`Card ${i}`));
+    deck.addDeck({
+      userId: OWNER,
+      deckId: "far",
+      name: "Far",
+      format: "commander",
+      cards: stored([...MAIN, ...extra(MAX_CHANGES_PER_BUILD + 1)]),
+    });
+    addDeck([...MAIN, ...extra(MAX_CHANGES_PER_BUILD)]);
+
+    expect(await refusal(fromDeck("far"))).toMatchObject({
+      status: 422,
+      body: { reason: "too-many-changes", changes: 151, limit: 150 },
+    });
+    await created(fromDeck());
+  });
+
+  it("refuses when the main build changed, the name is taken or the deck is full", async () => {
+    addDeck(MAIN);
+    expect(
+      await refusal({ ...fromDeck(), mainFingerprint: "0".repeat(64) })
+    ).toMatchObject({ status: 409, body: { reason: "main-changed" } });
+
+    await created({ name: "Shop" });
+    expect(await refusal({ ...fromDeck(), name: "Shop" })).toMatchObject({
+      status: 409,
+      body: { reason: "name-taken" },
+    });
+
+    for (let index = 1; index < MAX_BUILDS_PER_DECK; index++) {
+      await created({ name: `Build ${index}` });
+    }
+    expect(await refusal(fromDeck())).toMatchObject({
+      status: 409,
+      body: { reason: "too-many-builds", limit: MAX_BUILDS_PER_DECK },
+    });
+  });
+});
+
 describe("creating a build from a swap list", () => {
   it("changes only what the list names", async () => {
     const id = await created({
@@ -616,7 +810,8 @@ describe("a creation that is refused stores nothing", () => {
     ["a name of tags alone", { name: "<b></b>" }],
     ["a description of 301 characters", { description: "a".repeat(301) }],
     ["a bracket that does not exist", { targetBracket: 6 }],
-    ["an unknown source", { source: { kind: "deck", deckId: "deck-2" } }],
+    ["an unknown source", { source: { kind: "package", id: "ramp" } }],
+    ["a source deck without an id", { source: { kind: "deck", deckId: "" } }],
     ["a field it does not know", { visibility: "withDeck" }],
     ["a list of 501 lines", { source: pasted("\n".repeat(500)) }],
     ["a list too long", { source: pasted("a".repeat(40_001)) }],

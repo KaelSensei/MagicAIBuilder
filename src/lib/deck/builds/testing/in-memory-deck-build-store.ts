@@ -54,6 +54,8 @@ export interface InMemoryDeckBuilds {
   };
   /** @returns the snapshot's id */
   readonly addSnapshot: (cardList: unknown) => string;
+  /** Another deck, of any player: it can be read as a main build, and has no build. */
+  readonly addDeck: (deck: HeldDeck) => void;
 }
 
 /** A deck to hold: its target is 3 and it has no bracket set by hand, unless told otherwise. */
@@ -74,14 +76,25 @@ const withChanges = (
   },
 });
 
-/** @param deck - the only deck there is */
+const mainBuildOf = ({
+  userId: _userId,
+  deckId: _deckId,
+  ...main
+}: HeldDeck): MainBuild => ({
+  version: 0,
+  targetBracket: 3,
+  manualBracket: null,
+  ...main,
+});
+
+/** @param deck - the deck whose builds are kept */
 export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
-  const { userId, deckId, name, format, cards } = deck;
-  const { version = 0, targetBracket = 3, manualBracket = null } = deck;
+  const { userId, deckId } = deck;
+  const others: HeldDeck[] = [];
   const held: StoredDeck = {
     userId,
     deckId,
-    main: { name, format, version, targetBracket, manualBracket, cards },
+    main: mainBuildOf(deck),
     zone: {
       commanderId: null,
       commanderName: null,
@@ -144,7 +157,14 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
   };
 
   const store: DeckBuildStore = {
-    readMain: async (asked) => owned(asked)?.main ?? null,
+    readMain: async (asked) => {
+      if (owned(asked)) return held.main;
+      const other = others.find(
+        ({ userId, deckId }) =>
+          userId === asked.userId && deckId === asked.deckId
+      );
+      return other ? mainBuildOf(other) : null;
+    },
     readSnapshot: async (asked, snapshotId) =>
       owned(asked) && held.snapshots.has(snapshotId)
         ? { cardList: held.snapshots.get(snapshotId) }
@@ -313,5 +333,8 @@ export function inMemoryDeckBuildStore(deck: HeldDeck): InMemoryDeckBuilds {
     },
     readDeck: () => ({ ...held.zone, version: held.main.version }),
     addSnapshot,
+    addDeck: (other) => {
+      others.push(other);
+    },
   };
 }

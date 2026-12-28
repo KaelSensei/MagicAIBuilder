@@ -337,6 +337,28 @@
       "maybeboard": "À considérer"
     }
   },
+  "similar": {
+    "open": "Chercher les decks similaires",
+    "title": "Decks similaires",
+    "explanation": "Vous gardez deux fois le même deck ? L’un des deux peut devenir une configuration de l’autre : vous n’avez alors plus qu’un deck à tenir à jour.",
+    "rule": "Deux decks sont similaires quand ils ont le même format et le même commandant, ou les deux mêmes partenaires, et au moins {percent, number} % des cartes de leurs decks principaux en commun. Chaque exemplaire compte, terrains de base compris, et le pourcentage est celui du plus grand des deux decks principaux. Les commandants, la réserve et les cartes à considérer ne comptent pas. Un deck sans commandant n’est pas comparé.",
+    "loading": "Comparaison de vos decks…",
+    "failed": "Vos decks n’ont pas pu être comparés. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "none": "Aucun de vos decks n’est similaire à un autre.",
+    "count": "{count, plural, one {# paire de decks similaires} other {# paires de decks similaires}}",
+    "closest": "Les {shown, number} paires les plus proches sont affichées.",
+    "partial": "Vous avez plus de {limit, number} decks : seuls les {limit, number} modifiés en dernier ont été comparés.",
+    "pair": "{first} et {second}",
+    "share": "{percent, number} % en commun : {shared, number} cartes sur {size, number}",
+    "make": "Faire de l’un une configuration de l’autre",
+    "makeNamed": "Faire de l’un une configuration de l’autre : {first} et {second}",
+    "which": "Quel deck garde la configuration ?",
+    "result": "« {kept} » reçoit une configuration avec les cartes de « {source} ». « {source} » reste dans Mes Decks, sans changement.",
+    "preparing": "Lecture de « {kept} »…",
+    "prepareFailed": "Impossible de lire « {kept} ». Vérifiez votre connexion et réessayez.",
+    "openBuild": "Ouvrir la configuration dans « {kept} »"
+  },
   "controls": {
     "grid": "Grille",
     "list": "Liste",

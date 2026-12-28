@@ -1,6 +1,6 @@
 /**
- * Creating a deck's builds, reading them back and editing their cards (I-55 slices 2 and 3,
- * requirements 2.2, 2.5, 3.3, 3.4, 4.4, 4.8).
+ * Creating a deck's builds, reading them back and editing their cards (I-55 slices 2, 3 and 8,
+ * requirements 2.2, 2.3, 2.5, 3.3, 3.4, 4.4, 4.8).
  *
  * Deck building, application, on the `DeckBuildStore` port and a card lookup. A creation names the
  * main build the player saw, by its fingerprint; it is checked before Scryfall is asked and again
@@ -32,6 +32,7 @@ import type { PrintingColumns } from "@/lib/deck/types";
 import type { BuildEdit } from "./build-edit";
 import { editBuild } from "./build-edits";
 import { MAX_CHANGES_PER_BUILD } from "./build-limits";
+import { cardsOfOtherDeck, type OtherDeckCards } from "./other-deck-cards";
 import {
   buildCardOf,
   buildListOf,
@@ -56,6 +57,8 @@ import { inRuledPrintings, namesForTheRule, wantedCards } from "./wanted-list";
 export type BuildSource =
   | { readonly kind: "main" }
   | { readonly kind: "snapshot"; readonly snapshotId: string }
+  /** Another deck of the player, in the same format (2.3). */
+  | { readonly kind: "deck"; readonly deckId: string }
   /** `locale` is the page's: names printed in its language are read too (I-11). */
   | { readonly kind: "list"; readonly text: string; readonly locale: string };
 
@@ -86,6 +89,7 @@ export interface DeckBuildPorts {
 /** Why the cards asked for make no build. Nothing is stored. */
 export type BuildRefusal =
   | { readonly kind: "snapshot-not-found" }
+  | Exclude<OtherDeckCards, { readonly kind: "read" }>
   | { readonly kind: "empty-list" }
   /** The names no single card answers, and the lines that name none, as pasted. */
   | {
@@ -163,6 +167,12 @@ async function cardsWanted(
     }
     case "list":
       return cardsOfList(source, main, ports);
+    case "deck": {
+      const other = await cardsOfOtherDeck(source.deckId, main, ports.store);
+      return other.kind === "read"
+        ? { kind: "wanted", cards: other.cards, printingsNotFound: [] }
+        : other;
+    }
     default: {
       const unknown: never = source;
       return unknown;

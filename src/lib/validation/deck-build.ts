@@ -1,5 +1,5 @@
 /**
- * The request bodies of the deck build routes (I-55 slices 2, 3, 6 and 7).
+ * The request bodies of the deck build routes (I-55 slices 2, 3, 6, 7 and 8).
  *
  * Deck building. Strict: a body with any other field is refused.
  *
@@ -46,6 +46,10 @@ const source = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("snapshot"),
     snapshotId: z.string().min(1).max(100),
+  }),
+  z.strictObject({
+    kind: z.literal("deck"),
+    deckId: z.string().min(1).max(100),
   }),
   z.strictObject({
     kind: z.literal("list"),

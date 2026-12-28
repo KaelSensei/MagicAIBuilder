@@ -67,7 +67,7 @@ Verified on `dev` at `72fbfc1` on 2026-11-10:
 
 2.1 From the main build: an empty change set and a name.
 2.2 From a snapshot: the difference between the main build and that snapshot.
-2.3 From another of the owner's decks with the same format: the difference between the two lists. The source deck is not changed; its snapshots, playtests, comments and ratings stay with it, and the owner may archive it afterwards.
+2.3 From another of the owner's decks with the same format: the difference between the two lists. The source deck is not changed; its snapshots, playtests, comments and ratings stay with it, and the owner may archive it afterwards, once archiving exists.
 2.4 On request, the deck list finds pairs of the owner's decks with the same commander and format that share at least 80% of their main-deck cards, and offers 2.3. Nothing runs in the background.
 2.5 From a pasted or imported list, through I-10's parser, "as a build of this deck".
 2.6 By applying an I-08 package to a build instead of the main build: its accepted rows become additions.
@@ -245,6 +245,18 @@ DeckSnapshot     + buildId?   -- null: the main build
 - 5.4: confirming the restore of a snapshot shows the same preview when the deck has a build, and the restore names the deck version of that preview. A deck without another build is restored at once, as before. When the builds cannot be read, nothing is restored. The commander fields stay under I-37.
 - Archiving and "Copy to a new deck" (5.5) are not part of this slice.
 
+**As built (slice 8, 2026-12-28).**
+
+- 2.3: the form of the list of builds has a third start, "The cards of another of my decks". It lists the player's other decks in the same format. The build holds what sets that deck's main build apart from this one: zones, commander, partner and companion, and printings. The other deck's own builds are not read.
+- `POST /api/decks/[id]/builds` takes `source: { kind: "deck", deckId }`, with the limits, the unique names and the 409 of the other starts. A deck that is unknown or another player's answers the same 404. The deck itself and a deck of another format are refused with a 422 and a reason the form puts in words.
+- Two decks with the same cards give a build without any difference, as a snapshot does. A source deck without any card is refused, as an empty pasted list is.
+- After the creation the form says that the other deck has not changed and what it keeps, then offers to open the build. Archiving does not exist, so nothing offers it, and nothing offers to delete the deck.
+- 2.4: My Decks has a button, "Find similar decks", from two decks on. Nothing is read or compared before it is pressed. Each pair offers 2.3, with the choice of the deck that keeps the build.
+- **The share** ([near-duplicates.ts](../../../src/lib/deck/builds/near-duplicates.ts)): the copies both main decks hold, card by card, out of the copies in the larger of the two. Every copy counts, basic lands included. The command zone, the companion, the sideboard and Considering do not, and a printing makes no difference. A pair is offered from 80% exactly; the percentage shown is rounded down. The dialog gives the player this rule.
+- Two decks are compared when they have the same format and the same commander, or the same partners in either order. A deck without a commander, or with an empty main deck, is in no pair.
+- The search reads the 500 decks edited last, in two statements at most, and says so when the player has more. It lists the 50 closest pairs and says how many there are. It is limited to 6 a minute.
+- No migration.
+
 **As built (slice 9, 2026-12-28).**
 
 - One rule, `copiesNeeded` in `lib/deck/builds/copies-needed.ts`, per printing: the most copies the main build or any of its builds needs, then the copies of each build assembled separately on top. The acquisition plan, I-16's commitment index and the collection's "Decks using…" dialog read it. I-43's contention does not exist yet; it has the rule to read.
@@ -305,7 +317,7 @@ Each slice opens with its focused Red test, per [`tdd-with-ai.md`](../../enginee
 | 5   | Legality, bracket estimate, target and manual bracket and price per build; build count and bracket range in the deck list Done (see As built)     | 3                                              |
 | 6   | Held and absorbed in the interface, review route, the 409 on edits with held changes, the after-save notice, reviewed pointer Done (see As built) | 3, 5                                           |
 | 7   | Promotion with the preview of other builds; make-main with its invariant; the preview before snapshot restore Done (see As built)                 | 6                                              |
-| 8   | Create a build from another owned deck; the near-duplicate suggestion                                                                             | 2, 4                                           |
+| 8   | Create a build from another owned deck; the near-duplicate suggestion Done (see As built)                                                         | 2, 4                                           |
 | 9   | Copies counted as the maximum over builds in `buildAcquisitionPlan`; "assembled separately" Done (see As built)                                   | 2; I-16 slice 4 and I-43 slice 7 read the rule |
 | 10  | Playtest a build; sessions filed under that build's snapshots Done (see As built)                                                                 | 2                                              |
 | 11  | Shown builds on public and share pages, the canonical link, forking a build, builds in the public comparison                                      | 5; I-36 slice 1                                |
