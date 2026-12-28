@@ -140,6 +140,8 @@ test("a player playtests a build, and reads the run with that build only", async
     await playtest.getByRole("button", { name: "Draw opening hand" }).click();
     // Eight Islands, no Forest: seven in hand, one left.
     await expect(playtest.getByText("Hand: 7 cards")).toBeVisible();
+    // A hand starts face down.
+    await playtest.getByRole("button", { name: "Show cards" }).click();
     await expect(
       playtest.getByRole("button", { name: "Island", exact: true })
     ).toHaveCount(7);
