@@ -18,6 +18,7 @@ import {
   type AccountArchive,
 } from "./archive-schema";
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
+import { passkeyOf } from "./archive-passkeys";
 import { securityEventOf, sessionOf } from "./archive-sessions";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
 import { printingRuleOf } from "./archive-printing-rule";
@@ -70,6 +71,7 @@ export function buildAccountArchive(
     problemReports: rows.bugReports.map(problemReportOf),
     sessions: rows.userSessions.map(sessionOf),
     securityEvents: rows.securityEvents.map(securityEventOf),
+    passkeys: rows.passkeys.map(passkeyOf),
     releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
     aiUsage: aiUsageOf(rows),
   };

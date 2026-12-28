@@ -227,6 +227,7 @@ describe("GET /api/user/export", () => {
       problemReports: archive.problemReports.length,
       sessions: archive.sessions.length,
       securityEvents: archive.securityEvents.length,
+      passkeys: archive.passkeys.length,
       aiCalls: archive.aiUsage.calls.length,
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
@@ -238,6 +239,15 @@ describe("GET /api/user/export", () => {
       ownedFirst: true,
     });
     expect(archive.releaseNotesSeen).toEqual({ version: "0.2.0" });
+    // I-61 slice 8: neither the credential nor its key.
+    expect(archive.passkeys).toEqual([
+      {
+        name: "Laptop",
+        backedUp: true,
+        createdAt: "2026-10-01T09:00:00.000Z",
+        lastUsedAt: null,
+      },
+    ]);
     expect(archive.printingPins).toEqual([
       {
         cardName: "Sol Ring",
@@ -268,12 +278,14 @@ describe("GET /api/user/export", () => {
   });
 
   // I-57 slice 11: the site may run before the migration that creates the table.
-  it("holds no pinned printing, and everything else, before their table exists", async () => {
+  it("holds no pinned printing and no passkey, and everything else, before their table exists", async () => {
     signInAs(PLAYER);
     const missing = () => {
       throw Object.assign(new Error("no table"), { code: "P2021" });
     };
     fake.tables.set("printingPin", Object.assign([], { filter: missing }));
+    // I-61 slice 8, for the same reason.
+    fake.tables.set("passkey", Object.assign([], { filter: missing }));
 
     const archive = accountArchiveSchema.parse(await (await GET()).json());
 

@@ -22,6 +22,8 @@ model User {
   sessions          Session[]
   userSessions      UserSession[]
   securityEvents    SecurityEvent[]
+  passkeys          Passkey[]
+  authChallenges    AuthChallenge[]
   decks             Deck[]
   deckFolders       DeckFolder[]
   collection        CollectionCard[]
@@ -196,7 +198,7 @@ model UserSession {
   sid               String    @unique
   userId            String
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  method            String? // "password" | "google"; null = opened before the registry
+  method            String? // "password" | "google" | "passkey"; null = opened before the registry
   browser           String? // a family of lib/bug-report/device-summary.ts, such as "firefox"
   os                String? // likewise, such as "windows"
   country           String? // ISO 3166-1 alpha-2, from the host's header
@@ -222,8 +224,8 @@ model SecurityEvent {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String // "sign-in" | "session-ended" | "password-changed"
-  method    String? // of a sign-in: "password" | "google"
+  type      String // SECURITY_EVENT_TYPES of lib/auth/security-log/security-log.ts
+  method    String? // of a sign-in: "password" | "google" | "passkey"
   browser   String? // of the session that opened or ended, as in UserSession
   os        String?
   country   String? // ISO 3166-1 alpha-2
@@ -231,6 +233,42 @@ model SecurityEvent {
 
   @@index([userId, createdAt])
   @@index([createdAt])
+}
+
+/// A passkey an account signs in with (I-61 requirement 3). It holds the public
+/// key only: the private one never leaves the player's device or its keychain.
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The name the authenticator gave the key, in base64url.
+  credentialId String    @unique
+  /// COSE, as the authenticator gave it.
+  publicKey    Bytes
+  /// The last signature counter seen: 32 bits without a sign, more than an Int holds.
+  counter      BigInt
+  transports   String[]  @default([]) // how the browser can reach it, such as "internal" or "hybrid"
+  /// Whether it is synced between devices, as it said last. Shown, never a reason to refuse.
+  backedUp     Boolean
+  name         String
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+}
+
+/// A challenge the server sent for a passkey to sign, until it comes back or
+/// five minutes pass. Presenting it deletes the row, so it serves once.
+model AuthChallenge {
+  challenge String   @id
+  kind      String // "passkey-register" | "passkey-sign-in" | "passkey-proof"
+  userId    String? // null for a sign-in: nobody is known yet
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sid       String? // the session that asked; null for a sign-in
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model VerificationToken {

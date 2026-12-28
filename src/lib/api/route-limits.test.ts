@@ -82,11 +82,12 @@ const SRC = join(process.cwd(), "src");
 const API_DIR = join(SRC, "app", "api");
 
 const PASSWORD_ATTEMPT = "lib/auth/password-attempt.ts";
+const PASSKEY_SIGN_IN = "lib/auth/passkeys/sign-in-with-passkey.ts";
 const API_KEY = "lib/api/authenticate.ts";
 const RULE_FOR_COPY = "lib/api/rule-for-copy.ts";
 /** The routes that leave a check to another module, which is read as well. */
-const CHECKED_IN: Readonly<Record<string, string>> = {
-  "auth/[...nextauth]": PASSWORD_ATTEMPT,
+const CHECKED_IN: Readonly<Record<string, string | readonly string[]>> = {
+  "auth/[...nextauth]": [PASSWORD_ATTEMPT, PASSKEY_SIGN_IN],
   "user/password": PASSWORD_ATTEMPT,
   "community/card-packages/[packageId]/apply": RULE_FOR_COPY,
   "decks/[id]/fork": RULE_FOR_COPY,
@@ -124,10 +125,10 @@ function routesOnDisk(): RouteOnDisk[] {
   return routeFiles(API_DIR).map((file) => {
     const route = relative(API_DIR, file).split(sep).slice(0, -1).join("/");
     const source = readFileSync(file, "utf8");
-    const helper = CHECKED_IN[route];
-    const checkedElsewhere = helper
-      ? readFileSync(join(SRC, helper), "utf8")
-      : "";
+    const helpers = [CHECKED_IN[route] ?? []].flat();
+    const checkedElsewhere = helpers
+      .map((helper) => readFileSync(join(SRC, helper), "utf8"))
+      .join("");
     return {
       route,
       verbs: exportedVerbs(source),

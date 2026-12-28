@@ -5,8 +5,8 @@
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
  * runtime cannot load: the Prisma adapter and the password check of the
  * credentials provider (`password-hash.ts`, whose attempts
- * `password-attempt.ts` limits), and the session registry. It also holds the
- * Google client secret.
+ * `password-attempt.ts` limits), the passkey provider and the session registry.
+ * It also holds the Google client secret.
  *
  * `auth()` only decodes the cookie. Site code asks
  * `session-registry/current-session.ts`, which also checks the session.
@@ -28,6 +28,8 @@ import {
   type LeakedSignInPorts,
 } from "./leaked-passwords/leaked-hash";
 import { leakedHashMarkOf } from "./leaked-passwords/password-change-due";
+import { passkeyPorts } from "./passkeys/passkey-ports";
+import { signInWithPasskey } from "./passkeys/sign-in-with-passkey";
 import { passwordHasher } from "./password-hash";
 import {
   upgradePasswordHash,
@@ -44,6 +46,7 @@ import {
 import { sessionRegistry } from "./session-registry/registry";
 import { signInPlaceOf } from "./session-registry/sign-in-place";
 import type { SignInMethod } from "./session-registry/session-store";
+import { signInMethodIn } from "./session-registry/sign-in-method";
 import { sessionOfToken } from "./session-registry/session-token";
 import { isNonEmptyString } from "@/lib/guards";
 import { logger } from "@/lib/logger";
@@ -68,7 +71,7 @@ const { jwt: issueToken, session: describeSession } = edgeAuthConfig.callbacks;
 
 function signInMethodOf(provider: string | undefined): SignInMethod | null {
   if (provider === "credentials") return "password";
-  return provider === "google" ? "google" : null;
+  return signInMethodIn(provider ?? null);
 }
 
 /** The place a request signs in from, for the row of one account's session. */
@@ -96,6 +99,16 @@ export const { auth } = NextAuth({
     },
   },
 });
+
+/** Signs in with what `navigator.credentials.get` answered, as JSON (`sign-in-with-passkey.ts`). */
+const passkeyProvider = () =>
+  Credentials({
+    id: "passkey",
+    name: "passkey",
+    credentials: { assertion: { type: "text" } },
+    authorize: (credentials, request) =>
+      signInWithPasskey(passkeyPorts, credentials?.assertion, request),
+  });
 
 export const { handlers, signIn, signOut } = NextAuth((request) => ({
   ...edgeAuthConfig,
@@ -185,5 +198,6 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
         };
       },
     }),
+    passkeyProvider(),
   ],
 }));

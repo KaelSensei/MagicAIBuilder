@@ -5,14 +5,14 @@
  */
 import "server-only";
 import { requireAuth } from "@/lib/auth/helpers";
-import { credentialsStore } from "@/lib/auth/reauthentication/prisma-credentials-store";
+import { proofSources } from "@/lib/auth/reauthentication/require-recent-proof";
 import { sessionStore } from "@/lib/auth/session-registry/prisma-session-store";
 import type { EndSessionPorts } from "./end-session-handlers";
 
 /** What ends sessions in PostgreSQL. */
 export const endSessionPorts: EndSessionPorts = {
   requireAuth,
-  credentials: credentialsStore,
+  proof: proofSources,
   sessions: sessionStore,
   now: () => new Date(),
 };

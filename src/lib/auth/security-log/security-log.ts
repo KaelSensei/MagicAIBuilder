@@ -28,12 +28,16 @@ export function oldestEventKept(now: Date): Date {
 
 /**
  * What a line can tell. `session-ended`: ended from Settings → Security, not by
- * signing out.
+ * signing out. `passkey-refused`: a passkey signed right with a counter that
+ * went backwards, so its key may have been copied (requirement 3.3).
  */
 export const SECURITY_EVENT_TYPES = [
   "sign-in",
   "session-ended",
   "password-changed",
+  "passkey-added",
+  "passkey-removed",
+  "passkey-refused",
 ] as const;
 
 /** One of {@link SECURITY_EVENT_TYPES}. */

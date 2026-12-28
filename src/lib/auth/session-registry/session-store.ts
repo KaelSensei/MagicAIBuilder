@@ -19,8 +19,11 @@ export interface SessionAccount {
   readonly onboardingDone: boolean;
 }
 
-/** How the player signed in. */
-export type SignInMethod = "password" | "google";
+/** The ways to sign in. */
+export const SIGN_IN_METHODS = ["password", "google", "passkey"] as const;
+
+/** One of {@link SIGN_IN_METHODS}: how the player signed in. */
+export type SignInMethod = (typeof SIGN_IN_METHODS)[number];
 
 /** Why a session ended before its time. */
 export type RevocationReason =

@@ -9,7 +9,7 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const en: ArticleText = {
   title: "Your account",
   summary:
-    "Sign in, change your password, see where you are signed in, download your data or delete your account.",
+    "Sign in, change your password, add a passkey, see where you are signed in, download your data or delete your account.",
   checkedOn: "2026-12-27",
   sections: [
     {
@@ -70,6 +70,20 @@ export const en: ArticleText = {
         {
           kind: "paragraph",
           text: text`Your API keys keep working after the change. If you sign in with Google, your account here has no password to change.`,
+        },
+      ],
+    },
+    {
+      id: "sign-in-with-a-passkey",
+      title: "Sign in with a passkey",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`A passkey opens your account with your fingerprint, your face or the code of your device, instead of a password. On ${link("/settings/security", "the security page")}, press ${ui("settings.security.passkeys.add")} and follow your browser. The site may first ask you to prove again that it is you.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Then press ${ui("auth.passkey.signIn")} on the sign-in page. If you lose a device, remove its passkey on the security page: that also signs out your other devices, unless you untick the box. The only way into an account cannot be removed.`,
         },
       ],
     },

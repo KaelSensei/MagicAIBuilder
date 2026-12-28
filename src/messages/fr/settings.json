@@ -261,6 +261,13 @@
       "leaving": "Ouverture de Google…",
       "failed": "La connexion Google n’a pas pu démarrer. Réessayez."
     },
+    "passkey": {
+      "use": "Utiliser plutôt une clé d’accès",
+      "asking": "En attente de votre clé d’accès…",
+      "givenUp": "Aucune clé d’accès n’a été donnée. Réessayez, ou utilisez l’autre moyen.",
+      "notRecorded": "Votre clé d’accès est la bonne, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
+      "failed": "Votre clé d’accès n’a pas pu être vérifiée. Réessayez dans un instant."
+    },
     "failure": {
       "wrongPassword": "Ce n’est pas votre mot de passe actuel.",
       "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
@@ -273,7 +280,7 @@
   },
   "security": {
     "title": "Sécurité",
-    "intro": "Changez votre mot de passe, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
     "open": "Ouvrir les réglages de sécurité",
     "loading": "Chargement de vos sessions…",
     "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
@@ -304,6 +311,46 @@
         "failed": "Le site n’a pas confirmé le changement. Réessayez. Si votre mot de passe actuel est refusé, c’est que le nouveau est déjà enregistré."
       }
     },
+    "passkeys": {
+      "heading": "Clés d’accès",
+      "explain": "Une clé d’accès (« passkey ») ouvre votre compte avec votre empreinte, votre visage ou le code de votre appareil, sans mot de passe. Elle ne fonctionne que sur ce site : un faux site ne peut pas s’en servir.",
+      "onlyGoogle": "Google est pour l’instant le seul moyen d’ouvrir votre compte. Avec une clé d’accès, vous pourriez encore vous connecter si vous perdiez votre compte Google.",
+      "unsupported": "Ce navigateur ne peut pas ajouter de clé d’accès. Essayez un navigateur récent, sur un téléphone ou un ordinateur protégé par un verrouillage d’écran.",
+      "add": "Ajouter une clé d’accès",
+      "added": "ajoutée : {date}",
+      "lastUsed": "dernière utilisation : {date}",
+      "neverUsed": "jamais utilisée pour se connecter",
+      "synced": "synchronisée entre vos appareils",
+      "oneDevice": "sur un seul appareil",
+      "renameButton": "Renommer",
+      "renameNamed": "Renommer {name}",
+      "removeButton": "Supprimer",
+      "removeNamed": "Supprimer {name}",
+      "addedNamed": "La clé d’accès « {name} » est prête. Vous pouvez vous connecter avec elle.",
+      "renamed": "La clé d’accès s’appelle maintenant « {name} ».",
+      "removed": "La clé d’accès « {name} » n’ouvre plus votre compte. Vos autres appareils restent connectés.",
+      "removedAndEnded": "La clé d’accès « {name} » n’ouvre plus votre compte. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "rename": {
+        "title": "Renommer « {name} »",
+        "label": "Nom de la clé d’accès",
+        "save": "Enregistrer"
+      },
+      "remove": {
+        "title": "Supprimer « {name} » ?",
+        "body": "Cette clé d’accès n’ouvrira plus votre compte. Votre appareil peut encore la proposer : supprimez-la aussi là-bas.",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Supprimer"
+      },
+      "failure": {
+        "last-way-in": "Cette clé d’accès est le seul moyen d’ouvrir votre compte : elle ne peut pas être supprimée. Ajoutez-en d’abord une autre.",
+        "too-many": "Votre compte a toutes les clés d’accès qu’il peut contenir. Supprimez d’abord celle que vous n’utilisez plus.",
+        "already-registered": "Cet appareil a déjà une clé d’accès pour votre compte.",
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "gone": "Cette clé d’accès n’est plus dans votre compte. Rechargez la page pour voir la liste à jour.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour gérer vos clés d’accès.",
+        "failed": "Le site n’a pas confirmé le changement. Regardez la liste, puis réessayez."
+      }
+    },
     "sessions": {
       "heading": "Où vous êtes connecté",
       "explain": "Chaque ligne est un navigateur où vous vous êtes connecté. Nous gardons son nom, le système et le pays, jamais votre adresse IP. L’heure de la dernière utilisation est donnée à une heure près.",
@@ -314,6 +361,7 @@
       "signedIn": {
         "password": "connexion par mot de passe : {date}",
         "google": "connexion avec Google : {date}",
+        "passkey": "connexion avec une clé d’accès : {date}",
         "unknown": "connexion avant : {date}"
       },
       "nowhereElse": "Vous n’êtes connecté nulle part ailleurs.",
@@ -333,16 +381,20 @@
     },
     "events": {
       "heading": "Activité récente",
-      "explain": "Vos connexions, vos changements de mot de passe et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
+      "explain": "Vos connexions, les changements de votre mot de passe et de vos clés d’accès, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
       "unavailable": "L’activité de votre compte n’est pas encore enregistrée.",
       "empty": "Rien ces 90 derniers jours.",
       "signIn": {
         "password": "Connexion par mot de passe",
         "google": "Connexion avec Google",
+        "passkey": "Connexion avec une clé d’accès",
         "unknown": "Connexion"
       },
       "sessionEnded": "Session déconnectée depuis cette page",
       "passwordChanged": "Mot de passe changé",
+      "passkeyAdded": "Clé d’accès ajoutée",
+      "passkeyRemoved": "Clé d’accès supprimée",
+      "passkeyRefused": "Connexion refusée : une clé d’accès a peut-être été copiée. Si vous ne savez pas pourquoi, supprimez-la et ajoutez-en une nouvelle.",
       "showAll": "Afficher les {count} lignes",
       "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes."
     }

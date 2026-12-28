@@ -12,7 +12,7 @@ import {
   endedSessionsSchema,
   type AccountSecurity,
 } from "@/lib/auth/account-security/security-contract";
-import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
+import type { ChangeOutcome } from "./useSecurityChange";
 
 /** The query that holds what the page read. */
 export const ACCOUNT_SECURITY_KEY = ["account-security"] as const;
@@ -34,27 +34,25 @@ export async function fetchAccountSecurity(): Promise<SecurityReading> {
   };
 }
 
-/** What came of ending sessions. */
-export type EndOutcome =
-  | { readonly kind: "ended"; readonly count: number }
-  /** Nothing was ended: the owner must first show that they are there. */
-  | { readonly kind: "proof-needed"; readonly proof: ProofNeeded }
-  | { readonly kind: "signed-out" }
-  | { readonly kind: "failed" };
+/** Why no session was ended. */
+export type EndRefusal = "signed-out" | "failed";
+
+/** What came of ending sessions: how many ended. */
+export type EndOutcome = ChangeOutcome<number, EndRefusal>;
 
 async function end(url: string, method: string): Promise<EndOutcome> {
   const response = await fetch(url, { method }).catch(() => null);
-  if (response === null) return { kind: "failed" };
-  if (response.status === 401) return { kind: "signed-out" };
+  if (response === null) return { kind: "refused", why: "failed" };
+  if (response.status === 401) return { kind: "refused", why: "signed-out" };
   // It ended meanwhile, by itself or from elsewhere.
-  if (response.status === 404) return { kind: "ended", count: 0 };
+  if (response.status === 404) return { kind: "done", done: 0 };
   const proof = await proofNeededIn(response);
   if (proof !== null) return { kind: "proof-needed", proof };
   const body: unknown = await response.json().catch(() => null);
   const answer = endedSessionsSchema.safeParse(body);
   return response.ok && answer.success
-    ? { kind: "ended", count: answer.data.ended }
-    : { kind: "failed" };
+    ? { kind: "done", done: answer.data.ended }
+    : { kind: "refused", why: "failed" };
 }
 
 /** Ends one session by its row's id. Never rejects. */

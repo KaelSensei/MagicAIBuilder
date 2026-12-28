@@ -18,6 +18,7 @@ it("no file changes the session without that deletion", () => {
     "src/components/auth/LeakedPasswordChange.tsx",
     "src/components/auth/SignInForm.tsx",
     "src/components/auth/SignUpForm.tsx",
+    "src/components/auth/usePasskeySignIn.ts",
     "src/components/auth/UserMenu.tsx",
     "src/components/settings/reauth/google-proof.ts",
   ]);

@@ -53,6 +53,8 @@
     "@radix-ui/react-tabs": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.5.1",
     "@sentry/nextjs": "^10.78.2",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@tanstack/react-query": "^5.108.9",
     "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^3.0.3",

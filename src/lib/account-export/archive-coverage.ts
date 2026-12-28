@@ -29,6 +29,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "DeckRating.user": "ratings",
     "DeckVote.user": "votes",
     "NotificationPreference.user": "notificationPreferences",
+    "Passkey.user": "passkeys",
     "PlaytestSession.user": "playtests",
     "PrintingPin.user": "printingPins",
     "PrintingPreference.user": "printingPreference",
@@ -50,6 +51,8 @@ export const EXCLUDED_USER_RELATIONS: Readonly<Record<string, string>> = {
     "OAuth link: its rows hold the provider's access, refresh and id tokens, which are credentials. The provider name is not worth the risk of a select drifting.",
   "Session.user":
     "Session rows of Auth.js hold session tokens, which are credentials. Nothing writes the table: sessions are kept in UserSession, which is exported.",
+  "AuthChallenge.user":
+    "The random question behind a passkey being added or shown: it lasts five minutes, serves once and says nothing of the player. While it waits, it is half of a credential.",
   "DeckReport.user":
     "Retired table: its rows were copied into Report, which is exported (I-38 slice 8). A later release drops it.",
   "DeckReport.reviewedBy": "Retired table, as DeckReport.user.",

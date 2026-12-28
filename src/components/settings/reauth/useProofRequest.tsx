@@ -6,13 +6,13 @@
  * @module components/settings/reauth/useProofRequest
  */
 import { useState, type ReactNode } from "react";
-import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
 import { ReauthDialog } from "./ReauthDialog";
+import type { AskedProof } from "./reauth-request";
 
 /** What a page with a sensitive action uses. */
 export interface ProofRequest {
   /** Asks for `proof`, then calls `again` once it was given in this page. */
-  readonly ask: (proof: ProofNeeded, again: () => void) => void;
+  readonly ask: (proof: AskedProof, again: () => void) => void;
   /** The question, to render anywhere in the page; null when none is asked. */
   readonly dialog: ReactNode;
 }
@@ -20,7 +20,7 @@ export interface ProofRequest {
 /** @returns the way to ask, and the dialog to render */
 export function useProofRequest(): ProofRequest {
   const [asked, setAsked] = useState<{
-    readonly proof: ProofNeeded;
+    readonly proof: AskedProof;
     readonly again: () => void;
   } | null>(null);
 

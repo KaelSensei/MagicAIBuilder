@@ -119,6 +119,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 3.6 The player sees each passkey with an editable name, its creation and last use, and whether it is synced, and can rename or remove it. A non-zero signature counter that goes backwards refuses the sign-in and records a security event.
 3.7 Adding or removing a passkey sends a notice (group 9) [10].
 
+**Built with slice 8 (2026-12-27):** 3.1 to 3.6, 2.2 with a passkey, 1.8 for a removal, 7.5 for passkeys, 8.4, and 9.1 for `passkey-added`, `passkey-removed` and `passkey-refused` ([ADR 0016](../../adr/0016-passkeys-behind-our-own-routes.md)).
+
+- `@simplewebauthn/server` and `/browser` 14.2. The browser part is loaded when a passkey is asked for, on the sign-in page and in the settings only.
+- `AuthChallenge` has no `attempts` and no `consumedAt`: the statement that reads a challenge deletes it, so it serves once. It also holds the session that asked. Slice 9 adds what its second step needs.
+- **The proof is asked before the challenge of a new passkey is sent**, not again with the answer. The challenge belongs to that session and lasts five minutes.
+- **Passkeys are off on Vercel previews**, staging included: their address is not the one passkeys are made for.
+- The counter also refuses an equal value, as the standard does, unless both are 0.
+- 20 passkeys at most per account. A new one takes the name of the browser and the system.
+- The specification's "last passkey" of 7.5 cannot be met through the site yet: a password cannot be removed nor Google unlinked. The rule is in place for slices 10 and 12.
+- Changing the password and deleting an account with a password still ask for the password itself: 5.6 "by passkey" is left open.
+- Not built: the notice by e-mail of 3.7 (slice 13), and telling the device to forget a removed passkey (WebAuthn's Signal API).
+
 ### 4. Two-step sign-in and recovery codes
 
 4.1 Optional, for any account. Enrolment, after re-authentication, shows a QR code and the key in text, and turns on only after one valid code.
@@ -242,7 +254,7 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 | 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                                                    | —               |
 | 6   | Change password with the current one, and the offer to end other sessions _(done 2026-12-27, #2419)_                                                                                           | 3, 5            |
 | 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list _(done 2026-12-27, #2425)_                                                           | 5, 6            |
-| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication                                                                              | 3, 4            |
+| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication _(done 2026-12-27, #NNNN)_                                                   | 3, 4            |
 | 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                                                        | 3, 4            |
 | 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                                                     | 3               |
 | 11  | Email verification at signup and the neutral signup answer                                                                                                                                     | I-63 slice 7    |

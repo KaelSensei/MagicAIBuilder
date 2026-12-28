@@ -475,6 +475,20 @@ function seedCommunity(tables: InMemoryTables): void {
     { ...event, id: "event-1", userId: PLAYER },
     { ...event, id: "event-2", userId: RIVAL, country: "ZZ" },
   ]);
+  const passkey = {
+    name: "Laptop",
+    credentialId: "credential-1",
+    publicKey: new Uint8Array([1, 2, 3]),
+    counter: BigInt(4),
+    transports: ["internal"],
+    backedUp: true,
+    createdAt: AT,
+    lastUsedAt: null,
+  };
+  tables.set("passkey", [
+    { ...passkey, id: "passkey-1", userId: PLAYER },
+    { ...passkey, id: "passkey-2", userId: RIVAL, name: "Not the player's" },
+  ]);
   tables.set("releaseNotesSeen", [
     { userId: PLAYER, version: "0.2.0" },
     { userId: RIVAL, version: "0.1.0" },

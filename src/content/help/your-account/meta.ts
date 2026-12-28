@@ -50,6 +50,16 @@ export const YOUR_ACCOUNT: HelpArticle = {
       en: "Save the new password",
       fr: "Enregistrer le nouveau mot de passe",
     },
+    "settings.security.passkeys.add": {
+      file: "src/components/settings/security/PasskeysSection.tsx",
+      en: "Add a passkey",
+      fr: "Ajouter une clé d’accès",
+    },
+    "auth.passkey.signIn": {
+      file: "src/components/auth/PasskeySignInButton.tsx",
+      en: "Sign in with a passkey",
+      fr: "Se connecter avec une clé d’accès",
+    },
     "settings.security.sessions.end": {
       file: SESSIONS,
       en: "Sign out",
