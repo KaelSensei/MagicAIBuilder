@@ -35,6 +35,10 @@
 
 ### Latest delivery
 
+- 2026-12-28, #2438 and #2447 to #2449, on `dev`, with two more migrations that production does not have; production also needs the key `TWO_STEP_KEY` before it can offer two-step sign-in:
+  - #2449: two-step sign-in with an app and recovery codes (I-61 slice 9).
+  - #2447 and #2448: copies counted over the builds of a deck, a build playtested (I-55 slices 9 and 10).
+  - #2438: the weekly mutation run scores each context in its own job, and turns red without a score.
 - 2026-12-28, #2439 to #2445, on `dev`, with three more migrations that production does not have, one of which erases stored Google tokens:
   - #2439 and #2443: a build's held changes reviewed, changes promoted, a build made the main one (I-55 slices 6 and 7).
   - #2442: Google linked from the settings (I-61 slice 10).

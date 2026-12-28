@@ -9,7 +9,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Nineteen database migrations, eighteen additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot` and `add_help_panel_dismissal`; the last, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+Twenty-one database migrations, twenty additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately` and `add_two_step`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-28, midday: a player adds a second step to their sign-in, playtests a build, and one set of cards serves several builds
+
+- **Two-step sign-in.** In Settings → Security, a player adds an authenticator app. After their password or Google, the site then asks for its code, or for one of ten recovery codes; a passkey does not need it. No session exists before the code is right (I-61 slice 9, #2449, ADR 0017). It is offered only where the server has the key `TWO_STEP_KEY`. A player who loses the app, the codes and every passkey loses the account. Not tried with a real authenticator app.
+- **Builds of a deck.** The cards to acquire count the most copies one build needs, not the sum of the builds, unless the player marks a build as assembled separately (I-55 slice 9, #2447). A build can be playtested, and its results stay with it (slice 10, #2448).
 
 ### 2026-12-28, morning: a build follows the main one or takes its place, Google is linked from the settings, and the help comes where a player is stuck
 
