@@ -23,7 +23,9 @@ export interface MetaShiftsSectionProps {
  * The section, titled "Meta shifts", with the baseline date beside it once a
  * report exists. Without a report it tells "no history yet" from "recorded
  * once", by the snapshot count; with a report and no movement, it says nothing
- * moved by more than a point.
+ * moved by more than a point. Under the list, one line per sign shown says why
+ * a "≥" or "≤" figure is a bound: a hover title would hide it from touch and
+ * keyboard (I-64 requirement 4.5).
  */
 export function MetaShiftsSection({ shifts }: MetaShiftsSectionProps) {
   const t = useTranslations("deck");
@@ -75,6 +77,29 @@ export function MetaShiftsSection({ shifts }: MetaShiftsSectionProps) {
           ))}
         </div>
       )}
+
+      {movements.some((shift) => shift.kind === "entered") && (
+        <BoundNote sign="≥">{t("meta.shifts.enteredHint")}</BoundNote>
+      )}
+      {movements.some((shift) => shift.kind === "left") && (
+        <BoundNote sign="≤">{t("meta.shifts.leftHint")}</BoundNote>
+      )}
     </div>
+  );
+}
+
+interface BoundNoteProps {
+  /** The sign the rows it explains put before their figure. */
+  readonly sign: "≥" | "≤";
+  readonly children: string;
+}
+
+/** Why the figures with this sign are bounds, said once for every row that has it. */
+function BoundNote({ sign, children }: BoundNoteProps) {
+  return (
+    <p className="flex gap-1 text-[0.6875rem] text-[var(--text-secondary)]">
+      <span className="font-semibold">{sign}</span>
+      <span>{children}</span>
+    </p>
   );
 }

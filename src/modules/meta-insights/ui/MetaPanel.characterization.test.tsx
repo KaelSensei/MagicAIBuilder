@@ -520,20 +520,18 @@ describe("MetaPanel meta shifts", () => {
     const entered = rowAround("≥ +5 pts");
     expect(entered).toHaveTextContent("The One Ring");
     expect(entered).toHaveTextContent("New in the list");
-    expect(entered).toHaveAttribute(
-      "title",
-      "Below the list before, so the rise is a lower bound"
-    );
+    expect(
+      screen.getByText("Below the list before, so the rise is a lower bound")
+    ).toBeInTheDocument();
     expect(entered.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
     expect(screen.getByText("≥ +5 pts")).toHaveClass("text-[var(--tone-success)]");
 
     const left = rowAround("≤ -7 pts");
     expect(left).toHaveTextContent("Mana Crypt");
     expect(left).toHaveTextContent("Out of the list");
-    expect(left).toHaveAttribute(
-      "title",
-      "Below the list now, so the fall is an upper bound"
-    );
+    expect(
+      screen.getByText("Below the list now, so the fall is an upper bound")
+    ).toBeInTheDocument();
     expect(left.querySelector("svg.lucide-arrow-down-right")).not.toBeNull();
     expect(screen.getByText("≤ -7 pts")).toHaveClass("text-[var(--tone-danger)]");
   });

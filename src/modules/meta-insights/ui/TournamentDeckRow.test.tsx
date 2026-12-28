@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import React from "react";
+import { screen } from "@testing-library/react";
+import { renderWithIntl } from "@/test/render";
 import { TournamentDeckRow } from "./TournamentDeckRow";
 import type { TournamentDeck } from "@/modules/meta-insights/domain/types";
 
@@ -18,9 +18,8 @@ const deck: TournamentDeck = {
 
 describe("TournamentDeckRow", () => {
   it("shows the placement, the event context and the source format", () => {
-    render(<TournamentDeckRow deck={deck} />);
+    renderWithIntl(<TournamentDeckRow deck={deck} />);
     expect(screen.getByText("#8")).toBeInTheDocument();
-    expect(screen.getByText("#8")).toHaveAttribute("title", "★★");
     expect(screen.getByText("Atraxa 7ccm")).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -32,7 +31,7 @@ describe("TournamentDeckRow", () => {
   });
 
   it("omits the placement badge and format line when the source has none", () => {
-    render(
+    renderWithIntl(
       <TournamentDeckRow
         deck={{ name: "Deck", url: "https://x", source: "mtgdecks" }}
       />
@@ -42,9 +41,39 @@ describe("TournamentDeckRow", () => {
   });
 });
 
+describe("TournamentDeckRow event level", () => {
+  it("shows one star per level of the event, and says them in words", () => {
+    renderWithIntl(<TournamentDeckRow deck={deck} />);
+
+    expect(screen.getByText("★★")).toBeInTheDocument();
+    expect(
+      screen.getByText("Event level on MTGTop8: 2 stars")
+    ).toBeInTheDocument();
+  });
+
+  it("shows no star for an event the source does not rate", () => {
+    renderWithIntl(
+      <TournamentDeckRow deck={{ ...deck, eventLevel: undefined }} />
+    );
+
+    expect(screen.queryByText(/★/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Event level/)).not.toBeInTheDocument();
+  });
+
+  it("says the level in French", () => {
+    renderWithIntl(<TournamentDeckRow deck={{ ...deck, eventLevel: 1 }} />, {
+      locale: "fr",
+    });
+
+    expect(
+      screen.getByText("Niveau de l’événement sur MTGTop8 : 1 étoile")
+    ).toBeInTheDocument();
+  });
+});
+
 describe("TournamentDeckRow on touch and keyboard", () => {
   it("shows the external-link icon on a touch screen and hides it until hover or focus only where the device can hover", () => {
-    render(<TournamentDeckRow deck={deck} />);
+    renderWithIntl(<TournamentDeckRow deck={deck} />);
 
     const icon = screen.getByRole("link").querySelector("svg");
     expect(icon).not.toBeNull();
