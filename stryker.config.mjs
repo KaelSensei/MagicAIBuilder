@@ -20,7 +20,8 @@ const config = {
 
   testRunner: "vitest",
   vitest: {
-    configFile: "vitest.config.ts",
+    // The suite's own configuration, with the modules' tests only.
+    configFile: "vitest.mutation.config.ts",
     // Vitest's module graph narrows the run to the test files that import a
     // mutated file, so neither the dry run nor a mutant runs the ~3,000
     // unrelated tests of the suite.

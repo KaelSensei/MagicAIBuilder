@@ -1,10 +1,11 @@
 name: Mutation testing
 
 # StrykerJS on the domain folders (`src/modules/*/domain/**`), configured in
-# stryker.config.mjs. The run is advisory (ADR 0005 §8; owner decision OD-14,
-# 2026-11-10): `thresholds.break` is null, the job has `continue-on-error`,
-# and it must never be made a required check. The score goes to the step
-# summary and the HTML report to an artifact; see "Mutation testing
+# stryker.config.mjs, one job per bounded context. The run is advisory (ADR 0005
+# §8; owner decision OD-14, 2026-11-10): `thresholds.break` is null, so no score
+# fails a job, and it must never be made a required check. A job that gives no
+# score at all is red on the weekly run. Each context's score goes to its job's
+# step summary and its HTML report to an artifact; see "Mutation testing
 # (advisory)" in docs/engineering/quality-gate.md.
 #
 # When it runs:
@@ -23,6 +24,7 @@ on:
     paths:
       - "src/modules/*/domain/**"
       - "stryker.config.mjs"
+      - "vitest.mutation.config.ts"
       - ".github/workflows/mutation.yml"
 
 permissions:
@@ -33,12 +35,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  mutation:
-    name: Stryker on the domain folders (advisory)
+  # A context that gains a `domain/` folder joins the run without a change here.
+  contexts:
+    name: Contexts with a domain folder
     runs-on: ubuntu-latest
-    # A crash of the tool itself must not block a merge either.
-    continue-on-error: true
-    timeout-minutes: 45
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || '' }}
+
+      - name: List them
+        id: list
+        run: |
+          list=$(ls -d src/modules/*/domain | cut -d/ -f3 | jq -Rnc '[inputs]')
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  mutation:
+    name: Stryker on ${{ matrix.context }} (advisory)
+    needs: contexts
+    runs-on: ubuntu-latest
+    # On a pull request, a crash of the tool itself must not block a merge. The
+    # weekly run has nothing to block: it turns red when a context gives no
+    # score, whatever the score of the others.
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    # `format-rules`, the longest, took 33 minutes without a cache (2026-12-27).
+    timeout-minutes: 75
+    strategy:
+      # Each context keeps its own score when another one fails.
+      fail-fast: false
+      matrix:
+        context: ${{ fromJSON(needs.contexts.outputs.list) }}
 
     steps:
       - name: Checkout
@@ -70,11 +99,15 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: mutation-incremental-${{ github.run_id }}
-          restore-keys: mutation-incremental-
+          key: mutation-incremental-${{ matrix.context }}-${{ github.run_id }}
+          restore-keys: mutation-incremental-${{ matrix.context }}-
 
       - name: Run Stryker
-        run: pnpm mutation
+        env:
+          CONTEXT: ${{ matrix.context }}
+        # The runner has four cores to itself; the configuration's own figure is
+        # for the machine that agents share.
+        run: pnpm mutation --concurrency 4 --mutate "src/modules/$CONTEXT/domain/**/*.ts,!**/*.test.ts"
 
       - name: Write the score to the step summary
         if: always()
@@ -84,7 +117,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.context }}
           path: reports/mutation/
           # A run that stops before Stryker reports writes nothing here; its
           # log is in the step above.
@@ -96,4 +129,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: mutation-incremental-${{ github.run_id }}
+          key: mutation-incremental-${{ matrix.context }}-${{ github.run_id }}

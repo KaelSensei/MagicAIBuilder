@@ -139,12 +139,12 @@ On demand, the `spec` input runs chosen files only: `gh workflow run e2e.yml --r
 
 ### `mutation.yml` — Mutation testing (advisory)
 
-Runs every Sunday on `dev` (17:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs` or the workflow itself, and on demand. The job has `continue-on-error: true` and Stryker's `thresholds.break` is `null`: the score never blocks, and the job is not a required check. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
+Runs every Sunday on `dev` (17:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs`, `vitest.mutation.config.ts` or the workflow itself, and on demand. One job per context with a `domain/` folder. Stryker's `thresholds.break` is `null`, so no score fails a job, and none is a required check. On the weekly run, a context that gives no score turns its job red. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
 
 ```
 pnpm install --frozen-lockfile
 → restore reports/mutation/stryker-incremental.json from the Actions cache
-→ pnpm mutation                              (stryker run; stryker.config.mjs; writes reports/mutation/)
+→ pnpm mutation --mutate "<the context's domain files>"  (stryker.config.mjs; writes reports/mutation/)
 → node scripts/mutation-summary.mjs          (the score, appended to the step summary)
 → upload reports/mutation/ as an artifact; save the incremental file to the cache
 ```
