@@ -117,7 +117,7 @@ export function readDecklistLine(line: string, section: DecklistSection): Deckli
   if (opened) return { kind: "heading", section: opened };
   if (isComment) return { kind: "comment" };
 
-  const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
+  const match = /^(\d+)[xX×]?\s+(\S.*)$/.exec(line);
   const { text, isCommander, tags } = splitLineMarks(match ? match[2] : line);
   const { name: rawName, printing } = splitPrinting(text);
   const name = sanitizeName(rawName);

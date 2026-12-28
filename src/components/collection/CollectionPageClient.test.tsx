@@ -465,7 +465,7 @@ describe("the empty collection", () => {
 });
 
 describe("collection exports (characterization, COL-01)", () => {
-  it("copies one line per row in list order, with a [Foil] tag, whatever the filter shows", async () => {
+  it("copies one line per row in list order, with a foil mark, whatever the filter shows", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
 
@@ -478,7 +478,7 @@ describe("collection exports (characterization, COL-01)", () => {
     await user.click(screen.getByRole("button", { name: "actions.copy" }));
 
     expect(await navigator.clipboard.readText()).toBe(
-      "10× Island\n2× Sol Ring\n1× Sol Ring [Foil]"
+      "10 Island\n2 Sol Ring\n1 Sol Ring *F*"
     );
     expect(
       screen.getByRole("button", { name: "actions.copied" })

@@ -154,6 +154,13 @@ Sideboard (2)
     ]);
   });
 
+  it("reads a count written with the multiplication sign, as the app's own lists show it", () => {
+    expect(parseTextDecklist("2× Sol Ring\n10×  Island").cards).toEqual([
+      { name: "Sol Ring", quantity: 2 },
+      { name: "Island", quantity: 10 },
+    ]);
+  });
+
   it("strips set code from card name", () => {
     const result = parseTextDecklist("1 Lightning Bolt (M11) 150");
     expect(result.cards[0].name).toBe("Lightning Bolt");

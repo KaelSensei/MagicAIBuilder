@@ -227,7 +227,7 @@ describe("the filter of the collection", () => {
     await user.click(screen.getByRole("button", { name: "Copy" }));
 
     expect(await navigator.clipboard.readText()).toBe(
-      "10× Opt\n1× Ring [Foil]\n1× Token\n1× Vault"
+      "10 Opt\n1 Ring *F*\n1 Token\n1 Vault"
     );
   });
 
