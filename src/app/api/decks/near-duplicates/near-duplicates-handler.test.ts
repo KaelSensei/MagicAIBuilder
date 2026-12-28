@@ -91,7 +91,7 @@ it("names each pair with its share, and reads no other player's deck", async () 
     pairCount: 1,
     decksCompared: null,
   });
-  expect(held.cardsAskedFor).toEqual(["table", "shop"]);
+  expect(held.cardReads).toEqual([["table", "shop"]]);
 });
 
 it.each([
@@ -111,7 +111,7 @@ it.each([
     pairs: [],
     pairCount: 0,
   });
-  expect(held.cardsAskedFor).toEqual([]);
+  expect(held.cardReads).toEqual([]);
 });
 
 it("answers the 50 closest pairs, and how many there are", async () => {
@@ -161,5 +161,5 @@ it("refuses a search too many, and reads nothing", async () => {
   isAllowed = false;
 
   expect((await find()).status).toBe(429);
-  expect(held.cardsAskedFor).toEqual([]);
+  expect(held.cardReads).toEqual([]);
 });

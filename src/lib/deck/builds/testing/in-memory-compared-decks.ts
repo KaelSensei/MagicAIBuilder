@@ -18,21 +18,21 @@ export interface HeldComparedDeck {
   readonly rows: readonly MainDeckRow[];
 }
 
-/** The port, and the decks whose cards were asked for, in order. */
+/** The port, and each read of cards made through it: the decks it asked for. */
 export interface InMemoryComparedDecks {
   readonly decks: ComparedDecks;
-  readonly cardsAskedFor: readonly string[];
+  readonly cardReads: readonly (readonly string[])[];
 }
 
 /** @param held - every player's decks, each player's last edited first */
 export function inMemoryComparedDecks(
   held: readonly HeldComparedDeck[]
 ): InMemoryComparedDecks {
-  const cardsAskedFor: string[] = [];
+  const cardReads: (readonly string[])[] = [];
   const ofPlayer = (player: string) =>
     held.filter(({ userId }) => userId === player);
   return {
-    cardsAskedFor,
+    cardReads,
     decks: {
       lastEdited: async (userId, limit) =>
         ofPlayer(userId)
@@ -48,7 +48,7 @@ export function inMemoryComparedDecks(
               .map((row) => row.name),
           })),
       mainDeckRows: async (userId, deckIds) => {
-        cardsAskedFor.push(...deckIds);
+        cardReads.push(deckIds);
         return ofPlayer(userId)
           .filter(({ id }) => deckIds.includes(id))
           .flatMap(({ id: deckId, rows }) =>

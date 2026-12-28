@@ -230,6 +230,28 @@ it("says why no build was made", async () => {
   );
 });
 
+it("creates nothing from a deck to keep that changed meanwhile, then does on a second press", async () => {
+  const { user, dialog, onCreated } = await search();
+  await user.click(await within(dialog).findByRole("button", makeOne));
+  await user.click(within(dialog).getByRole("radio", { name: "Shop" }));
+  const create = within(dialog).getByRole("button", {
+    name: "Create the build",
+  });
+  await waitFor(() => expect(create).toHaveAttribute("aria-disabled", "false"));
+  builds.setCards(heldDeck("shop", "Shop", SHOP.slice(0, -1)).cards);
+  await user.click(create);
+
+  expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+    "The main build changed in the meantime, so nothing was created."
+  );
+  expect(onCreated).toHaveBeenCalled();
+  await waitFor(() => expect(create).toHaveAttribute("aria-disabled", "false"));
+  await user.click(create);
+  expect(
+    await within(dialog).findByText(/^The build “Table” is created\./)
+  ).toBeVisible();
+});
+
 it("says when the deck to keep cannot be read, and reads it again", async () => {
   server.use(
     http.get("/api/decks/shop/builds", () =>
