@@ -28,14 +28,13 @@ import type {
 import { CHALLENGE_LASTS_MS } from "@/lib/auth/passkeys/challenge";
 import type { InMemoryChallengeStore } from "@/lib/auth/passkeys/testing/in-memory-challenge-store";
 import { passwordHasher } from "@/lib/auth/password-hash";
+import { AuthBrowser, TEST_ORIGIN } from "@/lib/auth/testing/auth-browser";
 import { PROOF_LASTS_MS } from "@/lib/auth/recent-proof";
 import {
   aSessionAccount,
   type InMemorySessionStore,
 } from "@/lib/auth/session-registry/testing/in-memory-session-store";
 
-const ORIGIN = "http://localhost:3000";
-const SESSION_COOKIE = "authjs.session-token";
 const PASSWORD = "a-long-test-password";
 const HOUR = 3_600_000;
 
@@ -109,7 +108,7 @@ vi.mock(import("next/headers"), async (importOriginal) => ({
   ...(await importOriginal()),
   headers: async () => next.headers,
   cookies: async () => {
-    const { cookies } = new NextRequest(ORIGIN);
+    const { cookies } = new NextRequest(TEST_ORIGIN);
     const answered = new NextResponse().cookies;
     return Object.assign(cookies, {
       set: (name: string, value: string) => {
@@ -133,67 +132,16 @@ function registry(): InMemorySessionStore {
   return db.registry;
 }
 
-/** One browser: its cookies, and what the site answers it. */
-class Browser {
-  constructor(private readonly cookies = new Map<string, string>()) {}
+/** One browser of the site under test. */
+class Browser extends AuthBrowser {
+  constructor(cookies?: Map<string, string>) {
+    const onRequest = (headers: Headers) => void (next.headers = headers);
+    super({ route: auth, onRequest }, cookies);
+  }
 
   /** The same cookies elsewhere, as they are now. */
   copy(): Browser {
     return new Browser(new Map(this.cookies));
-  }
-
-  get sessionCookie(): string | undefined {
-    return this.cookies.get(SESSION_COOKIE);
-  }
-
-  forgetSession(): void {
-    this.cookies.delete(SESSION_COOKIE);
-  }
-
-  private headers(): Headers {
-    return new Headers({
-      cookie: [...this.cookies].map((pair) => pair.join("=")).join("; "),
-      host: "localhost:3000",
-      "x-forwarded-proto": "http",
-      "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0",
-    });
-  }
-
-  private keep(name: string, value: string): void {
-    if (value === "") this.cookies.delete(name);
-    else this.cookies.set(name, value);
-  }
-
-  private async send(path: string, form?: Record<string, string>) {
-    next.headers = this.headers();
-    const headers = this.headers();
-    if (form) headers.set("content-type", "application/x-www-form-urlencoded");
-    const request = new NextRequest(new URL(path, ORIGIN), {
-      method: form ? "POST" : "GET",
-      headers,
-      body: form && new URLSearchParams(form),
-    });
-    const response = await (form ? auth.POST(request) : auth.GET(request));
-    for (const header of response.headers.getSetCookie()) {
-      const [pair = ""] = header.split(";");
-      const separator = pair.indexOf("=");
-      this.keep(pair.slice(0, separator), pair.slice(separator + 1));
-    }
-    return response.headers.get("location");
-  }
-
-  private async post(path: string, form: Record<string, string>) {
-    next.headers = this.headers();
-    const csrf = await auth.GET(
-      new NextRequest(`${ORIGIN}/api/auth/csrf`, { headers: this.headers() })
-    );
-    for (const { name, value } of new NextResponse(null, {
-      headers: csrf.headers,
-    }).cookies.getAll()) {
-      this.keep(name, encodeURIComponent(value));
-    }
-    const { csrfToken } = await csrf.json();
-    return this.send(path, { ...form, csrfToken });
   }
 
   async signIn(userId: string): Promise<this> {
@@ -223,13 +171,6 @@ class Browser {
     return new URL(url);
   }
 
-  /** Google sends the browser back. @returns where the site then sends it */
-  comeBack(page: URL, answer: Record<string, string> = { code: "a-code" }) {
-    const state = page.searchParams.get("state");
-    const query = new URLSearchParams(state ? { ...answer, state } : answer);
-    return this.send(`/api/auth/callback/google?${query}`);
-  }
-
   async linkTo(person: GooglePerson): Promise<string | null> {
     google.signIn(person);
     return this.comeBack(await this.leaveToLink());
@@ -238,10 +179,7 @@ class Browser {
   /** "Continue with Google". */
   async continueWithGoogle(person: GooglePerson): Promise<string | null> {
     google.signIn(person);
-    const page = await this.post("/api/auth/signin/google", {
-      callbackUrl: `${ORIGIN}/decks`,
-    });
-    return this.comeBack(new URL(page ?? ""));
+    return this.throughGoogle();
   }
 }
 
@@ -257,8 +195,8 @@ const WORK_GOOGLE = {
 } as const;
 
 const backWith = (outcome: string) =>
-  `${ORIGIN}/settings/security?google=${outcome}`;
-const DECKS = `${ORIGIN}/decks`;
+  `${TEST_ORIGIN}/settings/security?google=${outcome}`;
+const DECKS = `${TEST_ORIGIN}/decks`;
 
 function seedUser(id: string, over: Partial<UserRow> = {}): void {
   db.users.set(id, {
@@ -583,7 +521,7 @@ describe("a sign-in with Google", () => {
     const browser = new Browser();
 
     expect(await browser.continueWithGoogle(ADAS_GOOGLE)).toBe(
-      `${ORIGIN}/auth/signin?error=OAuthAccountNotLinked`
+      `${TEST_ORIGIN}/auth/signin?error=OAuthAccountNotLinked`
     );
 
     expect(db.accounts).toEqual([]);
@@ -602,7 +540,7 @@ describe("a sign-in with Google", () => {
       const { sessionCookie } = browser;
 
       expect(await browser.continueWithGoogle(WORK_GOOGLE)).toBe(
-        `${ORIGIN}/auth/signin?error=OtherGoogleAccount`
+        `${TEST_ORIGIN}/auth/signin?error=OtherGoogleAccount`
       );
 
       expect(ownerOf(WORK_GOOGLE.sub)).toBe(owner ?? undefined);
