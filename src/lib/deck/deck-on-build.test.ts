@@ -88,6 +88,7 @@ beforeEach(() => {
   builds = [
     aBuild("table-b2", "Table B2", "withDeck"),
     aBuild("secret-plan", "Secret plan", "private"),
+    aBuild("budget", "Budget", "withDeck"),
   ];
   db.auth.mockResolvedValue(null);
   db.deck.mockImplementation(async ({ where }: { where: Row }) =>
@@ -128,6 +129,7 @@ describe.each(Object.entries(surfaces))("%s", (_name, read) => {
     expect(body.targetBracket).toBe(4);
     expect(body.builds.map(({ slug }: { slug: string }) => slug)).toEqual([
       "table-b2",
+      "budget",
     ]);
     expect(body).not.toHaveProperty("shownBuild");
     expect(JSON.stringify(body)).not.toMatch(/secret/i);
@@ -178,6 +180,7 @@ describe.each(Object.entries(surfaces))("%s", (_name, read) => {
     builds = builds.filter(({ visibility }) => visibility === "private");
 
     expect(await (await read()).json()).not.toHaveProperty("builds");
+    expect((await read("table-b2")).status).toBe(404);
   });
 
   it("closes with its builds when a moderator hides the deck", async () => {
@@ -198,7 +201,13 @@ describe.each(Object.entries(surfaces))("%s", (_name, read) => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).not.toHaveProperty("builds");
-    expect(logged).toHaveBeenCalledOnce();
+    expect(logged.mock.calls).toEqual([
+      [
+        "Could not read the builds of a deck",
+        "shownBuildsOf",
+        new Error("the database is away"),
+      ],
+    ]);
     logged.mockRestore();
   });
 });
@@ -221,6 +230,24 @@ describe("the owner on the public address", () => {
     const response = await surfaces["the public deck"]("secret-plan");
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe("a read of builds", () => {
+  const askedOf = async (viewer: string | null) => {
+    db.auth.mockResolvedValue(viewer && { user: { id: viewer } });
+    db.builds.mockClear();
+    await surfaces["the public deck"]("table-b2");
+    return db.builds.mock.calls.map(([{ where }]) => where.deck);
+  };
+
+  it("names the deck as this reader may open it, for the choice and for the build", async () => {
+    const asVisitor = { id: "deck-1", ...PUBLIC_DECK };
+    const asOwner = { id: "deck-1", userId: OWNER };
+
+    expect(await askedOf(null)).toEqual([asVisitor, asVisitor]);
+    expect(await askedOf("player-2")).toEqual([asVisitor, asVisitor]);
+    expect(await askedOf(OWNER)).toEqual([asOwner, asOwner]);
   });
 });
 
