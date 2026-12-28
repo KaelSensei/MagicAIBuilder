@@ -84,7 +84,8 @@ export const listBuildCards =
 /**
  * POST /api/decks/[id]/builds — 201 `{ build, printingsNotFound }`. Every refusal stored nothing
  * and names its `reason`: 409 when the main build changed, the name is taken or the deck has its
- * 50 builds; 422 for cards that make no build; 424 when Scryfall did not answer.
+ * 50 builds; 404 for a snapshot or a source deck the player does not have; 422 for cards that make
+ * no build; 424 when Scryfall did not answer.
  */
 export const createBuild =
   (ports: CreateBuildPorts) =>
@@ -128,6 +129,18 @@ function createdResponse(result: CreateBuildResult): NextResponse {
       return deckNotFound();
     case "snapshot-not-found":
       return jsonError(404, "Snapshot not found");
+    case "source-deck-not-found":
+      return jsonError(404, "The other deck was not found", {
+        reason: result.kind,
+      });
+    case "same-deck":
+      return jsonError(422, "A deck cannot be a build of itself", {
+        reason: result.kind,
+      });
+    case "other-format":
+      return jsonError(422, "The other deck has another format", {
+        reason: result.kind,
+      });
     case "stale":
       return jsonError(409, STALE_DECK_ERROR, { reason: "main-changed" });
     case "name-taken":
