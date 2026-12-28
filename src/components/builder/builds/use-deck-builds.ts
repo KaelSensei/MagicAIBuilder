@@ -7,7 +7,7 @@
  * @module builder/builds/use-deck-builds
  */
 import { useQuery } from "@tanstack/react-query";
-import { fetchDeckBuilds } from "@/lib/db/deck-build-api";
+import { fetchDeckBuildCards, fetchDeckBuilds } from "@/lib/db/deck-build-api";
 import { mainBuildSaved } from "./builds-on-page";
 
 /** The query's key, to read the list again after a change. */
@@ -32,5 +32,17 @@ export const useDeckBuilds = (deckId: string, isOpen: boolean) =>
       return fetchDeckBuilds(deckId);
     },
     enabled: isOpen,
+    staleTime: 0,
+  });
+
+/** @param isAsked - whether something on screen needs the cards of every build */
+export const useDeckBuildCards = (deckId: string, isAsked: boolean) =>
+  useQuery({
+    queryKey: buildCardsKey(deckId),
+    queryFn: async () => {
+      await mainBuildSaved();
+      return fetchDeckBuildCards(deckId);
+    },
+    enabled: isAsked,
     staleTime: 0,
   });

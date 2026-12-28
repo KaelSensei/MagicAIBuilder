@@ -78,6 +78,7 @@ describe("the builds of a page of decks", () => {
       main: {
         name: deckId,
         format: "commander",
+        version: 0,
         targetBracket: 3,
         manualBracket: null,
         cards: ROWS,

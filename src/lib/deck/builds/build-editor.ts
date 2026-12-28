@@ -85,6 +85,11 @@ export interface BuildEditor {
   readonly entries: StoreApi<BuildEntries>;
   /** Reads the build, unless edits of it still wait here. */
   readonly open: (address: BuildAddress) => Promise<void>;
+  /**
+   * Shows what is stored now, after the main build moved from this build (I-55 slice 7). The build
+   * stays on screen meanwhile; nothing may wait to be saved.
+   */
+  readonly refresh: (address: BuildAddress) => Promise<void>;
   /** @returns why nothing changed, or null */
   readonly edit: (address: BuildAddress, edit: BuildEdit) => RefusedEdit | null;
   /** The same for a detail of the last edit that no undo should name, such as its printing. */
@@ -146,24 +151,31 @@ class OpenBuilds implements BuildEditor {
     if (this.buildAt(address)?.waiting.length) return;
     const loading: BuildEntry = { kind: "loading" };
     this.put(address, loading);
-    let entry: BuildEntry;
-    try {
-      const answer = await this.host.read(address);
-      entry = answer
-        ? { kind: "open", build: openBuildOf(answer) }
-        : { kind: "gone" };
-    } catch (error) {
-      const failure = failureOf(error);
-      entry =
-        failure === "gone"
-          ? { kind: "gone" }
-          : { kind: "failed", isSignedOut: failure === "signedOut" };
-    }
+    const entry = await this.entryRead(address);
     // A later opening has its own answer.
     if (this.entries.getState()[buildKey(address)] === loading) {
       this.put(address, entry);
     }
   };
+
+  readonly refresh = async (address: BuildAddress): Promise<void> => {
+    this.put(address, await this.entryRead(address));
+  };
+
+  /** What the server holds, or why it cannot be shown. */
+  private async entryRead(address: BuildAddress): Promise<BuildEntry> {
+    try {
+      const answer = await this.host.read(address);
+      return answer
+        ? { kind: "open", build: openBuildOf(answer) }
+        : { kind: "gone" };
+    } catch (error) {
+      const failure = failureOf(error);
+      return failure === "gone"
+        ? { kind: "gone" }
+        : { kind: "failed", isSignedOut: failure === "signedOut" };
+    }
+  }
 
   private apply(
     address: BuildAddress,

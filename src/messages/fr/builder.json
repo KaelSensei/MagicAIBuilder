@@ -826,6 +826,73 @@
         "same": "Le prix ne change pas.",
         "unknown": "La différence de prix est inconnue : l’une des deux listes n’a aucun prix."
       }
+    },
+    "move": {
+      "loading": "Lecture des configurations…",
+      "loadFailed": "Impossible de charger les cartes des configurations de ce deck.",
+      "unsaved": "Vos derniers changements dans cette configuration ne sont pas encore enregistrés. Fermez cette fenêtre, enregistrez-les, puis revenez.",
+      "back": "Retour",
+      "close": "Fermer",
+      "sending": "En cours…",
+      "failure": {
+        "noAnswer": "Le site n’a pas répondu. Vérifiez votre connexion et réessayez.",
+        "mainChanged": "Ce deck a changé entre-temps : rien n’a été fait. Ce que vous voyez ici est à jour : vérifiez, puis confirmez de nouveau.",
+        "refused": "Le site n’a pas pu faire ce changement, et rien n’a changé. Ce que vous voyez ici est à jour.",
+        "gone": "Cette configuration a été supprimée : rien n’a été fait."
+      }
+    },
+    "after": {
+      "before": "Avant",
+      "after": "Après",
+      "cards": "{count, plural, one {# carte change} other {# cartes changent}}",
+      "held": "{count, plural, one {# changement sera mis de côté, à vérifier par vous : {names}.} other {# changements seront mis de côté, à vérifier par vous : {names}.}}",
+      "absorbed": "{count, plural, one {# changement ne sera plus une différence, car la configuration principale l’aura aussi : {names}.} other {# changements ne seront plus des différences, car la configuration principale les aura aussi : {names}.}}",
+      "same": "{count, plural, one {Cette configuration garde les mêmes cartes : {names}.} other {Ces configurations gardent les mêmes cartes : {names}.}}"
+    },
+    "promote": {
+      "open": "Reporter dans la principale",
+      "title": "Reporter des changements dans la configuration principale",
+      "explanation": "Choisissez les changements de « {name} » que la configuration principale doit avoir aussi. Cette configuration garde ses cartes. Vos autres configurations suivent la principale : vous verrez ce qui arrive à chacune avant tout enregistrement.",
+      "choices": "Changements de cette configuration",
+      "all": "Tout choisir",
+      "none": "Ne rien choisir",
+      "line": "{name} ({zone}) : {main, number} dans la principale, {build, number} dans celle-ci",
+      "otherPrinting": "{name} ({zone}) : une autre édition dans celle-ci",
+      "printingToo": "{line}, dans une autre édition",
+      "slot": "{slot} : {main} dans la principale, {build} dans celle-ci",
+      "preview": "Voir ce qui se passe",
+      "nothingChosen": "Choisissez au moins un changement.",
+      "noDifference": "Cette configuration a les mêmes cartes que la principale : il n’y a rien à reporter.",
+      "reviewFirst": "La configuration principale a changé sur certaines cartes de celle-ci. Fermez cette fenêtre et choisissez d’abord pour chacune sous « À vérifier ».",
+      "refused": "La configuration principale ne peut pas recevoir ces changements. {reason}",
+      "previewTitle": "Ce qui arrive à chaque configuration",
+      "keeps": "« {name} » garde ses cartes.",
+      "noOther": "Ce deck n’a pas d’autre configuration.",
+      "confirm": "Reporter {count, plural, one {# changement} other {# changements}}",
+      "done": "La configuration principale a maintenant ces changements. Celle d’avant est gardée dans l’historique du deck.",
+      "undo": "Annuler le report",
+      "undone": "Le report est annulé : la configuration principale et celle-ci sont comme avant.",
+      "undoTooLate": "Ce deck a changé depuis : le report ne peut plus être annulé ici. La configuration principale d’avant est toujours dans l’historique du deck."
+    },
+    "makeMain": {
+      "open": "En faire la principale",
+      "title": "Faire de « {name} » la configuration principale ?",
+      "explanation": "La configuration principale aura les cartes de celle-ci. Aucune configuration ne change de cartes ; le partage, l’export et les statistiques décriront ensuite la nouvelle configuration principale.",
+      "previous": "La configuration principale d’aujourd’hui est gardée sous le nom « {previous} ». Pour revenir en arrière, ouvrez-la et choisissez « En faire la principale ».",
+      "previousName": "Ancienne principale",
+      "brackets": "La configuration principale prend aussi les brackets que vous avez donnés à celle-ci.",
+      "reviewFirst": "La configuration principale a changé sur certaines cartes de {names}. Ouvrez chacune de ces configurations et choisissez d’abord sous « À vérifier » : un de vos changements serait perdu.",
+      "tooManyChanges": "Il y aurait trop de différences avec la nouvelle configuration principale dans {names} : le maximum est de {limit, number}.",
+      "tooManyBuilds": "Ce deck a {limit, number} configurations, le maximum pour un deck. Supprimez-en une pour garder la configuration principale d’aujourd’hui.",
+      "noChange": "Cette configuration a déjà les mêmes cartes que la principale.",
+      "confirm": "En faire la principale",
+      "done": "« {name} » est maintenant la configuration principale. Celle d’avant est gardée parmi les configurations de ce deck.",
+      "toMain": "Aller à la configuration principale"
+    },
+    "restore": {
+      "title": "Restaurer « {name} » ?",
+      "explanation": "La configuration principale aura les cartes de cette version sauvegardée. Vos configurations suivent la principale : voici ce qui arrive à chacune.",
+      "confirm": "Restaurer cette version"
     }
   }
 }

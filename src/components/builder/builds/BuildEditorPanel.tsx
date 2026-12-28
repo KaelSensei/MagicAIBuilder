@@ -27,6 +27,7 @@ import { BuildFigures } from "./BuildFigures";
 import { BuildLines } from "./BuildLines";
 import { BuildSaving } from "./BuildSaving";
 import { HeldChanges } from "./HeldChanges";
+import { MoveMainButtons } from "./MoveMainButtons";
 import { MainSinceReview } from "./MainSinceReview";
 import { OutOfThisBuild } from "./OutOfThisBuild";
 import { useBuildEdits } from "./use-build-edits";
@@ -75,6 +76,7 @@ export function BuildEditorPanel({ address, build }: BuildEditorPanelProps) {
           view={view}
           edits={edits}
         />
+        <MoveMainButtons address={address} build={build} />
         <BuildFigures
           address={address}
           build={build.build}
