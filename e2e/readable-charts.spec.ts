@@ -194,7 +194,10 @@ test.describe("Deck charts everyone can read", () => {
         .evaluate((panel) => panel.scrollWidth - panel.clientWidth);
     const height = await heightOf();
 
-    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    // Not `addStyleTag`: it rejects when the page's policy blocks any script meanwhile.
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
 
     await expect.poll(heightOf).toBeCloseTo(height * 2, 0);
     expect(await cutOff("Mana Curve")).toBe(0);
