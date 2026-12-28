@@ -752,9 +752,12 @@ export function describeDeckBuildStoreContract(
           .filter(({ id }) => marked.includes(id))
           .map(({ name }) => name);
       };
-      const taking = async (name: string, takesMarkOf: string) => ({
+      const taking = async (
+        name: string,
+        takesMarkOf: string
+      ): Promise<MainRewriteRequest<string>> => ({
         ...(await asked()),
-        rewrite: ({ rows }: StoredDeckLists) => ({
+        rewrite: ({ rows }) => ({
           write: mainWrite(rows, []),
           builds: [],
           newBuild: { details: details(name), changes: CHANGES, takesMarkOf },
