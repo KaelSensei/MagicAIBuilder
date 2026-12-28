@@ -304,6 +304,13 @@ Routes: `/help`, `/help/[slug]`, `/help/glossary`; `GET /api/help/search?q=&loca
 - **What the builder loads.** The first load holds an empty region. The row and the index arrive when the player enters the search field, ahead of the first search, so that the row does not push cards already shown. If they do not arrive, nothing is said.
 - **Quick add** has no row: its arrow keys and its Enter go to the cards, the decks and the commands.
 
+**As built, slice 11, first part (2026-12-28).** Code: `src/test/native-titles.ts` (the count), `src/test/native-titles.test.ts` (the ratchet and its record).
+
+- **The count (4.5).** Per file, on the HTML elements only: 88 titles in 59 files. The `title` prop of a dialog or a section is not one, and a frame needs its own. One more fails, and one fewer fails until the record is lowered, as the lint ratchet does.
+- **What it does not see.** A title inside a spread (`{...props}`). A title that a component forwards counts once, on the element that receives it.
+- **The meta panel, migrated.** Why a figure reads "≥" or "≤" is written under the list of shifts, once per sign shown. The level of a tournament shows as stars on the deck's row, with words for a screen reader. Both were on hover only, and `src/modules/` has no native title left.
+- **Still open.** The 88 others: those that carry information (a card's note, what a bracket tag means, an archetype's confidence) become a `HelpTip` or visible text, and those that repeat a visible label are removed.
+
 Slices 1 and 3 can start today and need no decision. Slice 2 can start with the terms that do not depend on bracket names. Slice 13 must ship in the same release as I-30's billing, so that cancellation and withdrawal are explained the day a player can pay. Scheduled agents must not pick slice 15.
 
 ## Open questions

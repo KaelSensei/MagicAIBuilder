@@ -309,6 +309,8 @@ The import boundaries, phase 1. `no-restricted-imports` matches the specifier as
 
 Status colours. In `src/app`, `src/components` and `src/modules`, `no-restricted-syntax` rejects a raw Tailwind status hue such as `text-red-400`: a status takes a `--tone-*` token ([design-system.md](../design/design-system.md#status), I-49 requirement 3.2). `STATUS_HUE_EXCEPTIONS` in `eslint.config.mjs` names each file it lets through with its reason; the list only shrinks. `src/test/status-hue-lint.test.ts` pins both.
 
+Native titles. `src/test/native-titles.test.ts` counts the `title` attributes of the HTML elements in every shipped `.tsx` file and compares them with the count recorded for that file ([I-64](../product/specs/i64-help-centre-and-guidance.md) requirement 4.5). A browser shows such a title on a mouse hover only, so touch and keyboard never see it: write visible text or use `HelpTip`, and give an icon button an `aria-label`. One title more than recorded fails, and so does one fewer until its line is lowered. Frames are left out, because `title` is their accessible name, and so is the `title` prop of a component.
+
 Test files (`*.test.{ts,tsx}`) have their own rules, from `@vitest/eslint-plugin` and `no-restricted-syntax` ([ADR 0005](../adr/0005-testing-strategy-fakes-contracts-and-characterization.md), rules 5 and 7). `src/test/test-hygiene-lint.test.ts` pins them.
 
 | Rule                           | Rejects                                                                                                                                       | Baseline when it arrived        |
