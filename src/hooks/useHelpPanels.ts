@@ -22,6 +22,7 @@ import {
 import {
   fetchDismissedPanels,
   sendPanelChange,
+  type PanelChange,
 } from "@/lib/help/help-panel-requests";
 import type { HelpPanelId } from "@/lib/help/help-panels";
 
@@ -66,8 +67,23 @@ export interface HelpPanelChanges {
 /** How to dismiss a panel, and how to have them all back. */
 export function useHelpPanelChanges(): HelpPanelChanges {
   const accountId = useAccountId();
+  const status = useContext(SessionContext)?.status;
   const queryClient = useQueryClient();
   const key = [...EVERY_ACCOUNT, accountId];
+
+  /**
+   * Sends the change to the account, unless the visitor is a guest. A session
+   * still loading is not a guest's: the server knows the player before the page.
+   */
+  const send = async (change: PanelChange) => {
+    if (status === undefined || status === "unauthenticated") return "guest";
+    const outcome = await sendPanelChange(change);
+    // Nobody could name the account whose answer this changes: all are asked again.
+    if (accountId === null) {
+      void queryClient.invalidateQueries({ queryKey: EVERY_ACCOUNT });
+    }
+    return outcome;
+  };
 
   return {
     async dismiss(panel) {
@@ -75,18 +91,12 @@ export function useHelpPanelChanges(): HelpPanelChanges {
         ...(dismissed ?? []),
         panel,
       ]);
-      const isOnAccount =
-        accountId !== null &&
-        (await sendPanelChange({ dismiss: panel })) === "kept";
-      if (!isOnAccount) keepBrowserDismissal(panel);
+      if ((await send({ dismiss: panel })) !== "kept") {
+        keepBrowserDismissal(panel);
+      }
     },
     async showAgain() {
-      if (
-        accountId !== null &&
-        (await sendPanelChange({ showAgain: true })) === "failed"
-      ) {
-        return false;
-      }
+      if ((await send({ showAgain: true })) === "failed") return false;
       forgetBrowserDismissals();
       queryClient.setQueryData<Dismissed>(key, []);
       return true;
