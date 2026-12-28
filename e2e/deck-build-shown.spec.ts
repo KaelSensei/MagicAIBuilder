@@ -27,7 +27,8 @@ const SEEDS = [RATS, RELIC].map((name, index) => ({
   name,
   quantity: index === 0 ? 4 : 1,
   typeLine: "Artifact",
-  oracleText: "A deck can have any number of cards with this name.",
+  // Nine rats are legal only if their own text names them.
+  oracleText: `A deck can have any number of cards named ${name}.`,
   category: "other",
   scryfallId: `00000000-0000-4000-8000-00000000061${index}`,
 }));
