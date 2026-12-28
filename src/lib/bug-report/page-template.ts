@@ -14,6 +14,9 @@
 /** The builder without an account. It shares its route with the saved decks but has no deck id. */
 export const GUEST_BUILDER_PATH = "/builder/guest";
 
+/** The page of one help article, whose last part names the article. */
+export const HELP_ARTICLE_PAGE = "/help/[slug]";
+
 /** The page shown for an address the site does not have. */
 const UNKNOWN_PAGE = "/[...unknown]";
 
@@ -39,7 +42,7 @@ export const PAGE_TEMPLATES = [
   "/decks/[deckId]/complete",
   "/help",
   "/help/glossary",
-  "/help/[slug]",
+  HELP_ARTICLE_PAGE,
   "/install",
   "/methods",
   "/moderation/bug-reports",
@@ -84,6 +87,8 @@ export interface ReportedPage {
   readonly template: PageTemplate;
   /** The deck the page shows; null on any other page, share links included. */
   readonly deckId: string | null;
+  /** The last part of a help article's address, not checked; null on any other page. */
+  readonly helpArticle: string | null;
 }
 
 /** Whether a value is one of the {@link PAGE_TEMPLATES}. */
@@ -108,9 +113,13 @@ export function reportedPageOf(path: string): ReportedPage {
     PAGE_TEMPLATES.find((candidate) =>
       matches(segmentsOf(candidate), segments)
     ) ?? UNKNOWN_PAGE;
-  // Every page of one deck holds its id in the second segment.
-  const deckId = showsOneDeck(template) ? (segments[1] ?? null) : null;
-  return { template, deckId };
+  // Every page of one deck, and that of a help article, says which one in the second segment.
+  const shown = segments[1] ?? null;
+  return {
+    template,
+    deckId: showsOneDeck(template) ? shown : null,
+    helpArticle: template === HELP_ARTICLE_PAGE ? shown : null,
+  };
 }
 
 function segmentsOf(path: string): readonly string[] {

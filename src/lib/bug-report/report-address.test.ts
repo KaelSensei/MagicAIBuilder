@@ -18,6 +18,7 @@ describe("the address of the report form", () => {
     expect(entryFrom(address)).toEqual({
       page: "/share/[token]",
       deckId: null,
+      helpArticle: null,
       errorDigest: null,
       errorEventId: null,
     });
@@ -40,9 +41,32 @@ describe("the address of the report form", () => {
     expect(entryFrom(address)).toEqual({
       page: "/collection",
       deckId: null,
+      helpArticle: null,
       errorDigest: "2338841203@E394",
       errorEventId: EVENT_ID,
     });
+  });
+
+  it("carries the help article the player read, and no other page's last part", () => {
+    expect(
+      entryFrom(reportAddress({ path: "/help/import-a-deck" }))
+    ).toMatchObject({
+      page: "/help/[slug]",
+      helpArticle: "import-a-deck",
+    });
+    expect(reportAddress({ path: "/u/ada" })).not.toContain("ada");
+    expect(
+      entryFrom(reportAddress({ path: "/help/glossary" })).helpArticle
+    ).toBeNull();
+  });
+
+  it("ignores an article the help centre does not have, or named by another page", () => {
+    expect(
+      readReportEntry("?page=%2Fhelp%2F%5Bslug%5D&article=ada").helpArticle
+    ).toBeNull();
+    expect(
+      readReportEntry("?page=%2Fcollection&article=import-a-deck").helpArticle
+    ).toBeNull();
   });
 
   it("is the bare form on the form's own page", () => {
@@ -53,6 +77,7 @@ describe("the address of the report form", () => {
     expect(entryFrom("/report-problem")).toEqual({
       page: "/report-problem",
       deckId: null,
+      helpArticle: null,
       errorDigest: null,
       errorEventId: null,
     });
@@ -69,6 +94,7 @@ describe("the address of the report form", () => {
     expect(readReportEntry(`?${forged}`)).toEqual({
       page: "/report-problem",
       deckId: null,
+      helpArticle: null,
       errorDigest: null,
       errorEventId: null,
     });

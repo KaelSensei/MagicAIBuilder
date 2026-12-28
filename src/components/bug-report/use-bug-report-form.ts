@@ -74,6 +74,7 @@ export function useBugReportForm(build: string): BugReportFormState {
       composeBugReport(draft, {
         reference,
         deckId: deckAttached ? entry.deckId : null,
+        helpArticle: entry.helpArticle,
         context: {
           page: entry.page,
           locale,

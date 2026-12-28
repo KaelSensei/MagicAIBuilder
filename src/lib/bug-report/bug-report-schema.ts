@@ -7,6 +7,7 @@
  */
 import { z } from "zod";
 import { SUPPORTED_LOCALES } from "@/i18n/routing";
+import { HELP_SLUGS } from "@/lib/help/help-paths";
 import {
   BUG_REPORT_KINDS,
   MAX_DESCRIPTION_LENGTH,
@@ -21,7 +22,7 @@ import {
   SYSTEMS,
   VIEWPORTS,
 } from "./device-summary";
-import { PAGE_TEMPLATES } from "./page-template";
+import { HELP_ARTICLE_PAGE, PAGE_TEMPLATES } from "./page-template";
 import {
   DECK_ID_PATTERN,
   ERROR_DIGEST_PATTERN,
@@ -45,11 +46,19 @@ const context = z.strictObject({
 });
 
 /** Checks an untrusted body; its output is a {@link BugReport}. */
-export const bugReportSchema: z.ZodType<BugReport> = z.strictObject({
-  reference: z.string().regex(REFERENCE_PATTERN),
-  kind: z.enum(BUG_REPORT_KINDS),
-  description: z.string().trim().min(1).max(MAX_DESCRIPTION_LENGTH),
-  expected: z.string().max(MAX_EXPECTED_LENGTH).nullable(),
-  deckId: z.string().regex(DECK_ID_PATTERN).nullable(),
-  context,
-});
+export const bugReportSchema: z.ZodType<BugReport> = z
+  .strictObject({
+    reference: z.string().regex(REFERENCE_PATTERN),
+    kind: z.enum(BUG_REPORT_KINDS),
+    description: z.string().trim().min(1).max(MAX_DESCRIPTION_LENGTH),
+    expected: z.string().max(MAX_EXPECTED_LENGTH).nullable(),
+    deckId: z.string().regex(DECK_ID_PATTERN).nullable(),
+    // A form opened before I-64 slice 9 was deployed does not send it.
+    helpArticle: z.enum(HELP_SLUGS).nullable().default(null),
+    context,
+  })
+  // An article is stored in place of the page, so it never hides another one.
+  .refine(
+    ({ helpArticle, context: { page } }) =>
+      helpArticle === null || page === HELP_ARTICLE_PAGE
+  );

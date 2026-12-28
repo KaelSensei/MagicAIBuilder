@@ -6,51 +6,12 @@
  * or an alias dropped fails here with the query that no longer finds it. Add a
  * line when a player's words find nothing or the wrong page.
  */
-import { createTranslator, type Messages } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { GLOSSARY_TERMS } from "@/content/glossary/terms";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/routing";
-import { bracketFacts } from "@/lib/glossary/bracket-facts";
-import { localizeTerms } from "@/lib/glossary/term";
 import { findHelp, type HelpFind } from "@/lib/help/search";
-import { helpSearchIndex } from "@/lib/help/search-index";
-import enDeck from "@/messages/en/deck.json";
-import enGlossary from "@/messages/en/glossary.json";
-import frDeck from "@/messages/fr/deck.json";
-import frGlossary from "@/messages/fr/glossary.json";
 import { HELP_ARTICLES } from "./articles";
-
-type FactMessages = Pick<Messages, "deck" | "glossary">;
-
-const MESSAGES: Readonly<Record<SupportedLocale, FactMessages>> = {
-  en: { deck: enDeck, glossary: enGlossary },
-  fr: { deck: frDeck, glossary: frGlossary },
-};
-
-function indexIn(locale: SupportedLocale) {
-  const messages = MESSAGES[locale];
-  const facts = bracketFacts(locale, {
-    bracket: createTranslator<FactMessages, "deck.bracket">({
-      locale,
-      messages,
-      namespace: "deck.bracket",
-    }),
-    glossary: createTranslator<FactMessages, "glossary.brackets">({
-      locale,
-      messages,
-      namespace: "glossary.brackets",
-    }),
-  });
-  return helpSearchIndex(
-    HELP_ARTICLES,
-    localizeTerms(GLOSSARY_TERMS, locale, facts),
-    locale
-  );
-}
-
-const INDEX: Readonly<
-  Record<SupportedLocale, ReturnType<typeof helpSearchIndex>>
-> = { en: indexIn("en"), fr: indexIn("fr") };
+import { SEARCH_INDEX } from "./testing/search-index";
 
 /** An article by its slug, a glossary word by its anchor. */
 function addressOf(found: HelpFind): string {
@@ -58,7 +19,7 @@ function addressOf(found: HelpFind): string {
 }
 
 function search(locale: SupportedLocale, query: string): readonly string[] {
-  return (findHelp(INDEX[locale], query) ?? []).map(addressOf);
+  return (findHelp(SEARCH_INDEX[locale], query) ?? []).map(addressOf);
 }
 
 /** What is typed, what comes first, and what must be there too. */
@@ -146,7 +107,7 @@ describe("the help search", () => {
   );
 
   it("finds nothing for what the help centre does not speak of", () => {
-    expect(findHelp(INDEX.en, "tournament calendar")).toEqual([]);
-    expect(findHelp(INDEX.fr, "calendrier des tournois")).toEqual([]);
+    expect(findHelp(SEARCH_INDEX.en, "tournament calendar")).toEqual([]);
+    expect(findHelp(SEARCH_INDEX.fr, "calendrier des tournois")).toEqual([]);
   });
 });

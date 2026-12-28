@@ -42,7 +42,11 @@ describe("the page a problem report names", () => {
     ["/builder/guest", "/builder/guest"],
     ["/", "/"],
   ])("%s is reported as %s", (path, template) => {
-    expect(reportedPageOf(path)).toEqual({ template, deckId: null });
+    expect(reportedPageOf(path)).toEqual({
+      template,
+      deckId: null,
+      helpArticle: null,
+    });
   });
 
   it.each([
@@ -51,13 +55,26 @@ describe("the page a problem report names", () => {
     ["/builder/deck-1", "/builder/[deckId]"],
     ["/decks/deck-1/complete", "/decks/[deckId]/complete"],
   ])("%s also names the deck, for the player to attach", (path, template) => {
-    expect(reportedPageOf(path)).toEqual({ template, deckId: "deck-1" });
+    expect(reportedPageOf(path)).toEqual({
+      template,
+      deckId: "deck-1",
+      helpArticle: null,
+    });
+  });
+
+  it("names the article of a help page, whose address is the same for everyone", () => {
+    expect(reportedPageOf("/help/import-a-deck")).toEqual({
+      template: "/help/[slug]",
+      deckId: null,
+      helpArticle: "import-a-deck",
+    });
   });
 
   it("drops a query string, a fragment and a trailing slash", () => {
     expect(reportedPageOf("/share/abc123/?key=secret#cards")).toEqual({
       template: "/share/[token]",
       deckId: null,
+      helpArticle: null,
     });
   });
 
@@ -65,6 +82,7 @@ describe("the page a problem report names", () => {
     expect(reportedPageOf("/reset/s3cr3t-value")).toEqual({
       template: "/[...unknown]",
       deckId: null,
+      helpArticle: null,
     });
   });
 });

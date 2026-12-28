@@ -2,8 +2,9 @@
  * The address of the report form, and what it carries from the page the player
  * was on (I-52 requirements 2.1 and 2.2).
  *
- * The query string holds the page's template, the deck of a deck page and the
- * codes of an error page: never the address itself. The form reads it once
+ * The query string holds the page's template, the deck of a deck page, the
+ * article of a help page and the codes of an error page: never the address
+ * itself. The form reads it once
  * (`report-entry.ts`) and drops it from the address bar.
  *
  * Pure, and in the first load of every page through the header's link.
@@ -31,10 +32,11 @@ export function reportAddress({
   errorDigest,
   errorEventId,
 }: ReportOrigin): string {
-  const { template, deckId } = reportedPageOf(path);
+  const { template, deckId, helpArticle } = reportedPageOf(path);
   if (template === REPORT_PROBLEM_PATH) return REPORT_PROBLEM_PATH;
   const query = new URLSearchParams({ page: template });
   if (deckId !== null) query.set("deck", deckId);
+  if (helpArticle !== null) query.set("article", helpArticle);
   if (errorDigest) query.set("error", errorDigest);
   if (errorEventId) query.set("event", errorEventId);
   return `${REPORT_PROBLEM_PATH}?${query}`;

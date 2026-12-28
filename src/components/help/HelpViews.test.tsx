@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { ArticleCard, LocalizedArticle } from "@/lib/help/article";
 import type { HelpSearchIndex } from "@/lib/help/search";
+import { AppRouter } from "@/test/app-router";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { HelpArticleElsewhere, HelpArticleView } from "./HelpArticleView";
 import { HelpIndexView } from "./HelpIndexView";
@@ -73,9 +74,12 @@ const ARTICLE: LocalizedArticle = {
 
 describe("the help index", () => {
   it("groups the articles by area, then leads to the glossary and the methods", () => {
-    renderWithIntl(<HelpIndexView cards={[SHARE]} searchIndex={INDEX} />, {
-      locale: "fr",
-    });
+    renderWithIntl(
+      <AppRouter path="/fr/help">
+        <HelpIndexView cards={[SHARE]} searchIndex={INDEX} />
+      </AppRouter>,
+      { locale: "fr" }
+    );
 
     expect(
       screen.getAllByRole("heading").map((heading) => heading.textContent)
@@ -88,6 +92,10 @@ describe("the help index", () => {
       ["Partager un deck", "/fr/help/share-a-deck"],
       ["Glossaire", "/fr/help/glossary"],
       ["Nos méthodes", "/fr/methods"],
+      [
+        "Toujours un souci ? Signaler un problème",
+        "/fr/report-problem?page=%2Fhelp",
+      ],
     ]);
   });
 
@@ -127,6 +135,33 @@ describe("the help index", () => {
     expect(importing.getByText("Disponible en anglais")).toBeVisible();
     const sharing = within(screen.getByRole("region", { name: "Partager" }));
     expect(sharing.queryByText("Disponible en anglais")).toBeNull();
+  });
+});
+
+describe("a reader whom the help does not answer (I-64 requirement 7.1)", () => {
+  it.each([
+    [
+      "an article",
+      <HelpArticleView key="article" article={ARTICLE} related={[SHARE]} />,
+    ],
+    [
+      "an article in English only",
+      <HelpArticleElsewhere key="else" slug="share-a-deck" language="en" />,
+    ],
+  ])("ends %s with the report form, which knows the article", (_what, view) => {
+    renderWithIntl(<AppRouter path="/fr/help/share-a-deck">{view}</AppRouter>, {
+      locale: "fr",
+    });
+
+    const last = screen.getAllByRole("link").at(-1);
+    expect(last).toHaveAccessibleName(
+      /^Toujours un souci.*Signaler un problème$/
+    );
+    expect(last).toHaveAttribute(
+      "href",
+      "/fr/report-problem?page=%2Fhelp%2F%5Bslug%5D&article=share-a-deck"
+    );
+    expect(last).toHaveClass("[@media(pointer:coarse)]:min-h-11");
   });
 });
 

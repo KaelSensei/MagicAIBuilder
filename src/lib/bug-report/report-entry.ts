@@ -8,7 +8,9 @@
  *
  * @module bug-report/report-entry
  */
+import { helpSlugOf, type HelpSlug } from "@/lib/help/help-paths";
 import {
+  HELP_ARTICLE_PAGE,
   isPageTemplate,
   showsOneDeck,
   type PageTemplate,
@@ -29,6 +31,8 @@ export interface ReportEntry {
   readonly page: PageTemplate;
   /** The deck the player may attach; null when the page shows none. */
   readonly deckId: string | null;
+  /** The help article the player was reading (I-64 requirement 7.1). */
+  readonly helpArticle: HelpSlug | null;
   readonly errorDigest: string | null;
   readonly errorEventId: string | null;
 }
@@ -47,6 +51,10 @@ export function readReportEntry(search: string): ReportEntry {
     deckId: showsOneDeck(page)
       ? matching(query.get("deck"), DECK_ID_PATTERN)
       : null,
+    helpArticle:
+      page === HELP_ARTICLE_PAGE
+        ? helpSlugOf(query.get("article") ?? "")
+        : null,
     errorDigest: matching(query.get("error"), ERROR_DIGEST_PATTERN),
     errorEventId: matching(query.get("event"), ERROR_EVENT_ID_PATTERN),
   };

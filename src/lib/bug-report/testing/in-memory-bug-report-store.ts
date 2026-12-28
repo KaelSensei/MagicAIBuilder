@@ -4,6 +4,7 @@
  *
  * @module bug-report/testing/in-memory-bug-report-store
  */
+import { storedPageOf } from "@/lib/bug-report/bug-report";
 import type {
   BugReportStore,
   FiledBugReport,
@@ -116,12 +117,13 @@ export function inMemoryBugReportStore(
 }
 
 function storedOf({ filed, at, triage }: Row): StoredBugReport {
-  const { context, ...told } = filed.report;
+  const { context, helpArticle: _article, ...told } = filed.report;
   const { signedIn: _linked, ...facts } = context;
   const { closedAt: _closedAt, ...shown } = triage;
   return {
     ...told,
     ...facts,
+    page: storedPageOf(filed.report),
     ...shown,
     receivedAt: at,
     fromAccount: filed.senderId !== null,

@@ -26,6 +26,10 @@ const PLAYER = {
 let received: BugReport[] = [];
 
 const server = setupMsw(
+  // The articles beside the form have their own tests: here the help holds none.
+  http.get("*/:locale/help/search-index.json", () =>
+    HttpResponse.json({ articles: [], terms: [] })
+  ),
   http.post(ENDPOINT, async ({ request }) => {
     const report = bugReportSchema.parse(await request.json());
     received.push(report);
@@ -198,6 +202,17 @@ describe("the report form", () => {
     await screen.findByRole("heading", { name: "Report received" });
 
     expect(received[0]?.deckId).toBeNull();
+  });
+
+  it("sends the help article the player came from, and says so first", async () => {
+    openForm({ search: "?page=%2Fhelp%2F%5Bslug%5D&article=share-a-deck" });
+    expect(listed()).toMatchObject({ "Help article": "share-a-deck" });
+
+    await userEvent.type(description(), "It says too little.");
+    await userEvent.click(sendButton());
+    await screen.findByRole("heading", { name: "Report received" });
+
+    expect(received[0]?.helpArticle).toBe("share-a-deck");
   });
 
   it("offers no deck on a page that shows none", () => {

@@ -9,12 +9,9 @@ import { setRequestLocale } from "next-intl/server";
 import { HelpIndexView } from "@/components/help/HelpIndexView";
 import { Header } from "@/components/layout/Header";
 import { HELP_ARTICLES } from "@/content/help/articles";
-import { GLOSSARY_TERMS } from "@/content/glossary/terms";
-import { localizeTerms } from "@/lib/glossary/term";
 import { articleCard } from "@/lib/help/article";
 import { HELP_PATH } from "@/lib/help/help-paths";
-import { helpSearchIndex } from "@/lib/help/search-index";
-import { siteWords } from "@/lib/help/site-words";
+import { siteSearchIndex } from "@/lib/help/site-search-index";
 import { servedLocaleFor } from "@/lib/seo/alternates";
 import {
   indexedPageMetadata,
@@ -28,18 +25,13 @@ export default async function HelpIndexPage({ params }: LocaleMetadataProps) {
   const locale = servedLocaleFor((await params).locale);
   // Without it, next-intl would read the request and make the page dynamic.
   setRequestLocale(locale);
-  const { facts } = await siteWords(locale);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
       <Header />
       <HelpIndexView
         cards={HELP_ARTICLES.map((article) => articleCard(article, locale))}
-        searchIndex={helpSearchIndex(
-          HELP_ARTICLES,
-          localizeTerms(GLOSSARY_TERMS, locale, facts),
-          locale
-        )}
+        searchIndex={await siteSearchIndex(locale)}
       />
     </div>
   );

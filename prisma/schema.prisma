@@ -411,7 +411,7 @@ model BugReport {
   expected     String?
   deckId       String? // only when the sender ticked the box
   deck         Deck?    @relation(fields: [deckId], references: [id], onDelete: SetNull)
-  page         String // the route's template, never an address
+  page         String // the route's template, or a help article's address; never another address
   locale       String
   build        String
   browser      String

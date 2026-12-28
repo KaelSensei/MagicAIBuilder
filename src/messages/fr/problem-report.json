@@ -19,6 +19,10 @@
     "send": "Envoyer le rapport",
     "sending": "Envoi…"
   },
+  "articles": {
+    "title": "Ces articles peuvent vous aider",
+    "count": "{count, plural, =0 {} one {# article d’aide peut répondre} other {# articles d’aide peuvent répondre}}"
+  },
   "refused": {
     "deckUnavailable": "Ce deck ne peut pas être joint : il a été supprimé ou il est privé. Décochez la case, puis renvoyez.",
     "tooMany": "Vous avez envoyé plusieurs rapports en peu de temps. Votre texte est toujours là : réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
@@ -32,6 +36,7 @@
     "description": "Votre texte",
     "expected": "Résultat attendu",
     "deckId": "Numéro du deck",
+    "helpArticle": "Article d’aide",
     "page": "Page",
     "locale": "Langue",
     "build": "Version du site",

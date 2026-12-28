@@ -29,6 +29,7 @@
   "terms": "Les mots de cet article",
   "sources": "Sources",
   "related": "À lire ensuite",
+  "stillStuck": "Toujours un souci ? Signaler un problème",
   "englishOnly": {
     "label": "Disponible en anglais",
     "title": "Cet article n’existe qu’en anglais",
