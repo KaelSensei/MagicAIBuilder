@@ -22,6 +22,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders } from "@/test/render";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import BuilderPage from "./page";
@@ -45,6 +46,7 @@ const SOL_RING = aScryfallCard({
 });
 
 setupMsw(
+  noSearchHelp,
   http.get("/api/cache/search", ({ request }) => {
     const query = new URL(request.url).searchParams.get("query") ?? "";
     const data =

@@ -34,6 +34,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Show filters, under the search field",
   },
   {
+    file: "src/components/help/CardSearchHelpRow.tsx",
+    loadedBy: "src/components/builder/CardSearchHelpSlot.tsx",
+    shown: "above the results, when the search names a word the help explains",
+  },
+  {
     file: "src/components/builder/builds/BuildsDialog.tsx",
     loadedBy: "src/components/builder/builds/BuildSwitcher.tsx",
     shown: "after a press on the button that names the build on screen",
@@ -281,6 +286,19 @@ describe("the builder page's first load", () => {
       /^src\/content\/(?:glossary|methods|help-tips)\//.test(file)
     );
     expect(texts).toEqual([]);
+  });
+
+  // The report link is in every header: it writes the form's address and never reads one (I-64
+  // slice 9). The help search and its index arrive with the row of the card search.
+  it("holds neither the help search nor the list of its articles", () => {
+    const help = [...firstLoad.keys()].filter(
+      (file) =>
+        /^src\/content\/help\//.test(file) ||
+        /^src\/lib\/help\/(?:help-index|help-paths|search|suggest-articles|term-named)/.test(
+          file
+        )
+    );
+    expect(help).toEqual([]);
   });
 
   // Zod came with six modules and weighed more than any part above. A schema belongs to a route, or

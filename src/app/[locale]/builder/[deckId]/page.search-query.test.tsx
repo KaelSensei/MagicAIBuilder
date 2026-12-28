@@ -26,6 +26,7 @@ import type { Session } from "next-auth";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SEARCH_INDEX } from "@/content/help/testing/search-index";
 import { useCollectionStore } from "@/lib/collection/store";
 import { isRecord } from "@/lib/guards";
 import type { ApiDeck, ApiDeckCard } from "@/lib/db/deck-api";
@@ -302,6 +303,10 @@ afterEach(() => {
 
 // One server for the whole file: `setupMsw` is called once per file (its header says why).
 const server = setupMsw(
+  // The page keeps the index once it has it, so every test of the file has the real one.
+  http.get("/:locale/help/search-index.json", () =>
+    HttpResponse.json(SEARCH_INDEX.en)
+  ),
   noDeckPrintingRule,
   http.get("/api/decks/:id/legality", () =>
     HttpResponse.json(aLegalityVerdict())
@@ -439,6 +444,59 @@ describe("characterization: the builder's name search with a plain-language quer
     await runPlainLanguageQuery(user);
 
     expect(sentNames).toEqual([["Talrand, Sky Summoner"]]);
+  });
+});
+
+describe("a search that names a word the site explains (I-64 requirement 6.4)", () => {
+  /** Answers every search of a name with the same card, and types `typed`. */
+  async function searchFor(typed: string) {
+    server.use(
+      http.get("/api/cache/search", ({ request }) => {
+        const query = new URL(request.url).searchParams.get("query") ?? "";
+        const isName = query.startsWith("name:/");
+        if (isName) searched.push(query);
+        return HttpResponse.json({
+          hit: true,
+          data: isName
+            ? {
+                object: "list",
+                total_cards: 1,
+                has_more: false,
+                data: [card("opt-dmu", "Opt")],
+              }
+            : EMPTY_SEARCH_RESPONSE,
+        });
+      })
+    );
+    const { user } = await openBuilder();
+    const field = screen.getByPlaceholderText("Search cards…");
+    await user.type(field, typed);
+    await screen.findByText("Opt");
+    return { user, field };
+  }
+  const helpRow = () => document.querySelector('a[href*="/help/glossary#"]');
+
+  it("shows its help above the cards, and changes neither the search nor the focus", async () => {
+    const { field } = await searchFor("proxy");
+
+    await waitFor(() => expect(helpRow()).toHaveTextContent(/^Help: Proxy/));
+    const row = helpRow();
+    expect(
+      row &&
+        row.compareDocumentPosition(screen.getByText("Opt")) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(searched).toEqual(["name:/proxy/ legal:commander id<=U"]);
+    expect(field).toHaveFocus();
+  });
+
+  it("puts the help away while a card is described in plain language", async () => {
+    const { user } = await searchFor("proxy");
+    await waitFor(() => expect(helpRow()).not.toBeNull());
+
+    await user.click(await findButton("Describe a card in plain language"));
+
+    expect(helpRow()).toBeNull();
   });
 });
 

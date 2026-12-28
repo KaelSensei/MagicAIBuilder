@@ -67,7 +67,7 @@ Search results are automatically filtered to show only cards legal in your deck'
 
 The builder has three panels:
 
-- **Left** — Card search
+- **Left** — Card search. When you type a word the site explains, such as `proxy` or `GC`, a **Help** line above the cards opens its definition in a new tab.
 - **Center** — Deck editor
 - **Right** — Stats & analysis
 
@@ -665,6 +665,9 @@ from the page shown after an error.
 - **What will be sent** lists everything the report holds: your text, the kind of page you came from (never
   its address), the language, the site version, the browser and system, and the width of the page.
 - E-mail addresses and secret codes are taken out of your text.
+- From a help article, the report names the article. Every help page ends with a link to the form.
+- While you write, up to three help articles that may answer show beside the form. Your words are compared
+  with them in your browser, and sent nowhere until you send the report.
 - From a deck, a box lets you attach the deck's number. It is empty until you tick it, and only your own
   decks and public ones can be attached.
 - Once the report is received, the page gives its reference.
