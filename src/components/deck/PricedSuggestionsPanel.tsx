@@ -1,13 +1,16 @@
 "use client";
 /**
  * The AI suggestions panel, each suggestion at the price of the printing the player would get
- * (`usePricedSuggestions`).
+ * (`usePricedSuggestions`), and judged against the deck on screen, which may have changed since the
+ * answer (I-02 slice 4).
  *
  * Deck building (ui), loaded on demand by `AISuggestionsPanelSlot`.
  *
  * @module components/deck/PricedSuggestionsPanel
  */
 import { usePricedSuggestions } from "@/hooks/usePricedSuggestions";
+import { useDeckStore } from "@/lib/deck/store";
+import { openDeckOf } from "@/lib/deck/open-deck";
 import {
   AISuggestionsPanel,
   type AISuggestionsPanelProps,
@@ -21,5 +24,6 @@ export function PricedSuggestionsPanel(panel: AISuggestionsPanelProps) {
     isLoading,
     maxPerCard: budgetPerCard,
   });
-  return <AISuggestionsPanel {...panel} result={priced} />;
+  const deck = useDeckStore(openDeckOf);
+  return <AISuggestionsPanel {...panel} deck={deck} result={priced} />;
 }

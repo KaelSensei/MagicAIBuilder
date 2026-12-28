@@ -10,6 +10,7 @@
 import type { PrintingSource } from "@/lib/printing/printing-source";
 import { budgetStandingOf } from "./card-budget";
 import type { SuggestedCard, SuggestionEvidence } from "./suggestion-evidence";
+import { judgeSuggestions, type JudgingDeck } from "./suggestion-standing";
 import type { CardSuggestion } from "./suggestion-types";
 
 /** The printing adding a card gives: its price, null when it has none, and why it is chosen. */
@@ -23,20 +24,22 @@ export interface PricedCard extends SuggestedCard {
   readonly price: number | null;
 }
 
-const evidencesOf = ({ evidence, alternatives = [] }: CardSuggestion) => [
-  evidence,
-  ...alternatives.map((alternative) => alternative.evidence),
-];
-
 /**
- * @returns the cards found among the suggestions and their alternatives, each once, in their order;
- *   a name the model invented is not one
+ * The cards of an answer whose printing is worth asking for: suggestions and alternatives, each
+ * once, in their order. A card the rules refuse is not asked for (I-02 slice 4), nor is a name no
+ * card was found for.
+ *
+ * @param deck - the deck when the answer came; null when there is none
  */
-export function cardsSuggested(
-  suggestions: readonly CardSuggestion[]
+export function cardsToPrice(
+  suggestions: readonly CardSuggestion[],
+  deck: JudgingDeck | null
 ): readonly PricedCard[] {
   const byName = new Map<string, PricedCard>();
-  for (const evidence of suggestions.flatMap(evidencesOf)) {
+  for (const { evidence } of judgeSuggestions(
+    suggestions,
+    deck
+  ).addable.values()) {
     if (!evidence?.card) continue;
     byName.set(evidence.card.name, {
       ...evidence.card,

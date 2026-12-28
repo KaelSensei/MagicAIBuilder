@@ -88,10 +88,35 @@ Open in the roadmap: _"Keep the deterministic validator's verdict visible in the
 | 1   | Type every claim at the API boundary: `checked` with source, or `reasoned` Done (#1613). | —          |
 | 2   | Render the distinction, non-colour-dependent, in the suggestion panel Done (#1987).      | 1          |
 | 3   | Validator verdict panel: passed, corrected, rejected with rules Done (#2001, #2014).     | 1          |
-| 4   | Rejected suggestions shown rather than dropped                                           | 3          |
+| 4   | Rejected suggestions shown rather than dropped Done (2026-12-28).                        | 3          |
 | 5   | Provider, model and reproducibility statement on the result Done (#2003, #2034).         | 1          |
 
-Slice 1 landed in #1613 and slice 8 in #1583; slices 2, 3 and 5 landed between #1987 and #2045. Slice 4 is the lowest that can start now. `BlockedSuggestions` (#727) already shows a suggestion the colour or legality check blocks, with its reason; whether that covers slice 4 is the owner's call.
+Slice 1 landed in #1613 and slice 8 in #1583; slices 2, 3 and 5 landed between #1987 and #2045. Slice 4 is built (note below): `BlockedSuggestions` (#727) showed only the colour and legality refusals.
+
+### As built (slice 4, 2026-12-28)
+
+A suggestion the site's own check refuses is listed under **Refused by the site's check**, after the cards that can be added, with every rule that refuses it and no way to add it. Its alternatives are judged on their own and can be added when they fit. The model is never asked to judge, and the prompts, the models and the quotas are unchanged.
+
+| What is wrong with the suggestion                             | Verdict      | What the player reads                                                               | Before                                                           |
+| ------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Scryfall answers that no card has the name                    | Refused      | "No card has this name", under the name as the model wrote it, cut at 80 characters | Offered, as "Verification unavailable"                           |
+| Outside the commander's colour identity (CR 903.5c)           | Refused      | "Outside commander color identity"                                                  | Refused; its alternatives were dropped                           |
+| Banned in the deck's format                                   | Refused      | "Banned in {format}"                                                                | Refused as "Not legal in {format}"                               |
+| Not legal in the deck's format                                | Refused      | "Not legal in {format}"                                                             | The same                                                         |
+| A preview card before its release                             | Refused      | The same, with the release date                                                     | Refused as "Not legal in {format}"                               |
+| As many copies in the deck as it may hold (CR 100.2a, 903.5b) | Refused      | "Already in the deck, which can hold 1 copy"                                        | Offered, then dropped without a word when the change was applied |
+| Already the commander or the partner                          | Refused      | "Already in the command zone"                                                       | Offered, then dropped the same way                               |
+| An entry with no name, or without a field the panel shows     | Not readable | "1 suggestion could not be read and is not shown."                                  | Dropped without a word                                           |
+| Scryfall did not answer                                       | Not checked  | "This card could not be checked"; the card is still offered                         | Offered, as "Verification unavailable"                           |
+| Over the player's price limit                                 | Warning      | I-57 slice 7's line; a price refuses nothing                                        | The same                                                         |
+| A Game Changer above the target bracket                       | Not refused  | Nothing in this panel; the deck's bracket estimate counts it once added             | The same                                                         |
+
+- **Where the verdict comes from.** The server attaches the facts of each card to its suggestion, from the one Scryfall lookup it already made (`suggestion-evidence.ts`). The browser judges them against the deck on screen (`suggestion-standing.ts`), so a card added, or a commander changed, after the answer changes the verdict without another request.
+- **Where a rule does not apply, it refuses nothing**: no colour identity in a format without a commander or in a deck without one; no copy limit on basic lands and cards any number of which are allowed.
+- **Left out of the change.** A refused card is in no pick, no before-and-after figure and no "Apply changes", even when it was picked before the deck changed. The panel's title counts it apart ("+4 · 1 refused"). It costs no printing or price request.
+- **On the wire**, `evidence` gains `unknownName` and `legalityProblem`, and `done` gains `unreadable`. All three are optional; an older client ignores them.
+- **Also fixed:** picked alternatives now count in the before-and-after figures, and an alternative without a reason or a known dimension is counted as unreadable instead of breaking the panel.
+- **Not built:** a Game Changer warning in the panel, and telling a name that differs from a card's only by an accent from an invented one, when Scryfall reports the first as not found.
 
 ## Revision 2026-11-09
 

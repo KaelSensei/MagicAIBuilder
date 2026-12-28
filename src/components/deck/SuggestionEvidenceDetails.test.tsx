@@ -188,7 +188,7 @@ describe("SuggestionEvidenceDetails", () => {
       />
     );
 
-    const verdict = screen.getByText("Verification unavailable");
+    const verdict = screen.getByText("This card could not be checked");
     expect(verdict.querySelector("[data-status='warn']")).toBeInTheDocument();
     expect(screen.getAllByText("Unknown")).toHaveLength(3);
     expect(screen.getByText("Mana value unknown")).toBeInTheDocument();

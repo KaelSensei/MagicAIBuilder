@@ -55,6 +55,27 @@ describe("processStream", () => {
     expect(published).toHaveLength(2);
   });
 
+  it("publishes how many entries the server could not read, even with no call named", async () => {
+    const { result, published } = await read([
+      `${ANALYSIS}\n{"type":"done","unreadable":2}\n`,
+    ]);
+
+    expect(result.unreadable).toBe(2);
+    expect(published).toHaveLength(2);
+  });
+
+  it.each([0, -1, 1.5, "2", null])(
+    "ignores %j as a number of unread entries",
+    async (unreadable) => {
+      const { result, published } = await read([
+        `${ANALYSIS}\n${JSON.stringify({ type: "done", unreadable })}\n`,
+      ]);
+
+      expect(result).not.toHaveProperty("unreadable");
+      expect(published).toHaveLength(1);
+    }
+  );
+
   it("does not treat a done event with no call as a reproducible plan", async () => {
     const { result } = await read([`${DONE}\n`]);
     expect(result.reproduction).toBeNull();

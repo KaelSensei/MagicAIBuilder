@@ -1342,8 +1342,17 @@
       "evidenceWarning": "{count, plural, one {# limite de données} other {# limites de données}} dans cette projection"
     },
     "legality": {
-      "title": "Bloquées par les règles du deck",
-      "description": "Ces cartes vérifiées ne peuvent pas être ajoutées. Les conseils stratégiques restent séparés ci-dessous.",
+      "title": "Refusées par la vérification du site",
+      "description": "Ces cartes ne peuvent pas être ajoutées à ce deck. La règle est indiquée sous chaque nom.",
+      "noneFits": "Aucune des cartes suggérées ne peut être ajoutée à ce deck.",
+      "refusedCount": "{count, plural, one {# refusée} other {# refusées}}",
+      "refusedAlternative": "Refusée : {rules}",
+      "unreadable": "{count, plural, one {# suggestion n’a pas pu être lue et n’est pas affichée.} other {# suggestions n’ont pas pu être lues et ne sont pas affichées.}}",
+      "unknownCard": "Aucune carte ne porte ce nom",
+      "banned": "Bannie en {format}",
+      "preview": "Carte en avant-première : non légale en {format} avant sa sortie, le {date}",
+      "copyLimit": "Déjà dans le deck, qui peut en contenir {limit, plural, one {# exemplaire} other {# exemplaires}}",
+      "commandZone": "Déjà dans la zone de commandement",
       "colorIdentity": "Hors identité couleur du commandant",
       "formatLegality": "Non légale en {format}",
       "blockedAction": "Impossible d’ajouter {name} : problème de légalité"
@@ -1382,7 +1391,7 @@
     },
     "evidence": {
       "verified": "Vérifié par Scryfall",
-      "unavailable": "Vérification indisponible",
+      "unavailable": "Cette carte n’a pas pu être vérifiée",
       "colorless": "Incolore",
       "compatible": "compatible",
       "incompatible": "hors identité couleur",

@@ -15,6 +15,7 @@
  */
 import { isRecord } from "@/lib/guards";
 import { cardNameOf } from "./model-card-name";
+import { isSuggestionData } from "./suggestion-shape";
 import type {
   CardAlternative,
   CardRemoval,
@@ -37,7 +38,7 @@ export type SuggestReplyReading =
  * Reads parsed, untrusted provider output as a suggestion reply.
  *
  * Absent or null lists read as empty. Entries without a card name are dropped;
- * so are a kept suggestion's nameless alternatives, and its `alternatives`
+ * so are a kept suggestion's alternatives the panel could not show, and its `alternatives`
  * field when it is not a list.
  *
  * @param value - the reply, parsed from JSON
@@ -75,6 +76,30 @@ export function readSuggestReply(value: unknown): SuggestReplyReading {
   return { ok: true, content };
 }
 
+/**
+ * How many entries of a reply's suggestions the player will not see because they cannot be read:
+ * a suggestion without a name or without a field the panel shows, and such an alternative of
+ * one it does show. The panel says how many, so none is dropped silently (I-02 requirement 2.2).
+ *
+ * @param value - the reply `readSuggestReply` was given
+ */
+export function countUnreadableSuggestions(value: unknown): number {
+  const suggestions = isRecord(value) ? value.suggestions : undefined;
+  if (!Array.isArray(suggestions)) return 0;
+  return suggestions.reduce<number>(
+    (count, entry: unknown) => count + unreadableIn(entry),
+    0
+  );
+}
+
+function unreadableIn(entry: unknown): number {
+  if (!isCardSuggestion(entry) || !isSuggestionData(entry)) return 1;
+  const { alternatives } = entry;
+  if (!Array.isArray(alternatives)) return 0;
+  return alternatives.filter((alternative) => !isCardAlternative(alternative))
+    .length;
+}
+
 function refused(reason: string): SuggestReplyReading {
   return { ok: false, reason };
 }
@@ -98,8 +123,18 @@ function isCardSuggestion(entry: unknown): entry is CardSuggestion {
   return isRecord(entry) && namesCard(entry);
 }
 
+const ALTERNATIVE_DIMENSIONS: ReadonlySet<unknown> = new Set<
+  CardAlternative["dimension"]
+>(["budget", "power", "playstyle"]);
+
+/** Every field is checked here: the panel reads an alternative's as they come. */
 function isCardAlternative(entry: unknown): entry is CardAlternative {
-  return isRecord(entry) && namesCard(entry);
+  return (
+    isRecord(entry) &&
+    namesCard(entry) &&
+    typeof entry.reason === "string" &&
+    ALTERNATIVE_DIMENSIONS.has(entry.dimension)
+  );
 }
 
 function isCardRemoval(entry: unknown): entry is CardRemoval {
