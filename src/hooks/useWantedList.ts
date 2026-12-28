@@ -18,6 +18,7 @@ import type {
   WantedCardRequest,
   WantedItemChange,
 } from "@/lib/collection/wanted/wanted-list";
+import type { PastedCardRequest } from "@/lib/collection/wanted/wanted-paste";
 import {
   addWanted,
   changeWanted,
@@ -42,6 +43,10 @@ import {
   type Direction,
   type WantedListView,
 } from "@/lib/collection/wanted/wanted-list-view";
+import {
+  pasteWanted,
+  type WantedPasted,
+} from "@/lib/collection/wanted/wanted-text-requests";
 
 const WANTED_LIST_KEY = ["wanted-list"] as const;
 
@@ -61,6 +66,10 @@ export interface WantedListWrites {
   readonly add: (
     request: Omit<WantedCardRequest, "after">
   ) => Promise<WantedAdded | WantedRefused>;
+  /** Adds a pasted list, all or none of it, then reads the list again from its top. */
+  readonly paste: (
+    cards: readonly PastedCardRequest[]
+  ) => Promise<WantedPasted | WantedRefused>;
   readonly change: (
     id: string,
     change: WantedItemChange
@@ -81,6 +90,19 @@ export interface WantedListWrites {
   readonly remove: (id: string) => Promise<WantedRefusal | null>;
   /** Puts the card last removed back. `listed`: the list holds the same wish again already. */
   readonly restore: () => Promise<WantedAdded | WantedRefused>;
+}
+
+async function pasteInto(
+  client: QueryClient,
+  cards: readonly PastedCardRequest[]
+): Promise<WantedPasted | WantedRefused> {
+  const outcome = await pasteWanted({ mode: "apply", cards });
+  // Without an answer, only the list itself tells whether the cards are on it.
+  const mayHaveChanged = outcome.kind === "pasted" || outcome.why === "failed";
+  if (mayHaveChanged) {
+    await client.invalidateQueries({ queryKey: WANTED_LIST_KEY });
+  }
+  return outcome;
 }
 
 function useWantedListWrites(): WantedListWrites {
@@ -104,6 +126,8 @@ function useWantedListWrites(): WantedListWrites {
           }
           return outcome;
         }),
+
+      paste: (cards) => inOrder(() => pasteInto(client, cards)),
 
       change: (id, change) =>
         inOrder(async () => {

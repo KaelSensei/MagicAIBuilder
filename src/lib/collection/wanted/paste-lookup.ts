@@ -51,7 +51,7 @@ export const cardsToPaste = ({
     scryfallId,
     quantity,
     strictness,
-    finish,
+    finish: finish ?? "any",
   }));
 
 /** A paste as the deck import's lookup takes it: a list with nobody in its command zone. */
@@ -83,7 +83,7 @@ function cardFinder({
 
 /** What a line asks for of its card. */
 function wishFor(
-  { quantity, printing, finish = "any" }: PastedCard,
+  { quantity, printing, finish }: PastedCard,
   card: ScryfallCard
 ): PastedWish | LeftOutReason {
   if (isDigitalOnly(card)) return "notOnPaper";
@@ -95,7 +95,7 @@ function wishFor(
     facts: read.facts,
     quantity,
     strictness: printing ? "exact" : "anyPrinting",
-    finish,
+    finish: finish ?? "any",
   };
 }
 

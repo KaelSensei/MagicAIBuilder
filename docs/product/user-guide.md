@@ -797,6 +797,10 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **Adding a card:** press **Add a wanted card**, search for it, choose it, set your choices and press **Add to wanted list**. The dialog stays open for the next card. Or, wherever you choose the printing of a card, press **I want it** under a printing: one copy of that exact printing goes on the list.
 
+**Pasting a list:** press **Paste a list** and paste up to 200 lines, one card per line, in the text format decks are pasted in. `2 Sol Ring` asks for any printing; `1 Sol Ring (CMM) 396 *F*` asks for that exact printing, in foil (`*E*` for etched foil). **Check the list** shows the cards it would add, those already on your list, which do not change, and every line left out with the reason. Nothing is saved until you press **Add**: then all the cards go on top of the list, in the order pasted, or none does. If something fails, your text stays in its field.
+
+**Taking the list out:** **Copy or download** gives the whole list as text, in your order, which pastes back in here or into a deck. The text cannot say the language, the condition, how much you want a card, gifts and trades, "any printing from a set" or "not foil": pasted back, those choices take their first values.
+
 **What you can say about a card:**
 
 - **Copies**, from 1 to 99

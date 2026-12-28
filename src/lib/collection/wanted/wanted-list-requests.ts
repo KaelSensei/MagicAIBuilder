@@ -73,9 +73,14 @@ const isChanged = (body: unknown): body is WantedChanged =>
   isRecord(body) && body.kind === "changed" && isRecord(body.item);
 
 /** Sends one write and reads its answer. No answer in time, or one of another shape, is `failed`. */
-async function send<Answer>(
+export async function send<Answer>(
   url: string,
-  init: { readonly method: string; readonly body?: object },
+  init: {
+    readonly method: string;
+    readonly body?: object;
+    /** How long to wait, when the usual deadline is too short. */
+    readonly deadlineMs?: number;
+  },
   read: (response: Response) => Promise<Answer | null>
 ): Promise<Answer | WantedRefused> {
   try {
@@ -92,13 +97,14 @@ async function send<Answer>(
         return { kind: "refused", why: await refusalOf(response) };
       }
       return (await read(response)) ?? { kind: "refused", why: "failed" };
-    });
+    }, init.deadlineMs);
   } catch {
     return { kind: "refused", why: "failed" };
   }
 }
 
-const jsonOf =
+/** Reads an answer's JSON, null for one of another shape. */
+export const jsonOf =
   <Answer>(isAnswer: (body: unknown) => body is Answer) =>
   async (response: Response): Promise<Answer | null> => {
     const body: unknown = await response.json();

@@ -15,43 +15,16 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useWantedList } from "@/hooks/useWantedList";
-import type { WantedRefusal } from "@/lib/collection/wanted/wanted-list-requests";
 import { AddWantedCardDialog } from "./AddWantedCardDialog";
+import { UnreadNotice } from "./UnreadNotice";
 import { WantedCards } from "./WantedCards";
-
-/** Why the list is not shown, and the way to ask again. */
-function UnreadNotice({
-  why,
-  onRetry,
-}: {
-  readonly why: WantedRefusal;
-  readonly onRetry: () => void;
-}) {
-  const t = useTranslations("collection.wanted");
-  if (why === "notReady") return <p>{t("notReady")}</p>;
-  return (
-    <div className="space-y-3">
-      <ErrorLine className="text-sm">
-        {t(why === "signedOut" ? "signedOut" : "failed")}
-      </ErrorLine>
-      <Button variant="secondary" onClick={onRetry}>
-        {t("retry")}
-      </Button>
-    </div>
-  );
-}
+import { WantedTextButtons } from "./WantedTextButtons";
 
 export function WantedListPageClient() {
   const t = useTranslations("collection.wanted");
   const { view, unread, retry, more, loadMore, writes } = useWantedList();
   const [isAdding, setIsAdding] = useState(false);
   const [said, setSaid] = useState("");
-  const addButton = (
-    <Button onClick={() => setIsAdding(true)}>
-      <Plus className="size-4" aria-hidden="true" />
-      {t("add")}
-    </Button>
-  );
 
   const list = () => {
     if (!view) {
@@ -85,7 +58,16 @@ export function WantedListPageClient() {
           {view && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p>{t("count", { count: view.total })}</p>
-              {addButton}
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setIsAdding(true)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t("add")}
+                </Button>
+                <WantedTextButtons
+                  isEmpty={view.total === 0}
+                  onPaste={writes.paste}
+                />
+              </div>
             </div>
           )}
         </header>

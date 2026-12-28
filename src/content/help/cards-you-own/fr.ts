@@ -107,6 +107,8 @@ export const fr: ArticleText = {
           kind: "list",
           items: [
             text`Quand vous choisissez l’édition d’une carte, ${ui("card.printing.want.action")} met cette édition exacte dans la liste.`,
+            text`Pour ajouter beaucoup de cartes d’un coup, appuyez sur ${ui("collection.wanted.paste.open")} : une carte par ligne, 200 lignes à la fois. Vous voyez ce qui sera ajouté, et les lignes qui n’ont pas pu être lues, avant tout enregistrement.`,
+            text`${ui("collection.wanted.export.open")} donne toute la liste en texte. Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé, mais pas la langue, l’état ni les autres choix.`,
             text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
             text`Personne d’autre ne voit cette liste. Vous pouvez déjà dire quelles cartes sont ouvertes aux cadeaux ou aux échanges, mais rien n’est encore partagé.`,
           ],
