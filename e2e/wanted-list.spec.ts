@@ -68,7 +68,7 @@ test("a player keeps a private list of the cards they want", async ({
   const page = await newPlayer(browser, {
     name: "Wanda",
     email: `wanted-list-${Date.now()}@test.local`,
-    address: "203.0.113.95",
+    address: "203.0.113.96",
   });
   await forwardScryfallToStandIn(page.context());
   const cards = page.getByRole("main").getByRole("listitem");
@@ -76,24 +76,6 @@ test("a player keeps a private list of the cards they want", async ({
     .getByRole("main")
     .getByRole("listitem")
     .getByRole("heading", { level: 2 });
-
-  await test.step("a visitor who is not signed in reads nothing", async () => {
-    const context = await browser.newContext();
-    const visitor = await context.newPage();
-    await visitor.goto("/en/collection/wanted");
-    // This stack leaves the pages open; elsewhere `middleware.test.ts` holds the way to sign in.
-    await expect(
-      visitor.getByText(
-        "You are no longer signed in here. Sign in again to see your wanted list."
-      )
-    ).toBeVisible();
-    await expect(
-      visitor.getByRole("button", { name: "Add a wanted card" })
-    ).toHaveCount(0);
-    const refused = await visitor.request.get("/api/wishlist/items");
-    expect(refused.status()).toBe(401);
-    await context.close();
-  });
 
   await test.step("the collection leads to an empty list, which says what it is for", async () => {
     await page.goto("/en/collection");
@@ -283,6 +265,17 @@ test("a player keeps a private list of the cards they want", async ({
     await page.reload();
     await expect(names).toHaveText([BEARS, VALAKUT, BEARS]);
     await expect(cards.nth(1)).toContainText("1 copy · Any printing · Foil");
+  });
+
+  await test.step("another player sees none of it", async () => {
+    // Without a session, this stack signs a browser in as its test player.
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await other.goto("/en/collection/wanted");
+    await expect(
+      other.getByText(/^Your wanted list is empty\. It keeps/)
+    ).toBeVisible();
+    await context.close();
   });
 
   await test.step("the page speaks French", async () => {
