@@ -35,8 +35,12 @@
 
 ### Latest delivery
 
+- 2026-12-29, #2460, #2463 and #2464, on `dev`, without a migration:
+  - #2460: paste and text export of the wanted list (I-56 slice 1, second part). Slice 1 is done but its sealed items, which are slices 11 and 12.
+  - #2464: the copied collection can be pasted back, foil included.
+  - #2463: a wait of none in the shared request limits, and two unsteady tests.
 - 2026-12-28, #2456 to #2458, on `dev`, with one more migration that production does not have (`add_wanted_item`; until it is applied, the wanted list says it is not open yet):
-  - #2458: a private list of wanted cards (I-56 slice 1, first part; paste and text export are left).
+  - #2458: a private list of wanted cards (I-56 slice 1, first part).
   - #2456: the swap kit, swap sheets and switch lists (I-55 slice 12).
   - #2457: refused AI suggestions shown with their rule (I-02 slice 4).
 - 2026-12-28, #2450 and #2452 to #2454, on `dev`, with one more migration that production does not have (`add_deck_build_visibility`; until it is applied, no build can be shown):
