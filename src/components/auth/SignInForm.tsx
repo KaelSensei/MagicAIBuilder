@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { OTHER_GOOGLE_ACCOUNT } from "@/lib/auth/google-link/link-outcome";
 import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
@@ -18,7 +19,7 @@ import { PasswordField } from "./PasswordField";
 /**
  * The words for the `?error=` code Auth.js sends a refused sign-in back with
  * (https://authjs.dev/reference/core/errors, read in @auth/core 0.41.3,
- * 2026-12-26). The code itself is never shown: it means nothing to a player,
+ * 2026-12-26), and for the site's own. The code itself is never shown: it means nothing to a player,
  * and the address can hold any text.
  */
 function refusedSignInMessage(
@@ -28,6 +29,8 @@ function refusedSignInMessage(
   switch (code) {
     case "OAuthAccountNotLinked":
       return t("signIn.oauthAccountNotLinked");
+    case OTHER_GOOGLE_ACCOUNT:
+      return t("signIn.otherGoogleAccount");
     case "AccessDenied":
       return t("signIn.accessDenied");
     case "CredentialsSignin":

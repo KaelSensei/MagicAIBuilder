@@ -7,7 +7,7 @@
  * contract in `testing/security-log-contract.ts`.
  *
  * The specification also names failed second steps, changes of e-mail and
- * factors, and recovery codes. Nothing in the product does these yet.
+ * recovery codes. Nothing in the product does these yet.
  *
  * @module auth/security-log/security-log
  */
@@ -30,6 +30,7 @@ export function oldestEventKept(now: Date): Date {
  * What a line can tell. `session-ended`: ended from Settings → Security, not by
  * signing out. `passkey-refused`: a passkey signed right with a counter that
  * went backwards, so its key may have been copied (requirement 3.3).
+ * `email-verified`: Google vouched for the account's address (requirement 6.4).
  */
 export const SECURITY_EVENT_TYPES = [
   "sign-in",
@@ -38,6 +39,8 @@ export const SECURITY_EVENT_TYPES = [
   "passkey-added",
   "passkey-removed",
   "passkey-refused",
+  "google-linked",
+  "email-verified",
 ] as const;
 
 /** One of {@link SECURITY_EVENT_TYPES}. */

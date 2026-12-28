@@ -181,6 +181,7 @@ const ROUTE_POLICIES: Readonly<
   "user/api-keys": { GET: "session", POST: "session" },
   "user/api-keys/[id]": { DELETE: "session" },
   "user/export": { GET: "session" },
+  "user/google/link": { POST: "session" },
   "user/help-panels": { GET: "session", PUT: "session" },
   "user/moderation-decisions": { GET: "session" },
   "user/init": { GET: "session" },

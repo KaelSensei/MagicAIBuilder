@@ -136,6 +136,8 @@ export const RATE_LIMITS = {
   "api-key-create": shared(10, QUARTER_HOUR),
   /** Adding and renaming passkeys, and showing one as a proof. One proof or one passkey takes two requests. */
   "passkey-account": shared(60, QUARTER_HOUR),
+  /** Round trips to Google that link it to the account. Each writes a row and asks Google once. */
+  "google-link": shared(10, QUARTER_HOUR),
   "player-stats": perInstance(30, MINUTE),
 
   /*

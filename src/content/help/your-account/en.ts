@@ -9,8 +9,8 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const en: ArticleText = {
   title: "Your account",
   summary:
-    "Sign in, change your password, add a passkey, see where you are signed in, download your data or delete your account.",
-  checkedOn: "2026-12-27",
+    "Sign in, change your password, add a passkey, link Google, see where you are signed in, download your data or delete your account.",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "create-an-account",
@@ -22,7 +22,7 @@ export const en: ArticleText = {
         },
         {
           kind: "paragraph",
-          text: text`Come back the same way each time: an account made with a password cannot be opened with Google.`,
+          text: text`Come back the same way each time. An account made with a password opens with Google only once you have linked them.`,
         },
       ],
     },
@@ -84,6 +84,20 @@ export const en: ArticleText = {
         {
           kind: "paragraph",
           text: text`Then press ${ui("auth.passkey.signIn")} on the sign-in page. If you lose a device, remove its passkey on the security page: that also signs out your other devices, unless you untick the box. The only way into an account cannot be removed.`,
+        },
+      ],
+    },
+    {
+      id: "link-google",
+      title: "Sign in with Google too",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`On ${link("/settings/security", "the security page")}, press ${ui("settings.security.google.link")} and choose the account on Google’s page. The site may first ask you to prove again that it is you. You have five minutes to come back.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Your account keeps its address, even if the Google account has another one. A Google account opens one account here, and an account here has one Google account. A link cannot be undone yet.`,
         },
       ],
     },

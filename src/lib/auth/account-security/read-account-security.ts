@@ -1,7 +1,7 @@
 /**
- * Reads what Settings → Security shows of an account: its live sessions, its
- * passkeys and
- * the latest lines of its log (I-61 requirements 1.5, 3.6 and 9.1).
+ * Reads what Settings → Security shows of an account: its live sessions, what
+ * opens it and the latest lines of its log (I-61 requirements 1.5, 3.6, 9.1 and
+ * 10.1).
  *
  * Identity context, application.
  *
@@ -25,8 +25,8 @@ import {
 export interface AccountSecurityPorts {
   readonly sessions: Pick<SessionStore, "listLive">;
   readonly log: Pick<SecurityLog, "latest">;
-  /** Null where passkeys are not offered. */
-  readonly passkeys: Pick<PasskeyStore, "waysIn"> | null;
+  readonly passkeys: Pick<PasskeyStore, "waysIn">;
+  readonly passkeysOffered: boolean;
   readonly now: () => Date;
 }
 
@@ -35,16 +35,17 @@ export interface AccountSecurityPorts {
  * @throws when the database does not answer
  */
 export async function readAccountSecurity(
-  { sessions, log, passkeys, now }: AccountSecurityPorts,
+  { sessions, log, passkeys, passkeysOffered, now }: AccountSecurityPorts,
   asking: SessionKey
 ): Promise<AccountSecurity> {
   const at = now();
   const [live, events, waysIn] = await Promise.all([
     sessions.listLive(asking, at),
     log.latest(asking.userId, oldestEventKept(at), EVENTS_SHOWN_AT_MOST),
-    passkeys?.waysIn(asking.userId) ?? null,
+    passkeys.waysIn(asking.userId),
   ]);
   return {
+    passkeysOffered,
     sessions:
       live?.map(({ createdAt, lastSeenAt, ...session }) => ({
         ...session,

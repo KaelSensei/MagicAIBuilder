@@ -228,6 +228,7 @@ describe("GET /api/user/export", () => {
       sessions: archive.sessions.length,
       securityEvents: archive.securityEvents.length,
       passkeys: archive.passkeys.length,
+      linkedAccounts: archive.linkedAccounts.length,
       aiCalls: archive.aiUsage.calls.length,
     };
     expect(Object.values(counts).every((count) => count === 1)).toBe(true);
@@ -239,6 +240,10 @@ describe("GET /api/user/export", () => {
       ownedFirst: true,
     });
     expect(archive.releaseNotesSeen).toEqual({ version: "0.2.0" });
+    // I-61 slice 10: who the player is at Google, and no token.
+    expect(archive.linkedAccounts).toEqual([
+      { provider: "google", providerAccountId: "google-1" },
+    ]);
     expect(archive.helpPanelsDismissed).toEqual(["collection"]);
     // I-61 slice 8: neither the credential nor its key.
     expect(archive.passkeys).toEqual([

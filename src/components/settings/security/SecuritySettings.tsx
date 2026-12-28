@@ -1,6 +1,6 @@
 "use client";
 /**
- * What Settings → Security holds under its title: the passkeys, the
+ * What Settings → Security holds under its title: the passkeys, Google, the
  * sessions and the log, read from the server each time the page opens.
  *
  * @module components/settings/security/SecuritySettings
@@ -12,6 +12,7 @@ import { ErrorLine } from "@/components/ui/ErrorLine";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
+import { GoogleSection } from "./GoogleSection";
 import { PasskeysSection } from "./PasskeysSection";
 import { SecurityEventsSection } from "./SecurityEventsSection";
 import { SessionsSection } from "./SessionsSection";
@@ -66,11 +67,14 @@ export function SecuritySettings() {
       )}
       {data && (
         <>
-          {data.security.waysIn && (
+          {data.security.waysIn && data.security.passkeysOffered && (
             <PasskeysSection
               waysIn={data.security.waysIn}
               onChanged={() => void refetch()}
             />
+          )}
+          {data.security.waysIn && (
+            <GoogleSection isLinked={data.security.waysIn.hasGoogle} />
           )}
           <SessionsSection
             sessions={data.security.sessions}

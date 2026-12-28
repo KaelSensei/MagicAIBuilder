@@ -12,9 +12,10 @@ import { describe, expect, it } from "vitest";
 
 const SOURCE = join(__dirname, "..", "..", "..");
 
-/** The only modules that may import `auth` or `handlers`. */
+/** The only modules that may import `auth` or `handlers`; the link to Google imports `signIn`. */
 const MAY_IMPORT_CONFIG = [
   "app/api/auth/[...nextauth]/route.ts",
+  "app/api/user/google/link/route.ts",
   "lib/auth/session-registry/current-session.ts",
 ];
 
@@ -55,7 +56,7 @@ function matching(pattern: RegExp): string[] {
 }
 
 describe("readers of the session cookie", () => {
-  it("only the session registry and Auth.js's own route import the Auth.js instance", () => {
+  it("only the session registry, Auth.js's own route and the link to Google import the Auth.js instance", () => {
     expect(matching(IMPORTS_CONFIG)).toEqual(MAY_IMPORT_CONFIG);
   });
 

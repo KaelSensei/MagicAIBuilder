@@ -50,7 +50,7 @@ Settings → Security (I-61 requirements 1.5, 1.6 and 9.1) lists the live sessio
 
 - **What the page gets.** The row's id, the browser, the system, the country, the sign-in method and dates. Never `sid`, `deviceId` or an IP address; the answer's schema is strict (`security-contract.ts`). What is not known is null and shown as unknown.
 - **Ending sessions** needs a recent proof ([below](#a-proof-before-a-sensitive-action)) and never ends the session that asks. Another player's session, an unknown one and one already over get the same 404. The sessions end and their lines are written in one statement.
-- **The log** is the table `SecurityEvent`. It holds six events: a sign-in, a session ended from the page, a change of password, a passkey added, a passkey removed, and a passkey refused because it may have been copied. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
+- **The log** is the table `SecurityEvent`. It holds eight events: a sign-in, a session ended from the page, a change of password, a passkey added, a passkey removed, a passkey refused because it may have been copied, a Google account linked, and an address Google confirmed. A type this version of the site does not know is left out of the page. Signing out by oneself and making an API key are not in it. It is kept 90 days (`EVENT_RETENTION_MS`): older lines are never shown, and each sign-in deletes up to 100 of them. It goes with the account, and the account archive holds it.
 - **When the log cannot be written**, a sign-in goes on and one log line says so (action `log`). Before its migration is applied, sessions still end, without a line, and the page says that activity is not recorded yet.
 - **A gap in the 7 days after the registry was released.** A session from before the registry that has opened no page since has no row: it is not in the list, and "Sign out everywhere else" cannot end it. It ends by itself in that time.
 
@@ -68,6 +68,21 @@ A player adds passkeys in Settings → Security and signs in with one, without t
 - **The last way in stays.** Removing the only passkey of an account without a password or Google is refused, in the transaction that removes it, with the account's row locked: two removals at once cannot take both. Removing one offers to sign out every other session, ticked at first. Losing a passkey does not end the sessions it opened by itself.
 - **Before the migration is applied**, the page shows no passkey section, the routes answer 503 and everything else works as before.
 
+## Google: signing in and linking
+
+A player signs in with Google, and links it to an account that has a password or a passkey from Settings → Security (I-61 requirements 6.4, 10.1 and 10.2). The code is in `src/lib/auth/google-link/`.
+
+- **The same address is never enough.** A sign-in with Google whose address has an account that Google does not open is refused: signing up does not check the address, so the account can be somebody else's. The page says to sign in the usual way and link Google from the settings.
+- **An open session is not enough either.** Auth.js links any new Google identity to the session the browser holds. A stolen session could so make itself a way in for good. Our `signIn` callback runs first: an identity that does not open the session's account is refused, and only a link asked for in the settings joins one to an account.
+- **Asking needs a recent proof** ([below](#a-proof-before-a-sensitive-action)). The `state` of that round trip is the ticket: Auth.js checks it against a cookie of the browser, and its SHA-256 digest is kept in `AuthChallenge` for five minutes, with the account and the session that asked. The answer deletes it before anything else is checked, so it serves once, and only while that session stands.
+- **One identity, one account.** An identity that opens another account is refused with the sentence "This Google account cannot be linked to your account", which does not say why. An account has one Google identity. The account's row is held while both are checked, and the unique key of `Account` settles a race between two accounts.
+- **The address stays the account's own**, even when Google's differs. `User.emailVerified` is noted only when Google says that it verified the address, and the address is the account's.
+- **No token is kept.** The site never calls Google for the player, so it stores Google's id of the person and nothing else. The migration `20261228030000_clear_google_tokens` empties the columns of the older rows.
+- **Links made before 2026-12-28** may have been made without a proof, by the behaviour above. Nothing tells them apart, so a sign-in with Google still proves who is there only with the account's own address.
+- **Unlinking is not offered.** When it is, it has to lock the account's row (`account-lock.ts`) and keep the last way in, as removing a passkey does.
+- **Limit.** 10 requests to link in 15 minutes per account.
+- **Before the migration of `AuthChallenge` is applied**, the button answers that Google's page could not be opened, and signing in with Google works as before.
+
 ## A proof before a sensitive action
 
 A session alone proves too little: a browser left open or a stolen cookie has one. Some actions ask for a proof that the account's owner is there (I-61 requirements 2.1 and 2.2). The check is one module, `src/lib/auth/reauthentication/`.
@@ -77,6 +92,7 @@ A session alone proves too little: a browser left open or a stolen cookie has on
 | Creating an API key          | A proof of the last 10 minutes in this session                                       |
 | Ending other sessions        | The same                                                                             |
 | Adding or removing a passkey | The same                                                                             |
+| Linking Google               | The same                                                                             |
 | Deleting the account         | The password, each time; without a password, a Google sign-in of the last 10 minutes |
 | Changing the password        | The current password, each time                                                      |
 

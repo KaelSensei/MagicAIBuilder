@@ -16,7 +16,9 @@
  * @module account-export/archive-schema
  */
 import { z } from "zod";
+import { archivedApiKey } from "./archive-api-keys";
 import { archivedBuild } from "./archive-builds";
+import { archivedLinkedAccount } from "./archive-linked-accounts";
 import { archivedPasskey } from "./archive-passkeys";
 import { archivedPrintingRule } from "./archive-printing-rule";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
@@ -242,16 +244,6 @@ const printingPin = z.strictObject({
   pinnedAt: instant,
 });
 
-/** An API key's label and dates. Its hash and display prefix stay out. */
-const apiKey = z.strictObject({
-  name: z.string(),
-  scopes: z.array(z.string()),
-  createdAt: instant,
-  expiresAt: instant.nullable(),
-  revokedAt: instant.nullable(),
-  lastUsedAt: instant.nullable(),
-});
-
 const reportFiled = z.strictObject({
   /** The number the reporter was given. */
   reference: z.string(),
@@ -350,13 +342,14 @@ export const accountArchiveSchema = z.strictObject({
   notificationPreferences: notificationPreferences.nullable(),
   printingPreference: archivedPrintingRule.nullable(),
   printingPins: z.array(printingPin),
-  apiKeys: z.array(apiKey),
+  apiKeys: z.array(archivedApiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),
   problemReports: z.array(problemReport),
   sessions: z.array(archivedSession),
   securityEvents: z.array(archivedSecurityEvent),
   passkeys: z.array(archivedPasskey),
+  linkedAccounts: z.array(archivedLinkedAccount),
   /** The newest version `/whats-new` has shown the account; null before the first visit. */
   releaseNotesSeen: z.strictObject({ version: z.string() }).nullable(),
   /** The "What's this" panels the account dismissed, by name (I-64 slice 8). */

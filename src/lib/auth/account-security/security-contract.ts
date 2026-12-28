@@ -65,8 +65,10 @@ export const accountSecuritySchema = z.strictObject({
   sessions: z.array(sessionSchema).nullable(),
   /** The latest events, the newest first; null while they are not kept. */
   events: z.array(eventSchema).nullable(),
-  /** What opens the account; null where passkeys are not offered, or not yet. */
+  /** What opens the account; null while the site runs before its passkeys' table. */
   waysIn: waysInSchema.nullable(),
+  /** Whether this address of the site takes passkeys (`relying-party.ts`). */
+  passkeysOffered: z.boolean(),
 });
 
 /** What the page shows. */

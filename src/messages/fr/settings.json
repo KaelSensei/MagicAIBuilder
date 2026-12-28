@@ -287,7 +287,7 @@
   },
   "security": {
     "title": "Sécurité",
-    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, liez Google, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
     "open": "Ouvrir les réglages de sécurité",
     "loading": "Chargement de vos sessions…",
     "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
@@ -358,6 +358,26 @@
         "failed": "Le site n’a pas confirmé le changement. Regardez la liste, puis réessayez."
       }
     },
+    "google": {
+      "heading": "Google",
+      "explain": "Liez votre compte Google pour vous connecter aussi avec lui. Son adresse peut être différente de celle de votre compte ici. Le site n’a pas accès à ce que contient votre compte Google.",
+      "linked": "Un compte Google est lié. Vous pouvez vous connecter avec lui.",
+      "link": "Lier un compte Google",
+      "leaving": "Ouverture de Google…",
+      "outcome": {
+        "linked": "Votre compte Google est lié. Vous pouvez maintenant vous connecter avec lui.",
+        "already-linked": "Un compte Google est déjà lié à votre compte. Rien n’a changé.",
+        "refused": "Ce compte Google ne peut pas être lié à votre compte. Choisissez-en un autre.",
+        "expired": "Le retour de Google a pris trop de temps, ou vous vous êtes reconnecté entre-temps. Rien n’a changé. Réessayez.",
+        "cancelled": "Vous vous êtes arrêté sur la page de Google. Rien n’a changé.",
+        "failed": "Le compte Google n’a pas pu être lié. Réessayez dans un instant."
+      },
+      "failure": {
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour lier Google.",
+        "failed": "La page de Google n’a pas pu s’ouvrir. Réessayez dans un instant."
+      }
+    },
     "sessions": {
       "heading": "Où vous êtes connecté",
       "explain": "Chaque ligne est un navigateur où vous vous êtes connecté. Nous gardons son nom, le système et le pays, jamais votre adresse IP. L’heure de la dernière utilisation est donnée à une heure près.",
@@ -388,7 +408,7 @@
     },
     "events": {
       "heading": "Activité récente",
-      "explain": "Vos connexions, les changements de votre mot de passe et de vos clés d’accès, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
+      "explain": "Vos connexions, les changements de ce qui ouvre votre compte, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
       "unavailable": "L’activité de votre compte n’est pas encore enregistrée.",
       "empty": "Rien ces 90 derniers jours.",
       "signIn": {
@@ -401,6 +421,8 @@
       "passwordChanged": "Mot de passe changé",
       "passkeyAdded": "Clé d’accès ajoutée",
       "passkeyRemoved": "Clé d’accès supprimée",
+      "googleLinked": "Compte Google lié",
+      "emailVerified": "Adresse e-mail confirmée par Google",
       "passkeyRefused": "Connexion refusée : une clé d’accès a peut-être été copiée. Si vous ne savez pas pourquoi, supprimez-la et ajoutez-en une nouvelle.",
       "showAll": "Afficher les {count} lignes",
       "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes."

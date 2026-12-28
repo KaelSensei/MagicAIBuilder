@@ -57,6 +57,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/account-export/account-row-selects.ts": "the account's own archive",
   "lib/account-export/prisma-account-rows.ts": "the account's own archive",
   "lib/api/copy-rule-deck-owner.ts": "behind the deck's ownership check",
+  "lib/auth/account-lock.ts": "the signed-in account's own row, to hold it",
   "lib/auth/config.ts": "the account signing in",
   "lib/auth/helpers.ts":
     "the session's account, and the ownership check itself",

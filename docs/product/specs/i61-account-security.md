@@ -44,7 +44,7 @@ Three findings:
 
 Verified on `dev` at `72fbfc1` on 2026-11-10.
 
-- **Two sign-in paths.** `src/lib/auth/config.ts` configures Google and a Credentials provider with `PrismaAdapter`. Since #1321 the Google provider no longer sets `allowDangerousEmailAccountLinking` (lines 17–25), so a Google sign-in for an email that already has a password account returns `OAuthAccountNotLinked`; `src/app/api/auth/[...nextauth]/route.test.ts` asserts it. The message says "Linking Google to an existing account is not available yet" (`src/messages/en/auth.json`).
+- **Two sign-in paths.** `src/lib/auth/config.ts` configures Google and a Credentials provider with `PrismaAdapter`. Since #1321 the Google provider no longer sets `allowDangerousEmailAccountLinking` (lines 17–25), so a Google sign-in for an email that already has a password account returns `OAuthAccountNotLinked`; `src/app/api/auth/[...nextauth]/route.test.ts` asserts it. The message said "Linking Google to an existing account is not available yet" (`src/messages/en/auth.json`) until slice 10.
 - **Sessions are self-contained JWTs.** `src/lib/auth/edge-config.ts` (lines 33–37) sets `strategy: "jwt"`, a 7-day `maxAge` and a daily `updateAge`, so an active session rolls forever and no absolute lifetime exists. The `Session` model (`prisma/schema.prisma` line 95) is never written. In installed `@auth/core` 0.41.3, a Credentials sign-in always encodes a JWT cookie, whatever the strategy (`lib/actions/callback/index.js` lines 227–276), so switching to database sessions would break password sign-in.
 - **Revocation is partial.** `requireAuth` (`src/lib/auth/helpers.ts` lines 113–157) looks the user up on every request since #1319, so a deleted account gets 401. Sign-out only clears the cookie (`src/components/auth/UserMenu.tsx` line 127); a copied token stays valid up to 7 days. Ten call sites read `auth()` without that lookup: four pages (`commanders/[slug]/decks`, `deck/[id]`, `moderation/reports`, `u/[username]`) and six API routes (community commander decks, comments, ratings, votes, `deck/[id]`, `users/[username]`).
 - **Passwords.** Signup (`src/app/api/auth/signup/route.ts`) accepts 8 to 128 characters (line 15) and hashes with `bcryptjs` cost 12 (line 55). bcryptjs 3.0.3 reads at most 72 bytes and "is not implicitly checked" [23], so two passwords sharing their first 72 bytes both work. No common or breached password is refused. The password fields carry no `autocomplete` attribute (`SignInForm.tsx`, `SignUpForm.tsx`).
@@ -202,6 +202,16 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 10.4 I-38's privacy policy (1.4) lists the Pwned Passwords API as a recipient of a five-character hash prefix and Google's Cross-Account Protection once slice 15 ships.
 10.5 Every route added here appears in the L2 route inventory with its access class.
 
+**Built with slice 10 (2026-12-28):** 6.4, 10.1 for linking, 10.2, 10.5, and 9.1 for `google-linked` and `email-verified`. How it holds is in [the security page](../../security/security.md#google-signing-in-and-linking).
+
+- **Auth.js linked by itself.** A sign-in with Google in a browser with an open session joined the new identity to that account, without a proof. It is now refused, and the sign-in page points to the settings. A sign-in with the account's own Google, as a proof, still works.
+- `AuthChallenge` has a kind more, `google-link`. It holds the digest of the round trip's `state`; no column and no table is added.
+- `emailVerified` is noted for the account's own address only: a linked Google account may have another one, and says nothing of the mailbox the account uses.
+- The migration `20261228030000_clear_google_tokens` empties `access_token`, `refresh_token` and `id_token` of Google's rows. The columns stay: Auth.js's adapter names them.
+- One Google account per account. The specification does not say; two would make "Google is linked" unclear.
+- **Not built: unlinking.** The row and the routes name linking only. 10.1's "Unlinking follows 7.5" waits, with the warning of 7.5 "You can only sign in with Google".
+- The account archive holds `linkedAccounts`: the provider and its id of the player.
+
 ### 11. Free on every plan
 
 11.1 Everything in this spec is free on every plan, never a paid lever, and never limited by expiry or downgrade, extending [I-38 10.1](i38-trust-safety-and-user-rights.md#10-the-paid-tier-boundary) and I-30 1.2.
@@ -256,7 +266,7 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 | 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list _(done 2026-12-27, #2425)_                                                           | 5, 6            |
 | 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication _(done 2026-12-28, #2436)_                                                   | 3, 4            |
 | 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                                                        | 3, 4            |
-| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                                                     | 3               |
+| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens _(done 2026-12-28, #2442)_                                                                          | 3               |
 | 11  | Email verification at signup and the neutral signup answer                                                                                                                                     | I-63 slice 7    |
 | 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                                                 | 7, 11           |
 | 13  | Security notice emails, including new device and "This wasn't me"                                                                                                                              | 4, I-63 slice 7 |

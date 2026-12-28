@@ -49,7 +49,12 @@ const server = setupMsw(
 beforeEach(() => {
   sent = [];
   others = 2;
-  security = { sessions: [], events: [], waysIn: null };
+  security = {
+    sessions: [],
+    events: [],
+    waysIn: null,
+    passkeysOffered: true,
+  };
 });
 
 /** Makes the server refuse, without counting it as a change. */

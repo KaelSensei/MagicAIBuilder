@@ -9,8 +9,8 @@ import { fact, link, text, ui } from "@/lib/help/rich-text";
 export const fr: ArticleText = {
   title: "Votre compte",
   summary:
-    "Connectez-vous, changez votre mot de passe, ajoutez une clé d’accès, voyez où vous êtes connecté, téléchargez vos données ou supprimez votre compte.",
-  checkedOn: "2026-12-27",
+    "Connectez-vous, changez votre mot de passe, ajoutez une clé d’accès, liez Google, voyez vos sessions, téléchargez vos données ou supprimez votre compte.",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "create-an-account",
@@ -22,7 +22,7 @@ export const fr: ArticleText = {
         },
         {
           kind: "paragraph",
-          text: text`Revenez chaque fois de la même façon : un compte créé avec un mot de passe ne s’ouvre pas avec Google.`,
+          text: text`Revenez chaque fois de la même façon. Un compte créé avec un mot de passe ne s’ouvre avec Google qu’une fois les deux liés.`,
         },
       ],
     },
@@ -84,6 +84,20 @@ export const fr: ArticleText = {
         {
           kind: "paragraph",
           text: text`Appuyez ensuite sur ${ui("auth.passkey.signIn")} dans la page de connexion. Si vous perdez un appareil, supprimez sa clé d’accès dans la page de sécurité : cela déconnecte aussi vos autres appareils, sauf si vous décochez la case. Le seul moyen d’ouvrir un compte ne peut pas être supprimé.`,
+        },
+      ],
+    },
+    {
+      id: "link-google",
+      title: "Se connecter aussi avec Google",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: text`Dans ${link("/settings/security", "la page de sécurité")}, appuyez sur ${ui("settings.security.google.link")} et choisissez le compte sur la page de Google. Le site peut d’abord vous demander de prouver de nouveau que c’est bien vous. Vous avez cinq minutes pour revenir.`,
+        },
+        {
+          kind: "paragraph",
+          text: text`Votre compte garde son adresse, même si le compte Google en a une autre. Un compte Google ouvre un seul compte ici, et un compte ici n’a qu’un compte Google. Il n’est pas encore possible de défaire ce lien.`,
         },
       ],
     },

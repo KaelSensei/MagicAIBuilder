@@ -4,11 +4,10 @@
  *
  * Identity context, HTTP edge.
  *
- * - **A session that has ended is taken off the request.** Auth.js links a new
- *   Google identity to the account whose session the browser holds, and checks
- *   only the token's signature (`handleLoginOrRegister` in @auth/core 0.41.3,
- *   read 2026-12-27). A copied cookie would otherwise turn into a way in after
- *   its session was ended.
+ * - **A session that has ended is taken off the request.** Auth.js checks only
+ *   the token's signature, and what an answer from Google may do depends on the
+ *   session the browser holds (`google-link/link-google.ts`): a copied cookie
+ *   must count for nothing once its session was ended.
  * - **The browser gets its device cookie** with the session it opens
  *   (`device-cookie.ts`), and the request carries it already, so that the
  *   sign-in can be filed under it.
@@ -25,7 +24,7 @@ import {
 import { newSid } from "./session-token";
 
 /** Auth.js's handler of one verb. */
-type AuthHandler = (request: NextRequest) => Promise<Response>;
+export type AuthHandler = (request: NextRequest) => Promise<Response>;
 
 const CALLBACK_PATH = "/api/auth/callback/";
 

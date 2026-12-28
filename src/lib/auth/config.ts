@@ -5,7 +5,8 @@
  * It extends `edge-config.ts`, which the middleware runs, with what the Edge
  * runtime cannot load: the Prisma adapter and the password check of the
  * credentials provider (`password-hash.ts`, whose attempts
- * `password-attempt.ts` limits), the passkey provider and the session registry.
+ * `password-attempt.ts` limits), the passkey provider, the session registry and
+ * what an answer from Google may do (`google-link/google-callbacks.ts`).
  * It also holds the Google client secret.
  *
  * `auth()` only decodes the cookie. Site code asks
@@ -20,6 +21,10 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/prisma";
 import { edgeAuthConfig } from "./edge-config";
+import {
+  admitGoogleSignIn,
+  afterGoogleSignIn,
+} from "./google-link/google-callbacks";
 import { admitPasswordAttempt, rememberSignInPlace } from "./password-attempt";
 import { leakedPasswords } from "./leaked-passwords/check";
 import {
@@ -100,6 +105,24 @@ export const { auth } = NextAuth({
   },
 });
 
+/**
+ * No `allowDangerousEmailAccountLinking`: password sign-up does not verify
+ * the email, so linking by email would attach a Google identity to a row
+ * anyone could have registered first. Auth.js instead refuses with
+ * `OAuthAccountNotLinked`, which the sign-in page explains.
+ */
+const googleProvider = () =>
+  Google({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    authorization: { params: { prompt: "select_account" } },
+    // `state` names the round trip that links Google (`link-google.ts`).
+    checks: ["pkce", "state"],
+    // What the adapter stores besides Google's id of the person: no token,
+    // since nothing here calls Google for them (I-61 requirement 10.2).
+    account: () => ({}),
+  });
+
 /** Signs in with what `navigator.credentials.get` answered, as JSON (`sign-in-with-passkey.ts`). */
 const passkeyProvider = () =>
   Credentials({
@@ -114,6 +137,7 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
   ...edgeAuthConfig,
   callbacks: {
     ...edgeAuthConfig.callbacks,
+    signIn: (params) => admitGoogleSignIn(params, request, auth),
     jwt: async (params) => {
       const token = issueToken(params);
       if (params.user) {
@@ -132,6 +156,7 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
     },
   },
   events: {
+    signIn: (message) => afterGoogleSignIn(message, request),
     signOut: (message) =>
       "token" in message
         ? endSession(sessionRegistry, message.token, placeOf(request))
@@ -139,15 +164,7 @@ export const { handlers, signIn, signOut } = NextAuth((request) => ({
   },
   adapter: PrismaAdapter(prisma),
   providers: [
-    // No `allowDangerousEmailAccountLinking`: password sign-up does not verify
-    // the email, so linking by email would attach a Google identity to a row
-    // anyone could have registered first. Auth.js instead refuses with
-    // `OAuthAccountNotLinked`, which the sign-in page explains.
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      authorization: { params: { prompt: "select_account" } },
-    }),
+    googleProvider(),
     Credentials({
       name: "credentials",
       credentials: {

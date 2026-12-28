@@ -21,7 +21,8 @@ export interface ChallengeStore {
   /**
    * Takes a challenge out, for good: of two answers sent at once, one gets it.
    *
-   * @returns null for a challenge never sent, or already answered
+   * @returns null for a challenge never sent, or already answered, and while
+   *   the table does not exist yet
    */
   readonly consume: (challenge: string) => Promise<StoredChallenge | null>;
 }

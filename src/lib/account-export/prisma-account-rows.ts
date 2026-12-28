@@ -46,6 +46,7 @@ import {
 } from "./account-row-selects";
 import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
 import { DECK_BUILD, DECK_BUILD_CHANGE } from "./archive-builds";
+import { LINKED_ACCOUNT } from "./archive-linked-accounts";
 import { PASSKEY } from "./archive-passkeys";
 import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
 
@@ -226,7 +227,7 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, release notes seen and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, linked accounts, release notes seen and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -242,6 +243,7 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
+    linkedAccounts,
     siteReading,
     usageCounters,
     aiCalls,
@@ -276,6 +278,7 @@ async function readSettingsRows(userId: string) {
       prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
     ),
     noneBeforeTheTable(prisma.passkey.findMany({ ...byUser, select: PASSKEY })),
+    prisma.account.findMany({ ...byUser, select: LINKED_ACCOUNT }),
     readSiteReadingRows(userId),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
@@ -293,6 +296,7 @@ async function readSettingsRows(userId: string) {
     userSessions,
     securityEvents,
     passkeys,
+    linkedAccounts,
     ...siteReading,
     usageCounters,
     aiCalls,

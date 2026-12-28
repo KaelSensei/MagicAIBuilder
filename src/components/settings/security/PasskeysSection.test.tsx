@@ -68,7 +68,12 @@ function hold(change: (passkeys: readonly ListedPasskey[]) => ListedPasskey[]) {
 
 const server = setupMsw(
   http.get("/api/user/security", () =>
-    HttpResponse.json({ sessions: [], events: [], waysIn })
+    HttpResponse.json({
+      sessions: [],
+      events: [],
+      waysIn,
+      passkeysOffered: true,
+    })
   ),
   http.post("/api/user/passkeys/options", () =>
     wantsProof

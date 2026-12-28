@@ -29,12 +29,22 @@ describe("SignInForm opened after a refused sign-in", () => {
     [
       "OAuthAccountNotLinked",
       "en",
-      "An account already exists for this email. Sign in with your email and password instead. Linking Google to an existing account is not available yet.",
+      "An account already exists for this email. Sign in the way you usually do. You can then link Google in your account settings, on the Security page.",
     ],
     [
       "OAuthAccountNotLinked",
       "fr",
-      "Un compte existe déjà pour cet e-mail. Connectez-vous plutôt avec votre e-mail et votre mot de passe. Il n’est pas encore possible de lier Google à un compte existant.",
+      "Un compte existe déjà pour cet e-mail. Connectez-vous comme d’habitude. Vous pourrez ensuite lier Google dans les réglages de votre compte, page Sécurité.",
+    ],
+    [
+      "OtherGoogleAccount",
+      "en",
+      "This Google account does not open the account you are signed in to. You can link it in your account settings, on the Security page. To use another account, sign out first.",
+    ],
+    [
+      "OtherGoogleAccount",
+      "fr",
+      "Ce compte Google n’ouvre pas le compte auquel vous êtes connecté. Vous pouvez le lier dans les réglages de votre compte, page Sécurité. Pour utiliser un autre compte, déconnectez-vous d’abord.",
     ],
     [
       "AccessDenied",

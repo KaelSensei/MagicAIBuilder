@@ -38,11 +38,17 @@ export function prismaChallengeStore(
       }
     },
     async consume(challenge) {
-      // One statement: PostgreSQL gives the row to one of two at once.
-      const [taken] = await client.$queryRaw<StoredChallenge[]>`
-        DELETE FROM "AuthChallenge" WHERE "challenge" = ${challenge}
-        RETURNING "challenge", "kind", "userId", "sid", "expiresAt"`;
-      return taken ?? null;
+      try {
+        // One statement: PostgreSQL gives the row to one of two at once.
+        const [taken] = await client.$queryRaw<StoredChallenge[]>`
+          DELETE FROM "AuthChallenge" WHERE "challenge" = ${challenge}
+          RETURNING "challenge", "kind", "userId", "sid", "expiresAt"`;
+        return taken ?? null;
+      } catch (error) {
+        // Every sign-in with Google asks: none may wait for the migration.
+        if (!isMissingTable(error)) throw error;
+        return null;
+      }
     },
   };
 }
