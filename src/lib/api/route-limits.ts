@@ -6,7 +6,7 @@
  * test on a route or a verb missing here, and on a write open without a reason.
  * The numbers are in `lib/rate-limit/limits.ts`.
  *
- * Shared kernel, data and pure functions. Not responsible for enforcing a
+ * Shared kernel, data. Not responsible for enforcing a
  * limit: `checkRateLimit` does.
  *
  * @module api/route-limits
@@ -284,17 +284,3 @@ export const ROUTE_LIMITS: RouteLimits = {
   "v1/decks/[id]": { GET: limited("api-key") },
   "v1/openapi": { GET: OPEN_READ },
 };
-
-/** The limits a route declares over all its verbs, each once. */
-export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
-  const limits = declaredVerbs(verbs).flatMap((verb) => {
-    const declaration = verbs[verb];
-    return declaration?.kind === "limited" ? declaration.limits : [];
-  });
-  return [...new Set(limits)];
-}
-
-/** The verbs a route declares, reads first. */
-export function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
-  return HTTP_VERBS.filter((verb) => verbs[verb] !== undefined);
-}
