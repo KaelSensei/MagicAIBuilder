@@ -184,6 +184,15 @@ describe("taking the main build's, or editing", () => {
     ).toMatchObject({ reason: "copy-limit" });
   });
 
+  it("empties a slot, and does not seat the card of the change again", () => {
+    const leaders = moved([TYMNA], [ATRAXA], [THRASIOS]);
+    const edit = { kind: "setSlot", slot: "commander", card: null } as const;
+
+    expect(reviewed(leaders, { kind: "edit", edit }).slots).toMatchObject([
+      { slot: "commander", name: null, mainName: THRASIOS.name },
+    ]);
+  });
+
   it("changes nothing for a card that is not to review", () => {
     expect(
       linesOf(
@@ -196,7 +205,62 @@ describe("taking the main build's, or editing", () => {
   });
 });
 
+describe("a build with several changes", () => {
+  const swamps = card("Swamp", {
+    quantity: 6,
+    typeLine: "Basic Land — Swamp",
+  });
+  const swamp = { name: "Swamp", zone: "main" } as const;
+  /** Forest and Swamp wait for a choice; Sol Ring, left out, still stands. */
+  const build = moved(
+    [FOREST, RING, swamps],
+    [
+      { ...FOREST, quantity: 4 },
+      { ...swamps, quantity: 5 },
+    ],
+    [{ ...FOREST, quantity: 9 }, RING, { ...swamps, quantity: 8 }]
+  );
+
+  it.each([
+    ["keepMine", ["4 Forest", "8 Swamp"]],
+    ["takeMain", ["9 Forest", "8 Swamp"]],
+  ] as const)("settles one with %s and touches no other", (kind, lines) => {
+    const result = reviewBuild(build, [{ kind, place: forest }]);
+
+    expect(result.kind).toBe("edited");
+    const view = reviewed(build, { kind, place: forest });
+    expect(linesOf(view)).toEqual(lines);
+    expect(view.held).toMatchObject([{ name: "Swamp", wantedQuantity: 5 }]);
+    expect(view.out).toHaveLength(1);
+  });
+
+  it("settles them together, and leaves alone a change that already stands", () => {
+    const view = reviewed(
+      build,
+      { kind: "takeMain", place: { name: "Sol Ring", zone: "main" } },
+      { kind: "keepMine", place: forest },
+      {
+        kind: "edit",
+        edit: { kind: "setLine", ...swamp, quantity: 7, card: null },
+      }
+    );
+
+    expect(linesOf(view)).toEqual(["4 Forest", "7 Swamp"]);
+    expect(view.held).toEqual([]);
+    expect(view.out.map(({ card: { name } }) => name)).toEqual(["Sol Ring"]);
+  });
+});
+
 describe("what to review first", () => {
+  it("names a slot by its place", () => {
+    const build = moved([TYMNA], [ATRAXA], [THRASIOS]);
+
+    expect(reviewFirst(build)).toEqual({
+      reason: "held",
+      subject: "commander",
+    });
+  });
+
   it("names the first change set aside, and nothing once all stand", () => {
     const build = moved(
       [FOREST],

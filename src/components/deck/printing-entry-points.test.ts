@@ -481,6 +481,8 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "lib/deck/guest-claim.ts": "the guest's own deck",
   "lib/deck/prisma-snapshot-store.ts": "a saved version of the deck",
   "lib/precon/open-working-copy.ts": "the precon",
+  "components/builder/builds/use-build-review.ts":
+    "the build's own change, whose card neither build has any more: page.builds.test.tsx",
   // Carry rows another module of this list made.
   "app/api/decks/[id]/cards/route.ts": "carries rows",
   "app/api/decks/[id]/command-zone/route.ts": "carries rows",
@@ -490,6 +492,8 @@ const ROW_WRITERS: Readonly<Record<string, string>> = {
   "lib/deck/change-set/prisma-change-set-store.ts": "carries rows",
   "lib/deck/command-zone-change.ts": "carries rows",
   "lib/deck/deck-repository.ts": "carries rows",
+  "lib/deck/builds/main-change-notice.ts":
+    "writes nothing: reads the deck on screen as rows, to compare them",
   "lib/deck/store-factories.ts": "carries rows",
 };
 

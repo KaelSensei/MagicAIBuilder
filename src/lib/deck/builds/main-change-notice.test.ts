@@ -87,7 +87,11 @@ describe("the builds a change of the main build moved", () => {
 
   it("counts the cards that break a rule, from the deck's own cards", () => {
     expect(change(MAIN, [...MAIN, BOLT])).toMatchObject([
-      { illegal: { before: 0, after: 1 }, needsAttention: true },
+      {
+        gameChangers: [],
+        illegal: { before: 0, after: 1 },
+        needsAttention: true,
+      },
       { illegal: { before: 0, after: 1 } },
     ]);
   });
@@ -101,6 +105,27 @@ describe("the builds a change of the main build moved", () => {
     });
   });
 
+  it("names only the Game Changers that came in, and no target passed on the way down", () => {
+    const more = ["Fierce Guardianship", "Mystical Tutor", "Rhystic Study"].map(
+      (name) => card(name, { typeLine: "Instant", isGameChanger: true })
+    );
+    const [three, four] = [
+      [...MAIN, RIFT],
+      [...MAIN, RIFT, ...more],
+    ];
+
+    expect(change(three, four)[0]).toMatchObject({
+      estimate: { before: 3, after: 4 },
+      gameChangers: more.map(({ name }) => name),
+      passedTarget: 2,
+    });
+    expect(change(four, three)[0]).toMatchObject({
+      estimate: { before: 4, after: 3 },
+      passedTarget: null,
+      needsAttention: false,
+    });
+  });
+
   it("is quiet when nothing moved", () => {
     expect(change(MAIN, [...MAIN, card("Mind Stone")])).toEqual([]);
   });
@@ -109,6 +134,8 @@ describe("the builds a change of the main build moved", () => {
 it("reads the main build from the deck on screen, command zone and other zones included", () => {
   const rows = [
     leader,
+    { ...leader, name: "Thrasios, Triton Hero", isPartner: true },
+    card("Jegantha, the Wellspring", { category: "companion" }),
     ISLAND,
     { ...RIFT, zone: "sideboard" as const },
     card("Mind Stone", { zone: "maybeboard" }),
@@ -119,4 +146,13 @@ it("reads the main build from the deck on screen, command zone and other zones i
   );
 
   expect(changesBetween(rows, mainCardsOf(deck))).toEqual([]);
+});
+
+it("reads a deck without a command zone", () => {
+  const deck = deckOfBuild(
+    { main: [ISLAND], changes: [], format: "commander" },
+    ""
+  );
+
+  expect(mainCardsOf(deck)).toHaveLength(1);
 });
