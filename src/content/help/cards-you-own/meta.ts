@@ -11,6 +11,7 @@ const ADD_DIALOG = "src/components/collection/AddToCollectionDialog.tsx";
 const BADGE = "src/components/collection/DeckCardOwnershipBadge.tsx";
 const DECK_PANEL = "src/components/deck/CollectionStatsPanel.tsx";
 const IMPORT_MODES = "src/components/collection/import/ModeChoice.tsx";
+const WANTED = "src/components/collection/wanted/";
 const SHOPPING_ROW = "src/components/deck/ShoppingListRow.tsx";
 
 export const CARDS_YOU_OWN: HelpArticle = {
@@ -100,6 +101,31 @@ export const CARDS_YOU_OWN: HelpArticle = {
       en: "Acquisition plan",
       fr: "Plan d’acquisition",
     },
+    "collection.wanted.title": {
+      file: "src/components/collection/CollectionPageHeader.tsx",
+      en: "Wanted list",
+      fr: "Cartes recherchées",
+    },
+    "collection.wanted.add": {
+      file: `${WANTED}AddWantedCardDialog.tsx`,
+      en: "Add a wanted card",
+      fr: "Ajouter une carte recherchée",
+    },
+    "collection.wanted.form.add": {
+      file: `${WANTED}AddWantedCardDialog.tsx`,
+      en: "Add to wanted list",
+      fr: "Ajouter à ma liste",
+    },
+    "collection.wanted.undo": {
+      file: `${WANTED}RemovedCard.tsx`,
+      en: "Undo",
+      fr: "Annuler",
+    },
+    "card.printing.want.action": {
+      file: "src/components/card/PrintingTile.tsx",
+      en: "I want it",
+      fr: "Je la veux",
+    },
   },
   related: ["choose-a-printing", "getting-started"],
   sources: [
@@ -111,6 +137,11 @@ export const CARDS_YOU_OWN: HelpArticle = {
     { kind: "code", file: "src/lib/collection/shopping-list.ts" },
     { kind: "code", file: "src/lib/collection/owned-oracle-names.ts" },
     { kind: "code", file: "src/lib/collection/copy-availability.ts" },
+    {
+      kind: "code",
+      file: "src/lib/collection/wanted/wanted-list.ts",
+      initiative: "I-56",
+    },
   ],
   texts: { en, fr },
 };

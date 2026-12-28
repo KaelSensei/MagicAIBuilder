@@ -10,7 +10,7 @@ export const en: ArticleText = {
   title: "The cards you own",
   summary:
     "List your cards once, then see in each deck which ones you have and which ones are missing.",
-  checkedOn: "2026-12-27",
+  checkedOn: "2026-12-28",
   sections: [
     {
       id: "add-your-cards",
@@ -87,6 +87,28 @@ export const en: ArticleText = {
             text`The shopping list there names each missing card. ${ui("deck.buyList.proxyNow")} and ${ui("deck.buyList.buyLater")} set a card aside without adding it to your collection.`,
             text`${ui("collection.deckPanel.markAllOwned")} adds every missing copy to your collection.`,
             text`For all your decks at once, open ${ui("common.nav.collection")} and read ${ui("collection.acquisitionPlan.title")}.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "keep-a-wanted-list",
+      title: "Keep a list of the cards you want",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            text`Open ${ui("common.nav.collection")}, then ${ui("collection.wanted.title")}, and press ${ui("collection.wanted.add")}.`,
+            text`Search for the card and choose it. Say how many copies you want, how much you want it, and which printing, finish, language and condition will do.`,
+            text`Press ${ui("collection.wanted.form.add")}.`,
+          ],
+        },
+        {
+          kind: "list",
+          items: [
+            text`When you choose the printing of a card, ${ui("card.printing.want.action")} puts that exact printing on the list.`,
+            text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, as long as you stay on the page.`,
+            text`Nobody else can see this list. You can already say which cards are open to gifts or to trades, but nothing is shared yet.`,
           ],
         },
       ],
