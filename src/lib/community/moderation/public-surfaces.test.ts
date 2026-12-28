@@ -36,7 +36,6 @@ const PUBLIC_READS: readonly string[] = [
 /** Files that read the tables for their owner or the server, and why that is safe. */
 const PRIVATE_READS: Readonly<Record<string, string>> = {
   "app/api/auth/signup/route.ts": "sign-up: whether an e-mail address is taken",
-  "app/api/collection/acquisition-plan/route.ts": "the caller's own decks",
   "app/api/decks/[id]/cards/route.ts": "behind the deck's ownership check",
   "app/api/decks/[id]/command-zone/route.ts":
     "behind the deck's ownership check",
@@ -70,6 +69,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/auth/session-registry/current-session.ts": "the session's own account",
   "lib/auth/session-registry/prisma-session-store.ts":
     "the session's own account",
+  "lib/collection/prisma-acquisition-plan.ts": "the caller's own decks",
   "lib/collection/prisma-commitment-rows.ts": "the caller's own decks",
   "lib/collection/prisma-printing-usage.ts": "the caller's own decks",
   "lib/community/moderation/prisma-decision-store.ts":
