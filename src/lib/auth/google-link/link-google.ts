@@ -65,7 +65,9 @@ export async function startGoogleLink(
   holder: SessionKey
 ): Promise<LinkStart> {
   const url = await prepareGoogle();
-  const state = URL.parse(url)?.searchParams.get("state") ?? null;
+  const state = URL.canParse(url)
+    ? new URL(url).searchParams.get("state")
+    : null;
   if (state === null) return { status: "unavailable" };
 
   const at = now();

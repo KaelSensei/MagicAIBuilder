@@ -2,10 +2,9 @@
  * The rate limit each verb of every API route spends.
  *
  * Production safety (I-05). The edge middleware does not see `/api`, so the
- * limit a handler checks is the only one it has. This list is the declaration
- * and `route-limit-gaps.ts` compares it with the route files: a route or a verb
- * missing here fails the test, and so does a write that is open without a
- * reason. The numbers are in `lib/rate-limit/limits.ts`.
+ * limit a handler checks is the only one it has. `route-limit-gaps.ts` fails the
+ * test on a route or a verb missing here, and on a write open without a reason.
+ * The numbers are in `lib/rate-limit/limits.ts`.
  *
  * Shared kernel, data and pure functions. Not responsible for enforcing a
  * limit: `checkRateLimit` does.

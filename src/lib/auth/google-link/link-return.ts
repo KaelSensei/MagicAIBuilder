@@ -19,7 +19,7 @@ const SAID_NO = "access_denied";
 /** Whether Auth.js answers with an error, as `?error=` on the page it sends to. */
 function isFailure(response: Response): boolean {
   const location = response.headers.get("location") ?? "";
-  return URL.parse(location)?.searchParams.has("error") ?? false;
+  return URL.canParse(location) && new URL(location).searchParams.has("error");
 }
 
 /**
