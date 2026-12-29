@@ -362,6 +362,33 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     cleanUp: clearWantedList,
   },
   {
+    name: "gift page once somebody is shopping",
+    path: ({ request }) => seedGiftPage(request),
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+    reach: async (page) => {
+      await page
+        .getByRole("button", { name: /shopping|Je cherche un cadeau/ })
+        .click();
+      await page
+        .getByRole("listitem")
+        .getByRole("button", { name: /I’m buying this|Je l’achète/ })
+        .first()
+        .waitFor();
+    },
+    cleanUp: clearWantedList,
+  },
+  {
+    name: "what a giver has reserved",
+    path: "/wishlist/manage",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByText(/^Nothing is reserved|^Rien n’est réservé/).waitFor(),
+  },
+  {
     // Signed in, so that the vote buttons work.
     name: "public decks of a commander",
     path: seedCommanderListing,
