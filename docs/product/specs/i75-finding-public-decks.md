@@ -263,7 +263,7 @@ Slices 0 and 1 start now and in parallel. Slice 2 alone fixes the unbounded comm
 ## Open questions
 
 1. **Default order (owner, [D-83](../owner-decisions.md#product-scope-and-non-goals)).** The browse page defaults to "recently updated". The shipped commander page defaults to community votes, and its metadata says so. Keep votes there, as I-08 decided, or align both pages on recency under the boundary that popularity is not advice?
-2. **Existing public decks (owner, [D-84](../owner-decisions.md#product-scope-and-non-goals)).** List them by default after the 14-day notice (6.3), or require each author to opt in? Opting in protects expectations; listing by default makes the search useful on day one.
+2. **Existing public decks (owner, [D-84](../owner-decisions.md#product-scope-and-non-goals)).** Decided 2026-12-29: listed by default after the 14-day notice, with a switch to leave. The question was: List them by default after the 14-day notice (6.3), or require each author to opt in? Opting in protects expectations; listing by default makes the search useful on day one.
 3. **Eligibility constants (owner, with D-83).** Seven days, 30 counted actions a day, a 90-day window, and the anomaly thresholds are proposals. Should "Most copied" wait for I-61 slices 10 and 11, so that eligible accounts have a verified address?
 4. **Free allowance for alerts** (I-30, [D-17](../owner-decisions.md#money-and-plans)): three alerting searches, more, or no paid line at all?
 5. **Public themes:** I-54's vocabulary only, or also an author's free-text tags, which bring spam, moderation and translation costs?

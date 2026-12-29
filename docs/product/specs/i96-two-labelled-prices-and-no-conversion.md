@@ -1,6 +1,6 @@
 # I-96: Two Labelled Prices, And No Conversion
 
-**Status:** Shipped  
+**Status:** Next  
 **Priority:** Next  
 **Depth:** Full
 
@@ -300,6 +300,7 @@ The moved record's one scope line is the card and the deck total. The printing s
 | 2   | The results of quick add show both amounts on each card, a missing one named, with "Prices from Scryfall, not a quote." under the list. Done 2026-12-25.                                                                                                                                           | 1           |
 | 3   | The Deck Price panel opens a total in dollars and a total in euros for the deck you play, both from one read of its printings, with the copies that have no amount in each currency, the date of the read and "Scryfall, not a quote". Nothing is read until the player opens it. Done 2026-12-25. | 1           |
 | 4   | Store the euro amount beside the dollar amount when a card is added, and show both on a deck row and on the stored total. The acquisition plan keeps the one currency I-06 already chose, labelled. Done 2026-12-29.                                                                               | A migration |
+| 5   | A "Refresh prices" button: on a press, read Scryfall's dollar and euro prices of the deck's printings again and save both on each row, so that a deck saved before slice 4 gets its euros. The owner's order of 2026-12-29.                                                                        | 4           |
 
 No later slice remains.
 
