@@ -28,6 +28,7 @@ export const SCRUBBED_ROUTES = [
   "/[locale]/wishlist/[token]",
   "/[locale]/u/[username]",
   "/api/share/[token]",
+  "/api/wishlist-share/[token]",
   "/api/users/[username]",
   "/api/community/users/[username]",
   LEAKED_PASSWORD_QUESTION,
