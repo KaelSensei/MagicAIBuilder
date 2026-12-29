@@ -70,11 +70,6 @@ export function TokenLibraryPanel({ cards }: TokenLibraryPanelProps) {
                 ? t("stats.tokenLibraryCopied")
                 : t("stats.copyTokenLibrary")
             }
-            title={
-              copied
-                ? t("stats.tokenLibraryCopied")
-                : t("stats.copyTokenLibrary")
-            }
           >
             {copied ? (
               <Check className="h-3.5 w-3.5" />
@@ -93,7 +88,6 @@ export function TokenLibraryPanel({ cards }: TokenLibraryPanelProps) {
             }
             className="rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             aria-label={t("stats.downloadTokenLibrary")}
-            title={t("stats.downloadTokenLibrary")}
           >
             <Download className="h-3.5 w-3.5" />
           </button>

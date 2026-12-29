@@ -6,8 +6,8 @@
  * its link.
  *
  * Deck building (ui). The bracket tag shows a bracket the owner chose, never
- * the estimate, which only the builder computes: the target, titled "Target"
- * (I-77 11.2), or a bracket set by hand, with a ⚙ and its own title (1.6).
+ * the estimate, which only the builder computes: the target (I-77 11.2), or a
+ * bracket set by hand, with a ⚙ (1.6). `DeckLibraryNotes` says which is which.
  *
  * @module deck/HomeDeckCard
  */

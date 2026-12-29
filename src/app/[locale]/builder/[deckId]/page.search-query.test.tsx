@@ -150,7 +150,7 @@ const SETS: ScryfallSetList = {
 
 /**
  * The accessible name of one of this page's buttons, as `getByRole` computes it: `aria-label`,
- * else the text outside `aria-hidden` children, else `title`. None of them uses `aria-labelledby`
+ * else the text and the images' `alt` outside `aria-hidden` children, else `title`. None of them uses `aria-labelledby`
  * or nested labelled content, so this is the whole algorithm for them.
  */
 function buttonName(candidate: HTMLElement): string {
@@ -163,7 +163,9 @@ function buttonName(candidate: HTMLElement): string {
           node instanceof Element && node.getAttribute("aria-hidden") === "true"
         )
     )
-    .map((node) => node.textContent ?? "")
+    .map((node) =>
+      node instanceof HTMLImageElement ? node.alt : (node.textContent ?? "")
+    )
     .join("")
     .replace(/\s+/g, " ")
     .trim();

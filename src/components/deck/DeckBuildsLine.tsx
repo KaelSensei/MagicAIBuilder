@@ -3,7 +3,8 @@
  * (I-55 6.5).
  *
  * Deck building (ui), in a deck's card and in its row of My Decks. The words say "estimated": the
- * "B3" tag beside the deck's name is a bracket the owner chose.
+ * "B3" tag beside the deck's name is a bracket the owner chose. `DeckLibraryNotes` says under the
+ * decks how they are estimated.
  *
  * @module deck/DeckBuildsLine
  */
@@ -23,11 +24,6 @@ export function DeckBuildsLine({ deck }: { readonly deck: Deck }) {
       : t("buildsBrackets", { count, lowest, highest });
   };
   return (
-    <p
-      className="mt-0.5 text-xs text-[var(--text-secondary)]"
-      title={brackets ? t("buildsHint") : undefined}
-    >
-      {words()}
-    </p>
+    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{words()}</p>
   );
 }

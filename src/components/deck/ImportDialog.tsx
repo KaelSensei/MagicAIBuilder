@@ -177,7 +177,7 @@ function TextImportPreview({
             key={`${index}-${card.name}`}
             className="flex items-baseline justify-between gap-3"
           >
-            <span className="min-w-0 truncate" title={card.name}>
+            <span className="min-w-0 wrap-anywhere">
               {card.quantity} × {card.name}
             </span>
             <span className="shrink-0 text-xs text-[var(--text-secondary)]">

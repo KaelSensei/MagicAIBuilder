@@ -60,8 +60,7 @@ function useFocusHandOver() {
  *
  * Once the card is owned, the badge shows a check and the count. A screen
  * reader hears one sentence instead, "You own 2 copies of Sol Ring": the bare
- * count is hidden from it, and its `title` alone is not read reliably (WCAG 2.2
- * SC 1.1.1 and 1.3.1, I-04 accessibility).
+ * count is hidden from it (WCAG 2.2 SC 1.1.1 and 1.3.1, I-04 accessibility).
  *
  * "Added!" shows only once the server has saved the card. An add it did not
  * save raises an error toast, and the button stays, to press again (I-06
@@ -124,7 +123,6 @@ export function QuickAddCollectionButton({
           "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-[var(--tone-success)] bg-[var(--tone-success-fill)] border border-[var(--tone-success-border)] rounded px-1.5 py-0.5",
           className
         )}
-        title={t("owned", { count: owned })}
       >
         <Check className="w-2.5 h-2.5" aria-hidden="true" />
         {justAdded ? t("added") : (

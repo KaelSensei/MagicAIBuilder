@@ -100,7 +100,6 @@
   "zoneMain": "Principal",
   "zoneSideboard": "Réserve",
   "zoneConsidering": "À considérer",
-  "priceLabel": "Prix : {price} $",
   "previewOf": "Aperçu de {name}",
   "roleExplanation": {
     "label": "Pourquoi {name} est dans le deck",

@@ -81,7 +81,6 @@ function CloseFilterButton(
       {...button}
       type="button"
       aria-label={t("close")}
-      title={t("close")}
       className="flex min-h-8 min-w-8 items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] sm:hidden [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
     >
       <X className="h-4 w-4" aria-hidden="true" />

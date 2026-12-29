@@ -100,7 +100,6 @@
   "zoneMain": "主牌组",
   "zoneSideboard": "备牌",
   "zoneConsidering": "考虑中",
-  "priceLabel": "Price: ${price}",
   "previewOf": "Preview of {name}",
   "roleExplanation": {
     "label": "Why {name} is in the deck",

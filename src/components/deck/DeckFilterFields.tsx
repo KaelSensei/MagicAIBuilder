@@ -185,7 +185,6 @@ export function DeckFilterFields({
         <button
           type="button"
           aria-label={t("more")}
-          title={t("more")}
           aria-expanded={isOpenOnPhone}
           aria-controls={valuesId}
           onClick={() => setIsOpenOnPhone((open) => !open)}

@@ -100,7 +100,6 @@
   "zoneMain": "Principale",
   "zoneSideboard": "Sideboard",
   "zoneConsidering": "In considerazione",
-  "priceLabel": "Price: ${price}",
   "previewOf": "Preview of {name}",
   "roleExplanation": {
     "label": "Why {name} is in the deck",

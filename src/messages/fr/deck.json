@@ -302,7 +302,12 @@
     },
     "savedDecks": "Decks enregistrés",
     "projects": "Projets de decks",
-    "officialPrecons": "Precons officiels"
+    "officialPrecons": "Precons officiels",
+    "notes": {
+      "target": "B1–B5 : le bracket que vise le deck.",
+      "setByHand": "⚙ : un bracket choisi à la main, affiché à la place de la cible.",
+      "builds": "Brackets estimés des configurations : la configuration principale est comptée. Les combos ne sont pas vérifiés pour ces estimations."
+    }
   },
   "comparison": {
     "toggle": "Comparer",
@@ -394,7 +399,7 @@
     "builds": "{count, plural, one {# configuration} other {# configurations}}",
     "buildsOneBracket": "{count, plural, one {# configuration} other {# configurations}}, bracket estimé {level}",
     "buildsBrackets": "{count, plural, one {# configuration} other {# configurations}}, brackets estimés {lowest} à {highest}",
-    "buildsHint": "La configuration principale est comptée. Les combos ne sont pas vérifiés pour ces estimations."
+    "gameChangerNote": "GC : Game Changer, une carte de la liste officielle qui compte dans le bracket du deck."
   },
   "table": {
     "deck": "Deck",

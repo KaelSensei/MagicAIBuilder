@@ -100,7 +100,6 @@
   "zoneMain": "メイン",
   "zoneSideboard": "サイドボード",
   "zoneConsidering": "検討中",
-  "priceLabel": "Price: ${price}",
   "previewOf": "Preview of {name}",
   "roleExplanation": {
     "label": "Why {name} is in the deck",

@@ -392,7 +392,8 @@ describe("PublicDeckView Game Changer mark", () => {
       <PublicDeckView deck={{ ...deck, format, cards }} isSignedIn={false} />
     );
 
-    expect(screen.queryAllByTitle("Game Changer")).toHaveLength(times);
+    expect(screen.queryAllByText("Game Changer")).toHaveLength(times);
+    expect(screen.queryAllByText(/^GC: Game Changer/)).toHaveLength(times);
   });
 });
 
