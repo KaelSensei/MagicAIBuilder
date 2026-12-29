@@ -209,6 +209,32 @@ Routes: `POST /api/vitals` (beacon; allowlisted routes and metrics; no identifie
 
 Slices 1, 6 and 7 need nothing and can start today. Slice 2 needs only the owner's choice of runner and storage. Slice 9 must not ship before the legal answer; scheduled agents must not pick it earlier.
 
+### As built, slice 7: three more parts out of the builder's first load (2026-12-29)
+
+The builder loaded 456 kB for a budget of 457.7 kB, too little room for the Radix update (about 2.2 kB) or for the help texts still in hover titles. Three moves take about 9 kB of compressed JavaScript out of its first load. That figure is a local measure of the site's own code, packages left out, bundled with esbuild and compressed with gzip (166,178 bytes before, 157,114 after); CI gives the real one.
+
+| Moved                                                                                            | Out of the first load | What a player sees                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------ | --------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Mana base check's figures, which arrive with the panel that shows them (`DeckManaBaseCheck`) |                3.0 kB | Nothing new: the panel already came on demand, in a place held for it                                                                                               |
+| The AI suggestion request: archetype detection, request body, English deck warnings              |                2.1 kB | Nothing new, but the detected archetype appears once that code is there; code that cannot load still costs no AI call                                               |
+| The meta panel's content (`MetaPanelContent`)                                                    |                4.0 kB | It loads once the page is idle. A press before that says "Loading…" in the panel; a failed load says so there, with Try again, and focus goes to the panel's button |
+
+**The budget did not move.** It stays at 457,700 bytes although the route is now lighter: the room is for the Radix update and the help texts. Lower it after they land.
+
+**The guard.** `page.first-load.test.ts` lists the new parts, and a second list, `READ_BY_PARTS_ONLY`, names the code that only an on-demand part reads. A static import of any of them fails it.
+
+**Offline.** The offline worker keeps only the files of the offline page, so no chunk of the builder was or is kept on the device. A builder already open has the meta panel's code once idle, and the panel and the AI suggestions need the network anyway.
+
+**Left where they are**, with their weight by the same measure:
+
+- The card menus (3.3 kB): the most pressed controls of the page, and one more wait on each first press.
+- The collection panel (2.7 kB) and the snapshots panel (2.5 kB): their headers carry a live count and a save form, so only part of that weight could move.
+- The described search (2.6 kB): its control sits under the search field at opening, so only the fields it opens could move.
+- Dropping a card from another site (2.2 kB): a drop made before the code arrives would open the card's page instead.
+- The token list (2.1 kB): it shows nothing for a deck without tokens, so no place can be held for it and the panels below would move.
+- The offer to save a guest deck (2.0 kB): it appears by itself after sign-in, so a failed load would hide it without a word.
+- The quick add host (1.7 kB): it holds the keyboard shortcut.
+
 ## Open questions
 
 1. **Point-in-time recovery, and when to leave Free.** Is a 24-hour RPO acceptable for players' decks, or does the first paid plan bring Pro's daily backups and PITR at about $100 a month [15][16]? This joins [D-04](../owner-decisions.md#d-04-hosting-plans-region-and-budget). Recommendation: the export now, Pro at the first payment as I-66 already proposes, PITR only when revenue covers it.

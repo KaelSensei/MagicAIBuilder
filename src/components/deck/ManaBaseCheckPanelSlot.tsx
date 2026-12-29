@@ -6,9 +6,9 @@
  * Deck building (ui). `DeckStats` renders this slot instead of
  * `ManaBaseCheckPanel`: the check sits below the Stats panel's first screen,
  * so its sections and reference lines arrive in a chunk of their own instead
- * of the builder's first load (`perf-budgets.json`). The builder still
- * computes the land count and the formula (`buildManaBaseCheck`); the colours'
- * targets and sources (`checkColours`) wait for the chunk with the rendering.
+ * of the builder's first load (`perf-budgets.json`), with everything the check
+ * computes (`DeckManaBaseCheck`). The builder hands over the deck and its
+ * average mana value.
  *
  * @module deck/ManaBaseCheckPanelSlot
  */
@@ -18,29 +18,27 @@ import { OnDemandFailure } from "@/components/ui/OnDemandFailure";
 import { cn } from "@/components/ui/utils";
 import { useOnDemandPart } from "@/hooks/useOnDemandPart";
 import { onDemandPart, type OnDemandPart } from "@/lib/async/on-demand-part";
-import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
-import type { ManaBaseCheckPanel } from "./ManaBaseCheckPanel";
+import type { ManaBaseCheckInput } from "@/lib/deck/mana-base-check";
+import type { DeckManaBaseCheck } from "./DeckManaBaseCheck";
 import {
   MANA_BASE_CHECK_FRAME,
   MANA_BASE_CHECK_MIN_HEIGHT,
   MANA_BASE_CHECK_TITLE,
 } from "./mana-base-check-layout";
 
-/** The panel's code, in a chunk of its own. */
+/** The check's code, its rules included, in a chunk of its own. */
 export const manaBaseCheckPanelCode = onDemandPart("ManaBaseCheckPanel", () =>
-  import("./ManaBaseCheckPanel").then((module) => module.ManaBaseCheckPanel)
+  import("./DeckManaBaseCheck").then((module) => module.DeckManaBaseCheck)
 );
 
 /** What `DeckStats` passes to the check. */
-interface ManaBaseCheckPanelSlotProps {
-  /** The model `buildManaBaseCheck` returned for the deck. */
-  readonly check: ManaBaseCheck;
-  /** The panel's code: its own chunk, unless a test passes code it controls. */
-  readonly code?: OnDemandPart<typeof ManaBaseCheckPanel>;
+interface ManaBaseCheckPanelSlotProps extends ManaBaseCheckInput {
+  /** The check's code: its own chunk, unless a test passes code it controls. */
+  readonly code?: OnDemandPart<typeof DeckManaBaseCheck>;
 }
 
 /**
- * `ManaBaseCheckPanel`, loaded on demand, with the same props.
+ * `DeckManaBaseCheck`, loaded on demand, with the same props.
  *
  * Until the chunk arrives, a stand-in holds the panel's place before Mana
  * Alignment: the check's card and title, busy, with faint bars, as tall as a
@@ -49,13 +47,13 @@ interface ManaBaseCheckPanelSlotProps {
  * again.
  */
 export function ManaBaseCheckPanelSlot({
-  check,
   code = manaBaseCheckPanelCode,
+  ...input
 }: ManaBaseCheckPanelSlotProps) {
   const panel = useOnDemandPart(code, true);
   if (panel.status === "ready") {
     const Panel = panel.value;
-    return <Panel check={check} />;
+    return <Panel {...input} />;
   }
   if (panel.status === "failed") {
     return (
@@ -68,7 +66,9 @@ export function ManaBaseCheckPanelSlot({
     <ManaBaseCheckFrame
       busy
       className={
-        check.kind === "commander" ? MANA_BASE_CHECK_MIN_HEIGHT : undefined
+        input.deck.format === "commander"
+          ? MANA_BASE_CHECK_MIN_HEIGHT
+          : undefined
       }
     >
       <CheckSkeleton />

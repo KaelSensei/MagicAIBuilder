@@ -18,6 +18,7 @@
  * these parts today, and the layouts' bytes are left to
  * `check-bundle-budget.mjs`.
  */
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   dynamicTargetsOf,
@@ -90,7 +91,8 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Playtest this snapshot, in the History panel",
   },
   {
-    file: "src/components/deck/ManaBaseCheckPanel.tsx",
+    // It brings the panel itself, ManaBaseCheckPanel, and works its figures out.
+    file: "src/components/deck/DeckManaBaseCheck.tsx",
     loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",
   },
@@ -260,6 +262,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "when a row of the deck list moves",
   },
   {
+    // It brings the panel's sections, the hook that reads its two sources and their answers' checks.
+    file: "src/modules/meta-insights/ui/MetaPanelContent.tsx",
+    loadedBy: "src/modules/meta-insights/ui/MetaPanel.tsx",
+    shown: "after a press on Meta Analysis, in the Stats panel",
+  },
+  {
     file: "src/modules/combos/client/combo-lookup-response.ts",
     loadedBy: "src/modules/combos/client/api.ts",
     shown: "with the answer of the deck's combo lookup, which it reads",
@@ -270,11 +278,34 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "once an AI suggestion call has failed",
   },
   {
+    file: "src/lib/ai/suggest-payload.ts",
+    loadedBy: "src/hooks/useAISuggestions.ts",
+    shown:
+      "after a press on Analyze, in the suggestions panel: it writes the request",
+  },
+  {
     file: "src/lib/ai/suggestion-stream.ts",
     loadedBy: "src/hooks/useAISuggestions.ts",
     shown:
       "after a press on Analyze, in the suggestions panel: it reads the answer",
   },
+];
+
+/**
+ * What only an on-demand part computes with. The page can pass the part what it reads (the deck, the
+ * average mana value) and leave the working out to it, so this code arrives with the part.
+ */
+const READ_BY_PARTS_ONLY: readonly string[] = [
+  "src/lib/deck/mana-base-check.ts",
+  "src/lib/deck/classified-rows.ts",
+  "src/lib/deck-lab/classify-card.ts",
+  "src/lib/ai/archetypes.ts",
+  "src/lib/ai/english-deck-warning.ts",
+  "src/modules/meta-insights/client/useMetaPanel.ts",
+  "src/modules/meta-insights/client/useMetaAnalysis.ts",
+  "src/modules/meta-insights/ui/EdhrecCardsSection.tsx",
+  "src/modules/meta-insights/ui/MetaShiftsSection.tsx",
+  "src/modules/meta-insights/ui/TournamentDecksSection.tsx",
 ];
 
 /** A static import of Zod that the build keeps, so not an `import type`. */
@@ -291,6 +322,14 @@ describe("the builder page's first load", () => {
   it("loads each of those parts through a dynamic import", () => {
     const loadedOnDemand = dynamicTargetsOf(firstLoad);
     expect(parts.filter((part) => !loadedOnDemand.has(part))).toEqual([]);
+  });
+
+  it("leaves to those parts the rules that only they read", () => {
+    // A renamed file would leave the list without a word: each one has to be there.
+    expect(READ_BY_PARTS_ONLY.filter((file) => !existsSync(file))).toEqual([]);
+    expect(READ_BY_PARTS_ONLY.filter((file) => firstLoad.has(file))).toEqual(
+      []
+    );
   });
 
   // Each info button shows one definition; the glossary and the methods hold them all (I-64 slice 4).

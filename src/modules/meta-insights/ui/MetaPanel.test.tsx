@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import React from "react";
-import { MetaPanel } from "./MetaPanel";
+import { MetaPanel, metaPanelContentCode } from "./MetaPanel";
 
 const metaAnalysisMocks = vi.hoisted(() => ({
   fetchSource: vi.fn(),
@@ -57,6 +57,9 @@ vi.mock(import("@/modules/meta-insights/client/useMetaShifts"), () => ({
 }));
 
 vi.mock(import("@/i18n/navigation"), () => import("@/test/i18n-navigation-stub"));
+
+// The content loads on demand (I-71 slice 7): with its code here, each press opens it at once.
+beforeAll(() => metaPanelContentCode.load());
 
 describe("MetaPanel", () => {
   it("keeps the recommendation add action visible and touch-friendly without hover", () => {
