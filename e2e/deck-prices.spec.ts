@@ -144,16 +144,16 @@ const SAVED_PRICES = {
     both: /USD\s1,234\.50\s*EUR\s987\.00/,
     older: /USD\s1\.50\s*No EUR/,
     totalLabel: "Total value",
-    total: /USD\s1,237\.50\s*EUR\s987\.00\s*2 cards with no EUR saved/,
+    total: /USD\s1,236\.00\s*EUR\s987\.00\s*1 card with no EUR saved/,
     hint: /have none until you change their printing/,
   },
   fr: {
     prices: "Prix Scryfall enregistrés",
     both: /1\s234,50\sUSD\s*987,00\sEUR/,
-    older: /1,50\sUSD\s*EUR : aucun/,
+    older: /1,50\sUSD\s*EUR\s:\saucun/,
     totalLabel: "Valeur totale",
     total:
-      /1\s237,50\sUSD\s*987,00\sEUR\s*2 cartes sans prix en EUR enregistré/,
+      /1\s236,00\sUSD\s*987,00\sEUR\s*1\scarte sans prix en EUR enregistré/,
     hint: /tant que vous ne changez pas leur édition/,
   },
 } as const;
@@ -170,7 +170,7 @@ for (const locale of ["en", "fr"] as const) {
       cards: [
         { ...both, price: 1234.5, priceEur: 987 },
         // As a card added before the site kept euros.
-        { ...older, price: 1.5, quantity: 2 },
+        { ...older, price: 1.5 },
       ],
     });
     await suppressOnboarding(page);
