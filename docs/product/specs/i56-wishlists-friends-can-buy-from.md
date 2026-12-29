@@ -202,29 +202,139 @@ Routes: `GET|POST /api/wishlist/items`; `PATCH|DELETE /api/wishlist/items/[id]`;
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                         | Depends on                                                 |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| #   | Slice                                                                                                                                                                                                                                              | Depends on                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | 0   | Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton`, and the three models, with a migration that refuses to drop a non-empty table Done (#1433), except the refusal: its migration drops the tables whatever they hold. | —                                                          |
-| 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export                        | —                                                          |
-| 2   | Fill from the acquisition plan: preview with owned copies, intents and borrowed flags; refresh on request                                                     | 1                                                          |
-| 3   | Gift link: settings, token, allowlisted page, plain-language items, `noindex` and robots rules for both locales, rotate and disable, dated USD prices         | 1                                                          |
-| 4   | Reservations: anonymous and signed in, manage key, quantities, states, expiry on read, spoiler gate, owner-blind responses, blind reset, limits               | 3                                                          |
-| 5   | Received gifts and collection matches: receive into the collection, "you may already have this", the prompt in the collection add dialog                      | 4                                                          |
-| 6   | Gift-window notice in the plan and shopping list; in I-32's handoff once it exists                                                                            | 3                                                          |
-| 7   | "Take this to a store" view and QR code                                                                                                                       | 4                                                          |
-| 8   | Seller handoff of a giver's reservations; affiliate codes only after I-32 slice 6, never on lists without the adult declaration                               | 4; I-32 slice 1                                            |
-| 9   | I-44's want side reads items open to trades                                                                                                                   | 1; I-44 slice 1 (have lists only, after the 1.4 amendment) |
-| 10  | Friends audience                                                                                                                                              | 4; I-44 slice 6 (one mutual-follow helper, built once)     |
-| 11  | Precons on the wishlist                                                                                                                                       | 1; I-17 slice 1                                            |
-| 12  | Sealed reference file and sealed items                                                                                                                        | 1                                                          |
-| 13  | Profile audience and username display                                                                                                                         | 4; the adult declaration (I-44 slice 12)                   |
-| 14  | Report target, blocking on gift audiences, export entries                                                                                                     | 4; I-38 slices 4, 8 and 12                                 |
-| 15  | Keep mark on received gifts                                                                                                                                   | 5; I-45 slice 1                                            |
-| 16  | Market prices on the gift page                                                                                                                                | 3; I-32 slice 3                                            |
-| 17  | Any-printing items follow the owner's printing-rule exclusions, in words and image (1.7)                                                                      | 3; I-57 slice 4                                            |
-| 18  | Wanted items in the price watch                                                                                                                               | Moved to I-59 slice 11                                     |
+| 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export. Done but for sealed items, which are slices 11 and 12 (see As built)                                       | —                                                          |
+| 2   | Fill from the acquisition plan: preview with owned copies and intents; refresh on request. Done but for borrowed flags, which wait for I-51 (see As built)                                                                                         | 1                                                          |
+| 3   | Gift link: settings, token, allowlisted page, plain-language items, `noindex` and robots rules for both locales, rotate and disable, dated USD prices. Done but for the filter by type and price band (see As built)                               | 1                                                          |
+| 4   | Reservations: anonymous and signed in, manage key, quantities, states, expiry on read, spoiler gate, owner-blind responses, blind reset, limits                                                                                                    | 3                                                          |
+| 5   | Received gifts and collection matches: receive into the collection, "you may already have this", the prompt in the collection add dialog                                                                                                           | 4                                                          |
+| 6   | Gift-window notice in the plan and shopping list; in I-32's handoff once it exists                                                                                                                                                                 | 3                                                          |
+| 7   | "Take this to a store" view and QR code                                                                                                                                                                                                            | 4                                                          |
+| 8   | Seller handoff of a giver's reservations; affiliate codes only after I-32 slice 6, never on lists without the adult declaration                                                                                                                    | 4; I-32 slice 1                                            |
+| 9   | I-44's want side reads items open to trades                                                                                                                                                                                                        | 1; I-44 slice 1 (have lists only, after the 1.4 amendment) |
+| 10  | Friends audience                                                                                                                                                                                                                                   | 4; I-44 slice 6 (one mutual-follow helper, built once)     |
+| 11  | Precons on the wishlist                                                                                                                                                                                                                            | 1; I-17 slice 1                                            |
+| 12  | Sealed reference file and sealed items                                                                                                                                                                                                             | 1                                                          |
+| 13  | Profile audience and username display                                                                                                                                                                                                              | 4; the adult declaration (I-44 slice 12)                   |
+| 14  | Report target, blocking on gift audiences, export entries                                                                                                                                                                                          | 4; I-38 slices 4, 8 and 12                                 |
+| 15  | Keep mark on received gifts                                                                                                                                                                                                                        | 5; I-45 slice 1                                            |
+| 16  | Market prices on the gift page                                                                                                                                                                                                                     | 3; I-32 slice 3                                            |
+| 17  | Any-printing items follow the owner's printing-rule exclusions, in words and image (1.7)                                                                                                                                                           | 3; I-57 slice 4                                            |
+| 18  | Wanted items in the price watch                                                                                                                                                                                                                    | Moved to I-59 slice 11                                     |
 
 Slices 0 to 4 need no I-38 work and no lawyer answer: they show card data to the owner and to link holders, store no personal data about givers and no typed text, and depend on nothing outside this spec. Slice 0 also closes I-44's open question 6. The I-44 amendment in 1.4 must be merged before either I-44 slice 1 or slice 9 here starts, or the two initiatives will build two want tables.
+
+### As built (slice 1, first part, 2026-12-28)
+
+A signed-in player has one private wanted list of cards, at `/collection/wanted` (`/fr/collection/wanted` in French), opened from the collection page. `/wishlist` in the data model above became `/collection/wanted`, where a player looks for it; `/wishlist/[token]` stays free for slice 3. The code is `src/lib/collection/wanted/`, `src/app/api/wishlist/items/` and `src/components/collection/wanted/`.
+
+**Not built:** sealed items (1.2, 2.5, 2.6), which are slices 11 and 12. Pasting a list and exporting it as text (1.6) came with the second part, below. Filling from the plan, sharing, the gift page and reservations are slices 2 and later. The table has no `kind`, `preconId` or `sealedUuid` column: each comes with the slice that writes it, as `source` came with slice 2.
+
+**Nobody else reads it.** There is no public route, link or audience. Every query names the owner, and another player's item answers as one that never existed (404). The two switches are stored (gifts on, trades off at first), and the form says that nobody can see the list, so nobody can give or trade from it yet.
+
+- **Fields and defaults.** One copy (1 to 99), any printing, any finish, any language, any condition, "would like it", open to gifts, not open to trades. The item keeps the printing pictured, with its Oracle identity, so a set or an exact printing is read from it. "I want it" in the printing selector asks for one copy of that exact printing.
+- **The same card twice.** Two items are the same wish when they ask for the same card, the same printings, finish, language and minimum condition. Adding a wish the list holds changes nothing, not even its copies, and says so. With any of those different, it is an item of its own: "any Sol Ring" and "this Sol Ring" live side by side. An edit that would make two items the same wish is refused with a sentence, and the form keeps what was chosen. Copies, priority and the two switches do not make another wish. The database holds the rule, so two tabs cannot break it.
+- **No cap, bounded reads.** The list has no maximum (1.1). It is read 50 items at a time, by place and not by page number, so a removal between two reads skips nothing. A request writes one item. Adding or changing a printing is limited to 60 requests a minute per player, other edits to 120.
+- **Order.** A new item goes first. "Up" and "Down" move an item by one place, by keyboard, mouse and touch. A move names the item to go after; when either is missing or another player's, nothing moves. The last card shown cannot go below cards not loaded yet.
+- **Two tabs.** An edit sends only what changed. Two edits to different fields are both kept; to the same field, the last one is.
+- **Remove and undo.** A removal is immediate. "Undo" adds the same wish again, in its place, until the player removes another card or leaves the page.
+- **Prices** are Scryfall's, in dollars, for the printing pictured in the finish asked for, with their date. A card without one says so. No total is shown.
+- **A printing Scryfall does not know, or that is on no paper,** is refused. Scryfall not answering is a different refusal, and one already on the list stays there under the name kept with it.
+- **Before the migration** (`20261228110000_add_wanted_item`, additive) is applied, the page and "I want it" say that wanted lists are not open yet (503), the account export has an empty section, and no other page reads the table.
+- **Account.** The export has a `wantedItems` section, and deleting the account deletes the list.
+- **Out of date above.** The favorites routes and tables described in "Current state in this codebase" left with #1433.
+
+### As built (slice 1, second part, 2026-12-28)
+
+"Paste a list" and "Copy or download" on `/collection/wanted` (1.6). The text is read by the deck import's own line reader (`readDecklistLine`) and written by the deck export's own line writer (`listedCardLine`): there is no second format. The numbered scenarios below are held by `wanted-text.roundtrip.test.ts`, `wanted-paste.test.ts`, `wanted-text-handlers.test.ts` and `WantedTextButtons.test.tsx`.
+
+- **Where a paste is read.** In the browser: the text itself is never sent to our server. The cards are found through the deck import's lookup, 75 a request. The server is sent printings, copies and finishes, reads each printing again from Scryfall's answer, and weighs or adds them (`POST /api/wishlist/paste`, `preview` or `apply`).
+- **200 lines at a time,** stated above the button. Headings, comments, blank lines and tags do not count and are ignored. A preview, an addition and an export are each limited to 12 requests a minute per player.
+- **What a line asks for.** A set and a number ask for that exact printing; a name alone, or with a set and no number, asks for any printing. `*F*` and `*E*` are kept. A printing that does not exist, or that is another card's, leaves the line out: it is never widened to "any printing" without a word. A name printed in the player's language is read; one that several cards share is left out.
+- **All or nothing.** One transaction, under the lock that keeps the order, adds every wish the list does not hold, on top and in the pasted order. When one printing left the catalogue since the preview, or Scryfall does not answer, nothing is added. After an answer that got lost, the page says that it cannot tell, and adding again adds nothing twice.
+- **After an addition,** the page reads the list again from its top: cards loaded with "Show more cards" fold back, and a waiting "Undo" leaves.
+- **What the text cannot say** is written under the export's buttons: language, condition, priority, gifts and trades, "any printing from a set" and "not foil". Such items come out as any printing or any finish, so two wishes that differ only by one of these become one when pasted back, with their copies added up.
+
+### Scenarios (slice 1, second part: paste and text export, 1.6)
+
+Given in all of them: a signed-in player on `/collection/wanted`, unless the scenario says otherwise.
+
+1. **Nothing is written before the player confirms.** Given a pasted list, when the player asks to check it, then the page shows the cards it would add, and the wanted list has not changed until "Add" is pressed.
+2. **A line says how exact the wish is.** Given `2 Sol Ring (CMM) 396 *F*` and `1 Lightning Bolt`, when the list is checked, then the first asks for two copies of that exact printing in foil, and the second for one copy of any printing in any finish. Everything else takes the defaults of an item added by hand.
+3. **No line is dropped in silence.** Given a line that names no card, one that names a printing that does not exist or is another card's, one that asks for 0 copies, one without a card name and one whose card is on no paper, when the list is checked, then each is shown with its line number, its text and its reason, and the other lines can still be added.
+4. **A wish already held does not change.** Given "any Sol Ring" on the list with two copies, when a paste asks for five of any Sol Ring, then the preview says it is on the list already, and after the confirmation it still asks for two.
+5. **The same wish twice in one paste is one item.** Given `2 Sol Ring` and `3 Sol Ring`, then one item asks for five copies. Given lines that add up to more than 99, then the item asks for 99 and the preview says that it was cut.
+6. **The pasted order is kept, on top.** Given a list that holds A, when B then C are pasted, then the list reads B, C, A.
+7. **All of it or none of it.** Given Scryfall gives no answer, or one printing left the catalogue since the preview, or the database fails, when the player confirms, then nothing is written and the page says so. Pressing "Add" again after an answer that got lost adds nothing twice.
+8. **A paste has a limit, which the page states.** Given more than 200 lines of cards, when the list is checked, then nothing is asked of Scryfall and the page says how many lines there are and how many it takes at once.
+9. **The pasted text survives a failure.** Given Scryfall down, a session that ended, too many requests, or a list that is not open yet, when a check or an addition is refused, then a sentence says which, and the text is still in its field.
+10. **The export holds the whole list.** Given 60 items, of which the page shows 50, when the player opens the text, then it holds 60 lines, in the player's order, to copy or to download.
+11. **Out and back in.** Given a list with exact printings, foil and etched wishes and two-faced cards, when its text is pasted into an empty list, then the same cards, copies, exact printings, finishes and order come back.
+12. **What the text cannot say is said beside it.** The language, the condition, how much a card is wanted, gifts and trades, "any printing from this set" and "not foil" are named next to the buttons.
+13. **Nobody else's list.** Given two players, when one pastes or exports, then the other's list is neither read nor written. Without a session, both answer 401.
+
+### As built (slice 2, 2026-12-29)
+
+"Fill from my decks" on `/collection/wanted` (2.1, 2.2). The missing copies are the acquisition plan's own: its page and this one call the same read (`prisma-acquisition-plan.ts`). The code is `src/lib/collection/wanted/fill/`, `src/app/api/wishlist/fill/` and `src/components/collection/wanted/fill/`. The numbered scenarios below are held by `wanted-fill.test.ts`, `wanted-fill-handlers.test.ts`, `wanted-list.test.ts` and `FillFromDecks.test.tsx`.
+
+**Not built:** borrowed copies (2.3). Loans (I-51) store nothing yet, so no copy can be known as borrowed. An item does not keep which deck asked for it (`sourceDeckId`): several may, and the preview reads them from the plan.
+
+- **Where an item came from.** A new column `source`, `manual` by default or `plan` (migration `20261229000000_add_wanted_item_source`, additive). Any edit of an item's fields or printing makes it `manual`; moving it does not, and undoing a removal gives back the source it had. The account export carries it. Until the migration is applied the whole wanted list answers "not open yet" (503), and the export still gives its cards.
+- **Copies.** Those to buy now plus those marked "buy later", up to 99, with a sentence when it was cut. Copies marked "proxy now" are left out. A card whose missing copies are all proxied is shown with them, unticked.
+- **One printing, one line.** The same set and number held in two languages is one wish, with the copies added up. A printing that is on no paper is named and left out.
+- **On the list already.** An item of the player's that a deck's printing would satisfy (any printing, its set, or that very one) stands for the card, whatever its finish or language, so an item the player loosened is not added a second time. It keeps its copies, and the preview says when the decks need more.
+- **Refresh.** The same action again. With every deck, an item still marked `plan` gets the plan's copies, or is offered for removal when no deck misses it. When its copies are now all proxied the removal is offered unticked: the player decides. With chosen decks nothing goes down and nothing leaves.
+- **What is confirmed is what was seen.** A line sent back names an item or a printing and the copies shown. The server reads the plan again and compares. When one line no longer holds, it writes nothing and answers with the new preview, in which the ticks the player changed are kept. A change to a line left unticked does not matter.
+- **All or nothing.** One transaction under the lock that keeps the order. A list that changes under the write is weighed again; the same confirmation sent twice changes nothing the second time. When Scryfall gives no answer for a printing it has to name, nothing is shown or written.
+- **200 lines at a time,** changes to the list first, and the page says how many are left. Lines the player leaves unticked still take room among the 200. Previews and confirmations share 12 requests a minute per player.
+
+### Scenarios (slice 2: filling from the acquisition plan, 2.1 and 2.2)
+
+Given in all of them: a signed-in player on `/collection/wanted`, unless the scenario says otherwise.
+
+1. **Nothing is written before the player confirms.** Given decks that miss two cards, when the player checks all their decks, or some, then each card is a line with a box, and the list has not changed. When they untick one and save, then only the other is added, on top.
+2. **A line says why it is there.** Given two decks that need Sol Ring and one copy owned, when the decks are checked, then the line shows the card, its printing, the copies, both decks, the owned copy and any "proxy now" or "buy later" chosen in a deck.
+3. **Proxied copies are not wanted copies.** Given two copies to buy now, one marked "buy later" and one marked "proxy now", then the line asks for three. Given a card whose missing copies are all proxied, then its line is shown, unticked, with those copies.
+4. **A new item asks for the deck's printing.** Given a line that is saved, then the item asks for exactly that printing and takes the defaults of an item added by hand. Given 120 missing copies, then it asks for 99 and the preview says that it was cut.
+5. **An edited item is the player's.** Given an item that came from the plan, when the player changes any of its fields, then it is theirs. Moving it up or down does not make it theirs. When they remove it and press "Undo", then it comes back from where it came.
+6. **A refresh follows the plan for its own items only.** Given items from the plan, when a deck now needs more copies of one and none of another, then the preview offers the new number and the removal, each with its box. Given an item of the player's, or one they edited, then it is never changed or removed, and the preview says that it is on the list already.
+7. **Chosen decks never take away.** Given an item from the plan with three copies, when only a deck that needs one is checked, then nothing is offered for it. When that deck needs five, then the raise to five is offered.
+8. **What is written is what was seen, all of it or none.** Given a preview, when a deck, the collection or the list changes a ticked line before the player saves, then nothing is written, a sentence says so and the new preview is shown. Given the answer got lost, when the player saves again, then nothing changes twice.
+9. **It has a limit, and it is private.** Given more than 200 lines, then 200 are shown with the number left, and doing it again gives the rest. Given another player's deck, then it answers as one that never existed. Without a session the answer is 401, over the limit 429, and before the migration "not open yet".
+10. **Nothing to do is said, with what to do.** Given no deck, then the dialog says so and leads to the decks. Given nothing missing, or everything on the list already, then a sentence says which.
+
+### As built (slice 3, 2026-12-29)
+
+"Share for gifts" on `/collection/wanted` turns a link on, copies it, replaces it and turns it off (3.1, 3.5). The link opens `/wishlist/[token]` (`/fr/wishlist/[token]` in French), without an account. The code is `src/lib/collection/wanted/gifts/`, `src/app/api/wishlist/settings/`, `src/app/[locale]/wishlist/[token]/` and `src/components/collection/wanted/gifts/`. The numbered scenarios below are held by `gift-page.test.ts`, `gift-page-visit.test.ts`, `gift-settings-handlers.test.ts`, `GiftLink.test.tsx`, `GiftPageView.test.tsx`, the page's own `page.test.tsx` and `e2e/wanted-gift-link.spec.ts`.
+
+**Not built:** the filter by type and price band (3.2): the page holds single cards only, 50 at a time, and a band would need the price of every card of the list. The Friends and Profile audiences, the username, the QR code, reservations and the gift date have no column yet; each comes with its slice. The page says that it does not know what was already bought, and asks its readers to talk to each other.
+
+- **What differs from the data model above.** `WishlistSettings` has an `id` of its own beside the unique `userId`: a report of the page is filed under it, and the reporter reads it in their own export, so the owner's account id there would say whose list it is. The page reads its data itself: there is no `GET /api/wishlist-share/[token]`. The table comes with migration `20261229130000_add_wishlist_settings`, additive.
+- **The link.** The token is drawn, checked and turned into an address by the code of the shared decks (`src/lib/share-link.ts`). Turning the link on twice keeps its address. A replacement names the token it replaces, so a request sent twice does not replace the new one as well. After the link was turned off, the next one is new.
+- **Nothing is cached:** each visit reads the settings, so a link replaced or turned off opens nothing from the next read. A page already open in somebody's browser stays there.
+- **What a stranger can read** is written field by field (`Gift` and `GiftPage` in `gift-page.ts`), and a test compares the whole answer: a field added there fails it. The source, the switches, the ids, the order number and the dates of an item stay on the server.
+- **One answer for every link that opens nothing:** unknown, replaced, turned off, malformed, or read while the table is missing or the database fails. It is the site's not-found page, with the status 404. The page's title and link preview are the same for every link, whether it opens something or not.
+- **Prices.** For one copy of the version pictured, in the finish wanted: Scryfall's, in US dollars, called an estimate, with the date it was read. A price is read again after 24 hours at most, so the date is the only sign of its age: no "stale" label. A missing price is said to be unknown, never zero, and no total is shown. When the owner hides the prices, they are not sent at all.
+- **Private from robots and tools.** `noindex, nofollow, noarchive` in the page's metadata, `/wishlist/` in `robots.txt` at the root and under each locale, nothing in the sitemap. Problem reports and monitoring receive `/wishlist/[token]`, never the token. The site's `Referrer-Policy` gives other sites its origin only.
+- **Limits.** 60 visits a minute for one address, counted before the link is looked at, then a page that asks to wait. 30 reads or changes of the settings a minute for one player.
+- **Report (7.4).** The page has the site's report button, target `wishlist`. The queue names the owner to the moderators and links the page while it is on. They can close the reports but not hide the page: it holds no words of its owner's. `Report.targetType` is free text, so no stored report was touched.
+- **Export and deletion (7.5).** The export says whether the link is on and whether prices show, never the token. Deleting the account deletes the row.
+
+### Scenarios (slice 3: the gift link, 3.1 to 3.6)
+
+Given in all of them: a signed-in player with a wanted list, unless the scenario says otherwise.
+
+1. **Nothing is shared until the player says so.** Given a player who never shared, when they open "Share for gifts", then it says that the list is private and what a link would show. When they turn it on, then the address is there to copy, and turning it on again gives the same one. Given a browser that refuses the copy, then a sentence says so and the address can be copied by hand.
+2. **A link taken back opens nothing.** Given a link that is on, when the player replaces it, then a step says first that the old one stops working for everybody; after it, the old address answers as one that never existed and the new one opens the list. When they turn it off, the same goes for the new one, and the next link is another. An unknown, replaced, turned off or malformed address gives the same page.
+3. **A buyer who does not play knows what to ask for.** Given an exact foil in English, near mint, two copies, when somebody opens the link, then they read the card's name, its image, its set and number, and sentences for the finish, the language, the condition and the copies, in English or in French. Given a wish that any version satisfies, then the page says so, and which one is pictured. Nothing says whose list it is.
+4. **The most wanted first, and only what is open to gifts.** Given cards of each priority, one of them closed to gifts, then the page lists the others, the most wanted first, then in the owner's order. Given more than 50, then it goes on over several pages in the same order; a page number past the end gives the last, and one that is no number the first. Given none, then a sentence says so.
+5. **Prices are estimates, or are not there.** Given a priced card, then its price is called an estimate, in US dollars, with its date. Given no price in the finish wanted, then it is said to be unknown. Given an owner who hides prices, then the page holds none.
+6. **A card Scryfall does not describe stays.** Given Scryfall gives no answer for a version, then the card is shown with its name, its set's code and its number, without an image or a price.
+7. **It has limits, and each player their own link.** Given two players, when one changes their link, then the other's does not change. Without a session the settings answer 401; over a limit, 429, and the page asks to wait in the same words for every address.
+8. **Before the migration the site works.** Given no table for the settings, then the wanted list opens as before, "Share for gifts" says that gift links are not open yet, and a gift address answers as one that does not exist.
+9. **The page can be reported.** Given a reader with an account, when they report the page, then the report names neither the token nor the owner to them, and a moderator finds the page and its owner in the queue.
 
 ## Open questions
 
@@ -558,22 +668,22 @@ Then the missing price is labelled unknown and is not shown as zero
 
 The player-visible outcome is: a player keeps one wanted list, filled from the acquisition plan net of owned copies and by hand, with a priority, a printing or "any printing", a finish, a language and a minimum condition per item. They share it for gifts: a friend or relative marks "I'm buying this", so nobody buys the same card twice, and the owner never sees what was reserved. The same list feeds trade matching.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -604,7 +714,7 @@ Players keep a list of cards they want, and around a birthday or the holidays a 
 - [x] Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton` and the three models, with a migration that refuses to drop a non-empty table (slice 0, done in #1433, whose migration drops the tables without that refusal; the rest of this item records why it was open). Today `POST /api/favorites` (`src/app/api/favorites/route.ts`) checks no session and answers 201 for data it discards, `DELETE /api/favorites/[scryfallId]` answers 200 the same way, and `GET` returns `[]`. This answers I-44's open question 6.
 - [ ] One wanted list: `WantedItem`, an owner page, items added by hand with the printing selector, every item field, the "open to gifts" and "open to trades" switches, paste and export (slice 1).
 - [ ] Fill from the acquisition plan, with a preview of owned copies, intents and borrowed flags, and a refresh on request that never overwrites an item the player edited (slice 2).
-- [ ] A gift link: an unguessable token, an allowlisted page with plain-language items and dated USD prices, `noindex`, robots rules under both `/` and `/fr/`, and rotate and disable (slice 3). Today `src/app/robots.ts` disallows `/share/` but not `/fr/share/`; that item is under I-08.
+- [x] A gift link: an unguessable token, an allowlisted page with plain-language items and dated USD prices, `noindex`, robots rules under both `/` and `/fr/`, and rotate and disable (slice 3). Today `src/app/robots.ts` disallows `/share/` but not `/fr/share/`; that item is under I-08.
 - [ ] Reservations, anonymous or signed in: a manage key stored only as a hash, quantities, states, expiry computed on read, a spoiler gate, owner responses identical whether or not anything is reserved, a blind reset and per-browser limits (slice 4).
 - [ ] Later: received gifts into the collection, the gift-window notice in the plan, a store view with a QR code, and the seller handoff of a giver's reservations, with affiliate codes only after I-32 slice 6 and never on a list without the adult declaration (slices 5–8).
 - [ ] Later: I-44's want side reading the items open to trades, once the owner confirms the amendment (slice 9); the friends and profile audiences, precons and sealed products, reports, blocking and export, the keep mark, market prices, and any-printing items that follow I-57's exclusions (slices 10–17).
@@ -625,6 +735,7 @@ Players keep a list of cards they want, and around a birthday or the holidays a 
 **User story.** As a player with a birthday coming, I want one list of cards I want, so that a friend can reserve a gift without me seeing which one.
 
 **Acceptance.**
+
 - The wanted list can be filled from the acquisition plan.
 - A reservation is hidden from the owner.
 - The favorites routes that answer success and store nothing are gone.
@@ -646,4 +757,3 @@ Players keep a list of cards they want, and around a birthday or the holidays a 
 A player fills the wanted list from the acquisition plan and shares it by link; two relatives open it, one reserves a card and the other sees it taken; the owner's pages look the same whether or not anything is reserved; and the gift page shows no name, age or location and is never indexed.
 
 ---
-

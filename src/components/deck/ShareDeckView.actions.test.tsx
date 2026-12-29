@@ -37,7 +37,13 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
 
 const FORK_ROUTE = "*/api/decks/deck-1/fork";
 
-const server = setupMsw();
+/** Asked before a copy; a signed-out reader gets a 401, which changes nothing. */
+const server = setupMsw(
+  http.get(
+    "*/api/user/printing-preference",
+    () => new HttpResponse(null, { status: 401 })
+  )
+);
 
 const deck: ApiSharedDeck = {
   id: "deck-1",
@@ -58,10 +64,9 @@ function serverRefuses(status: number, error: string): void {
 /** Opens the share page in a locale, at the address the app gives it there. */
 function openSharePage(locale: TestLocale = "en"): void {
   pathname.current = `${locale === "fr" ? "/fr" : ""}/share/abc123XYZ-_0`;
-  renderWithProviders(
-    <ShareDeckView deck={deck} tableHref="/share/abc123XYZ-_0/table" />,
-    { locale }
-  );
+  renderWithProviders(<ShareDeckView deck={deck} token="abc123XYZ-_0" />, {
+    locale,
+  });
 }
 
 /** Opens the share page in a locale and presses its copy button. */

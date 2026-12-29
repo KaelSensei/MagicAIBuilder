@@ -31,7 +31,7 @@ function post(body: unknown): Promise<Response> {
   const handle = collectionImportHandler({
     requireAuth,
     store: collections.store,
-    admit: (userId) => checkRateLimit(`collection-import-test:${userId}`, 10, 60_000),
+    admit: (userId) => checkRateLimit("collection-import", userId),
   });
   return handle(new Request("http://localhost/api/collection/import", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
 }

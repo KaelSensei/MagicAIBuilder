@@ -22,6 +22,7 @@ import {
   canDeleteComment,
   canEditComment,
   canPostOn,
+  canReadComment,
   isReplyToSameDeck,
 } from "@/lib/community/comment-policy";
 import type {
@@ -36,6 +37,7 @@ import {
   type DeckComment,
   type DeckCommentThread,
 } from "@/lib/community/comments";
+import { isHidden } from "@/lib/community/moderation/public-content";
 import type { DeckVisibilityFacts } from "@/lib/community/deck-visibility-policy";
 
 /** The adapters the use cases run on; the server entry passes the real ones. */
@@ -158,6 +160,14 @@ function isOnDeck(
   return comment !== null && comment.deckId === deckId;
 }
 
+/** Whether the stream shows the comment to the viewer: a hidden one, to its author. */
+function isReadBy(row: DeckCommentRow, viewerId: string | null): boolean {
+  return canReadComment(
+    { authorId: row.userId, isHidden: isHidden(row) },
+    viewerId
+  );
+}
+
 /**
  * Builds the comment use cases over the given ports.
  *
@@ -182,7 +192,9 @@ export function makeCommentUseCases(
       if (!deck) return DECK_NOT_FOUND;
 
       const rows = await comments.listByDeck(deckId);
-      const stream = rows.map((row) => present(row, deck, viewerId));
+      const stream = rows
+        .filter((row) => isReadBy(row, viewerId))
+        .map((row) => present(row, deck, viewerId));
       return {
         status: "ok",
         comments: buildCommentTree(stream),

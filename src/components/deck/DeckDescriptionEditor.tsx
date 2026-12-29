@@ -139,7 +139,6 @@ export function DeckDescriptionEditor({
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") startEditing();
             }}
-            title={t("description.clickToEdit")}
           >
             {hasContent ? (
               <span className="text-[var(--text-primary)]">{hasContent}</span>

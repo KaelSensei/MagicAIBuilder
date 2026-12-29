@@ -308,19 +308,6 @@ export interface CollectionExportCard {
   readonly price: number | null;
 }
 
-/** Format full collection as plain text: "1× Sol Ring\n2× Island" */
-export function formatCollectionText(
-  cards: readonly CollectionExportCard[]
-): string {
-  if (cards.length === 0) return "";
-  return cards
-    .map((c) => {
-      const foilTag = c.foil ? " [Foil]" : "";
-      return `${c.quantity}× ${c.name}${foilTag}`;
-    })
-    .join("\n");
-}
-
 /** Format full collection as CSV for download */
 export function formatCollectionCsv(
   cards: readonly CollectionExportCard[]

@@ -6,7 +6,7 @@
  *
  * Opt-in. It runs only when `CONTRACT_TEST_DATABASE_URL` names a throwaway
  * database with every migration applied; otherwise it is skipped, as in the
- * default `pnpm test` and in CI today. It never reads `DATABASE_URL`, which
+ * default `pnpm test`; `lighthouse.yml` runs it. It never reads `DATABASE_URL`, which
  * may point at a shared or production database. It deletes exactly the users
  * it created; their decks, deck rows and collection rows go with them
  * (`onDelete: Cascade`).
@@ -19,6 +19,8 @@ import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { mainFingerprint } from "@/lib/deck/builds/main-fingerprint";
+import { prismaDeckBuildStore } from "@/lib/deck/builds/prisma-deck-build-store";
 import { prismaCommitmentRows } from "./prisma-commitment-rows";
 import {
   COMMITMENT_ROWS_CONTRACT_CASES,
@@ -56,6 +58,29 @@ function prismaHarness(
         },
       });
       return deck.id;
+    },
+    seedBuild: async ({ deckId, name, assembledSeparately, changes }) => {
+      const { userId } = await client.deck.findUniqueOrThrow({
+        where: { id: deckId },
+        select: { userId: true },
+      });
+      const store = prismaDeckBuildStore(client);
+      const deck = { userId: userId ?? "", deckId };
+      const main = await store.readMain(deck);
+      const created = await store.create(deck, {
+        details: {
+          name,
+          description: null,
+          targetBracket: null,
+          manualBracket: null,
+        },
+        changes,
+        mainFingerprint: mainFingerprint(main?.cards ?? []),
+      });
+      if (created.kind !== "created") throw new Error(created.kind);
+      const { id: buildId } = created.summary;
+      await store.edit({ ...deck, buildId }, { assembledSeparately });
+      return buildId;
     },
     seedOwned: async ({ ownerId, scryfallId, quantity, foil }) => {
       await client.collectionCard.create({

@@ -26,14 +26,35 @@ export interface AuthoredComment {
   readonly authorId: string;
 }
 
+/** The two facts the reading rule reads: the author, and the moderators' state. */
+export interface ModeratedComment extends AuthoredComment {
+  readonly isHidden: boolean;
+}
+
 /** The one fact the owner rule reads: who owns the deck, if anyone. */
 export interface OwnedDeck {
   readonly ownerId: string | null;
 }
 
-/** The one fact the reply rule reads: which deck the parent comment is on. */
+/** What the reply rule reads: the parent's deck, and the moderators' state. */
 export interface ParentComment {
   readonly deckId: string;
+  readonly isHidden: boolean;
+}
+
+/**
+ * Whether the viewer reads this comment on a deck they may see: one a moderator
+ * hid is shown to its author alone, not even to the deck's owner (I-38
+ * requirement 3.1).
+ *
+ * @param comment The stored comment's author and state.
+ * @param viewerId The signed-in user, or null when anonymous.
+ */
+export function canReadComment(
+  { authorId, isHidden }: ModeratedComment,
+  viewerId: string | null
+): boolean {
+  return !isHidden || (viewerId !== null && authorId === viewerId);
 }
 
 /**
@@ -58,7 +79,8 @@ export function canPostOn(
  * Whether a reply may thread under this parent.
  *
  * The parent must exist and sit on the same deck: a `parentId` pointing
- * anywhere else would thread two decks' streams together.
+ * anywhere else would thread two decks' streams together. One a moderator hid
+ * takes no reply: its readers do not know it exists.
  *
  * @param parent The stored parent comment, or null when no comment has that id.
  * @param deckId The deck the reply is posted on.
@@ -67,7 +89,7 @@ export function isReplyToSameDeck(
   parent: ParentComment | null,
   deckId: string
 ): boolean {
-  return parent !== null && parent.deckId === deckId;
+  return parent !== null && parent.deckId === deckId && !parent.isHidden;
 }
 
 /**

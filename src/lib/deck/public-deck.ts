@@ -6,13 +6,16 @@
  * `findDeckForViewer` in `@/lib/deck/deck-for-viewer`.
  */
 
+import type { DeckWithShownBuilds } from "@/lib/deck/builds/shown-build-head";
 import type { PublicDeckRecord } from "@/lib/deck/public-deck-select";
 
 /** A card of a public deck, exactly as the public allowlist exposes it. */
 export type PublicCard = Readonly<PublicDeckRecord["cards"][number]>;
 
 /** The author byline of a public deck. */
-export type PublicDeckAuthor = Readonly<NonNullable<PublicDeckRecord["user"]>>;
+export type PublicDeckAuthor = Readonly<
+  Omit<NonNullable<PublicDeckRecord["user"]>, "moderationState">
+>;
 
 /**
  * The deck's stored creation and update instants as a viewer receives them:
@@ -32,8 +35,11 @@ export interface DeckDatesAsIso {
 export type PublicDeck = Readonly<
   Omit<PublicDeckRecord, "cards" | "user" | keyof DeckDatesAsIso>
 > &
-  DeckDatesAsIso & {
+  DeckDatesAsIso &
+  DeckWithShownBuilds & {
     readonly cards: readonly PublicCard[];
     readonly user: PublicDeckAuthor | null;
     readonly isOwner: boolean;
+    /** A moderator hid it; true for its owner alone, who still reads it. */
+    readonly isHidden?: boolean;
   };

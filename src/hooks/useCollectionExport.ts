@@ -9,9 +9,9 @@
  * @module hooks/useCollectionExport
  */
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { formatCollectionText } from "@/lib/collection/collection-text";
 import { rowsByName } from "@/lib/collection/collection-view";
 import { formatCollectionPrintingCsv } from "@/lib/collection/printing-csv";
-import { formatCollectionText } from "@/lib/collection/shopping-list";
 import type { CollectionCard } from "@/lib/collection/types";
 import { downloadTextFile } from "@/lib/download-text-file";
 

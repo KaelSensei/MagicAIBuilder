@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * `next.config.ts` lets the image optimizer load the card images the app asks
+ * `next.config.ts` gives crawlers the metadata in the head (I-34), and lets the image optimizer load the card images the app asks
  * for (I-05, docs/product/specs/i05-production-safety.md).
  *
  * Next.js answers 400 for a remote image that no `images.remotePatterns` entry
@@ -26,6 +26,35 @@ function isAccepted(url: string): boolean {
     new URL(url)
   );
 }
+
+describe("htmlLimitedBots", () => {
+  /** How Next.js decides to send the metadata in the head, before the page. */
+  const waitsForMetadata = (userAgent: string) =>
+    nextConfig.htmlLimitedBots?.test(userAgent) ?? false;
+
+  it("sends Google's crawler the description and the canonical in the head, where it reads them", () => {
+    expect(
+      waitsForMetadata(
+        "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/140.0.0.0 Safari/537.36"
+      )
+    ).toBe(true);
+  });
+
+  it.each(["Bingbot/2.0", "Twitterbot/1.0", "Discordbot/2.0", "WhatsApp/2.23"])(
+    "keeps %s, which Next.js lists by default",
+    (userAgent) => {
+      expect(waitsForMetadata(userAgent)).toBe(true);
+    }
+  );
+
+  it("streams the page to a player's browser", () => {
+    expect(
+      waitsForMetadata(
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+      )
+    ).toBe(false);
+  });
+});
 
 describe("images.remotePatterns", () => {
   it.each(["thumb", "grid", "display", "crop", "art"] as const)(

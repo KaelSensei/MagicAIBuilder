@@ -7,7 +7,8 @@
  * Changing `SavedGame`, or anything it holds, changes this form. A new required field is enough
  * for older games to stop reading; a field that keeps its shape and changes its meaning needs a
  * new `FORM_VERSION`. The private note of a card is left out: the game never shows it, and the
- * text stays in a browser that others may use.
+ * text stays in a browser that others may use. Why the deck holds a printing (`printingSource`) is
+ * left out too: a game never reads it.
  *
  * @module playtest/saved-game-text
  */
@@ -44,6 +45,8 @@ export const savedCardSchema = z.object({
   isGameChanger: z.boolean(),
   isBanned: z.boolean(),
   price: z.number().nullable(),
+  /** Absent from a game saved before cards held it (I-96). */
+  priceEur: z.number().nullish(),
   imageUri: z.string(),
   artCropUri: z.string(),
   category: z.enum(CARD_CATEGORIES),

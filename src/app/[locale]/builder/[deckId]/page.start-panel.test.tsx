@@ -38,6 +38,7 @@ import { countDeckCards } from "@/lib/deck/deck-size";
 import { aDeckCard } from "@/test/builders/card";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { scryfallStandInHandlers } from "@/test/scryfall-stand-in";
 import BuilderPage from "./page";
@@ -64,6 +65,7 @@ const TALRAND = aScryfallCard({
 });
 
 setupMsw(
+  noSearchHelp,
   http.get("/api/cache/search", ({ request }) => {
     const query = new URL(request.url).searchParams.get("query") ?? "";
     // Only the commander pick's query asks for cards that can lead a deck.
@@ -311,7 +313,10 @@ describe("Choose a commander", () => {
   it("leaves the By Set tab for the name search, which has the commander pick", async () => {
     const user = await openGuestBuilder();
     await user.click(
-      screen.getByRole("button", { name: "By Set", description: "" })
+      within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+        "button",
+        { name: "By Set" }
+      )
     );
 
     await user.click(
@@ -319,7 +324,10 @@ describe("Choose a commander", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Name", description: "" })
+      within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+        "button",
+        { name: "Name" }
+      )
     ).toHaveAttribute("aria-pressed", "true");
     expect(searchBox()).toHaveFocus();
   });

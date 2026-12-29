@@ -386,8 +386,8 @@ describe("ManaCurve", () => {
     document.body.append(chart);
     onTestFinished(() => chart.remove());
 
-    const bars = within(chart).getAllByRole("button");
-    const count = within(bars[3]).getByText("4", { selector: "span" });
+    const bar = within(chart).getByRole("button", { name: "4 cards at CMC 3" });
+    const count = within(bar).getByText("4", { selector: "span" });
     expect(count).toBeVisible();
   });
 

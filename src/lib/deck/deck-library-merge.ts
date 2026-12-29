@@ -26,14 +26,14 @@ export interface DeckLibraryState {
 /**
  * The listed deck, or the copy the store holds when its cards are loaded: the
  * listing carries no cards, so taking it would empty an open deck. That copy
- * still takes the folder and the last edit from the listing: My Decks filters
- * and sorts by them, and no action of the store keeps them current.
+ * still takes the folder, the last edit and the builds from the listing: My Decks
+ * filters, sorts and shows them, and no action of the store keeps them current.
  */
 function listedOrLoaded(listed: ApiDeck, held: Deck | undefined): Deck {
   const incoming = apiDeckToStoreDeck(listed);
   if (!held || isDeckStub(held)) return incoming;
-  const { folderId, updatedAt } = incoming;
-  return { ...held, folderId, updatedAt };
+  const { folderId, updatedAt, builds } = incoming;
+  return { ...held, folderId, updatedAt, builds };
 }
 
 /**

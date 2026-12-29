@@ -28,7 +28,7 @@ import type { ScryfallCard, ScryfallImageUris } from "@/lib/scryfall/types";
 const MAX_PAGES = 3;
 
 /** No visitor causes this read, so it spends no visitor's fill budget. */
-const allowFill = () => ({ allowed: true }) as const;
+const allowFill = () => Promise.resolve({ allowed: true } as const);
 
 /** One search page, from the shared cache or Scryfall, or `null` when neither answers. */
 async function readSearchPage(key: SearchCacheKey) {

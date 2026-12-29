@@ -1,16 +1,17 @@
 "use client";
 /**
- * The meta panel's state and derivations: whether it is open, when each source
- * is read, which popular cards to list, which movements to show, and the
- * evidence window of the tournament decks.
+ * The meta panel's state and derivations: when each source is read, which
+ * popular cards to list, which movements to show, and the evidence window of
+ * the tournament decks.
  *
  * Meta-insights context, `client/`: browser state over `useMetaAnalysis` and
- * `useMetaShifts`, no JSX. `ui/MetaPanel.tsx` composes its sections from the
- * three models this returns; the rows and sections stay presentational.
+ * `useMetaShifts`, no JSX. `ui/MetaPanelContent.tsx` composes its sections from
+ * the three models this returns; the rows and sections stay presentational.
  *
  * What it owns, as `MetaPanel` held it before MI-05:
- * - the open state, and the first read of both sources for each commander the
- *   panel is open on (keyed by commander, so a change while open reads again);
+ * - the first read of both sources for each commander the panel is open on
+ *   (keyed by commander, so a change while open reads again); `ui/MetaPanel.tsx`
+ *   owns whether it is open;
  * - the history read, which waits for the EDHREC answer (see the effect);
  * - the "not in deck" filter over the popular cards;
  * - the movements shown: `steady` dropped, at most {@link MAX_SHIFTS_SHOWN};
@@ -86,8 +87,6 @@ export interface TournamentSectionModel {
 
 /** Everything the meta panel renders from. */
 export interface MetaPanelState {
-  readonly expanded: boolean;
-  readonly toggleExpanded: () => void;
   /** Either source still loading: the header spinner, and Refresh is disabled. */
   readonly isFetching: boolean;
   /** Reads both sources again past the server cache. */
@@ -187,12 +186,13 @@ function tournamentSection(analysis: MetaAnalysis): TournamentSectionModel {
  * leaves every source empty.
  *
  * @param deckCardNames - the deck's card names, for the in-deck check and the "not in deck" filter
+ * @param expanded - whether the panel is open
  */
 export function useMetaPanel(
   commanderName: string | null,
-  deckCardNames: ReadonlySet<string>
+  deckCardNames: ReadonlySet<string>,
+  expanded: boolean
 ): MetaPanelState {
-  const [expanded, setExpanded] = useState(false);
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   // The commander both sources were last read for. Keyed by name rather than
   // a once-only flag, so a commander change is an ordinary dependency change
@@ -221,15 +221,12 @@ export function useMetaPanel(
     if (analysis.edhrec) void fetchShifts();
   }, [analysis.edhrec, fetchShifts]);
 
-  const toggleExpanded = useCallback(() => setExpanded((open) => !open), []);
   const refresh = useCallback(() => {
     fetchedFor.current = commanderName;
     fetchAll(true);
   }, [commanderName, fetchAll]);
 
   return {
-    expanded,
-    toggleExpanded,
     isFetching: analysis.isLoadingEdhrec || analysis.isLoadingTournament,
     refresh,
     edhrec: edhrecSection(analysis, {

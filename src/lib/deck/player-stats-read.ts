@@ -77,6 +77,7 @@ export const CARD_COLUMNS = {
   isGameChanger: true,
   isBanned: true,
   price: true,
+  priceEur: true,
   imageUri: true,
   artCropUri: true,
   category: true,
@@ -93,13 +94,13 @@ export const CARD_COLUMNS = {
  * from them match a read of every card. CR 702.124a: a partner ability lets
  * a deck have two commanders, so both rows name the commander.
  */
-const COMMANDER_ROWS = {
+export const COMMANDER_ROWS = {
   OR: [{ isCommander: true }, { isPartner: true }],
 } as const satisfies Prisma.DeckCardWhereInput;
 
 /** What the caller asks for. */
 export interface PlayerStatsQuery {
-  /** The signed-in account's id, as `requireAuth` or `auth()` resolved it */
+  /** The signed-in account's id, as `requireAuth` or `readViewerId` resolved it */
   readonly userId: string;
   /** The `scope` query value: which decks to count, or null for a year's active decks */
   readonly scope: string | null;

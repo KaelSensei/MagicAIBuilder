@@ -49,7 +49,7 @@ export const ZONE_LABEL_KEYS: Readonly<Record<DeckZone, string>> = {
 /**
  * Adds one copy of a deck row's card to another of the player's decks.
  *
- * @param card - the open deck's row; its printing is the one added
+ * @param card - the open deck's row; `addCardToOtherDeck` says which printing is added
  * @returns the picker's status, and `addTo`, which resolves `true` once the
  *   copy is stored and the success message is shown, `false` otherwise
  */

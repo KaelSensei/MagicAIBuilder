@@ -206,6 +206,7 @@ describe("the AI wizard's save, with a latency on every lookup", () => {
       result.current.save({
         name: "Urza artifacts",
         result: NINETY_NINE_CARD_BUILD,
+        maxPerCard: null,
       })
     );
 

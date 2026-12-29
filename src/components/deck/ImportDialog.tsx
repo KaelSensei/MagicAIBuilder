@@ -19,6 +19,7 @@ import {
 import { decklistLines } from "@/lib/deck/import-printings";
 import { useDeckStore } from "@/lib/deck/store";
 import { logger } from "@/lib/logger";
+import { AddedPrintingsNote } from "@/components/deck/AddedPrintingsNote";
 import { ImportCardOffers } from "@/components/deck/ImportCardOffers";
 import { ImportFromUrlTab } from "@/components/deck/ImportFromUrlTab";
 import { ImportFileButton } from "@/components/deck/ImportFileButton";
@@ -29,14 +30,18 @@ import { ImportNote } from "@/components/deck/ImportNote";
 import { ImportPrintingFallbacks } from "@/components/deck/ImportPrintingFallbacks";
 import { ImportReadNames } from "@/components/deck/ImportReadNames";
 import { ImportRefusedCards } from "@/components/deck/ImportRefusedCards";
+import {
+  ImportRuleForAll,
+  type RuleForAllChoice,
+} from "@/components/deck/ImportRuleForAll";
 import { ImportShortenedCards } from "@/components/deck/ImportShortenedCards";
 import { ImportZeroCopyLines } from "@/components/deck/ImportZeroCopyLines";
 import {
   importIntoDeck,
-  NO_SHORTFALL,
+  NOTHING_TO_REPORT,
   planTextImport,
   type DeckImportOutcome,
-  type ImportShortfall,
+  type ImportReport,
   type NewImportDeck,
 } from "@/components/deck/deck-import";
 import { useDeckImportActions } from "@/components/deck/use-deck-import-actions";
@@ -129,10 +134,12 @@ function TextImportPreview({
   preview: { list: preview, lookup },
   reading,
   joinsOpenDeck,
+  ruleForAll,
 }: {
   readonly preview: ImportPreviewState<ParsedImport>;
   readonly reading: Reading;
   readonly joinsOpenDeck: boolean;
+  readonly ruleForAll: RuleForAllChoice;
 }) {
   const t = useTranslations("deck");
   const duplicateNames = getDuplicateImportedNames(
@@ -161,6 +168,7 @@ function TextImportPreview({
       )}
       {joinsOpenDeck && <ImportIntoHeldDeck plan={plan} />}
       {joinsOpenDeck && <ImportHeldBasics plan={plan} />}
+      <ImportRuleForAll plan={plan} {...ruleForAll} />
       <ImportLeftOutTags lines={preview.taggedLines ?? []} />
       <ImportZeroCopyLines names={preview.zeroCopyNames ?? []} />
       <ul className="mt-2 max-h-32 overflow-y-auto text-[var(--text-secondary)]">
@@ -169,7 +177,7 @@ function TextImportPreview({
             key={`${index}-${card.name}`}
             className="flex items-baseline justify-between gap-3"
           >
-            <span className="min-w-0 truncate" title={card.name}>
+            <span className="min-w-0 wrap-anywhere">
               {card.quantity} × {card.name}
             </span>
             <span className="shrink-0 text-xs text-[var(--text-secondary)]">
@@ -187,13 +195,13 @@ function TextImportFeedback({
   message,
   lookup,
   reading,
-  shortfall,
+  report,
 }: {
   readonly status: ImportStatus;
   readonly message: string;
   readonly lookup: DecklistLookup | null;
   readonly reading: Reading;
-  readonly shortfall: ImportShortfall;
+  readonly report: ImportReport;
 }) {
   const t = useTranslations("deck");
   const unresolved = lookup?.missingNames ?? [];
@@ -242,8 +250,9 @@ function TextImportFeedback({
         </ImportNote>
       )}
       <ImportPrintingFallbacks lines={lookup?.fallbacks ?? []} />
-      <ImportShortenedCards shortened={shortfall.shortened} />
-      <ImportRefusedCards refused={shortfall.refused} />
+      <AddedPrintingsNote printings={report.printings} />
+      <ImportShortenedCards shortened={report.shortened} />
+      <ImportRefusedCards refused={report.refused} />
     </>
   );
 }
@@ -319,10 +328,11 @@ export function ImportDialog({
   const [text, setText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [message, setMessage] = useState("");
-  const [shortfall, setShortfall] = useState(NO_SHORTFALL);
+  const [report, setReport] = useState(NOTHING_TO_REPORT);
   const [preview, setPreview] = useState<Reading>(null);
   // As of the preview: the new deck is the open one by the time the import runs.
   const [joinsOpenDeck, setJoinsOpenDeck] = useState(true);
+  const [usesRuleForAll, setUsesRuleForAll] = useState(false);
   const previewRequest = useRef(0);
   const decklistRef = useRef<HTMLTextAreaElement>(null);
 
@@ -358,14 +368,15 @@ export function ImportDialog({
       }
       const outcome = await importIntoDeck(
         planTextImport(list, matched.cards, matched.printings),
-        importActions
+        importActions,
+        usesRuleForAll
       );
       if (outcome.kind === "no-open-deck") {
         setStatus("error");
         setMessage(t("import.noDeckSelected"));
         return;
       }
-      setShortfall(outcome);
+      setReport(outcome);
       setStatus(importedStatus(outcome, matched));
       setMessage(
         outcome.added > 0
@@ -421,15 +432,17 @@ export function ImportDialog({
   const clearPreview = () => {
     previewRequest.current++;
     setPreview(null);
-    setShortfall(NO_SHORTFALL);
+    setUsesRuleForAll(false);
+    setReport(NOTHING_TO_REPORT);
   };
 
   const resetForm = useCallback(() => {
     setText("");
     setStatus("idle");
     setMessage("");
-    setShortfall(NO_SHORTFALL);
+    setReport(NOTHING_TO_REPORT);
     setPreview(null);
+    setUsesRuleForAll(false);
     setActiveTab("text");
   }, []);
   const scheduleFormReset = useResetAfterClose(open, resetForm);
@@ -568,6 +581,11 @@ export function ImportDialog({
                   preview={corrected}
                   reading={preview}
                   joinsOpenDeck={joinsOpenDeck}
+                  ruleForAll={{
+                    checked: usesRuleForAll,
+                    disabled: status !== "idle",
+                    onChange: setUsesRuleForAll,
+                  }}
                 />
               )}
               <TextImportFeedback
@@ -575,7 +593,7 @@ export function ImportDialog({
                 message={message}
                 lookup={lookup}
                 reading={preview}
-                shortfall={shortfall}
+                report={report}
               />
               <ImportCardOffers
                 offers={imported ? [] : offers}

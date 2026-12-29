@@ -8,9 +8,6 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 
-const RATE_LIMIT = 10;        // max requests
-const RATE_WINDOW = 60_000;   // per 60 seconds
-
 const bodySchema = z.object({
   url: z.string().min(1).max(500),
 });
@@ -20,7 +17,7 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   // Rate limiting: 10 imports/min/IP
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`import:${ip}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("import", ip);
   if (!rl.allowed) {
     return rateLimitResponse(
       rl,

@@ -32,12 +32,6 @@ import type { NaturalLanguageSearchContext } from "@/lib/search/natural-language
 
 export const runtime = "nodejs";
 
-/** Translations per account per minute, matching the suggestion burst limit. */
-const TRANSLATE_RATE_LIMIT = 10;
-
-/** Sliding window for the per-minute translation limit. */
-const TRANSLATE_RATE_WINDOW_MS = 60_000;
-
 /** One Scryfall query fits under this completion budget. */
 const TRANSLATE_MAX_OUTPUT_TOKENS = 256;
 
@@ -83,7 +77,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const auth = await requireAuth();
     if (auth.error) return auth.error;
-    const limited = rateLimit(auth.session.user.id);
+    const limited = await rateLimit(auth.session.user.id);
     if (limited) return limited;
     const parsed = await readBody(request);
     if (!parsed.ok) return parsed.response;
@@ -97,12 +91,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 }
 
-function rateLimit(userId: string): NextResponse | null {
-  const result = checkRateLimit(
-    `search-translate:${userId}`,
-    TRANSLATE_RATE_LIMIT,
-    TRANSLATE_RATE_WINDOW_MS
-  );
+async function rateLimit(userId: string): Promise<NextResponse | null> {
+  const result = await checkRateLimit("search-translate", userId);
   if (result.allowed) return null;
   return jsonCode("rate_limited", 429, Math.ceil(result.retryAfterMs / 1000));
 }

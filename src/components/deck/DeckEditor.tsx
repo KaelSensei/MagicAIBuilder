@@ -21,6 +21,7 @@ import { CompanionZone } from "@/components/deck/CompanionZone";
 import { DeckCardCount } from "@/components/deck/DeckCardCount";
 import { DeckDisplayChoice } from "@/components/deck/DeckDisplaySheetSlot";
 import { DeckLayoutControls } from "@/components/deck/DeckLayoutControls";
+import { DeckSignsSlot } from "@/components/deck/DeckSignsSlot";
 import { MainZoneContent } from "@/components/deck/MainZoneContent";
 import { MainZoneToolbar } from "@/components/deck/MainZoneToolbar";
 import { SecondaryZoneContentSlot } from "@/components/deck/SecondaryZoneContentSlot";
@@ -163,6 +164,10 @@ function DeckEditorPanel({
   // Cards split by zone
   const mainCards = uniqueCards.filter((c) => c.zone === "main");
   const openZoneCards = uniqueCards.filter((c) => c.zone === activeZone);
+
+  // The text view and an empty zone show no mark to explain.
+  const showsSigns =
+    openZoneCards.length > 0 && (activeZone !== "main" || viewMode !== "text");
 
   // Sort then group main-zone cards, for every view
   const missingCopiesOf = useMissingCopies(sortField === "ownership");
@@ -386,6 +391,7 @@ function DeckEditorPanel({
             onCardClick={onCardClick}
             moveCardToZone={moveCardToZone}
           />
+          {showsSigns && <DeckSignsSlot format={deck.format} />}
         </div>
         <CardPanelSlot deck={deck} />
       </div>

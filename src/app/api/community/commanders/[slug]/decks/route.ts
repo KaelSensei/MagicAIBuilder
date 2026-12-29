@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { findCommanderDecks } from "@/lib/community/commander-decks-lookup";
 import { logger } from "@/lib/logger";
 
@@ -20,8 +20,7 @@ export async function GET(_req: Request, { params }: Params) {
   const { slug } = await params;
 
   try {
-    const session = await auth();
-    const listing = await findCommanderDecks(slug, session?.user?.id ?? null);
+    const listing = await findCommanderDecks(slug, await readViewerId());
     return NextResponse.json(listing);
   } catch (error) {
     logger.error(

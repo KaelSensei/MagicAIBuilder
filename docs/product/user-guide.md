@@ -27,11 +27,13 @@ On mobile devices or with `prefers-reduced-motion`, a clean 2D fallback is shown
 
 Before your first deck, **My Decks** offers the three ways to start: **Create Deck**, **Import a decklist** and **Build with AI**. **Import a decklist** works like the header's **Import**: it opens the import dialog, and once you confirm the import, creates a deck named after today's date, in the format chosen in **New deck format**. Nothing is created when you cancel.
 
-On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck (hover it to read **Target**); **B3 ⚙** is a bracket you set by hand (**Manual bracket override**). The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
+On **My Decks**, each deck shows a bracket tag, in the grid and in the list. **B3** is the target bracket you chose for the deck; **B3 ⚙** is a bracket you set by hand. A line under the decks says what each tag on the page means. The tag never shows the app's estimate: the builder's bracket badge does. Brackets are Commander's own scale, so a deck of another format has no tag, no bracket filter finds it, and the sort puts it below bracket 1.
 
 **My Decks** lists every deck you own, and the search, the folders, **Filter** and the sort read all of them. If some decks could not be loaded, a notice says how many are missing from the list; press **Retry** to load them.
 
 **Filter**, on My Decks, narrows the list by commander, color identity, bracket, last edit, and the cards a deck runs or leaves out. **Commander** lists the commanders of your own decks, each with its number of decks. A partner counts as a commander, so a deck with two is under both. **No commander** finds your constructed decks and the Commander decks that have none yet. With more than eight choices, type a part of a name in **Find a commander**; accents and capitals do not matter. Press several commanders to see the decks of any of them. **Last edited** reads the same date as the **Updated** sort: the last 7 days, the last 30 days, or over 6 months ago. **Clear filters** takes every filter off and keeps the folder and the search. When no deck matches, **Show all my decks** also clears those two. Filters are not saved: they last until you leave the page.
+
+**Find similar decks**, on My Decks, looks for decks you keep twice. Nothing is compared before you press it. Two decks are similar when they have the same format and the same commander, or the same two partners, and at least 80% of the cards of their main decks in common. Every copy counts, basic lands included, and the percentage is that of the larger of the two main decks. For each pair, choose the deck that keeps the build and press **Create the build**: that deck gets a build with the cards of the other, which stays in My Decks as it was. In the builder, the list of builds does the same with **The cards of another of my decks**.
 
 To delete the deck you are editing, press **Delete** in the builder's title bar and confirm in the dialog. If a change is still saving, the dialog waits for it first. The deck is deleted for good, and you land back on your deck list. A deck kept in this browser without an account has no Delete button.
 
@@ -67,7 +69,7 @@ Search results are automatically filtered to show only cards legal in your deck'
 
 The builder has three panels:
 
-- **Left** — Card search
+- **Left** — Card search. When you type a word the site explains, such as `proxy` or `GC`, a **Help** line above the cards opens its definition in a new tab.
 - **Center** — Deck editor
 - **Right** — Stats & analysis
 
@@ -90,6 +92,9 @@ Under the three panels, the deck summary bar keeps the deck's figures in view wh
 - Hover a search result, or move the keyboard focus onto it, and a **+** adds that card to the main deck. The **…** button opens Main, Sideboard and Considering and shows how many cards are already in each zone. Arrow keys move through that menu; Escape closes it. The card picture stays clear until then. On a screen without hover, the same two buttons sit in the corner of the card. A check marks the card for a moment after it is added. Clicking the picture opens the printing selector instead.
 - Drag a card from search into the deck editor
 - A card added any other way (dragged, imported or suggested) takes a printing you own first, when your collection holds one
+- Once you have saved a printing rule in **Settings → Printings**, that rule chooses instead, for your commander and the basic lands of a proposal too. A list you import then says how its printings were chosen
+- One deck can follow a rule of its own, such as special versions for a deck you like to show: open **This deck’s printing rule** in the **Deck Price** panel. Cards you add to that deck, from anywhere, then follow it instead of your rule. The cards already in it do not change, and going back to your rule changes none either. A duplicate of your deck keeps its rule; a deck you copy from another player has none
+- To always get one printing of a card, press **Pin** under it in the printing selector. It goes before your rule and the copies you own, in every deck, even without a saved rule. A list that names a printing keeps that one. Pinning changes no card already in a deck. **Settings → Printings** lists your pins and removes them
 - **A card picked in the printing selector or dragged goes to the active zone**: on the Sideboard tab, it joins the sideboard. The **+** always adds to the main deck
 
 You can also bring a card in from another site. Drag a card image or a card link from scryfall.com, or a card link from edhrec.com, and drop it anywhere on the builder: a banner says which zone it goes to, and the card lands in the zone the editor shows. To use the keyboard instead, copy the link or a card name, click an empty part of the builder so no text field has focus, and press Ctrl+V (Cmd+V on a Mac). A Scryfall link or image adds that exact printing; an EDHREC link or a name takes a printing you own first. A message names the card that was added, so a wrong match shows at once, and Ctrl+Z (Cmd+Z) undoes it like any add. Links from other sites, Moxfield included, are not read, and a dropped file is not read either: use **Import** for a file. Dropping and pasting are off while a dialog is open.
@@ -246,7 +251,7 @@ On a screen at least 1024 px wide, the **Card panel** button, beside the zone ta
 
 In **Stacks mode**, each group is a column, and every card shows its number of copies and its name. Point at a card, or reach it with Tab, to see its image over the others; no other card moves. Click its name to open the **printing selector**. The arrow at the end of its name opens its actions: move it to **Considering** or the **Sideboard**, remove it, or change its category. Drag it to another column or zone by the grip beside the arrow; on a touch screen, the grip is among the actions. A triangle marks a card outside your commander's color identity, and a crossed circle a banned one. On a screen under 768 px wide, the deck shows as a list unless you choose Stacks there: the columns then scroll sideways in their own box. The Sideboard and Considering stay lists.
 
-In **Table mode**, each card is one line under your groups: its name, its copies, its mana cost, its mana value (**CMC**), its type, its category and its price, and an **Owned** or **Buy** badge when your collection holds cards. Click a column's heading to sort the deck by it, and again to turn the order round. The sort is the deck's, so the other views keep it; when it is one the sort toolbar does not usually offer (**Copies**, **Mana cost**, **Category**, **Collection**), the toolbar shows it for as long as it is on. **Mana cost** sorts by the colors of the cost, then by mana value, with the cards that have no cost at the end. Change the copies with **−** and **+**, under the same rules as in the list, and the category from its list; one **Undo** gives a card its category or its copies back. The buttons at the end of the line move the card to **Considering** or the **Sideboard**, or remove it, and its name opens the **printing selector**. With the keyboard, Tab reaches every control and the arrow keys go from one to the next: ← and → along the line, ↑ and ↓ along the column. On a category list, ↑ and ↓ change the category. The headings and the names stay in view while the table scrolls in its own box. On a screen under 768 px wide, the deck shows as a list unless you choose Table there.
+In **Table mode**, each card is one line under your groups: its name, its copies, its mana cost, its mana value (**CMC**), its type, its category and its two prices, and an **Owned** or **Buy** badge when your collection holds cards. Click a column's heading to sort the deck by it, and again to turn the order round. The sort is the deck's, so the other views keep it; when it is one the sort toolbar does not usually offer (**Copies**, **Mana cost**, **Category**, **Collection**), the toolbar shows it for as long as it is on. **Mana cost** sorts by the colors of the cost, then by mana value, with the cards that have no cost at the end. Change the copies with **−** and **+**, under the same rules as in the list, and the category from its list; one **Undo** gives a card its category or its copies back. The buttons at the end of the line move the card to **Considering** or the **Sideboard**, or remove it, and its name opens the **printing selector**. With the keyboard, Tab reaches every control and the arrow keys go from one to the next: ← and → along the line, ↑ and ↓ along the column. On a category list, ↑ and ↓ change the category. The headings and the names stay in view while the table scrolls in its own box. On a screen under 768 px wide, the deck shows as a list unless you choose Table there.
 
 In **Text mode**, the whole deck shows as columns of names under your groups, with the commander, the companion and the Sideboard under headings of their own. It is there to read, copy and print: no card can be moved, selected or changed from it. **Show mana costs** and **Show prices** add those beside each name; the price is for one copy. **Copy the list** copies a decklist that **Import** reads back with the same cards and counts: English names, without the group headings, costs and prices. **Print**, or your browser's own print command, gives a page with the deck's name, its format, its number of cards and the text, black on white. A group you folded is copied and printed all the same. While a filter is on, the copy and the print hold only the cards it keeps, and a line says how many ("12 of 100 cards"). Considering is left out: it is not part of the deck.
 
@@ -254,10 +259,10 @@ In **List mode**, hover a row, or reach its buttons with Tab, to edit the card i
 
 - **−** and **+** around the count change the number of copies. They appear on cards you may run more than once: basic lands, cards whose text allows any number (Relentless Rats), Seven Dwarves (up to 7) and Nazgûl (up to 9). A card allowed once shows only its count, unless it holds extra copies (from an import, say), where **−** brings it back to one. The count never goes below one: use × to remove the card. For a basic land the deck already holds, this row or Bulk Edit is the place to change the number: adding it again from the search adds nothing, and a message says so.
 - The **crown** sets the card as your commander. It appears on cards that can be a commander: a legendary creature, Vehicle or Spacecraft, or a card whose text says it can be your commander. The card leaves the list and replaces your current commander, which leaves the deck. Your partner stays only if the new commander can have one.
-- The **image** icon opens the **printing selector** for that row; the card keeps its count, zone, category and note, and takes the price of the printing you pick, so deck totals and shopping lists follow it. When the printing you pick has no USD price, its row shows no price.
+- The **image** icon opens the **printing selector** for that row; the card keeps its count, zone, category and note, and takes the price of the printing you pick, so deck totals and shopping lists follow it. When the printing you pick has no price in a currency, its row says so ("No USD", "No EUR").
 - The **note** icon (main deck only) opens a private note on the card. Ctrl+Enter (⌘+Enter on a Mac) or clicking away saves it; Esc cancels. Empty the note and save to delete it.
 
-On a phone, a row shows the card's name over its mana value and price. Tap the **arrow** at the end of the row to open the buttons above; the **×** that removes the card and the button that changes its category stay in view.
+On a phone, a row shows the card's name over its mana value and its two prices. Tap the **arrow** at the end of the row to open the buttons above; the **×** that removes the card and the button that changes its category stay in view.
 
 On a phone, the sort, the groups, the view, **Find a card**, **Select several** and **Collapse all** are behind the **Layout** button of the bar at the bottom. When you sort or group the deck another way than the usual one, a line under the tabs says how. The dates of the rules, prices and card data are at the top of the **Stats** tab, and of the statistics column on a wider screen.
 
@@ -317,7 +322,7 @@ The **Deck details** panel opens the right panel (**More**, then **Statistics**,
 - **Description** — your notes on how the deck plays. Click the pencil to write, or open the line and click the text; an empty description offers a **primer template** (game plan, mulligan guide, win conditions…). It saves when you click **Save**, press Ctrl+Enter (Cmd+Enter on a Mac) or click away; Esc drops your changes. Up to 2,000 characters.
 - **Tags** — short labels such as `casual` or `WIP`. Click **Add tag**, type a tag and press Enter; Tab takes the first suggestion. Click × on a tag to remove it.
 - **Target bracket** (Commander only) — the bracket you are building for, from 1 Exhibition to 5 cEDH. The Game Changers badge and the deck checks measure your deck against it; the estimated bracket below is the app's own reading of your list.
-- **Theme** — count the cards that hold the theme you name, by creature type, card type, first letter, or a word in the name or in the rules text. Up to three handles; the theme stays while the builder is open and is not saved yet. Under each off-theme card, **Find on-theme alternatives** writes a Scryfall search for on-theme cards that do the same job (ramp, removal, draw…) in your commander's colors. Read the search, then press **Run this query**. The cards come by mana value, each with the handle and the text it matched. **Add** puts one copy in the main deck and replaces nothing; **Undo**, or Ctrl+Z, takes it back.
+- **Theme** — count the cards that hold the theme you name, by creature type, card type, first letter, or a word in the name or in the rules text. Up to three handles; **Save theme** keeps them with the deck. In a format with a commander, the deck's **Rule 0 sheet** then shows your saved theme and how many cards are on it, under **Your theme**. Only you see it. Under each off-theme card, **Find on-theme alternatives** writes a Scryfall search for on-theme cards that do the same job (ramp, removal, draw…) in your commander's colors. Read the search, then press **Run this query**. The cards come by mana value, each with the handle and the text it matched. **Add** puts one copy in the main deck and replaces nothing; **Undo**, or Ctrl+Z, takes it back.
 - **Budget per card** — the most you want to pay for one card, in US dollars. Type an amount and press Enter or click away; leave the field empty for no limit. When some cards cost more, the stats show how many in a **Budget** box, as **Over budget**.
 
 Under the panel's title, a line says when the deck was **created** and when it was last **updated**, for example "Created Mar 3, 2026 · Updated 2 days ago". An update up to 30 days old reads as relative time; an older one, and the creation date, read as a date in your language. Hover a date to see its full date and time. The update date moves as soon as you change the deck. A public deck's page shows the same two dates to every visitor. The app shows only the dates it stored; when a date is missing it shows nothing rather than a guess.
@@ -333,7 +338,7 @@ The right panel shows:
 - **⚡ Game Changer badge** — any GC forces Bracket 3 minimum; >3 forces Bracket 4
 - **∞ 2-card combo badge** — if your deck contains an infinite combo with exactly 2 cards, Bracket 4 is the minimum: Brackets 1 to 3 allow no two-card combos. Shown with a red ∞ icon
 - **Tutors** do not change the bracket: Wizards removed the tutor restriction on 2025-10-21, and the most efficient tutors are Game Changers
-- **AI suggestions** for improvement. Pick cards to add or cut, and **Before and after** shows what the change does to the card count, the average mana value and the known card value before you apply it. When some cards have no price, the value shows the known total and how many cards are without a price ("$12.40 · 2 without price"); when none has a price, it says "no price" rather than $0
+- **AI suggestions** for improvement. Pick cards to add or cut, and **Before and after** shows what the change does to the card count, the average mana value and the known card value before you apply it. When some cards have no price, the value shows the known total and how many cards are without a price ("$12.40 · 2 without price"); when none has a price, it says "no price" rather than $0. The price of a suggestion is that of the printing adding it would give, by your pin, your collection or your printing rule, and the panel says when it is over your **Budget/card** or has no known price. The site checks every card the AI proposes against your deck. **Refused by the site’s check**, after the cards you can add, lists those that break a rule, each with its rule: no card has this name, outside your commander's color identity, banned or not legal in the format, not released yet, or already in the deck as many times as it may be. A refused card has no Add button; its alternatives do when they fit. A price over your limit refuses nothing, and when Scryfall does not answer, the panel says that the card could not be checked
 - **Combo detection** via Commander Spellbook
 - **Mana curve**, color distribution, category breakdown
 
@@ -353,15 +358,19 @@ The **color distribution** marks each colour with its mana symbol, in the bar an
 
 ### Prices and Budgets
 
-**Totals and budgets are in US dollars.** They add up the dollar price Scryfall gave when each card was added, and nothing in the app converts a price. Budget targets are USD too — a budget of 50 means $50.
+**Each card of a deck keeps two prices**, the US dollars and the euros Scryfall gave when the card took its printing, and nothing in the app converts one into the other. The Deck Price panel adds up each currency on its own. Budgets, shopping lists and the other totals are in US dollars. Budget targets are USD too — a budget of 50 means $50.
 
-**Scryfall's euro prices** show beside its dollar prices in three places: the printing selector, the results of quick add, and the deck total. Each amount is the one Scryfall sends for the non-foil card. When it sends none in a currency, the app says so ("No EUR") rather than showing zero, and it never works one amount out from the other.
+**Scryfall's euro prices** show beside its dollar prices in four places: the printing selector, the results of quick add, each card of the deck list and of the table, and the deck total. Each amount is the one Scryfall sends for the non-foil card. When it sends none in a currency, the app says so ("No EUR") rather than showing zero, and it never works one amount out from the other. A card saved before the app kept euros has none: change its printing, or remove it and add it again, and it gets them.
 
-For the deck, open **Total in dollars and euros** in the Deck Price panel of the statistics. The app then reads today's prices from Scryfall for the deck you play: the commander, the partner and the main deck. It shows both totals, how many cards have no price in each currency, and when the prices were read; it keeps them for up to a day. The dollar total can differ from **Total value**, which adds up the prices stored with your cards. Nothing in your deck changes.
+For the deck, open **Total in dollars and euros** in the Deck Price panel of the statistics. The app then reads today's prices from Scryfall for the deck you play: the commander, the partner and the main deck. It shows both totals, how many cards have no price in each currency, and when the prices were read; it keeps them for up to a day. Both can differ from **Total value**, which adds up the prices saved with your cards. Nothing in your deck changes.
+
+**Apply my printing rule**, in the same panel, gives the cards already in your deck the printings your saved rule chooses (Settings → Printings), or the deck's own rule when it has one. You first see every change: the set, the number, the version and the price now and with your rule, and what the deck costs before and after. The printings you picked, pinned or own start unchecked. A card added before the app noted who chose its printing says **Reason not recorded**: you may have picked it yourself, so uncheck it if you want to keep it. Only the checked cards change, all together, and the deck is saved in its History first. **Undo** gives the former printings back and keeps your other edits; a card whose printing you changed since stays as it is, and is named. If the deck changed while you were reading the list, nothing is written and you are asked to look again.
 
 Some screens previously showed a euro sign on those same dollar figures. They were never euros; only the label was wrong, and it has been corrected.
 
-In the shopping list, cards whose price Scryfall does not know are **listed without a price** rather than left out. A buy list that quietly drops a card is a list you cannot shop from. The total adds up the known prices and says how many copies have none; when none has a price, it says "Price unavailable" rather than $0, and the copied text writes "USD ?". The collection page's **Acquisition plan** follows the same rule for the copies your decks still need, and shows a dash when none has a price.
+In the shopping list, cards whose price Scryfall does not know are **listed without a price** rather than left out. A buy list that quietly drops a card is a list you cannot shop from. The total adds up the known prices and says how many copies have none; when none has a price, it says "Price unavailable" rather than $0, and the copied text writes "USD ?". The collection page's **Acquisition plan** follows the same rule for the copies your decks still need, and shows a dash when none has a price. A deck with builds needs, for each printing, the most copies any one of its builds plays, since you put together one build at a time; the line names the build when it is the reason. Tick **Assembled separately** beside a build, in the list of the deck’s builds, when you keep it together next to the others: its copies are then added.
+
+To play several builds with one deck box, open the list of the deck’s builds and press **Swap kit**. It lists the cards to carry beside the main build for the builds you tick, a sheet of what to take out and put in for each, and a list to go straight from one build to another. You can copy, download or print them; printed, each card has a box to tick.
 
 In the deck list, every group heading ends with the **price of its cards**, under whichever grouping you chose (none, type, mana value or colour), so you can see whether the money sits in the lands, the creatures or the removal. When some cards of a group have no price, the heading shows the known subtotal and how many cards are without a price ("USD 12.40 · 2 without price"); when none has a price, it says "no price" rather than $0. The Deck Price panel adds a second line, **Without basic lands**, under the total value whenever the deck holds a basic land — Snow-Covered lands and Wastes included, Dryad Arbor not — for the price of what you would actually buy if you already own your basics.
 
@@ -425,6 +434,18 @@ For a Commander deck that has its commander, **Complete** in your deck list open
 - **Cards you own that a rule kept out**, at the end of the page, gives the reason for each: the Game Changer limit of the bracket, a two-card infinite combo below Bracket 4, extra turns, mass land denial, or your companion's condition. You can still add any of them yourself in the editor.
 
 A job can stay short: the page says whether the deck has no slot left, whether a rule keeps the cards out, whether nothing else you own does that job, or whether it comes from your own swaps and skips.
+
+### Replacing One Card with a Card You Own
+
+In a Commander deck, the **More actions** menu of a card in the main deck offers **Replace with a card I own…** when your collection does not hold that card, in any printing. It works on a full deck too. Nothing changes until you press a button.
+
+- **Up to three cards you own** that do the same job: ramp, card draw, removal, board wipes, protection or tutors. Each one shows the line of its own text that does it, its mana value beside the other's, and the jobs it does not do. Doing the same job does not make a card as strong: the choice stays yours.
+- **The order.** Cards that share the most jobs come first, then the order of the Complete page. A card more than one mana away is proposed only when no closer one fits.
+- **Swap in** puts the card in the deck and moves the one it replaces to **Considering**, with its printing and its note. The deck is first saved in its **History**, as "Before swap" with the date and time.
+- **Undo the swap** puts everything back, and keeps the changes you made since. Later, the Complete page of the deck still offers it for your last swap.
+- **When there is none**, the window says why: no card you own does the job, a rule keeps them out, or we do not recognise a job in the card's text.
+
+Lands are not compared. The commander, its partner and the companion have no such action, and neither does the guest deck, which has no collection.
 
 ### Turn 1 Playability
 
@@ -544,6 +565,8 @@ Three things worth knowing about that verdict:
 - **Busy days count for more.** Twenty games at 40% outweigh one game at 100%, so a single fluke cannot swing it.
 - **Small movements read as steady.** Win rates over a handful of games bounce around; the panel only calls a direction once the change is large enough to mean something.
 
+**Builds have their own record.** A run played from a build's screen is never counted here. Under the record, the main build's playtest names the builds you have played and how many games each has; open the playtest of a build to read its record.
+
 The panel stays hidden entirely until you have recorded your first game — it will not show you a wall of zeroes and imply the deck has been losing.
 
 These bands are **guidance, not rules** — a deliberate combo deck can sit far outside them and still be excellent. Treat an out-of-range reading as a reason to look, not a verdict.
@@ -553,6 +576,8 @@ These bands are **guidance, not rules** — a deliberate combo deck can sit far 
 Click **Playtest** in the builder toolbar to goldfish your deck — play it solo, with no opponent, to see how it opens and flows.
 
 **Starting a game.** Choose _Draw opening hand_ to shuffle and deal seven cards.
+
+**Playtesting a build.** On the screen of a build, _Playtest this build_ deals that build's list, with its own commander and printings, instead of the main build's. The name of the build stays under the deck's name during the game. The result you record stays with that build, and so does a game you save. A change that waits for your review is not played yet: the main build's version of the card is, and the start screen says so. If your last changes could not be saved, save them first.
 
 **Two players, or more.** For a Commander, Brawl or Oathbreaker deck, the start screen has a box, _Multiplayer game (more than two players)_. It is ticked at first; untick it for a two-player game. The line under it says what your answer changes:
 
@@ -601,11 +626,24 @@ A permanent that an undo sends back to your hand takes its own counters with it,
 
 ---
 
+## Help
+
+The **Help** page has short articles, in English and French: building a first deck, brackets and Game
+Changers, the cards you own, printings, the free mulligan, importing, exporting, sharing, your account,
+and what to do when something goes wrong. Open it from the footer of the home page or of **My Decks**, or
+from the menu on a small screen; you do not need an account. Each article says which day it was compared
+with the site. Help also leads to the glossary and to our methods.
+
+Type in **Search the help** to find an article or a word of the glossary, with or without accents. Short
+names work too, such as GC or mull. The list of articles stays below the results.
+
+---
+
 ## Glossary
 
 The **Glossary** page explains the words you meet on the site, such as bracket, free mulligan,
-color identity, owned or proxy, each in one or two sentences, in English and French. Open it from the
-footer of the home page or of **My Decks**; you do not need an account.
+color identity, owned or proxy, each in one or two sentences, in English and French. Open it from
+**Help**; you do not need an account.
 
 - Type in **Find a word** to keep the words whose name or other names match, with or without accents.
 - Beside each word you read whose definition it is: official, ours, the players' or a calculated figure.
@@ -625,6 +663,50 @@ of **My Decks**; you do not need an account.
 - At the end, the page says where the data comes from, lists its versions and gives a line to cite it.
 
 ---
+
+## Report a problem
+
+**Report a problem** opens a form for a bug, a wrong card or rule, or an idea, in English and French; you do
+not need an account. Open it from the bug icon in the header, from the menu on a phone, from a footer, or
+from the page shown after an error.
+
+- **What will be sent** lists everything the report holds: your text, the kind of page you came from (never
+  its address), the language, the site version, the browser and system, and the width of the page.
+- E-mail addresses and secret codes are taken out of your text.
+- From a help article, the report names the article. Every help page ends with a link to the form.
+- While you write, up to three help articles that may answer show beside the form. Your words are compared
+  with them in your browser, and sent nowhere until you send the report.
+- From a deck, a box lets you attach the deck's number. It is empty until you tick it, and only your own
+  decks and public ones can be attached.
+- Once the report is received, the page gives its reference.
+- If it cannot be sent, the page says so and keeps your text.
+
+**Follow a report.** Open **Account → My reports**. Each report you sent while signed in shows its state in
+plain words, the team's answer if there is one, and a link to the public GitHub issue when the work is
+followed there. An issue never holds your words, your name or anything sent with your report. A report sent
+while signed out is anonymous: nobody can follow it.
+
+With an account, your reports and the answers are in your data export, and deleting the account deletes them.
+
+---
+
+## Deck Projects
+
+A project is a set of decks you want to have, such as one deck for each of the 32 colour identities. Open **Deck projects** from the links on **My Decks**, or from the colour identities of your statistics. You need to be signed in, and **nobody else can see your projects**.
+
+**Creating one:** press **New project**, choose its slots and give it a name. The slots are the 32 colour identities, the 10 colour pairs, the 5 shards, the 5 wedges or the 5 four-colour identities. You can keep up to 50 projects.
+
+**What fills a slot:** your Commander decks fill the slots by themselves, each time you open the project. A deck fills the slot that has exactly its colour identity, the deck you created first by default; the others are listed under **Also fits**. A deck without a card yet fills none. Each slot is **Built**, **Planned**, **Empty** or **Skipped**, and the project shows its count, such as "19 of 32 built, 6 planned, 7 empty".
+
+**What you can decide for a slot:**
+
+- **Use this deck** puts another matching deck there, and **Back to the default deck** undoes it. If the deck you chose changes and no longer fits, it stays there and the slot says why.
+- **Plan a commander** names the commander you mean to build there, with a short note. The site checks that the card can be a commander and that its colour identity is exactly the slot's.
+- **Skip this slot** takes it out of the count, and **Take this slot back** returns it.
+
+**A checklist to take along:** press **Checklist** on a project, then choose **Filled** or **Blank**. The filled one says what each slot holds: its state, its deck and commander, or the commander you plan and your note. The blank one lists every slot with a box to tick and room to write, and nothing of your decks, so you can plan with friends. **Print** gives it in black and white, and **Download as CSV** gives a file for a spreadsheet, in English.
+
+**Your decks never change:** a project never edits, moves or deletes a deck, and deleting a project deletes no deck. Deleting a deck empties its slot and nothing else.
 
 ## Community Decks
 
@@ -726,6 +808,38 @@ Selecting a printing updates the saved art/printing for that collection entry.
 **In Grid view:** Hover over a card to see quantity controls and a Remove button. On a touch screen, they are always shown, under the card.
 
 **When a change is not saved:** a message names the card, and the page goes back to the last saved quantity or printing; use the same control again to retry. When your session has ended, the page says so and offers **Sign in** instead. So does the message after **Own** in the search results, and after **Add to my collection** and **Mark all owned** in a deck: sign in from it and you come back to the same page. The **Add Card** dialog keeps the card, quantity, condition and finish you chose, and tells a search that failed from one that found no card. In a deck, **Mark all owned** says how many cards were not added; pressing it again sends only those.
+
+### Your Wanted List
+
+**Wanted list**, at the top of the collection page, opens the cards you would like to have (`/collection/wanted`). You need to be signed in. **Nobody else can see this list** unless you turn on a gift link, below.
+
+**Adding a card:** press **Add a wanted card**, search for it, choose it, set your choices and press **Add to wanted list**. The dialog stays open for the next card. Or, wherever you choose the printing of a card, press **I want it** under a printing: one copy of that exact printing goes on the list.
+
+**Pasting a list:** press **Paste a list** and paste up to 200 lines, one card per line, in the text format decks are pasted in. `2 Sol Ring` asks for any printing; `1 Sol Ring (CMM) 396 *F*` asks for that exact printing, in foil (`*E*` for etched foil). **Check the list** shows the cards it would add, those already on your list, which do not change, and every line left out with the reason. Nothing is saved until you press **Add**: then all the cards go on top of the list, in the order pasted, or none does. If something fails, your text stays in its field.
+
+**Filling it from your decks:** press **Fill from my decks**, keep **All my decks** or choose some, and press **Check what is missing**. You see each card your decks need and your collection lacks, with its printing, the copies, the decks that need it, the copies you own and what you chose in a deck ("proxy now" or "buy later"). Copies you proxy for now are not counted; a card you proxy entirely is shown unticked. Untick what you do not want, then press **Save**: everything ticked is saved, or nothing is. A check shows up to 200 changes; fill again for the rest.
+
+**Bringing it up to date:** press the same button again. With all your decks, the cards that came from them follow them: other numbers of copies, and cards no longer needed, each with its box. With chosen decks, cards are only added and copies only go up. A card you added yourself, or that you edited since, is never changed; moving it up or down is not an edit. If your decks or your list change between the check and the save, nothing is saved and the new changes are shown.
+
+**Taking the list out:** **Copy or download** gives the whole list as text, in your order, which pastes back in here or into a deck. The text cannot say the language, the condition, how much you want a card, gifts and trades, "any printing from a set" or "not foil": pasted back, those choices take their first values.
+
+**Sharing it for gifts:** press **Share for gifts**, then **Turn on the link**, and copy the address. Whoever has it sees the cards you left **Open to gifts**, the most wanted first, without an account: the image, the set and number, how many copies, and in plain words which version, finish, language and condition will do. The page never says whose list it is: your name, your decks and your other cards are not on it. Every card starts open to gifts, so look through your list before you send the link.
+
+**Taking the link back:** **Replace the link** gives a new address, and **Turn off the link** makes the list private again. Either way the old address stops working at once, for everybody, and cannot be brought back. Untick **Show price estimates** to leave prices off the page. The page does not know what was already bought: tell people who may give the same card to talk to each other.
+
+**What you can say about a card:**
+
+- **Copies**, from 1 to 99
+- **How much you want it**: Most wanted, Would like it or Nice to have
+- **Which printing will do**: any printing, any from one set, or only that one. **Choose another printing** changes the one pictured
+- **Finish**, **Language** and **Worst condition you accept**, each of which can be "any"
+- **Open to gifts** (on at first) and **Open to trades** (off at first). Your gift link shows the cards open to gifts; the choice about trades is only kept for now
+
+**The same card twice:** a card asked for again with the same printing choice, finish, language and condition is already on the list, so nothing is added and the dialog says so. With any of these different, it is a line of its own.
+
+**Order:** a new card goes first. **Up** and **Down** move a card by one place, with a mouse, a finger or the keyboard. **Remove** takes it off at once, and **Undo** puts it back in its place, until you remove another card or leave the page.
+
+A price is Scryfall's, in US dollars, for the printing pictured, with its date. A card without one says so, and the list shows no total. The list is read 50 cards at a time; **Show more cards** brings the next ones. When a change is not saved, the form stays open with what you chose and says why.
 
 ### Seeing Your Collection in the Deck Builder
 
@@ -1015,6 +1129,9 @@ home page or of **My Decks**; you do not need an account.
 
 - Press **New**, **Better** or **Fixed** to see one kind of change, and **All** to see everything again.
 - The date is the day the version was released.
+- Signed in, the versions that came out since your last visit are marked **New for you**, and the
+  link at the bottom of **My Decks** has a dot until you open the page. Without an account, the
+  versions of the last 14 days are marked **Recent**.
 - To hear of the next version without coming back to look, press **Follow with a feed reader (Atom)**
   and give that address to your feed reader. Each language has its own feed.
 

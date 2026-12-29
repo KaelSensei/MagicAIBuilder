@@ -82,7 +82,11 @@
   },
   "collection": {
     "title": "My Collection",
-    "description": "Manage your physical MTG card collection"
+    "description": "Manage your physical MTG card collection",
+    "wanted": {
+      "title": "Wanted list",
+      "description": "The cards you would like to have, for you alone"
+    }
   },
   "settings": {
     "account": {
@@ -93,6 +97,10 @@
       "title": "API Keys",
       "description": "Create and revoke keys for the MagicAIBuilder public API"
     },
+    "myReports": {
+      "title": "My reports",
+      "description": "Follow the problems and ideas you sent us"
+    },
     "notifications": {
       "title": "Notification preferences",
       "description": "Choose which community events can notify you"
@@ -100,6 +108,14 @@
     "accountDeleted": {
       "title": "Account deleted",
       "description": "Your MagicAIBuilder account has been deleted."
+    },
+    "printings": {
+      "title": "Printings",
+      "description": "Choose which printing of a card you want by default"
+    },
+    "security": {
+      "title": "Security",
+      "description": "Change your password, see where your account is signed in, and sign out other devices"
     }
   },
   "precons": {
@@ -122,9 +138,17 @@
     "title": "Glossary",
     "description": "Bracket, Game Changer, color identity, free mulligan, proxy: the words of Commander and of MagicAIBuilder, explained in one or two plain sentences."
   },
+  "help": {
+    "title": "Help",
+    "description": "Short answers for Commander players on MagicAIBuilder: import a deck, share it, understand brackets and Game Changers."
+  },
   "methods": {
     "title": "How our figures are computed",
     "description": "What each Commander figure on MagicAIBuilder counts, out of what, and what it does not tell: bracket estimate, draw odds, mana base, price, inclusion."
+  },
+  "reportProblem": {
+    "title": "Report a problem",
+    "description": "Tell the MagicAIBuilder team about a bug, a wrong card or rule, or an idea, with or without an account."
   },
   "installHelp": {
     "title": "Install the app",
@@ -133,5 +157,19 @@
   "whatsNew": {
     "title": "What’s new",
     "description": "What each version of MagicAIBuilder brought to players, in plain words: what is new, better and fixed."
+  },
+  "projects": {
+    "list": {
+      "title": "Deck projects",
+      "description": "The sets of decks you want to have, for you alone"
+    },
+    "project": {
+      "title": "Deck project",
+      "description": "What your decks fill of one of your projects, for you alone"
+    }
+  },
+  "giftPage": {
+    "title": "A Commander player’s wishlist",
+    "description": "The Magic cards somebody would like to receive, with what to ask for in a shop."
   }
 }

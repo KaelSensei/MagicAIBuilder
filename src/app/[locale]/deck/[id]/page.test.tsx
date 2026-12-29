@@ -3,7 +3,8 @@ import type { PublicCard, PublicDeck } from "@/lib/deck/public-deck";
 
 const findDeckForViewer = vi.hoisted(() => vi.fn());
 vi.mock(import("@/lib/deck/deck-for-viewer"), () => ({ findDeckForViewer }));
-vi.mock(import("next/navigation"), () => ({
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
   notFound: () => {
     throw new Error("NOT_FOUND");
   },

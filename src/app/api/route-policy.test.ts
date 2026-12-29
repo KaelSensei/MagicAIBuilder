@@ -24,6 +24,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RATE_LIMITS } from "@/lib/rate-limit/limits";
 import { likeMatches } from "@/test/postgres-like";
 
 const HTTP_VERBS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -36,8 +37,7 @@ type HttpVerb = (typeof HTTP_VERBS)[number];
  * - `session`: any signed-in account (`requireAuth`); rows it reaches are the
  *   caller's own.
  * - `optional-viewer`: anyone; the session, when present, only changes the
- *   answer (most read raw `auth()`, deliberately without `requireAuth`'s
- *   database check).
+ *   answer (`readViewerId`; an ended session reads as none).
  * - `deck-owner`: only the owner of the deck named in the path.
  * - `moderator`: a signed-in account with `isModerator` (`requireModerator`).
  * - `api-key`: a bearer API key with a scope (`requireApiScope`); a session
@@ -64,7 +64,10 @@ const ROUTE_POLICIES: Readonly<
   "ai/build": { POST: "session" },
   "ai/suggest": { POST: "session" },
   "auth/[...nextauth]": { GET: "public", POST: "public" },
+  "auth/passkey/options": { POST: "public" },
   "auth/signup": { POST: "public" },
+  // Anyone may report a problem; a session links the report to its account.
+  "bug-reports": { POST: "optional-viewer" },
   "cache/cards": { GET: "public" },
   "cache/search": { GET: "public" },
   "cards/platform": { GET: "public" },
@@ -92,7 +95,6 @@ const ROUTE_POLICIES: Readonly<
     POST: "session",
     DELETE: "session",
   },
-  "community/decks/[id]/reports": { POST: "session" },
   "community/decks/[id]/save": { POST: "session", DELETE: "session" },
   "community/decks/[id]/vote": {
     GET: "optional-viewer",
@@ -110,6 +112,17 @@ const ROUTE_POLICIES: Readonly<
     DELETE: "deck-owner",
   },
   "decks/[id]/acquisition-intent": { GET: "deck-owner", PUT: "deck-owner" },
+  "decks/[id]/build-cards": { GET: "deck-owner" },
+  "decks/[id]/builds": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/builds/[buildId]": {
+    GET: "deck-owner",
+    PATCH: "deck-owner",
+    DELETE: "deck-owner",
+  },
+  "decks/[id]/builds/[buildId]/cards": { PATCH: "deck-owner" },
+  "decks/[id]/builds/[buildId]/make-main": { POST: "deck-owner" },
+  "decks/[id]/builds/[buildId]/promote": { POST: "deck-owner" },
+  "decks/[id]/builds/[buildId]/review": { POST: "deck-owner" },
   "decks/[id]/cards": {
     POST: "deck-owner",
     PATCH: "deck-owner",
@@ -120,22 +133,35 @@ const ROUTE_POLICIES: Readonly<
   "decks/[id]/duplicate": { POST: "deck-owner" },
   "decks/[id]/folder": { PATCH: "deck-owner" },
   "decks/[id]/fork": { POST: "session" },
+  "decks/[id]/change-sets": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/change-sets/[changeSetId]/revert": { POST: "deck-owner" },
   "decks/[id]/completion": { GET: "deck-owner" },
+  "decks/[id]/completion/substitute": { POST: "deck-owner" },
   "decks/[id]/legality": { GET: "deck-owner" },
   "decks/[id]/playtest-sessions": { GET: "deck-owner", POST: "deck-owner" },
+  "decks/[id]/printing-rule": {
+    GET: "deck-owner",
+    PUT: "deck-owner",
+    DELETE: "deck-owner",
+  },
+  "decks/[id]/printings/apply": { POST: "deck-owner" },
+  "decks/[id]/printings/preview": { POST: "deck-owner" },
   "decks/[id]/rule-zero": {
     GET: "deck-owner",
     POST: "deck-owner",
     PATCH: "deck-owner",
   },
+  "decks/[id]/theme": { PUT: "deck-owner" },
   "decks/[id]/share": { POST: "deck-owner", DELETE: "deck-owner" },
   "decks/[id]/snapshots": { GET: "deck-owner", POST: "deck-owner" },
   "decks/[id]/snapshots/[snapshotId]": {
     GET: "deck-owner",
     DELETE: "deck-owner",
   },
+  "decks/[id]/snapshots/[snapshotId]/cards": { GET: "deck-owner" },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: "deck-owner" },
   "decks/folders": { PATCH: "session" },
+  "decks/near-duplicates": { GET: "session" },
   "decks/rules-changes": { GET: "session" },
   "decks/search": { GET: "session" },
   health: { GET: "public" },
@@ -143,10 +169,17 @@ const ROUTE_POLICIES: Readonly<
   "import/url": { POST: "public" },
   "meta/[commanderSlug]": { GET: "public" },
   "meta/[commanderSlug]/history": { GET: "public" },
-  "moderation/deck-reports": { GET: "moderator" },
-  "moderation/deck-reports/[reportId]": { PATCH: "moderator" },
+  "moderation/bug-reports": { PATCH: "moderator" },
+  "moderation/decisions": { GET: "moderator", POST: "moderator" },
+  "moderation/reports": { GET: "moderator", PATCH: "moderator" },
   "precons/lines/[line]/comparison": { GET: "public" },
+  "printings/preview": { POST: "session" },
+  "printings/resolve": { POST: "session" },
+  projects: { GET: "session", POST: "session" },
+  "projects/[id]": { GET: "session", PATCH: "session", DELETE: "session" },
+  "projects/[id]/slots/[key]": { PATCH: "session" },
   "proxy-card-image": { GET: "public" },
+  reports: { POST: "session" },
   "rules/commander": { GET: "public" },
   // GET answers anyone so the builder can hide the control; POST is signed-in.
   "search/translate": { GET: "optional-viewer", POST: "session" },
@@ -154,17 +187,44 @@ const ROUTE_POLICIES: Readonly<
   "user/api-keys": { GET: "session", POST: "session" },
   "user/api-keys/[id]": { DELETE: "session" },
   "user/export": { GET: "session" },
+  "user/google/link": { POST: "session" },
+  "user/help-panels": { GET: "session", PUT: "session" },
+  "user/moderation-decisions": { GET: "session" },
   "user/init": { GET: "session" },
   "user/notification-preferences": { GET: "session", PATCH: "session" },
   "user/onboarding": { GET: "session", POST: "session", DELETE: "session" },
+  "user/passkeys": { POST: "session" },
+  "user/passkeys/[id]": { PATCH: "session", DELETE: "session" },
+  "user/passkeys/options": { POST: "session" },
+  "user/password": { PUT: "session" },
+  "user/printing-pins": { GET: "session" },
+  "user/printing-pins/[scryfallId]": { PUT: "session", DELETE: "session" },
+  "user/printing-preference": { GET: "session", PUT: "session" },
   "user/profile": { GET: "session", PATCH: "session", DELETE: "session" },
+  "user/reauth": { POST: "session" },
+  "user/reauth/passkey": { POST: "session" },
+  "user/reauth/passkey/options": { POST: "session" },
+  "user/recovery-codes": { POST: "session" },
+  "user/security": { GET: "session" },
+  "user/sessions/[id]": { DELETE: "session" },
+  "user/sessions/revoke-others": { POST: "session" },
   "user/stats": { GET: "session" },
+  "user/two-step": { POST: "session", DELETE: "session" },
+  "user/two-step/confirm": { POST: "session" },
   "user/username": { GET: "session", PATCH: "session" },
+  "user/whats-new-seen": { GET: "session", POST: "session" },
   "users/[username]": { GET: "optional-viewer" },
   "v1/collection": { GET: "api-key" },
   "v1/decks": { GET: "api-key" },
   "v1/decks/[id]": { GET: "api-key" },
   "v1/openapi": { GET: "public" },
+  "wishlist/export": { GET: "session" },
+  "wishlist/fill": { GET: "session", POST: "session" },
+  "wishlist/items": { GET: "session", POST: "session" },
+  "wishlist/items/[id]": { PATCH: "session", DELETE: "session" },
+  "wishlist/items/[id]/place": { PUT: "session" },
+  "wishlist/paste": { POST: "session" },
+  "wishlist/settings": { GET: "session", PUT: "session" },
 };
 
 /**
@@ -212,6 +272,7 @@ const SHARE_TOKEN = "live-share-token";
 /** The value each dynamic path segment takes in a request. */
 const SAMPLE_PARAMS: Readonly<Record<string, string | readonly string[]>> = {
   id: DECK_ID,
+  buildId: "build-1",
   cardId: "card-1",
   commanderSlug: "atraxa-praetors-voice",
   commentId: "comment-1",
@@ -219,7 +280,6 @@ const SAMPLE_PARAMS: Readonly<Record<string, string | readonly string[]>> = {
   line: "fdc",
   nextauth: ["session"],
   packageId: "package-1",
-  reportId: "report-1",
   scryfallId: "scryfall-1",
   slug: "atraxa-praetors-voice",
   snapshotId: "snapshot-1",
@@ -315,9 +375,17 @@ function modelDelegate(rows: readonly Row[]) {
 /** @returns what the fake client answers for `prisma[property]` */
 function fakeClientMember(property: string | symbol): unknown {
   if (property === "$queryRaw") return async () => [];
+  if (property === "$transaction") return runOnTables;
   if (typeof property !== "string" || property.startsWith("$"))
     return undefined;
   return modelDelegate(fake.tables.get(property) ?? []);
+}
+
+/** An interactive transaction reads the same tables. */
+function runOnTables(run: (tx: object) => Promise<unknown>): Promise<unknown> {
+  return run(
+    new Proxy({}, { get: (_tx, property) => fakeClientMember(property) })
+  );
 }
 
 /** A signed-in deck owner, a signed-in stranger, and one public, shared deck. */
@@ -335,6 +403,7 @@ function seedTables(): void {
       isPublic: true,
       shareToken: SHARE_TOKEN,
       shareEnabled: true,
+      moderationState: "visible",
       // Non-null in the schema; the public deck read sends both.
       createdAt: new Date("2026-03-03T09:00:00.000Z"),
       updatedAt: new Date("2026-11-19T12:00:00.000Z"),
@@ -379,6 +448,7 @@ function exportedVerbs(file: string): HttpVerb[] {
   const declared = [
     ...source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g),
     ...source.matchAll(/export\s+const\s+\{([^}]*)\}/g),
+    ...source.matchAll(/export\s+const\s+(\w+)\s*=/g),
   ].flatMap((match) => match[1].split(",").map((name) => name.trim()));
   return HTTP_VERBS.filter((verb) => declared.includes(verb));
 }
@@ -632,8 +702,7 @@ describe("a caller with no session", () => {
 
   it("GET /api/cards/platform (public): a client past its budget gets 429 with Retry-After", async () => {
     const { GET } = await import("@/app/api/cards/platform/route");
-    const { PLATFORM_READS_PER_CLIENT } =
-      await import("@/lib/scryfall/platform-response");
+    const allowed = RATE_LIMITS["cards-platform"].requests;
     // No id, so each request within the budget ends with a 400 before any
     // read. The budget is per client address, so this client has its own.
     const read = () =>
@@ -644,11 +713,11 @@ describe("a caller with no session", () => {
       );
 
     const responses = await Promise.all(
-      Array.from({ length: PLATFORM_READS_PER_CLIENT + 1 }, read)
+      Array.from({ length: allowed + 1 }, read)
     );
 
     expect(responses.map((response) => response.status)).toEqual([
-      ...Array.from({ length: PLATFORM_READS_PER_CLIENT }, () => 400),
+      ...Array.from({ length: allowed }, () => 400),
       429,
     ]);
     expect(responses.at(-1)?.headers.get("retry-after")).not.toBeNull();
@@ -660,13 +729,28 @@ describe("a caller with no session", () => {
  * deck. Most answer 403: `requireDeckOwner`, and the inline checks in
  * `decks/[id]`. Three answer 404: the folder move, whose ownership check sits
  * in its query, and the playtest routes, whose own `findOwnedDeck` treats
- * someone else's deck as missing. B2-57 (owner decision OD-08) makes them all
+ * someone else's deck as missing. So do the build routes (I-55)
+ * and a deck's printing rule (I-57). B2-57 (owner decision OD-08) makes them all
  * answer 404.
  */
 const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
+  "GET /api/decks/[id]/build-cards (deck-owner)": 404,
+  "GET /api/decks/[id]/builds (deck-owner)": 404,
+  "POST /api/decks/[id]/builds (deck-owner)": 404,
+  "GET /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "DELETE /api/decks/[id]/builds/[buildId] (deck-owner)": 404,
+  "PATCH /api/decks/[id]/builds/[buildId]/cards (deck-owner)": 404,
+  "POST /api/decks/[id]/builds/[buildId]/make-main (deck-owner)": 404,
+  "POST /api/decks/[id]/builds/[buildId]/promote (deck-owner)": 404,
+  "POST /api/decks/[id]/builds/[buildId]/review (deck-owner)": 404,
+  "GET /api/decks/[id]/snapshots/[snapshotId]/cards (deck-owner)": 404,
   "PATCH /api/decks/[id]/folder (deck-owner)": 404,
   "GET /api/decks/[id]/playtest-sessions (deck-owner)": 404,
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": 404,
+  "GET /api/decks/[id]/printing-rule (deck-owner)": 404,
+  "PUT /api/decks/[id]/printing-rule (deck-owner)": 404,
+  "DELETE /api/decks/[id]/printing-rule (deck-owner)": 404,
 };
 
 /**
@@ -675,6 +759,28 @@ const STRANGER_STATUS_EXCEPTIONS: Readonly<Record<string, 404>> = {
  * before ownership is looked at.
  */
 const VALID_BODIES: Readonly<Record<string, unknown>> = {
+  "POST /api/decks/[id]/builds (deck-owner)": {
+    name: "Table B2",
+    source: { kind: "main" },
+    mainFingerprint: "0".repeat(64),
+  },
+  "PATCH /api/decks/[id]/builds/[buildId] (deck-owner)": { name: "Table B2" },
+  "POST /api/decks/[id]/builds/[buildId]/make-main (deck-owner)": {
+    listsFingerprint: "0".repeat(64),
+    previousName: "Previous main",
+  },
+  "POST /api/decks/[id]/builds/[buildId]/promote (deck-owner)": {
+    listsFingerprint: "0".repeat(64),
+    places: [{ slot: "commander" }],
+  },
+  "POST /api/decks/[id]/builds/[buildId]/review (deck-owner)": {
+    mainFingerprint: "0".repeat(64),
+    reviewed: true,
+  },
+  "PATCH /api/decks/[id]/builds/[buildId]/cards (deck-owner)": {
+    edits: [{ kind: "followMainSlot", slot: "commander" }],
+    mainFingerprint: "0".repeat(64),
+  },
   "PATCH /api/decks/[id]/folder (deck-owner)": { folderId: null },
   "POST /api/decks/[id]/playtest-sessions (deck-owner)": {
     result: "win",

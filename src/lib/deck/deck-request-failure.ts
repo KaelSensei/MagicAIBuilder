@@ -43,3 +43,18 @@ export function deckRequestFailureOf(error: unknown): DeckRequestFailure {
   if (!(error instanceof DeckApiError)) return "failed";
   return FAILURE_BY_STATUS.get(error.status) ?? "failed";
 }
+
+/** Why a copy was refused; `build-not-shown`: the build being read is not shown any more (I-55 9.5). */
+export type ForkFailure = DeckRequestFailure | "build-not-shown";
+
+/**
+ * Reads what a fork threw.
+ *
+ * @param error - what `forkPublicDeck` threw
+ * @returns `build-not-shown` for a 409, which the route answers for nothing else; else what
+ *   {@link deckRequestFailureOf} reads
+ */
+export const forkFailureOf = (error: unknown): ForkFailure =>
+  error instanceof DeckApiError && error.status === 409
+    ? "build-not-shown"
+    : deckRequestFailureOf(error);

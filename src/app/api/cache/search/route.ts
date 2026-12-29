@@ -9,9 +9,6 @@ import { fetchSearchPage } from "@/lib/scryfall/server-fetch";
 import { readThrough, SEARCH_CACHE } from "@/lib/scryfall/shared-cache";
 import { readThroughResponse } from "../read-through-response";
 
-const FILL_RATE_LIMIT = 60; // max Scryfall fills
-const FILL_RATE_WINDOW = 60_000; // per 60 seconds per client IP
-
 /**
  * GET /api/cache/search?query=<string>&page=<1-100>&multilingual=1
  *
@@ -34,11 +31,7 @@ export async function GET(request: Request): Promise<Response> {
       searchCacheRowKey(parsed.key),
       {
         allowFill: () =>
-          checkRateLimit(
-            `cache-fill-search:${getClientIp(request)}`,
-            FILL_RATE_LIMIT,
-            FILL_RATE_WINDOW
-          ),
+          checkRateLimit("cache-fill-search", getClientIp(request)),
         fetchOwnCopy: () => fetchSearchPage(parsed.key),
       }
     );

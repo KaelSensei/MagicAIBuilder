@@ -37,6 +37,7 @@ import { deckBuildFailureMessageKey } from "@/lib/ai/build-failure";
 import { buildStepMessageKey, type BuildStep } from "@/lib/ai/build-step";
 import type { BuildRequest } from "@/app/api/ai/build/types";
 import type { ShownBuildVerdict } from "@/lib/ai/build-verdict";
+import { BuiltDeckNotes } from "./BuiltDeckNotes";
 import { BuildVerdictPanel } from "./BuildVerdictPanel";
 import { CommanderOnlyDeckButton } from "./CommanderOnlyDeckButton";
 import { DeckWizardPlan } from "./DeckWizardPlan";
@@ -150,7 +151,6 @@ function ColorButton({
             : "border-[var(--line)] hover:border-[var(--border)] opacity-60 hover:opacity-100"
         }
       `}
-      title={label}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -796,6 +796,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
       await builtDeck.save({
         name: t("wizard.aiDeckName", { strategy: strategyLabel }),
         result,
+        maxPerCard: budget === "unset" ? null : budget,
       });
     } catch (err) {
       reportFailure(err);
@@ -940,6 +941,7 @@ export function DeckWizard({ open, onClose, onComplete }: DeckWizardProps) {
                       onOpenDeck={() => onComplete(correctedDeck.deckId)}
                     />
                   )}
+                  <BuiltDeckNotes notes={builtDeck.notes} />
                   {buildState.reproduction && !rejectedVerdict && (
                     <ReproductionLine statement={buildState.reproduction} />
                   )}

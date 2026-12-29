@@ -82,7 +82,11 @@
   },
   "collection": {
     "title": "Ma Collection",
-    "description": "Gérez votre collection physique de cartes MTG"
+    "description": "Gérez votre collection physique de cartes MTG",
+    "wanted": {
+      "title": "Cartes recherchées",
+      "description": "Les cartes que vous aimeriez avoir, pour vous seul"
+    }
   },
   "settings": {
     "account": {
@@ -93,6 +97,10 @@
       "title": "Clés d’API",
       "description": "Créez et révoquez des clés pour l’API publique de MagicAIBuilder"
     },
+    "myReports": {
+      "title": "Mes rapports",
+      "description": "Suivez les problèmes et les idées que vous nous avez envoyés"
+    },
     "notifications": {
       "title": "Préférences de notification",
       "description": "Choisissez quels événements de la communauté peuvent vous notifier"
@@ -100,6 +108,14 @@
     "accountDeleted": {
       "title": "Compte supprimé",
       "description": "Votre compte MagicAIBuilder a été supprimé."
+    },
+    "printings": {
+      "title": "Éditions des cartes",
+      "description": "Choisissez l’édition des cartes que vous voulez par défaut"
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Changez votre mot de passe, voyez où votre compte est connecté et déconnectez d’autres appareils"
     }
   },
   "precons": {
@@ -122,9 +138,17 @@
     "title": "Glossaire",
     "description": "Bracket, Game Changer, identité couleur, mulligan gratuit, proxy : les mots du Commander et de MagicAIBuilder, expliqués en une ou deux phrases simples."
   },
+  "help": {
+    "title": "Aide",
+    "description": "Des réponses courtes pour les joueurs de Commander sur MagicAIBuilder : importer un deck, le partager, comprendre les brackets et les Game Changers."
+  },
   "methods": {
     "title": "Comment nos chiffres sont calculés",
     "description": "Ce que compte chaque chiffre Commander de MagicAIBuilder, sur quel total et avec quelles limites : bracket estimé, probabilités de pioche, base de mana, prix, inclusion."
+  },
+  "reportProblem": {
+    "title": "Signaler un problème",
+    "description": "Signalez à l’équipe de MagicAIBuilder un bug, une carte ou une règle fausse, ou une idée, avec ou sans compte."
   },
   "installHelp": {
     "title": "Installer l’application",
@@ -133,5 +157,19 @@
   "whatsNew": {
     "title": "Nouveautés",
     "description": "Ce que chaque version de MagicAIBuilder a apporté aux joueurs, en mots simples : ce qui est nouveau, mieux ou corrigé."
+  },
+  "projects": {
+    "list": {
+      "title": "Projets de decks",
+      "description": "Les ensembles de decks que vous voulez avoir, pour vous seul"
+    },
+    "project": {
+      "title": "Projet de decks",
+      "description": "Ce que vos decks remplissent d’un de vos projets, pour vous seul"
+    }
+  },
+  "giftPage": {
+    "title": "La liste d’envies d’un joueur de Commander",
+    "description": "Les cartes Magic que quelqu’un aimerait recevoir, avec ce qu’il faut demander en boutique."
   }
 }

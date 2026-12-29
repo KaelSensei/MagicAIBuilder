@@ -65,6 +65,22 @@ export const SAVED_GAME_STORE_CONTRACT_CASES: readonly SavedGameStoreContractCas
       },
     },
     {
+      name: "keeps the game of each build apart from the main build's (I-55 7.6)",
+      run: ({ store }) => {
+        const main = aSavedGame({ savedAt: 1 });
+        const table = aSavedGame({ savedAt: 2 });
+        const tableSlot = { ...SLOT, buildId: "table" };
+        store.write(SLOT, main);
+
+        expect(store.read(tableSlot)).toEqual(NONE);
+        store.write(tableSlot, table);
+
+        expect(store.read(SLOT)).toEqual({ kind: "game", game: main });
+        expect(store.read(tableSlot)).toEqual({ kind: "game", game: table });
+        expect(store.read({ ...SLOT, buildId: "budget" })).toEqual(NONE);
+      },
+    },
+    {
       name: "keeps one game per deck, the last one saved",
       run: ({ store }) => {
         const last = aSavedGame({ savedAt: 2 });

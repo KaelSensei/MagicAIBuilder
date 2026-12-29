@@ -83,14 +83,19 @@ const BROWSER_SCRYFALL_API = "https://api.scryfall.com";
 
 /**
  * Forwards every request the context sends to api.scryfall.com to the
- * stand-in at `standInOrigin`, same method, path, query and body, and
- * fulfills it with the stand-in's answer. Only the two headers Scryfall
- * requires travel; the browser's others are meaningless to the stand-in.
+ * stand-in, same method, path, query and body, and fulfills it with the
+ * stand-in's answer. Only the two headers Scryfall requires travel; the
+ * browser's others are meaningless to the stand-in. Without a stand-in
+ * (`SCRYFALL_API_BASE_URL`), it does nothing.
+ *
+ * The test's own context has it already; a spec calls it for a context it
+ * opens itself, such as a `newPlayer`'s, when the page asks Scryfall.
  */
-async function forwardScryfallTo(
-  context: BrowserContext,
-  standInOrigin: string
+export async function forwardScryfallToStandIn(
+  context: BrowserContext
 ): Promise<void> {
+  const standInOrigin = process.env.SCRYFALL_API_BASE_URL;
+  if (!standInOrigin) return;
   await context.route(`${BROWSER_SCRYFALL_API}/**`, async (route) => {
     const request = route.request();
     const { pathname, search } = new URL(request.url());
@@ -116,8 +121,7 @@ async function forwardScryfallTo(
 export const test = base.extend<E2eFixtures>({
   scryfallStandIn: [
     async ({ context }, provide) => {
-      const standInOrigin = process.env.SCRYFALL_API_BASE_URL;
-      if (standInOrigin) await forwardScryfallTo(context, standInOrigin);
+      await forwardScryfallToStandIn(context);
       await provide();
     },
     { auto: true },

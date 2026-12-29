@@ -1,78 +1,42 @@
 /**
- * One attempt at an account's password: may it go on, and is it right.
+ * One attempt at an account's password: may it go on. Whether the password is
+ * right is `password-hasher.ts`'s subject, and how attempts are counted
+ * `attempt-counters.ts`'s.
  *
- * Identity context, server only. Sign-in (`config.ts`) and the deletion of an
- * account (`DELETE /api/user/profile`) both use it, and share its counters: a
- * stolen session gives no extra guesses.
- *
- * Attempts are limited per client IP and per email. An attempt whose request
- * names no client IP has only the limit per email: all such attempts would
- * otherwise share one counter. Vercel always sends the IP. Without a proxy,
- * Next's own server fills `x-forwarded-for` with the socket's address, so
- * local runs and the E2E gate count under the loopback address.
+ * Identity context, server only. Sign-in (`config.ts`), the deletion of an
+ * account (`DELETE /api/user/profile`), a change of password
+ * (`PUT /api/user/password`) and a password given again
+ * (`POST /api/user/reauth`) use it, and share its counters: a stolen session
+ * gives no extra guesses.
  *
  * @module auth/password-attempt
  */
 import "server-only";
-import { compare } from "bcryptjs";
+import { RATE_LIMITS } from "@/lib/rate-limit/limits";
 import {
-  checkRateLimit,
-  getClientIp,
-  UNKNOWN_CLIENT_IP,
-} from "@/lib/rate-limit";
-import { DUMMY_PASSWORD_HASH } from "./password-hash";
+  admitAttempt,
+  type AttemptAdmission,
+  type AttemptCounters,
+} from "./attempt-counters";
 
-const LOGIN_RATE_LIMIT = 10; // max attempts per email (successful or not)
-const LOGIN_RATE_WINDOW = 15 * 60_000; // 15 minutes, for both limits
+export { rememberSignInPlace, type AttemptAdmission } from "./attempt-counters";
 
-/**
- * Max attempts from one client IP per {@link LOGIN_RATE_WINDOW}, all addresses
- * together (I-61 requirement 8.2). The players of one shop or school share an
- * IP, so it stays well above what one person needs.
- */
-const LOGIN_IP_RATE_LIMIT = 50;
-
-/** Whether an attempt may go on, and if not, when the next one may. */
-export type AttemptAdmission = ReturnType<typeof checkRateLimit>;
+const COUNTERS: AttemptCounters = {
+  client: { scope: "sign-in-client", limit: RATE_LIMITS["sign-in-client"] },
+  anywhere: "sign-in-email",
+  device: "sign-in-own-device",
+  network: "sign-in-own-network",
+};
 
 /**
- * Counts one password attempt and says whether it may go on.
- *
- * The IP is checked first: an attempt it refuses is not counted against the
- * address, so a client past its own limit cannot lock a player out.
+ * Counts one password attempt as failed and says whether it may go on.
  *
  * @param email - the account's address, trimmed and in lower case
- * @param request - the request that carries the attempt, for its client IP
+ * @param request - the request that carries the attempt, for its client address
  */
 export function admitPasswordAttempt(
   email: string,
   request: Request
-): AttemptAdmission {
-  const ip = getClientIp(request);
-  if (ip !== UNKNOWN_CLIENT_IP) {
-    const fromIp = checkRateLimit(
-      `login-ip:${ip}`,
-      LOGIN_IP_RATE_LIMIT,
-      LOGIN_RATE_WINDOW
-    );
-    if (!fromIp.allowed) return fromIp;
-  }
-  return checkRateLimit(`login:${email}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW);
-}
-
-/**
- * Whether `password` is the one behind `storedHash`.
- *
- * It takes as long when there is no hash, and answers false: answering sooner
- * would reveal by the time taken which addresses have a password.
- *
- * @param storedHash - the account's hash, or null when it has no password or
- *   there is no account
- */
-export async function passwordMatches(
-  password: string,
-  storedHash: string | null
-): Promise<boolean> {
-  const isValid = await compare(password, storedHash ?? DUMMY_PASSWORD_HASH);
-  return storedHash !== null && isValid;
+): Promise<AttemptAdmission> {
+  return admitAttempt(COUNTERS, { email, request });
 }

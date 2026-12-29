@@ -1,6 +1,9 @@
 # MagicAIBuilder
 
-![A Commander deck taking shape around legendary multicolor cards](assets/readme-commander-hero.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme-hero-light.png">
+  <img alt="MagicAIBuilder: ninety-nine cards, each for a reason. A deck's mana curve, colour split, legality and bracket." src="assets/readme-hero-dark.png">
+</picture>
 
 > Build the deck you mean. Understand why it works. Test it before game night.
 
@@ -15,7 +18,7 @@ print, or export it when it is ready.
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 [![CI](https://github.com/KaelSensei/MagicAIBuilder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KaelSensei/MagicAIBuilder/actions/workflows/ci.yml)
-[![SonarCloud](https://github.com/KaelSensei/MagicAIBuilder/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/KaelSensei/MagicAIBuilder/actions/workflows/sonar.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/KaelSensei/MagicAIBuilder/badge)](https://scorecard.dev/viewer/?uri=github.com/KaelSensei/MagicAIBuilder)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=KaelSensei_MagicAIBuilder&metric=alert_status)](https://sonarcloud.io/project/overview?id=KaelSensei_MagicAIBuilder)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=KaelSensei_MagicAIBuilder&metric=coverage)](https://sonarcloud.io/project/overview?id=KaelSensei_MagicAIBuilder)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=KaelSensei_MagicAIBuilder&metric=bugs)](https://sonarcloud.io/project/overview?id=KaelSensei_MagicAIBuilder)
@@ -278,6 +281,8 @@ docs/
 ## AI Agent Configuration
 
 All shared agent resources are centralized in `.agents/` as the **single source of truth**. Agent-specific directories (`.claude/`, `.codex/`, `.cursor/`) contain only symlinks and local config — they are gitignored.
+
+`pnpm install` makes the `.claude/skills` link itself (`scripts/link-agent-skills.mjs`, run by `prepare`): a junction on Windows, which needs no Developer Mode, and a relative symlink elsewhere. It keeps anything already at that path. The other links below are still made by hand.
 
 ```text
 .agents/                            ← committed, shared across all agents

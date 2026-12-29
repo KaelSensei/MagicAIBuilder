@@ -12,7 +12,8 @@
     "importedDeck": "Imported Deck ({date})",
     "createFailed": "Deck konnte nicht erstellt werden.",
     "createSignedOut": "Your session has ended. Sign in again to create a deck.",
-    "precons": "Precons"
+    "precons": "Precons",
+    "help": "Help"
   },
   "deckDelete": {
     "failed": "Could not delete the deck. Please try again.",
@@ -60,6 +61,13 @@
     "reference": "Reference",
     "tooManyRequests": "Too many actions in a short time. Wait a minute, then try again."
   },
+  "helpTip": {
+    "about": "About {term}",
+    "readMore": "Read more",
+    "glossary": "See it in the glossary",
+    "method": "How it is computed",
+    "keepAdvice": "Keep or mulligan"
+  },
   "onDemand": {
     "loading": "Loading…",
     "failed": "This could not load. Check your connection and try again, or reload the page.",
@@ -97,7 +105,6 @@
   },
   "shortcuts": {
     "title": "Keyboard Shortcuts",
-    "open": "Keyboard shortcuts (?)",
     "focusSearch": "Focus search bar",
     "navigateResults": "Navigate search results",
     "addResult": "Add first (or selected) result to deck",

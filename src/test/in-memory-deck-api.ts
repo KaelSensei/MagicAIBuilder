@@ -60,6 +60,7 @@ import type {
   updateCardQuantity,
   updateCardZone,
   updateDeck,
+  updateDeckTheme,
 } from "@/lib/db/deck-api";
 import {
   commandSlotIdsOf,
@@ -67,6 +68,7 @@ import {
 } from "@/lib/deck/bulk-edit-command-zone";
 import { countStoredCardCopies } from "@/lib/deck/stored-card-count";
 import { CARD_CATEGORIES, type CardCategory } from "@/lib/deck/types";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import { prismaQuery } from "@/test/prisma-query";
 
 /**
@@ -123,6 +125,7 @@ type FetchDecks = Answers<[page: number, limit: number], ApiDeckListResponse>;
 type FetchDeck = Answering<typeof fetchDeck>;
 type CreateDeck = Answering<typeof createDeck>;
 type UpdateDeck = Answering<typeof updateDeck>;
+type UpdateDeckTheme = Answering<typeof updateDeckTheme>;
 type DeleteDeck = Answering<typeof deleteDeck>;
 type DuplicateDeck = Answering<typeof duplicateDeck>;
 type AddCard = Answering<typeof addCard>;
@@ -130,7 +133,11 @@ type RemoveCard = Answering<typeof removeCard>;
 type UpdateCardCategory = Answering<typeof updateCardCategory>;
 type UpdateCardNotes = Answering<typeof updateCardNotes>;
 type UpdateCardZone = Answering<typeof updateCardZone>;
-type UpdateCardQuantity = Answering<typeof updateCardQuantity>;
+/** The row PATCH of a quantity, which may record beside it that the player picked the printing. */
+type UpdateCardQuantity = Answers<
+  [...Parameters<typeof updateCardQuantity>, printingSource?: PrintingSource],
+  Awaited<ReturnType<typeof updateCardQuantity>>
+>;
 type UpdateCardPrinting = Answering<typeof updateCardPrinting>;
 type ApplyCardChanges = Answering<typeof applyCardChanges>;
 type ChangeCommandZone = Answering<typeof changeCommandZone>;
@@ -141,6 +148,7 @@ export interface DeckApiOperations {
   readonly fetchDeck: Mock<FetchDeck>;
   readonly createDeck: Mock<CreateDeck>;
   readonly updateDeck: Mock<UpdateDeck>;
+  readonly updateDeckTheme: Mock<UpdateDeckTheme>;
   readonly deleteDeck: Mock<DeleteDeck>;
   readonly duplicateDeck: Mock<DuplicateDeck>;
   readonly addCard: Mock<AddCard>;
@@ -226,6 +234,7 @@ function rowFromPayload(
     isGameChanger: payload.isGameChanger ?? false,
     isBanned: payload.isBanned ?? false,
     price: payload.price ?? null,
+    priceEur: payload.priceEur ?? null,
     imageUri: payload.imageUri ?? "",
     artCropUri: payload.artCropUri ?? "",
     category: toCategory(payload.category),
@@ -234,6 +243,7 @@ function rowFromPayload(
     isCommander: payload.isCommander ?? false,
     isPartner: payload.isPartner ?? false,
     zone: payload.zone ?? "main",
+    printingSource: payload.printingSource ?? "legacy",
   };
 }
 
@@ -394,6 +404,14 @@ export function createInMemoryDeckApi(): InMemoryDeckApi {
         return structuredClone(deck);
       })
     ),
+    updateDeckTheme: vi.fn<UpdateDeckTheme>((target, theme) =>
+      prismaQuery(() => {
+        const version = claimVersion(target);
+        const deck = held(target.deckId);
+        if (deck) deck.theme = structuredClone(theme);
+        return { version };
+      })
+    ),
     deleteDeck: vi.fn<DeleteDeck>((deckId: string) =>
       prismaQuery(() => {
         decks.delete(deckId);
@@ -446,11 +464,17 @@ export function createInMemoryDeckApi(): InMemoryDeckApi {
     updateCardZone: vi.fn<UpdateCardZone>((target, cardId, zone) =>
       prismaQuery(() => patchRow(target, cardId, { zone }))
     ),
-    updateCardQuantity: vi.fn<UpdateCardQuantity>((target, cardId, quantity) =>
-      prismaQuery(() => patchRow(target, cardId, { quantity }))
+    updateCardQuantity: vi.fn<UpdateCardQuantity>(
+      (target, cardId, quantity, printingSource) =>
+        prismaQuery(() =>
+          patchRow(target, cardId, {
+            quantity,
+            ...(printingSource && { printingSource }),
+          })
+        )
     ),
     updateCardPrinting: vi.fn<UpdateCardPrinting>((target, cardId, printing) =>
-      prismaQuery(() => patchRow(target, cardId, { ...printing }))
+      prismaQuery(() => patchRow(target, cardId, { printingSource: "legacy", ...printing }))
     ),
     applyCardChanges: vi.fn<ApplyCardChanges>((deckId, changes) =>
       prismaQuery(() => {

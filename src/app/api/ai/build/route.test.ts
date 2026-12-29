@@ -19,7 +19,7 @@ vi.mock(import("@/lib/auth/helpers"), () => ({
   requireAuth: mocks.requireAuth,
 }));
 vi.mock(import("@/lib/rate-limit"), () => ({
-  checkRateLimit: () => ({ allowed: true, retryAfterMs: 0 }),
+  checkRateLimit: async () => ({ allowed: true, retryAfterMs: 0 }),
 }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");

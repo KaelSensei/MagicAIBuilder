@@ -38,7 +38,9 @@ describe("ManaBaseCheckPanel (I-58 slice 3)", () => {
       screen.getByText("31.42 + 3.13 × 1.75 − 0.28 × 6 = 35.22")
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/^Average mana value 1\.75: the nonland cards of the 99, commander excluded/)
+      screen.getByText(
+        /^Average mana value 1\.75: the nonland cards of the 99, commander excluded/
+      )
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -46,7 +48,9 @@ describe("ManaBaseCheckPanel (I-58 slice 3)", () => {
       )
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: /How Many Lands Do You Need in Your Deck/ })[0]
+      screen.getAllByRole("link", {
+        name: /How Many Lands Do You Need in Your Deck/,
+      })[0]
     ).toHaveAttribute("href", expect.stringContaining("tcgplayer.com"));
   });
 
@@ -67,12 +71,17 @@ describe("ManaBaseCheckPanel (I-58 slice 3)", () => {
     ).toHaveLength(2);
   });
 
-  it("changes nothing in the deck: its only buttons skip a colour's driver (3.3)", () => {
+  it("changes nothing in the deck: its only buttons explain it or skip a colour's driver (3.3)", () => {
     renderCheck(aManaBaseDeck());
 
     expect(
-      screen.getAllByRole("button").map((button) => button.textContent)
+      screen
+        .getAllByRole("button")
+        .map(
+          (button) => button.getAttribute("aria-label") ?? button.textContent
+        )
     ).toEqual([
+      "About Mana base check",
       "Skip Brainstorm: not needed on curve",
       "Skip Llanowar Elves: not needed on curve",
     ]);
@@ -115,7 +124,9 @@ describe("ManaBaseCheckPanel (I-58 slice 3)", () => {
       screen.getByText("31,42 + 3,13 × 1,75 − 0,28 × 6 = 35,22")
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText(/^Plus de deux terrains d’écart avec la cible de la formule/)
+      screen.getAllByText(
+        /^Plus de deux terrains d’écart avec la cible de la formule/
+      )
     ).toHaveLength(2);
   });
 });

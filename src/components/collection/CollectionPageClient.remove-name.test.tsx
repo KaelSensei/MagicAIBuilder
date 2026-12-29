@@ -14,7 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithIntl } from "@/test/render-with-intl";
+import { renderWithProviders } from "@/test/render";
 import { useCollectionStore } from "@/lib/collection/store";
 import { CollectionPageClient } from "./CollectionPageClient";
 
@@ -58,7 +58,7 @@ afterEach(() => {
 
 describe("CollectionPageClient Remove button name", () => {
   it("names a list row's Remove button after its card", async () => {
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByRole("button", { name: "Change art for Grizzly Bears" });
 
     expect(
@@ -69,7 +69,7 @@ describe("CollectionPageClient Remove button name", () => {
   });
 
   it("names a grid card's Remove button after its card, keeping its visible word", async () => {
-    renderWithIntl(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByRole("button", { name: "Change art for Grizzly Bears" });
 
     await userEvent.click(screen.getByRole("button", { name: "Grid view" }));
@@ -82,7 +82,7 @@ describe("CollectionPageClient Remove button name", () => {
   });
 
   it("names the Remove button in the player's language", async () => {
-    renderWithIntl(<CollectionPageClient />, { locale: "fr" });
+    renderWithProviders(<CollectionPageClient />, { locale: "fr" });
     await screen.findByRole("button", {
       name: "Changer l'art pour Grizzly Bears",
     });

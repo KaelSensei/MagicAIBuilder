@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Header } from "@/components/layout/Header";
 import { PublicProfileView } from "@/components/profile/PublicProfileView";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { logger } from "@/lib/logger";
 import {
   alternatesFor,
@@ -48,8 +48,7 @@ interface ProfileForViewer {
  */
 const fetchProfileForViewer = cache(
   async (username: string): Promise<ProfileForViewer> => {
-    const session = await auth();
-    const viewerId = session?.user?.id ?? null;
+    const viewerId = await readViewerId();
     if (!isUsername(username)) return { profile: null, viewerId };
 
     try {

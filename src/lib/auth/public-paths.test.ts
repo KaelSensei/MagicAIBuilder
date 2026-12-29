@@ -12,11 +12,17 @@ describe("the API changelog page", () => {
   });
 });
 
-describe("the glossary", () => {
-  it("is public in English and in French, and nothing else under /help is yet (I-64 requirement 3.1)", () => {
-    expect(isPublicPagePath("/help/glossary")).toBe(true);
-    expect(isPublicPagePath(stripLocalePrefix("/fr/help/glossary"))).toBe(true);
-    expect(isPublicPagePath("/help")).toBe(false);
+describe("the help centre", () => {
+  it.each(["/help", "/help/glossary", "/help/import-a-deck"])(
+    "is public in English and in French: %s (I-64 requirement 3.1)",
+    (path) => {
+      expect(isPublicPagePath(path)).toBe(true);
+      expect(isPublicPagePath(stripLocalePrefix(`/fr${path}`))).toBe(true);
+    }
+  );
+
+  it("opens no page whose address only starts with the same letters", () => {
+    expect(isPublicPagePath("/helpdesk")).toBe(false);
   });
 });
 
@@ -51,6 +57,20 @@ describe("the release notes page", () => {
     expect(isPublicPagePath("/whats-new")).toBe(true);
     expect(isPublicPagePath(stripLocalePrefix("/fr/whats-new"))).toBe(true);
     expect(isPublicPagePath("/whats-new/deck-1")).toBe(false);
+  });
+});
+
+describe("the report form", () => {
+  it("is public in English and in French, and nowhere below that path (I-52 requirement 2.4)", () => {
+    expect(isPublicPagePath("/report-problem")).toBe(true);
+    expect(isPublicPagePath(stripLocalePrefix("/fr/report-problem"))).toBe(
+      true
+    );
+    expect(isPublicPagePath("/report-problem/deck-1")).toBe(false);
+  });
+
+  it("does not open the reports to anyone", () => {
+    expect(isPublicPagePath("/moderation/bug-reports")).toBe(false);
   });
 });
 

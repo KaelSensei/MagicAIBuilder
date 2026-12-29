@@ -8,24 +8,22 @@
  *
  * @module collection/testing/in-memory-commitment-rows
  */
-import type {
-  CommitmentCollectionRow,
-  CommitmentDeckRow,
-} from "@/lib/collection/commitment-index";
+import type { CommitmentCollectionRow } from "@/lib/collection/commitment-index";
 import type { CommitmentRowRepository } from "@/lib/collection/load-commitment-index";
+import type { CountedBuild } from "@/lib/deck/builds/deck-build-store";
 
 import type {
   CommitmentRowsHarness,
+  DeckSeed,
   OwnedSeed,
 } from "./commitment-rows-contract";
 
 /** The fake, with the seeding its tests and the contract use. */
 export type InMemoryCommitmentRows = CommitmentRowsHarness;
 
-/** A stored deck row, with the owner of its deck. */
-interface StoredDeckRow {
-  readonly ownerId: string;
-  readonly row: CommitmentDeckRow;
+/** A stored deck, with its owner and its rows. */
+interface StoredDeck extends DeckSeed {
+  readonly id: string;
 }
 
 /** @returns the owned row as the port answers it, without its owner or finish */
@@ -38,20 +36,29 @@ function ownedRow({
 
 /** @returns a new, empty fake */
 export function inMemoryCommitmentRows(): InMemoryCommitmentRows {
-  const deckRows: StoredDeckRow[] = [];
+  const decks: StoredDeck[] = [];
+  const builds: CountedBuild[] = [];
   const owned: OwnedSeed[] = [];
   let players = 0;
-  let decks = 0;
 
+  const decksOf = (userId: string) =>
+    decks.filter(({ ownerId }) => ownerId === userId);
   const rows: CommitmentRowRepository = {
     rowsOf: (userId) =>
       Promise.resolve({
-        decks: deckRows
-          .filter((stored) => stored.ownerId === userId)
-          .map((stored) => stored.row),
+        decks: decksOf(userId).flatMap(({ id, name, cards }) =>
+          cards.map((row) => ({ deckId: id, deckName: name, ...row }))
+        ),
         collection: owned
           .filter((seed) => seed.ownerId === userId)
           .map(ownedRow),
+        withBuilds: decksOf(userId).flatMap(({ id, name, cards }) => {
+          const ofDeck = builds.filter(({ deckId }) => deckId === id);
+          const rows = cards.map((row) => ({ ...row, name: row.scryfallId }));
+          return ofDeck.length > 0
+            ? [{ id, name, cards: rows, builds: ofDeck }]
+            : [];
+        }),
       }),
   };
 
@@ -61,13 +68,15 @@ export function inMemoryCommitmentRows(): InMemoryCommitmentRows {
       players += 1;
       return Promise.resolve(`player-${players}`);
     },
-    seedDeck: ({ ownerId, name, cards }) => {
-      decks += 1;
-      const deckId = `deck-${decks}`;
-      for (const card of cards) {
-        deckRows.push({ ownerId, row: { deckId, deckName: name, ...card } });
-      }
-      return Promise.resolve(deckId);
+    seedDeck: (seed) => {
+      const id = `deck-${decks.length + 1}`;
+      decks.push({ ...seed, id });
+      return Promise.resolve(id);
+    },
+    seedBuild: (seed) => {
+      const id = `build-${builds.length + 1}`;
+      builds.push({ ...seed, id });
+      return Promise.resolve(id);
     },
     seedOwned: (seed) => {
       owned.push(seed);

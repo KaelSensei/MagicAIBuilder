@@ -1,8 +1,8 @@
 /**
  * The deck repository port: how the deck-building context writes a deck's
- * card rows under the deck's optimistic lock.
+ * card rows, and its theme, under the deck's optimistic lock.
  *
- * Every write runs as one unit of work: the card change and the move of
+ * Every write runs as one unit of work: the change and the move of
  * `Deck.version` (and `updatedAt`) are stored together or not at all. A
  * writer may name the version it last read (`expectedVersion`); when another
  * write landed in between, nothing is stored and the result is `stale`
@@ -21,6 +21,7 @@
  * @module deck/deck-repository-port
  */
 import type { CommandSlot } from "@/lib/deck/bulk-edit-command-zone";
+import type { DeckTheme } from "@/lib/deck/theme-match";
 import type { CommanderPairingType } from "@/lib/deck/types";
 
 /**
@@ -52,6 +53,8 @@ export interface NewDeckCard {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  /** Scryfall's euros for the same printing, never converted; null when none is known (I-96). */
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -59,6 +62,8 @@ export interface NewDeckCard {
   readonly isCommander: boolean;
   readonly isPartner: boolean;
   readonly zone: string;
+  /** Why the row holds its printing: a `PrintingSource`, as the request parser checked it. */
+  readonly printingSource: string;
   /** The private note of a row that comes back after a removal; absent or `null` for none. */
   readonly notes?: string | null;
 }
@@ -72,8 +77,8 @@ export interface StoredDeckCard extends NewDeckCard {
 
 /**
  * The columns one card edit may change. An absent key keeps the stored value;
- * `notes: null` clears the note and `price: null` records that the row's
- * printing has no known price.
+ * `notes: null` clears the note, and `price: null` or `priceEur: null` records
+ * that the row's printing has no known price in that currency.
  */
 export type DeckCardEdit = Partial<
   Pick<
@@ -85,6 +90,8 @@ export type DeckCardEdit = Partial<
     | "imageUri"
     | "artCropUri"
     | "price"
+    | "priceEur"
+    | "printingSource"
     | "notes"
   >
 >;
@@ -128,7 +135,12 @@ export interface DeckCardResize {
 /** One row's new printing: every column its printing decides, written together. */
 export interface DeckCardReprint extends Pick<
   StoredDeckCard,
-  "scryfallId" | "imageUri" | "artCropUri" | "price"
+  | "scryfallId"
+  | "imageUri"
+  | "artCropUri"
+  | "price"
+  | "priceEur"
+  | "printingSource"
 > {
   readonly cardId: string;
 }
@@ -170,7 +182,7 @@ export type DeckWriteResult<Value> =
   | { readonly kind: "not-found" };
 
 /**
- * Writes a deck's card rows, one unit of work per call.
+ * Writes a deck's card rows and its theme, one unit of work per call.
  *
  * Each method moves the deck's version by exactly one when it saves, and
  * refreshes the deck's `updatedAt`, which orders the deck lists and dates the
@@ -232,4 +244,12 @@ export interface DeckRepository {
     target: DeckWriteTarget,
     edit: BulkEditWrite
   ) => Promise<DeckWriteResult<readonly StoredDeckCard[]>>;
+  /**
+   * Stores the owner's theme (I-102), or removes it with `null`; the card rows
+   * stay as they are. `value` is the theme written.
+   */
+  readonly writeTheme: (
+    target: DeckWriteTarget,
+    theme: DeckTheme | null
+  ) => Promise<DeckWriteResult<DeckTheme | null>>;
 }

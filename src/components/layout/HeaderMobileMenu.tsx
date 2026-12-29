@@ -15,6 +15,7 @@
 import type { Dispatch, Ref, SetStateAction } from "react";
 import { useTranslations } from "next-intl";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
 import type { HeaderDeckActionsUiState } from "@/components/layout/header-deck-actions-state";
 import { HeaderDeckActionsSlot } from "@/components/layout/HeaderDeckActionsSlot";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
@@ -22,6 +23,7 @@ import {
   ariaCurrentPage,
   CURRENT_PAGE_LINK_CLASS,
   currentNavDestination,
+  PRIMARY_LINKS,
 } from "@/components/layout/primary-nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -61,6 +63,7 @@ export function HeaderMobileMenu({
   onClose,
 }: HeaderMobileMenuProps) {
   const t = useTranslations("common");
+  const problemReport = useTranslations("problemReport");
   const current = currentNavDestination(usePathname());
 
   if (!open) return null;
@@ -71,39 +74,19 @@ export function HeaderMobileMenu({
         id={id}
         ref={ref}
         aria-label={t("nav.myDecks")}
-        className="flex flex-col gap-1 p-4">
-        <Link
-          href="/decks"
-          aria-current={ariaCurrentPage(current, "decks")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.myDecks")}
-        </Link>
-        <Link
-          href="/collection"
-          aria-current={ariaCurrentPage(current, "collection")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.collection")}
-        </Link>
-        <Link
-          href="/precons"
-          aria-current={ariaCurrentPage(current, "precons")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.precons")}
-        </Link>
-        <Link
-          href="/rules/game-changers"
-          aria-current={ariaCurrentPage(current, "rules")}
-          onClick={onClose}
-          className={MENU_LINK_CLASS}
-        >
-          {t("nav.rules")}
-        </Link>
+        className="flex flex-col gap-1 p-4"
+      >
+        {PRIMARY_LINKS.map(({ destination, href, label }) => (
+          <Link
+            key={destination}
+            href={href}
+            aria-current={ariaCurrentPage(current, destination)}
+            onClick={onClose}
+            className={MENU_LINK_CLASS}
+          >
+            {t(label)}
+          </Link>
+        ))}
         <hr className="my-2 border-[var(--line)]" />
         <HeaderDeckActionsSlot
           deckId={deckId}
@@ -118,6 +101,14 @@ export function HeaderMobileMenu({
           <UserMenu />
           <LocaleSwitcher />
         </div>
+        {/* Below the account: above it, the links would push the end of the
+            account's list off a 640 px screen. */}
+        <Link href="/help" onClick={onClose} className={MENU_LINK_CLASS}>
+          {t("nav.help")}
+        </Link>
+        <ReportProblemLink onClick={onClose} className={MENU_LINK_CLASS}>
+          {problemReport("title")}
+        </ReportProblemLink>
       </nav>
     </div>
   );

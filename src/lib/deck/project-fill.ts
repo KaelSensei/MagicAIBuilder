@@ -41,6 +41,8 @@ export interface ProjectSlot {
 export interface SlotPlan {
   /** The commander's Scryfall Oracle ID */
   readonly commanderOracleId?: string;
+  /** The commander's whole English name, to show the plan without asking Scryfall */
+  readonly commanderName?: string;
   readonly note?: string;
 }
 
@@ -60,7 +62,10 @@ export type SlotFit =
  * @param deck - the deck placed
  * @returns `fits`, or `doesNotMatch` with the deck's identity
  */
-export function slotFit(slot: ProjectSlot, deck: ProjectDeck): SlotFit {
+export function slotFit(
+  slot: Pick<ProjectSlot, "identity">,
+  deck: Pick<ProjectDeck, "colorIdentity">
+): SlotFit {
   return identityKey(deck.colorIdentity) === identityKey(slot.identity)
     ? { kind: "fits" }
     : { kind: "doesNotMatch", deckIdentity: inWubrgOrder(deck.colorIdentity) };
@@ -205,9 +210,9 @@ function progressOf(slots: readonly SlotFill[]): ProjectProgress {
   return { built, planned, empty, skipped, counted: slots.length - skipped };
 }
 
-/** The colours present, in WUBRG order, each once. */
-function inWubrgOrder(
-  identity: readonly IdentityColor[]
+/** The colours of Magic present, in WUBRG order, each once; anything else is left out. */
+export function inWubrgOrder(
+  identity: readonly string[]
 ): readonly IdentityColor[] {
   return IDENTITY_COLORS.filter((color) => identity.includes(color));
 }

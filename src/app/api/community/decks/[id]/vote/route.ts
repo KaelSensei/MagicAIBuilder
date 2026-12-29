@@ -16,16 +16,12 @@
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import { requireAuth } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import { rateLimitResponse } from "@/lib/api/route-kit";
 import { checkRateLimit } from "@/lib/rate-limit";
-import {
-  SOCIAL_WRITE_WINDOW_MS,
-  SOCIAL_WRITES_PER_PLAYER,
-} from "@/lib/community/social-write-limits";
 import { voteUseCasePorts } from "@/lib/community/deck-interaction-server";
 import {
   castVote,
@@ -45,12 +41,8 @@ const VoteSchema = z.object({
 const NOT_FOUND = { error: "Deck not found" };
 
 /** The 429 of a player who votes too fast, or null. */
-function refuseTooFast(playerId: string): NextResponse | null {
-  const budget = checkRateLimit(
-    `community-vote:${playerId}`,
-    SOCIAL_WRITES_PER_PLAYER.vote,
-    SOCIAL_WRITE_WINDOW_MS
-  );
+async function refuseTooFast(playerId: string): Promise<NextResponse | null> {
+  const budget = await checkRateLimit("community-vote", playerId);
   return budget.allowed ? null : rateLimitResponse(budget, "Too many votes");
 }
 
@@ -83,8 +75,7 @@ export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
 
   try {
-    const session = await auth();
-    const viewerId = session?.user?.id ?? null;
+    const viewerId = await readViewerId();
 
     return tallyResponse(
       await readVoteTally({ deckId: id, viewerId }, voteUseCasePorts)
@@ -110,7 +101,7 @@ export async function POST(request: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const voterId = authResult.session.user.id;
-    const refused = refuseTooFast(voterId);
+    const refused = await refuseTooFast(voterId);
     if (refused) return refused;
 
     const jsonBody = await readJsonBody(request);
@@ -143,7 +134,7 @@ export async function DELETE(_req: Request, { params }: Params) {
     const authResult = await requireAuth();
     if (authResult.error) return authResult.error;
     const voterId = authResult.session.user.id;
-    const refused = refuseTooFast(voterId);
+    const refused = await refuseTooFast(voterId);
     if (refused) return refused;
 
     return tallyResponse(

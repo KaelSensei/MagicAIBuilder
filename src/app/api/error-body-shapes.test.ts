@@ -43,7 +43,7 @@ import {
 } from "./decks/[id]/snapshots/route";
 import { POST as importFromUrl } from "./import/url/route";
 import { GET as readMeta } from "./meta/[commanderSlug]/route";
-import { GET as listReports } from "./moderation/deck-reports/route";
+import { GET as listReports } from "./moderation/reports/route";
 import { GET as openShare } from "./share/[token]/route";
 import { DELETE as revokeApiKey } from "./user/api-keys/[id]/route";
 import { PATCH as editProfile } from "./user/profile/route";
@@ -351,7 +351,10 @@ describe("400 shape 2: { error, details: string[] } (Zod issue messages)", () =>
     );
     expect(await answer(response)).toEqual({
       status: 400,
-      body: { error: "Invalid input", details: [tooShort(8)] },
+      body: {
+        error: "Invalid input",
+        details: ["A password has 12 to 128 characters"],
+      },
     });
   });
 
@@ -505,9 +508,7 @@ describe("403: signed in, but refused", () => {
 
   it("moderation: answers 403 { error } to an account that is not a moderator (pinned; B2-56)", async () => {
     signInAs(STRANGER_ID);
-    const response = await listReports(
-      request("GET", "/api/moderation/deck-reports")
-    );
+    const response = await listReports();
     expect(await answer(response)).toEqual({
       status: 403,
       body: { error: "Forbidden" },

@@ -13,6 +13,7 @@ import { RELEASES } from "@/content/whats-new/releases";
 import { servedLocaleFor } from "@/lib/seo/alternates";
 import {
   indexedPageMetadata,
+  metadataTranslations,
   type LocaleMetadataProps,
 } from "@/lib/seo/page-metadata";
 import {
@@ -28,13 +29,14 @@ const pageMetadata = indexedPageMetadata("whatsNew", WHATS_NEW_PATH);
 export async function generateMetadata(
   props: LocaleMetadataProps
 ): Promise<Metadata> {
-  const [{ locale }, metadata] = await Promise.all([
-    props.params,
+  const { locale } = await props.params;
+  const [t, metadata] = await Promise.all([
+    metadataTranslations(locale, "whatsNew"),
     pageMetadata(props),
   ]);
   const feed = {
     url: releaseFeedPath(servedLocaleFor(locale)),
-    title: String(metadata.title),
+    title: t("title"),
   };
 
   return {

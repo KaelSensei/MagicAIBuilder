@@ -8,10 +8,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountStoreHarness } from "@/lib/account-deletion/testing/account-store-contract";
 import { inMemoryAccountStore } from "@/lib/account-deletion/testing/in-memory-account-store";
-import {
-  admitPasswordAttempt,
-  passwordMatches,
-} from "@/lib/auth/password-attempt";
+import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
+import { passwordHasher } from "@/lib/auth/password-hash";
 import {
   deleteAccountHandler,
   type DeleteAccountHandlerPorts,
@@ -43,7 +41,8 @@ function send(
     requireAuth: async () => ({ session: { user: { id: userId } } }),
     store: accounts.store,
     admitAttempt: admitPasswordAttempt,
-    passwordMatches,
+    codeRefusal: async () => null,
+    passwordMatches: passwordHasher.matches,
     closeShareLink: (token) => closedLinks.push(token),
     now: Date.now,
     ...ports,
@@ -101,12 +100,30 @@ describe("DELETE /api/user/profile", () => {
   });
 
   it("answers 429 and when to come back after too many wrong passwords", async () => {
-    for (let count = 0; count < 10; count++) await send({ password: "wrong" });
+    for (let count = 0; count < 5; count++) await send({ password: "wrong" });
 
     const response = await send({ password: PASSWORD });
 
     expect(response.status).toBe(429);
     expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(await exists()).toBe(true);
+  });
+
+  it("keeps the account until the second step is passed", async () => {
+    const asked: unknown[] = [];
+    const response = await send(
+      { password: PASSWORD, code: "123456" },
+      {
+        codeRefusal: async (proof) => {
+          asked.push(proof);
+          return { status: "code-required" };
+        },
+      }
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ reason: "code-required" });
+    expect(asked).toMatchObject([{ userId, code: "123456" }]);
     expect(await exists()).toBe(true);
   });
 

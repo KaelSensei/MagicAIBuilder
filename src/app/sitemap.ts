@@ -1,4 +1,8 @@
 import type { MetadataRoute } from "next";
+import {
+  PUBLIC_DECK,
+  PUBLIC_PROFILE,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { commanderToSlug } from "@/lib/community/commander-slug";
@@ -66,11 +70,11 @@ async function readOrReport<T>(
   }
 }
 
-/** Decks whose owner set `isPublic`. Never decks that are merely shared by link. */
+/** Decks whose owner set `isPublic` and no moderator hid. Never decks that are merely shared by link. */
 async function readPublicDecks(): Promise<readonly PublicDeck[]> {
   return readOrReport("publicDecks", () =>
     prisma.deck.findMany({
-      where: { isPublic: true },
+      where: PUBLIC_DECK,
       select: { id: true, updatedAt: true },
     })
   );
@@ -85,11 +89,11 @@ async function readPublicDecks(): Promise<readonly PublicDeck[]> {
 async function readPublicProfiles(): Promise<readonly PublicProfile[]> {
   return readOrReport("publicProfiles", async () => {
     const users = await prisma.user.findMany({
-      where: { username: { not: null } },
+      where: { username: { not: null }, ...PUBLIC_PROFILE },
       select: {
         username: true,
         updatedAt: true,
-        _count: { select: { decks: { where: { isPublic: true } } } },
+        _count: { select: { decks: { where: PUBLIC_DECK } } },
       },
     });
 
@@ -120,7 +124,7 @@ async function readCommanderDecks(): Promise<
 > {
   return readOrReport("commanderDecks", async () => {
     const decks = await prisma.deck.findMany({
-      where: { isPublic: true, commanderName: { not: null } },
+      where: { ...PUBLIC_DECK, commanderName: { not: null } },
       select: { commanderName: true, updatedAt: true },
     });
 

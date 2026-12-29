@@ -14,8 +14,9 @@ import { suggestSchema } from "@/lib/validation/ai";
 import type { Combo } from "@/modules/combos";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+import { hashDeckState } from "./analysis-key";
 import { englishDeckWarning } from "./english-deck-warning";
-import { buildSuggestPayload, hashDeckState } from "./suggest-payload";
+import { buildSuggestPayload } from "./suggest-payload";
 
 const TALRAND = aDeckCard({
   id: "talrand",
@@ -73,7 +74,7 @@ describe("buildSuggestPayload", () => {
 
   it("asks again once the format changed, for the same cards", () => {
     const keyIn = (format: Deck["format"]) =>
-      hashDeckState(aDeck({ commander: TALRAND, format }), aDeckStats(), 2);
+      hashDeckState(aDeck({ commander: TALRAND, format }), 2);
 
     expect(keyIn("brawl")).not.toBe(keyIn("commander"));
   });

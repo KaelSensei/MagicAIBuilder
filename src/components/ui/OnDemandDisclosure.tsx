@@ -29,8 +29,8 @@ interface OnDemandDisclosureProps<
   Content,
 > extends OnDemandContentProps<Content> {
   readonly title: string;
-  /** The heading's level: `h4` inside a section that has an `h3`. */
-  readonly heading: "h3" | "h4";
+  /** The heading's level: one under the heading of the part it is in. */
+  readonly heading: "h2" | "h3" | "h4";
 }
 
 /**

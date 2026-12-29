@@ -27,7 +27,6 @@ import {
   rateDeck,
   removeRating,
   renameSavedDeckFolder,
-  reportDeck,
   savePublicDeck,
   unfollowUser,
 } from "@/lib/community/community-client";
@@ -107,6 +106,7 @@ function comment(overrides: Record<string, unknown> = {}) {
     author: AUTHOR,
     isDeckOwner: false,
     isAuthor: true,
+    isHidden: false,
     ...overrides,
   };
 }
@@ -129,6 +129,7 @@ const RATINGS = {
       title: "Tight list",
       body: "Plays fast.",
       author: AUTHOR,
+      isHidden: false,
     },
   ],
   viewerRating: 4,
@@ -545,31 +546,6 @@ const ENDPOINTS: readonly Endpoint[] = [
       FOLDER_NOT_FOUND,
     ],
     malformed: [],
-  },
-  {
-    name: "reportDeck",
-    call: () => reportDeck(DECK_ID, "spam"),
-    method: "POST",
-    path: `${DECK}/reports`,
-    body: { reason: "spam" },
-    okStatus: 201,
-    answer: { status: "pending" },
-    expected: { status: "pending" },
-    refusals: [
-      {
-        status: 400,
-        error: "Invalid report reason",
-        detail: "Invalid report reason",
-      },
-      UNAUTHORIZED,
-      {
-        status: 403,
-        error: "You cannot report your own deck",
-        detail: "You cannot report your own deck",
-      },
-      DECK_NOT_FOUND,
-    ],
-    malformed: [{}, { status: "reviewed" }],
   },
 ];
 

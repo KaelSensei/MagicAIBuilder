@@ -5,7 +5,7 @@
 | Field         | Value                                  |
 | ------------- | -------------------------------------- |
 | Current Phase | Phase 15 — Internationalization (i18n) |
-| Last Updated  | 2026-12-26                             |
+| Last Updated  | 2026-12-28                             |
 | Status        | 🚀 Active Development                  |
 | Main Branch   | `main`                                 |
 
@@ -35,7 +35,69 @@
 
 ### Latest delivery
 
-- 2026-12-26: release 0.3.0, #2343 to #2377, no migration.
+- 2026-12-29, #2473 to #2481, on `dev`:
+  - #2481: the euro price saved with each deck card (I-96 slice 4), with the migration `add_deck_card_price_eur`, to apply before the code. The builder is at 453 kB.
+  - #2473: 35 hover titles become words, names or nothing (I-64 slice 11, second part); 53 are left.
+  - #2476: the search row of each public deck (I-75 slice 1), with the migration `add_public_deck_search`, to apply before the code. The search route waits for D-84.
+  - #2478: three more parts out of the builder's first load (I-71 slice 7), 456 kB to 448 kB. No browser spec opens the meta panel.
+  - #2474 and #2479: dependencies; with Radix the builder is at 452 kB, for a budget of 457.7 kB.
+- 2026-12-29, #2466 to #2471, on `dev`:
+  - #2467: "Fill from my decks" on the wanted list (I-56 slice 2), with the migration `add_wanted_item_source`. Borrowed flags wait for I-51.
+  - #2468: deck projects (I-113 slice 2), with the migration `add_deck_project`.
+  - #2470: the gift link (I-56 slice 3), with the migration `add_wishlist_settings`. Not built: the filter by type and price band, and a QR code.
+  - #2471: the checklist of a deck project (I-113 slice 3), without a migration.
+  - #2466 and #2469: tests only, the wanted list in the phone gate and an unsteady two-step test.
+- 2026-12-29, #2460, #2463 and #2464, on `dev`, without a migration:
+  - #2460: paste and text export of the wanted list (I-56 slice 1, second part). Slice 1 is done but its sealed items, which are slices 11 and 12.
+  - #2464: the copied collection can be pasted back, foil included.
+  - #2463: a wait of none in the shared request limits, and two unsteady tests.
+- 2026-12-28, #2456 to #2458, on `dev`, with one more migration that production does not have (`add_wanted_item`; until it is applied, the wanted list says it is not open yet):
+  - #2458: a private list of wanted cards (I-56 slice 1, first part).
+  - #2456: the swap kit, swap sheets and switch lists (I-55 slice 12).
+  - #2457: refused AI suggestions shown with their rule (I-02 slice 4).
+- 2026-12-28, #2450 and #2452 to #2454, on `dev`, with one more migration that production does not have (`add_deck_build_visibility`; until it is applied, no build can be shown):
+  - #2452 and #2454: a build from another deck, similar decks, and builds shown on public and share pages (I-55 slices 8 and 11).
+  - #2453: the AI's cards priced in the printing the player gets, against their limit (I-57 slice 7).
+  - #2450: the meta panel's hover titles said in words (I-64 slice 11, first part).
+- 2026-12-28, #2438 and #2447 to #2449, on `dev`, with two more migrations that production does not have; production also needs the key `TWO_STEP_KEY` before it can offer two-step sign-in:
+  - #2449: two-step sign-in with an app and recovery codes (I-61 slice 9).
+  - #2447 and #2448: copies counted over the builds of a deck, a build playtested (I-55 slices 9 and 10).
+  - #2438: the weekly mutation run scores each context in its own job, and turns red without a score.
+- 2026-12-28, #2439 to #2445, on `dev`, with three more migrations that production does not have, one of which erases stored Google tokens:
+  - #2439 and #2443: a build's held changes reviewed, changes promoted, a build made the main one (I-55 slices 6 and 7).
+  - #2442: Google linked from the settings (I-61 slice 10).
+  - #2441 and #2444: help from empty areas, beside the problem report and in card search (I-64 slices 8 to 10).
+  - #2445: hidden help panels kept on the account.
+- 2026-12-28, #2431 to #2437, on `dev`, with two more migrations that production does not have:
+  - #2434 and #2437: two lists of a deck compared, and the figures of each build (I-55 slices 4 and 5).
+  - #2431: a deck's own printing rule (I-57 slice 10).
+  - #2436: passkeys (I-61 slice 8).
+  - #2432 and #2435: the help search, and an info button beside the statistics (I-64 slices 7 and 4).
+  - #2433: the open SonarCloud findings.
+- 2026-12-27, #2417 to #2429, on `dev`, with three more migrations that production does not have:
+  - #2417, #2421 and #2428: a deck keeps several builds, created, opened and edited beside the main one (I-55 slices 2 and 3).
+  - #2418, #2420, #2422 and #2426: the printing rule everywhere, at a copy, in the selector, and pinned printings (I-57 slices 5, 6, 8, 11 and 12).
+  - #2419 and #2425: changing a password, and refusing a leaked one (I-61 slices 6 and 7).
+  - #2423: the releases that are new since the last visit (I-52 slice 7).
+  - #2424 and #2429: the help centre and its first ten articles (I-64 slices 1, 3 and 5).
+  - #2427: the OpenSSF Scorecard and stricter workflows.
+- 2026-12-27, #2402 to #2413, on `dev`, with six more migrations that production does not have:
+  - #2402, #2404 and #2413: the player's printing rule, saved, followed and applied to a deck (I-57 slices 3, 4 and 9, 5 partly).
+  - #2403 and #2406: a completion applied and taken back in one press, and an owned card in place of a missing one (I-58, I-76).
+  - #2405 and #2410: sessions, a recent proof and Settings → Security (I-61 slices 2 to 4).
+  - #2407 and #2412: a deck's theme is kept (I-102), and a player follows their reports (I-52).
+  - #2408, #2409 and #2411: a preview over a dialog, source maps for Sentry, and one browser test.
+- 2026-12-26 and 27, night, #2387 to #2400, on `dev`, with five migrations that production does not have:
+  - #2389, #2391, #2397 and #2398: reports of problems and of content, and the moderators' decisions (I-52, I-38).
+  - #2393 and #2395: shared rate limits and Argon2id (I-05, I-61).
+  - #2394 and #2399: primer videos, and a deck's image on other sites (I-36).
+  - #2400: why a deck row holds its printing (I-57).
+  - #2388, #2390, #2392 and #2396: CI, audits and tests.
+- 2026-12-26: release 0.3.0, #2343 to #2384, no migration; #2385 (test only) is on `dev`.
+- 2026-12-26, evening, #2378 to #2385:
+  - #2384: a card is found by its French name (I-11); #2382: the methods page (I-34 slice 3).
+  - #2380: the last defects of a first visit.
+  - #2378 and #2383: the required check and the browser suite run in parallel.
 - 2026-12-26, #2356 to #2377:
   - #2360 and #2367: "Why?" beside a warning (I-27 slices 1 to 5).
   - #2361 and #2372: a bought precon joins the collection, and a precon's link has an image (I-17).

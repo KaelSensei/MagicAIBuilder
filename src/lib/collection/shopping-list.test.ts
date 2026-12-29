@@ -3,7 +3,6 @@ import {
   buildShoppingList,
   formatShoppingListText,
   formatShoppingListCsv,
-  formatCollectionText,
   formatCollectionCsv,
   getDeckCardStatuses,
   summarizeDeckCollection,
@@ -447,30 +446,6 @@ describe("formatShoppingListCsv", () => {
     ]);
 
     expect(csv.split("\n")[1]).toBe('"Unknown",2,,');
-  });
-});
-
-describe("formatCollectionText", () => {
-  it("formats as quantity + name per line", () => {
-    const cards = [
-      { name: "Sol Ring", quantity: 1, foil: false, condition: "NM", price: 1.5 },
-      { name: "Mana Crypt", quantity: 2, foil: false, condition: null, price: 150 },
-    ];
-    const text = formatCollectionText(cards);
-    expect(text).toContain("1× Sol Ring");
-    expect(text).toContain("2× Mana Crypt");
-  });
-
-  it("includes [Foil] tag for foil cards", () => {
-    const cards = [
-      { name: "Sol Ring", quantity: 1, foil: true, condition: "NM", price: 5 },
-    ];
-    const text = formatCollectionText(cards);
-    expect(text).toBe("1× Sol Ring [Foil]");
-  });
-
-  it("returns empty string for empty collection", () => {
-    expect(formatCollectionText([])).toBe("");
   });
 });
 

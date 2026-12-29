@@ -15,6 +15,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
 });
 
 import { GET, POST } from "./route";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 /** A well-formed Scryfall printing id, the only kind a package card stores. */
 const COUNTERSPELL_PRINTING = "00000000-0000-4000-8000-000000000001";
@@ -38,7 +39,7 @@ describe("/api/community/card-packages", () => {
 
     expect(response.status).toBe(200);
     expect(mockFindMany).toHaveBeenCalledWith({
-      where: { isPublic: true },
+      where: { isPublic: true, moderationState: "visible" },
       orderBy: { updatedAt: "desc" },
       take: 50,
       select: {
@@ -48,7 +49,8 @@ describe("/api/community/card-packages", () => {
         category: true,
         isPublic: true,
         updatedAt: true,
-        author: { select: { username: true, name: true } },
+        moderationState: true,
+        author: { select: { name: true, username: true, moderationState: true } },
         cards: {
           orderBy: { name: "asc" },
           select: {
@@ -66,12 +68,16 @@ describe("/api/community/card-packages", () => {
   });
 
   it("lists private packages only for their signed-in owner", async () => {
-    mockFindMany.mockResolvedValue([{ id: "private-1", isPublic: false }]);
+    const stored = { id: "private-1", isPublic: false };
+    const ana = { username: "ana", name: "Ana" };
+    mockFindMany.mockResolvedValue([
+      { ...stored, moderationState: "visible", author: { ...ana, moderationState: "visible" } },
+    ]);
 
     const response = await GET(new Request("http://localhost/api/community/card-packages?scope=mine"));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual([{ id: "private-1", isPublic: false }]);
+    expect(await response.json()).toEqual([{ ...stored, isHidden: false, author: ana }]);
     expect(mockFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { authorId: "author-1" },
     }));
@@ -183,5 +189,14 @@ describe("/api/community/card-packages", () => {
 
     expect(response.status).toBe(400);
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("refuses a player who publishes package after package", async () => {
+    mockRequireAuth.mockResolvedValue({ session: { user: { id: "flooding" } } });
+
+    const refused = await answerPastTheLimit("community/card-packages", () => POST(postRequest({})));
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
   });
 });

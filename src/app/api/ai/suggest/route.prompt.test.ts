@@ -34,6 +34,8 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   findUser: vi.fn(),
   playtestSessions: vi.fn(),
+  /** The versions of the deck its builds were played as. */
+  playedBuilds: vi.fn(),
 }));
 const db = await vi.hoisted(async () => {
   const { createAiUsageDb } = await import("@/test/ai-usage-db");
@@ -47,6 +49,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     ...db,
     user: { findUnique: fake.findUser },
     playtestSession: { findMany: fake.playtestSessions },
+    $queryRaw: fake.playedBuilds,
   });
 });
 
@@ -186,6 +189,7 @@ describe("POST /api/ai/suggest prompt", () => {
     });
     fake.findUser.mockReset().mockResolvedValue({ id: playerId });
     fake.playtestSessions.mockReset().mockResolvedValue([]);
+    fake.playedBuilds.mockReset().mockResolvedValue([]);
     vi.stubEnv("PLAYWRIGHT_TEST", "0");
     vi.stubEnv("ANTHROPIC_API_KEY", "test-anthropic-key");
     vi.stubEnv("OPENAI_API_KEY", "");
@@ -261,6 +265,27 @@ describe("POST /api/ai/suggest prompt", () => {
       );
       await expect(prompt).toMatchFileSnapshot(
         "./__prompts__/partner-pair.txt"
+      );
+    });
+
+    it("quotes no playtest of a build, whose cards are not the main build's", async () => {
+      fake.playedBuilds.mockResolvedValue([
+        { id: "snapshot-of-table", build: { id: "table", name: "Table B2" } },
+      ]);
+
+      await promptFor(TYMNA_THRASIOS_DECK);
+
+      expect(fake.playtestSessions).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: {
+              OR: [
+                { snapshotId: null },
+                { snapshotId: { notIn: ["snapshot-of-table"] } },
+              ],
+            },
+          }),
+        })
       );
     });
 
@@ -576,7 +601,9 @@ describe("POST /api/ai/suggest prompt", () => {
         "21 bracket warnings",
         {
           ...TALRAND_SUGGEST_REQUEST,
-          bracketWarnings: Array(21).fill("Low land count (1) — recommend 33–38"),
+          bracketWarnings: Array(21).fill(
+            "Low land count (1) — recommend 33–38"
+          ),
         },
       ],
       [
@@ -622,7 +649,10 @@ describe("POST /api/ai/suggest prompt", () => {
         },
       ],
       ["a bracket of 6", { ...TALRAND_SUGGEST_REQUEST, bracket: 6 }],
-      ["a target bracket of 0", { ...TALRAND_SUGGEST_REQUEST, targetBracket: 0 }],
+      [
+        "a target bracket of 0",
+        { ...TALRAND_SUGGEST_REQUEST, targetBracket: 0 },
+      ],
     ])(
       "answers 400 to a request with %s, before any model call",
       async (_case, body) => {

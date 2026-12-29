@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 
@@ -34,9 +35,22 @@ export async function PATCH(request: Request) {
         );
     }
     const deckIds = [...new Set(parsed.data.deckIds)];
-    const moved = await prisma.deck.updateMany({
-      where: { id: { in: deckIds }, userId },
-      data: { folderId: parsed.data.folderId },
+    const own = { id: { in: deckIds }, userId };
+    const moved = await prisma.$transaction(async (tx) => {
+      const written = await tx.deck.updateMany({
+        where: own,
+        data: { folderId: parsed.data.folderId },
+      });
+      // The folder is private; the date this write gives each deck is in its search row.
+      const decks = await tx.deck.findMany({
+        where: own,
+        select: { id: true },
+      });
+      await syncDeckSearchRows(
+        tx,
+        decks.map(({ id }) => id)
+      );
+      return written;
     });
     return NextResponse.json({
       moved: moved.count,

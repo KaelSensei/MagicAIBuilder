@@ -22,6 +22,7 @@ import { aCollectionCard } from "@/test/builders/collection";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { aTextFile } from "@/test/builders/text-file";
 import { setupMsw } from "@/test/msw";
+import { noPanelDismissed } from "@/test/no-panel-dismissed";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 
 const PLAYER_ID = "player-1";
@@ -45,7 +46,7 @@ const MOXFIELD = `"Count","Tradelist Count","Name","Edition","Condition","Langua
 `;
 
 let collection: ReturnType<typeof inMemoryImportStore>;
-const server = setupMsw();
+const server = setupMsw(noPanelDismissed);
 
 beforeEach(async () => {
   resetScryfallQueue();
@@ -57,7 +58,7 @@ beforeEach(async () => {
   const handle = collectionImportHandler({
     store: collection.store,
     requireAuth: () => Promise.resolve({ session: { user: { id: PLAYER_ID } } }),
-    admit: () => ({ allowed: true }),
+    admit: async () => ({ allowed: true }),
   });
   server.use(
     http.get("*/api/collection", () => HttpResponse.json(collection.rowsOf(PLAYER_ID).map((row, index) => aCollectionCard({ ...row, id: `row-${index}` })))),

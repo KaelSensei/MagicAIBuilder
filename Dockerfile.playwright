@@ -19,6 +19,9 @@ RUN npm install --global --force corepack@0.31.0 \
 COPY package.json pnpm-lock.yaml ./
 # Prisma schema is needed during postinstall (prisma generate)
 COPY prisma ./prisma
+# The prepare script runs scripts/link-agent-skills.mjs: without the file the install
+# fails. With no .agents/skills copied yet, it links nothing.
+COPY scripts/link-agent-skills.mjs ./scripts/link-agent-skills.mjs
 RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the repo

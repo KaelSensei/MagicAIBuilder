@@ -89,6 +89,7 @@ const ACTIONS = [
   "setSortField",
   "setSortPreference",
   "setTargetBracket",
+  "setTheme",
   "swapCardPrinting",
   "syncOpenDeckWithAccount",
   "undo",

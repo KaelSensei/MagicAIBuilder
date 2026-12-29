@@ -46,6 +46,16 @@ describe("workingCopyOf", () => {
     });
   });
 
+  // I-57 2.1: the sealed list names the printing of every card.
+  it("records on every row that the list names its printing", () => {
+    const deck = workingCopyOf(ANGELS, sampleCards(CALLING_ALL_ANGELS), WORDS);
+
+    const rows = [deck?.commander, ...(deck?.cards ?? [])];
+    expect(new Set(rows.map((row) => row?.printingSource))).toEqual(
+      new Set(["source"])
+    );
+  });
+
   it("is no deck at all when one of its cards was not found", () => {
     const allButOne = sampleCards(CALLING_ALL_ANGELS).slice(0, -1);
 

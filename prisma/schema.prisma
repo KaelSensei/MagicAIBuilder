@@ -20,6 +20,13 @@ model User {
   password          String? // hashed password for credentials provider (null for OAuth-only users)
   accounts          Account[]
   sessions          Session[]
+  userSessions      UserSession[]
+  securityEvents    SecurityEvent[]
+  passkeys          Passkey[]
+  authChallenges    AuthChallenge[]
+  totpFactor        TotpFactor?
+  recoveryCodes     RecoveryCode[]
+  pendingSignIns    PendingSignIn[]
   decks             Deck[]
   deckFolders       DeckFolder[]
   collection        CollectionCard[]
@@ -29,20 +36,75 @@ model User {
   comments          DeckComment[]
   deckReports       DeckReport[]       @relation("DeckReportReporter")
   moderatedReports  DeckReport[]       @relation("DeckReportModerator")
+  reportsFiled      Report[]           @relation("ReportReporter")
+  reportsReviewed   Report[]           @relation("ReportModerator")
+  decisionsReceived Decision[]         @relation("DecisionAuthor")
+  decisionsTaken    Decision[]         @relation("DecisionModerator")
   publicDeckFolders PublicDeckFolder[]
   savedPublicDecks  SavedPublicDeck[]
   cardPackages      CardPackage[]
   acquisitionIntents AcquisitionIntent[]
   isModerator       Boolean            @default(false)
+  moderationState   String             @default("visible") // the public profile: "visible" | "hidden", as Deck.moderationState
   following         UserFollow[]       @relation("Following")
   followers         UserFollow[]       @relation("Followers")
   apiKeys           ApiKey[]
   notificationPreferences NotificationPreference?
+  printingPreference PrintingPreference?
+  printingPins      PrintingPin[]
   aiUsage           AiUsage[]
   ruleZeroSheets    RuleZeroSheet[]
   usageCounters     UsageCounter[]
+  bugReports        BugReport[]
+  releaseNotesSeen  ReleaseNotesSeen?
+  helpPanelDismissals HelpPanelDismissal[]
+  wantedItems       WantedItem[]
+  deckProjects      DeckProject[]
+  wishlistSettings  WishlistSettings?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+}
+
+/// One wish of a player's private wanted list (I-56 slice 1). The words of each field are those of
+/// `lib/collection/wanted/wanted-item.ts`. None is typed text: names and codes come from Scryfall.
+model WantedItem {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wishKey         String // What makes two rows the same wish; written by `wish-key.ts` alone
+  oracleId        String // Scryfall's id of the card, the same for every printing
+  cardName        String // Its whole English name, "Front // Back"
+  scryfallId      String // The printing wanted, or pictured when any will do
+  setCode         String
+  collectorNumber String
+  quantity        Int
+  strictness      String // "anyPrinting", "set" or "exact"
+  finish          String // "any", "nonfoil", "foil" or "etched"
+  language        String // "any" or Scryfall's code
+  minCondition    String // "any", "NM", "LP", "MP" or "HP"
+  priority        String // "high", "normal" or "low"
+  forGifts        Boolean  @default(true)
+  forTrade        Boolean  @default(false)
+  source          String   @default("manual") // "manual", or "plan" while it follows the acquisition plan
+  position        Int // The owner's order, lowest first; may be negative
+  version         Int      @default(1) // Moves with each change, so that two tabs lose none
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, wishKey])
+  @@index([userId, position])
+}
+
+/// Who a player lets see their wanted list as a gift page (I-56 slice 3). No row: nobody.
+model WishlistSettings {
+  id           String   @id @default(cuid()) // What a report is filed under; tells nobody whose page it is
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  giftAudience String   @default("private") // GIFT_AUDIENCES in `lib/collection/wanted/gifts/gift-settings.ts`
+  shareToken   String?  @unique // Set while the audience is "link"; a credential, never logged
+  showPrices   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 /// A private, reversible plan for how a missing printing will be acquired.
@@ -99,6 +161,53 @@ model NotificationPreference {
   updatedAt    DateTime @updatedAt
 }
 
+/// A player's printing rule (I-57 requirement 1.1). No row: the product's default.
+model PrintingPreference {
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order                  String // newest | oldest | cheapest | bling | frame
+  frame                  String? // default | classic | borderless | fullArt, with the order "frame" only
+  excludeUniversesBeyond Boolean
+  excludeSecretLair      Boolean
+  excludeTheList         Boolean
+  excludePromo           Boolean
+  ownedFirst             Boolean
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+/// The printing rule of one deck, in place of its owner's (I-57 requirement 5.1). No row: the owner's.
+/// Private: only the owner's own requests read it. Its words are those of `PrintingPreference`.
+model DeckPrintingRule {
+  deckId                 String   @id
+  deck                   Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  order                  String
+  frame                  String?
+  excludeUniversesBeyond Boolean
+  excludeSecretLair      Boolean
+  excludeTheList         Boolean
+  excludePromo           Boolean
+  ownedFirst             Boolean
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+/// The printing a player pinned for a card (I-57 requirement 5.2): it goes before their rule in every deck.
+model PrintingPin {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oracleId        String // Scryfall's id of the card, the same for every printing, language and face
+  cardName        String // Its whole English name, "Front // Back", by which a card added is matched
+  scryfallId      String // The printing
+  setCode         String // With the number, names the printing once Scryfall no longer has it
+  collectorNumber String
+  createdAt       DateTime @default(now())
+
+  @@unique([userId, oracleId])
+}
+
 model Account {
   id                String  @id @default(cuid())
   userId            String
@@ -125,6 +234,134 @@ model Session {
   expires      DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// One sign-in of an account on one browser (I-61 requirement 1.1). The Auth.js
+/// cookie names it by `sid`, and every server read of the session checks it here
+/// (`src/lib/auth/session-registry/`). It never holds an IP address, a user
+/// agent or the cookie. Rows go 30 days after `absoluteExpiresAt`, or with the
+/// account.
+model UserSession {
+  id                String    @id @default(cuid())
+  /// The name the encrypted cookie carries. It opens nothing by itself.
+  sid               String    @unique
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method            String? // "password" | "google" | "passkey"; null = opened before the registry
+  browser           String? // a family of lib/bug-report/device-summary.ts, such as "firefox"
+  os                String? // likewise, such as "windows"
+  country           String? // ISO 3166-1 alpha-2, from the host's header
+  /// HMAC of the browser's device cookie, different for each account.
+  deviceId          String?
+  createdAt         DateTime  @default(now())
+  /// Written at most once an hour.
+  lastSeenAt        DateTime  @default(now())
+  /// When the account's owner last proved to be there.
+  reauthenticatedAt DateTime?
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+  revokedReason     String? // "signed-out" | "ended-by-player" | "replaced"
+
+  @@index([userId])
+  @@index([absoluteExpiresAt])
+}
+
+/// One line of the security log an account's owner reads in Settings → Security
+/// (I-61 requirement 9.1). It never holds an IP address, a user agent or the
+/// name of a session. Rows go after 90 days, or with the account.
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // SECURITY_EVENT_TYPES of lib/auth/security-log/security-log.ts
+  method    String? // of a sign-in: "password" | "google" | "passkey"
+  browser   String? // of the session that opened or ended, as in UserSession
+  os        String?
+  country   String? // ISO 3166-1 alpha-2
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+/// A passkey an account signs in with (I-61 requirement 3). It holds the public
+/// key only: the private one never leaves the player's device or its keychain.
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The name the authenticator gave the key, in base64url.
+  credentialId String    @unique
+  /// COSE, as the authenticator gave it.
+  publicKey    Bytes
+  /// The last signature counter seen: 32 bits without a sign, more than an Int holds.
+  counter      BigInt
+  transports   String[]  @default([]) // how the browser can reach it, such as "internal" or "hybrid"
+  /// Whether it is synced between devices, as it said last. Shown, never a reason to refuse.
+  backedUp     Boolean
+  name         String
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+}
+
+/// A challenge the server sent for a passkey to sign, or the digest of the state
+/// of a round trip to Google that links it, until it comes back or five minutes pass. Presenting it deletes the row, so it serves once.
+model AuthChallenge {
+  challenge String   @id
+  kind      String // "passkey-register" | "passkey-sign-in" | "passkey-proof" | "google-link"
+  userId    String? // null for a sign-in: nobody is known yet
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sid       String? // the session that asked; null for a sign-in
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// An account's two-step sign-in (I-61 slice 9). It is on once `confirmedAt` is
+/// set; until then the row is an app being added, which stops nobody.
+model TotpFactor {
+  userId           String    @id
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The app's secret: AES-256-GCM, closed for this account (`secret-box.ts`).
+  secretCiphertext String
+  /// Which key closed it: the start of its SHA-256, never the key.
+  keyId            String
+  confirmedAt      DateTime?
+  /// The last 30-second step whose code was accepted: no code serves twice.
+  lastAcceptedStep Int       @default(0)
+  createdAt        DateTime  @default(now())
+}
+
+/// One of the ten codes that open the account without the app. Each serves once.
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of a code of 120 random bits. The code itself is shown once.
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, codeHash])
+}
+
+/// A sign-in whose first step passed and whose second is awaited: no session yet.
+/// It lasts five minutes, allows five codes and goes when one is right.
+model PendingSignIn {
+  /// SHA-256 of a random value only the browser that signs in holds.
+  tokenHash      String   @id
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method         String // "password" | "google": the first step
+  leakedHashMark String? // set by a first step with a leaked password
+  attempts       Int      @default(0)
+  expiresAt      DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model VerificationToken {
@@ -155,6 +392,12 @@ model Deck {
   shareToken         String?           @unique
   shareEnabled       Boolean           @default(false)
   isPublic           Boolean           @default(false) // visible on public profile page
+  /// "visible" | "hidden" by a moderator, whatever the owner chose above.
+  /// Public reads filter on it through src/lib/community/moderation/public-content.ts.
+  moderationState    String            @default("visible")
+  /// "Show in deck search" (I-75 6.2). Nothing reads or writes it for a player yet, and whether
+  /// existing public decks start listed is the owner's open decision D-84.
+  listedInSearch     Boolean           @default(true)
   seekingFeedback    Boolean           @default(false)
   feedbackQuestion   String?
   isAIGenerated      Boolean           @default(false)
@@ -167,6 +410,9 @@ model Deck {
   folder             DeckFolder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
   cards              DeckCard[]
   snapshots          DeckSnapshot[]
+  changeSets         DeckChangeSetApply[]
+  builds             DeckBuild[]
+  forkedBuild        DeckForkBuild?
   ratings            DeckRating[]
   votes              DeckVote[]
   playtests          PlaytestSession[]
@@ -175,6 +421,10 @@ model Deck {
   acquisitionIntents AcquisitionIntent[]
   savedBy            SavedPublicDeck[]
   ruleZeroSheet      RuleZeroSheet?
+  printingRule       DeckPrintingRule?
+  bugReports         BugReport[]
+  projectPins        ProjectSlot[]
+  searchRow          PublicDeckSearch?
   /// Client-chosen key that makes POST /api/decks safe to repeat: a retry with
   /// the same key returns this deck instead of writing a second one.
   idempotencyKey     String?
@@ -182,12 +432,46 @@ model Deck {
   /// (src/lib/deck/deck-repository.ts). A writer that sends the version it
   /// read is refused with 409 when another write landed in between.
   version            Int               @default(0)
+  /// The owner's theme (I-102), a `DeckTheme` read by src/lib/deck/stored-theme.ts;
+  /// null for none. Private: no public read selects it.
+  theme              Json?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
   @@unique([userId, idempotencyKey])
   @@index([userId])
   @@index([folderId])
+}
+
+/// A player's project over their own decks: a grid of slots, one per colour identity (I-113 slice 2).
+/// Private. What a slot holds is computed at each read (`lib/deck/project-fill.ts`), never stored.
+model DeckProject {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  template  String // One of `PROJECT_TEMPLATES` (`lib/deck/project-templates.ts`), which gives the slots
+  slots     ProjectSlot[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+/// What the player decided for one slot of a project. A slot without a decision has no row.
+model ProjectSlot {
+  projectId       String
+  project         DeckProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key             String // The slot's identity in WUBRG order, "C" for colourless
+  pinnedDeckId    String? // The deck the player put here; emptied when that deck is deleted
+  pinnedDeck      Deck?       @relation(fields: [pinnedDeckId], references: [id], onDelete: SetNull)
+  plannedOracleId String? // The commander planned here, by Scryfall's id of the card
+  plannedCardName String? // Its whole English name, from Scryfall
+  planNote        String?
+  skipped         Boolean     @default(false)
+
+  @@id([projectId, key])
+  @@index([pinnedDeckId])
 }
 
 /// A private organizational container for decks owned by one user.
@@ -204,7 +488,8 @@ model DeckFolder {
   @@index([userId])
 }
 
-/// A private moderation signal submitted by one authenticated user.
+/// Retired by `Report` (I-38 slice 8), which holds a copy of every row. Nothing
+/// reads or writes this table any more; a later release drops it.
 model DeckReport {
   id           String    @id @default(cuid())
   userId       String
@@ -222,6 +507,108 @@ model DeckReport {
   @@unique([userId, deckId])
   @@index([deckId, status])
   @@index([status, createdAt])
+}
+
+// The newest release notes an account was shown (I-52 slice 7). No row until
+// its first visit to /whats-new. A version of `src/content/whats-new/`, never a
+// date: see `lib/whats-new/new-releases.ts`.
+model ReleaseNotesSeen {
+  userId  String @id
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version String
+}
+
+/// A "What's this" panel an account dismissed (I-64 slice 8). No row: the panel
+/// is shown. `panel` is a name of `src/lib/help/help-panels.ts`.
+model HelpPanelDismissal {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  panel  String
+
+  @@id([userId, panel])
+}
+
+/// What a player told the team about a bug, wrong data or an idea (I-52 slice 3).
+/// Not moderation. The id is the reference shown to the sender. The columns are
+/// the whole allowlist: no e-mail address, IP address or user-agent string.
+model BugReport {
+  id           String   @id
+  userId       String? // null for an anonymous report
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         String // bug, data or suggestion
+  description  String
+  expected     String?
+  deckId       String? // only when the sender ticked the box
+  deck         Deck?    @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  page         String // the route's template, or a help article's address; never another address
+  locale       String
+  build        String
+  browser      String
+  browserMajor Int?
+  os           String
+  viewport     String
+  errorDigest  String?
+  errorEventId String?
+  createdAt    DateTime @default(now())
+
+  /// Triage (slice 5). No default on `status`: Prisma would write it, and a
+  /// report could not be stored before the migration that adds the column.
+  status            String? // BUG_REPORT_STATUSES in src/lib/bug-report/triage.ts; null reads as "new"
+  answer            String? // what the sender reads; never set on an anonymous report
+  githubIssueNumber Int?
+  triagedAt         DateTime? // the last change of the four columns around it
+  closedAt          DateTime? // the retention period of requirement 3.6 will count from here
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([deckId])
+}
+
+/// One player's private report of one public item to the moderators (I-38
+/// slice 8). It outlives its reporter, whose id becomes null, and the item:
+/// `targetId` is no foreign key on purpose (requirement 3.5).
+model Report {
+  id           String    @id @default(cuid())
+  reporterId   String? // null once the reporter deleted their account
+  reporter     User?     @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  targetType   String // REPORT_TARGET_TYPES in src/lib/community/reports/report-contract.ts
+  targetId     String // the item's own id; for a share link, the id of the deck it opens
+  reason       String // REPORT_REASONS, same file; `illegal_content` is the legal category
+  explanation  String    @default("") // 1-2000 chars, validated at the route; empty on rows copied from DeckReport
+  goodFaith    Boolean   @default(false) // the reporter's statement; false on rows copied from DeckReport, which never asked
+  status       String    @default("pending") // "pending" | "reviewed" | "dismissed"
+  reviewedById String?
+  reviewedBy   User?     @relation("ReportModerator", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([reporterId, targetType, targetId]) // one report per player and item; rows with no reporter never clash
+  @@index([targetType, targetId, status])
+  @@index([status, createdAt])
+}
+
+/// One action a moderator took on one item, with its statement of reasons
+/// (I-38 slice 9). Never changed: a restore is a second row. It outlives its
+/// author, its moderator, whose ids become null, and the item: `targetId` is no
+/// foreign key on purpose (requirement 3.5). Who reported is never stored here.
+model Decision {
+  id          String   @id @default(cuid())
+  targetType  String // MODERATED_TYPES in src/lib/community/moderation/decision-contract.ts
+  targetId    String
+  authorId    String? // whose content it is; null once they deleted their account
+  author      User?    @relation("DecisionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  action      String // "hide" | "restore"
+  origin      String // "report" | "ownReview"
+  ground      String? // "illegal" | "rules"; null for a restore
+  facts       String // 1-2000 chars, the moderator's words, which the author reads
+  moderatorId String?
+  moderator   User?    @relation("DecisionModerator", fields: [moderatorId], references: [id], onDelete: SetNull)
+  decidedAt   DateTime @default(now())
+
+  @@index([authorId, decidedAt])
+  @@index([targetType, targetId, decidedAt])
+  @@index([moderatorId])
 }
 
 /// A private organizational container owned by one user.
@@ -263,6 +650,7 @@ model CardPackage {
   description String            @default("")
   category    String            @default("other")
   isPublic    Boolean           @default(false)
+  moderationState String        @default("visible") // as Deck.moderationState
   cards       CardPackageCard[]
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
@@ -299,8 +687,93 @@ model DeckSnapshot {
   cardCount Int
   createdAt DateTime          @default(now())
   playtests PlaytestSession[]
+  changeSets DeckChangeSetApply[]
+  reviewedBuilds DeckBuild[]
 
   @@index([deckId])
+}
+
+/// A change set a player reviewed and applied to a deck in one press (I-58
+/// slice 16), kept so that one press takes it back.
+model DeckChangeSetApply {
+  id               String        @id @default(cuid())
+  deckId           String
+  deck             Deck          @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  kind             String // completion, manaBase or substitute
+  /// The Deck.version the player reviewed. A version takes one change set.
+  reviewedVersion  Int
+  /// The Deck.version once the lines were in.
+  appliedVersion   Int
+  beforeSnapshotId String? // null once the player deletes the snapshot
+  beforeSnapshot   DeckSnapshot? @relation(fields: [beforeSnapshotId], references: [id], onDelete: SetNull)
+  changeSet        Json // src/lib/deck/change-set/change-set.ts
+  inputsHash       String
+  appliedAt        DateTime      @default(now())
+  revertedAt       DateTime?
+
+  @@unique([deckId, reviewedVersion])
+  @@index([beforeSnapshotId])
+}
+
+/// A named build of a deck (I-55): only what sets it apart from the main build,
+/// the deck's own cards. Private: no public read selects it (slice 11 will).
+model DeckBuild {
+  id            String            @id @default(cuid())
+  deckId        String
+  deck          Deck              @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  /// Its address in the deck, made from the first name; a rename keeps it.
+  slug          String
+  name          String
+  description   String?
+  position      Int
+  targetBracket Int? // null = none of its own
+  manualBracket Int? // null = none of its own
+  /// Kept beside the main build, so that its copies add to the deck's (I-55 8.2). `dbgenerated`, not
+  /// `false`: Prisma then leaves it out of an insert, which works before the column exists.
+  assembledSeparately Boolean @default(dbgenerated("false"))
+  /// Who sees it: "private", its owner alone, or "withDeck", whoever may read its deck (I-55 9.1,
+  /// src/lib/deck/builds/build-visibility.ts). `dbgenerated` for the reason above.
+  visibility    String            @default(dbgenerated("'private'::text"))
+  changes       DeckBuildChange[]
+  /// The saved version with the main build last reviewed; null = none, or deleted since.
+  reviewedSnapshotId String?
+  reviewedSnapshot   DeckSnapshot? @relation(fields: [reviewedSnapshotId], references: [id], onDelete: SetNull)
+  forks         DeckForkBuild[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([deckId, slug])
+  @@unique([deckId, name])
+  @@index([reviewedSnapshotId])
+}
+
+/// The build a forked deck was copied from (I-55 9.5), when it was not the main build. A table and
+/// not a column of `Deck`: the owner's reads take the whole deck row, and would fail before the
+/// migration. No name is copied, so a build its owner hides or deletes is credited no more.
+model DeckForkBuild {
+  deckId  String    @id
+  deck    Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  buildId String
+  build   DeckBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([buildId])
+}
+
+/// One difference of a build from the main build, on one line (`zone`) or one
+/// command-zone slot (`slot`). Read by src/lib/deck/builds/stored-change.ts.
+model DeckBuildChange {
+  id       String    @id @default(cuid())
+  buildId  String
+  build    DeckBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  position Int
+  lineKey  String
+  zone     String?
+  slot     String?
+  cardName String
+  expected Json? // what main held when the change was made; null = nothing
+  value    Json? // what the build holds, with the card main lacks; null = nothing
+
+  @@unique([buildId, lineKey])
 }
 
 model DeckCard {
@@ -318,7 +791,10 @@ model DeckCard {
   colorIdentity String[]
   isGameChanger Boolean  @default(false)
   isBanned      Boolean  @default(false)
-  price         Float?
+  price         Float? // Scryfall's US dollars for the printing; null when it sent none
+  /// Scryfall's euros for the same printing, never converted; null when it sent none, or for a row
+  /// older than the column (I-96)
+  priceEur      Float?
   imageUri      String   @default("")
   artCropUri    String   @default("")
   category      String   @default("other")
@@ -327,8 +803,41 @@ model DeckCard {
   isPartner     Boolean  @default(false)
   notes         String?
   zone          String   @default("main") // "main" | "sideboard" | "maybeboard"
+  /// Why the row holds its printing: a PrintingSource (src/lib/printing/printing-source.ts)
+  printingSource String  @default("legacy")
 
   @@index([deckId])
+}
+
+/// What deck search reads of a public deck (I-75 8.5): one row while the deck is public, listed and
+/// not hidden, none otherwise. Computed by src/lib/community/deck-search/public-deck-search-row.ts
+/// and rewritten in the transaction of every write of the deck. Public facts only: never the
+/// owner's budget, bracket override, tags, folder or card notes.
+/// No page reads it before the owner answers D-84.
+model PublicDeckSearch {
+  deckId          String   @id
+  deck            Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  ownerId         String
+  name            String
+  commanderSlug   String? // commanderToSlug of the commander; null for a deck without one
+  pairSlug        String? // the same of the second commander
+  colorIdentity   Int? // WUBRG bits, white the lowest; 0 colourless, null without a commander
+  cardCount       Int
+  cardNames       String[] // main deck and command zone, normalised, once each
+  priceUsdCents   Int? // prices stored when each card was added; null when one is unknown
+  declaredBracket Int // Deck.targetBracket
+  hasPrimer       Boolean
+  seekingFeedback Boolean
+  isAiGenerated   Boolean
+  isFork          Boolean
+  hasBanned       Boolean
+  listedAt        DateTime // when the deck entered search; kept by every later write
+  createdAt       DateTime // the deck's own dates
+  updatedAt       DateTime
+
+  @@index([updatedAt(sort: Desc), deckId])
+  @@index([commanderSlug, updatedAt(sort: Desc)])
+  @@index([colorIdentity])
 }
 
 /// Shared cache of Scryfall cards (24h TTL), written only by the server from
@@ -455,6 +964,7 @@ model DeckRating {
   title        String? // non-null => this row is a review
   body         String?
   helpfulCount Int      @default(0)
+  moderationState String @default("visible") // the written review; its stars still count
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -498,6 +1008,7 @@ model DeckComment {
   parent    DeckComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   DeckComment[] @relation("CommentReplies")
   body      String // 1–2000 chars, validated at the route
+  moderationState String  @default("visible") // as Deck.moderationState
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
@@ -594,4 +1105,19 @@ model AiMonthlySpend {
   /// First instant of the UTC month.
   periodStart   DateTime @id
   spentMicroUsd BigInt   @default(0)
+}
+
+/// One counter of a rate limit, shared by every server instance (I-05 slice 4).
+/// Written with raw SQL by `src/lib/rate-limit/postgres-store.ts`. It holds no
+/// personal data in clear, and requests delete the rows that have expired.
+model RateLimitCounter {
+  /// The limit's name, then the HMAC of the account, address or e-mail it counts.
+  id           String   @id
+  count        Int
+  /// When the next request may come, for a limit that slows down.
+  blockedUntil DateTime @db.Timestamptz(3)
+  /// When the row means nothing any more.
+  expiresAt    DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
 }

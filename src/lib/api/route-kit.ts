@@ -8,7 +8,7 @@
  * Not responsible for: unifying the error bodies (the routes answer 400s in
  * five shapes, pinned by `src/app/api/error-body-shapes.test.ts`; B2-56 moves
  * them to one envelope), the `/api/v1` envelope (`authenticate.ts`), or the
- * rate limit itself (`src/lib/rate-limit.ts`).
+ * rate limit itself (`src/lib/rate-limit/`).
  *
  * @module api/route-kit
  */

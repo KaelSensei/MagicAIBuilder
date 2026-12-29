@@ -1,6 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { MyReportsLink } from "@/components/bug-report/MyReportsLink";
 import { AccountDataSection } from "@/components/settings/AccountDataSection";
 import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
+import { HelpPanelsSection } from "@/components/settings/HelpPanelsSection";
+import { ModerationDecisionsSection } from "@/components/settings/ModerationDecisionsSection";
+import { SettingsLinkCard } from "@/components/settings/SettingsLinkCard";
 import { UsernameSection } from "@/components/settings/UsernameSection";
 import { Header } from "@/components/layout/Header";
 import { redirect } from "@/i18n/navigation";
@@ -16,8 +20,9 @@ export const generateMetadata = fixedPageMetadata("settings.account", {
 });
 
 /**
- * Settings → Account: a signed-in player chooses their username, downloads
- * their account archive and deletes their account (I-38 slice 5).
+ * Settings → Account: a signed-in player chooses their username, reads the
+ * moderators' decisions about their content, downloads their account archive
+ * and deletes their account (I-38 slices 5 and 9).
  *
  * Private: `/settings` is not a public path (`src/lib/auth/public-paths.ts`),
  * so the middleware sends a signed-out visitor to sign-in. The page does the
@@ -29,12 +34,12 @@ export default async function AccountSettingsPage() {
   if (!session) {
     return redirect({ href: "/auth/signin", locale: await getLocale() });
   }
-  const { user, signedInAt } = session;
+  const { user, provenAt } = session;
   const [t, proof, account] = await Promise.all([
     getTranslations("settings.account"),
     ownershipProofOf(
       { store: accountStore, now: Date.now },
-      { userId: user.id, signedInAt }
+      { userId: user.id, provenAt }
     ),
     readOwnUsername(user.id),
   ]);
@@ -52,7 +57,12 @@ export default async function AccountSettingsPage() {
           <p className="text-sm text-[var(--text-secondary)]">{t("intro")}</p>
         </header>
         <UsernameSection initialUsername={account?.username ?? null} />
+        <ModerationDecisionsSection />
+        <SettingsLinkCard page="security" />
+        <SettingsLinkCard page="printings" />
+        <HelpPanelsSection />
         <AccountDataSection />
+        <MyReportsLink />
         <AccountDeletionSection
           accountId={user.id}
           email={user.email ?? ""}

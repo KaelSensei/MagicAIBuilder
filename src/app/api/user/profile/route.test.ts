@@ -57,6 +57,7 @@ vi.mock(import("next/cache"), () => ({ revalidateTag: mockRevalidateTag }));
 
 import { GET, PATCH, DELETE } from "./route";
 import { logger } from "@/lib/logger";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -69,11 +70,11 @@ const USER_FIXTURE = {
   onboardingDone: true,
 };
 
-function authed() {
+function authed(id = USER_FIXTURE.id) {
   mockAuth.mockResolvedValueOnce({
-    user: { id: "user-1", name: "Kael", email: "kael@test.com" },
+    user: { id, name: "Kael", email: "kael@test.com" },
   });
-  mockUserFindUnique.mockResolvedValueOnce(USER_FIXTURE);
+  mockUserFindUnique.mockResolvedValueOnce({ ...USER_FIXTURE, id });
 }
 
 /** A session opened by a sign-in a moment ago, on an account without a password. */
@@ -216,6 +217,26 @@ describe("GET /api/user/profile", () => {
 describe("PATCH /api/user/profile", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("refuses a player who changes it too often, before any write", async () => {
+    const refused = await answerPastTheLimit(
+      "user/profile",
+      () => {
+        authed("restless");
+        return PATCH(
+          new Request("http://localhost:3000/api/user/profile", {
+            method: "PATCH",
+            body: "{",
+          })
+        );
+      },
+      "PATCH"
+    );
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
+    expect(mockUserUpdate).not.toHaveBeenCalled();
   });
 
   it("updates user name", async () => {

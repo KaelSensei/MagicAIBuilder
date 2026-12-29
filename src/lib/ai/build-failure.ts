@@ -13,7 +13,7 @@
  *   stream dropped mid-read, or a bug in the code that reads it) is `failed`,
  *   because the server did answer.
  * - `rate-limited`: a 429 from the route's per-player rate limit, five builds
- *   a minute (`RATE_LIMIT`, `RATE_WINDOW` in `app/api/ai/build/route.ts`), so
+ *   a minute (`ai-build` in `lib/rate-limit/limits.ts`), so
  *   waiting a minute helps. The monthly allowance's 429 also carries a denial
  *   code, and the wizard words that one with `useAiDenialMessage`.
  * - `signed-out`: a 401 from `requireAuth`. The wizard lives on `/decks`, a

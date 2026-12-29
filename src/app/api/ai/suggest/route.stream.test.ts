@@ -57,6 +57,8 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     ...db,
     user: { findUnique: fake.findUser },
     playtestSession: { findMany: fake.playtestSessions },
+    // No build of the deck was ever played.
+    $queryRaw: async () => [],
   });
 });
 
@@ -384,6 +386,7 @@ describe("POST /api/ai/suggest event stream", () => {
             formatLegality: { format: "commander", legal: true },
             priceUsd: 9.8,
             verified: true,
+            card: { id: "swan-song", name: "Swan Song" },
           },
           claims: [
             { kind: "reasoned", text: "Protects Talrand." },

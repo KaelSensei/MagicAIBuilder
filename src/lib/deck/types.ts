@@ -13,6 +13,7 @@
 
 import type { DeckFormat } from "./formats";
 import type { BracketLevel } from "@/lib/constants/brackets";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type { CardFace } from "@/lib/scryfall/faces";
 
 /**
@@ -49,16 +50,57 @@ export type CardCategory = (typeof CARD_CATEGORIES)[number];
 export type DeckZone = "main" | "sideboard" | "maybeboard";
 export type { BracketLevel };
 
+/** Who names the printing of a card: the player, or the list it comes from. */
+export type PrintingNamedBy = Extract<PrintingSource, "explicit" | "source">;
+
 /**
- * How a card added to a deck gets its printing (I-57 requirement 2.1, slice 1).
+ * How a card added to a deck gets its printing (I-57 requirement 2.1). A printing somebody names is
+ * recorded on the row as it is.
  *
- * - `explicit`: the player chose this printing in this action, in the printing selector, or the
- *   decklist they import names it (I-62 slice 1). It is added as chosen, whatever the collection
- *   holds: the first two precedence rules of I-57.
+ * - `explicit`: the player chose this printing in this action, in the printing selector or in the
+ *   deck's own text. It is added as chosen, whatever the collection holds.
+ * - `source`: the decklist they import names it (I-62 slice 1). It is added as named, too.
  * - `owned-first`: the card was named, searched, dragged or imported by its name alone, so its
  *   printing is incidental. An owned printing of the same name replaces it when the collection holds one.
+ * - `player-rule`: the same, then the printing the player's saved rule gives, as soon as the server
+ *   answers. Without a saved rule it is `owned-first`.
+ * - {@link PrintingColumns}: the printing the rule already gave, for a list asked at once before it
+ *   is added.
  */
-export type PrintingChoice = "explicit" | "owned-first";
+export type PrintingChoice =
+  PrintingNamedBy | "owned-first" | "player-rule" | PrintingColumns;
+
+/**
+ * How a card gets its printing when it takes a slot of the command zone.
+ *
+ * - {@link PrintingNamedBy}, `player-rule` and {@link PrintingColumns}: as in {@link PrintingChoice}.
+ * - `as-found`: the rule was asked with the rest of a list and gave nothing, so the card stays in the
+ *   printing its name found. A command slot has never taken an owned printing by itself.
+ */
+export type CommandZonePrinting =
+  Exclude<PrintingChoice, "owned-first"> | "as-found";
+
+/** Whether somebody named the printing: it then has a row of its own beside the card's others. */
+export function isPrintingNamed(
+  choice: PrintingChoice | CommandZonePrinting
+): choice is PrintingNamedBy {
+  return choice === "explicit" || choice === "source";
+}
+
+/**
+ * The columns of a deck row that its printing decides: which printing, its
+ * grid and art images, its USD and EUR prices, and why the row holds it. A
+ * printing swap writes them all in one write, so no total read from the row keeps the
+ * previous printing's price (I-57 requirement 6.1), nor the row its reason.
+ */
+export type PrintingColumns = Readonly<
+  Pick<DeckCard, "imageUri" | "artCropUri"> & {
+    scryfallId: string;
+    price: number | null;
+    priceEur: number | null;
+    printingSource: PrintingSource;
+  }
+>;
 
 /**
  * One face of a two-faced card (CR 712.1). The card catalog owns the shape, next to its one
@@ -77,7 +119,13 @@ export interface DeckCard {
   colorIdentity: string[];
   isGameChanger: boolean;
   isBanned: boolean;
+  /** Scryfall's non-foil price of the printing in US dollars; null when it sent none. */
   price: number | null;
+  /**
+   * The same in euros: Scryfall's own figure, never converted from `price` (I-96). Null when none is
+   * stored; absent on a row a browser or a snapshot has kept since before the column.
+   */
+  priceEur?: number | null;
   imageUri: string;
   artCropUri: string;
   category: CardCategory;
@@ -88,6 +136,8 @@ export interface DeckCard {
   quantity: number;
   notes?: string | null;
   zone: DeckZone;
+  /** Why the row holds its printing (I-57 requirement 2.4); absent reads as `legacy`. */
+  printingSource?: PrintingSource;
   isMaybeboard?: boolean;
   layout?: string;
   cardFaces?: [CardFace, CardFace];
@@ -120,6 +170,18 @@ export const PAIRING_TYPES = [
 
 /** How a deck's second commander is allowed: one of {@link PAIRING_TYPES} (CR 702.124). */
 export type CommanderPairingType = (typeof PAIRING_TYPES)[number];
+
+/** A deck's builds as the deck list sums them up (I-55 6.5). */
+export interface ListedBuilds {
+  /** The main build included. */
+  readonly count: number;
+  /** The estimates, combos not looked up; null in a format without brackets. */
+  readonly brackets: {
+    readonly lowest: BracketLevel;
+    readonly highest: BracketLevel;
+  } | null;
+}
+
 export interface Deck {
   id: string;
   name: string;
@@ -146,6 +208,8 @@ export interface Deck {
    * `deckCardCount` counts them instead.
    */
   cardCopyCount?: number;
+  /** The deck's builds, on a deck read from the listing; absent without a build but the main one. */
+  builds?: ListedBuilds;
   targetBracket: BracketLevel;
   manualBracket: BracketLevel | null;
   budget: number | null;
@@ -159,6 +223,11 @@ export interface Deck {
   updatedAt: Date;
   seekingFeedback?: boolean;
   feedbackQuestion?: string | null;
+  /**
+   * The owner's theme (I-102) as it is stored, unread: `readStoredTheme` in
+   * `stored-theme.ts` says what it holds. Absent or `null` for none.
+   */
+  theme?: unknown;
   /**
    * The deck's optimistic lock (`Deck.version` on the server), as the store
    * last read it: with the whole deck (`GET /api/decks/[id]`, the bulk edit's

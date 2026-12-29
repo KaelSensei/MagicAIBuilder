@@ -15,15 +15,16 @@
  */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
+import { PRINTING_PIN_ROW } from "@/lib/printing/printing-pin-row";
+import { PRINTING_PREFERENCE_ROW } from "@/lib/printing/printing-preference-row";
 import {
   ACQUISITION_INTENT,
   AI_CALL,
   API_KEY,
+  BUG_REPORT,
   CARD_PACKAGE,
   COLLECTION_CARD,
   COMMENT,
-  DECK,
-  DECK_CARD,
   FOLDER,
   FOLLOW,
   HANDLE,
@@ -32,19 +33,36 @@ import {
   PLAYTEST,
   PROFILE,
   RATING,
+  DECISION,
   REPORT,
   RULE_ZERO_SHEET,
   SAVED_DECK,
-  SNAPSHOT,
   USAGE_COUNTER,
   VOTE,
   type AccountRows,
 } from "./account-row-selects";
+import { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import { LINKED_ACCOUNT } from "./archive-linked-accounts";
+import { PASSKEY } from "./archive-passkeys";
+import { SECURITY_EVENT, USER_SESSION } from "./archive-sessions";
+import { noneBeforeTheTable } from "./none-before-the-table";
+import { readSiteReadingRows } from "./prisma-site-reading-rows";
+import { readTwoStep } from "./prisma-two-step-row";
+import { readBuildRows } from "./prisma-build-rows";
+import { readDeckProjectRows } from "./prisma-deck-project-rows";
+import { readWantedRows, readWishlistSettings } from "./prisma-wanted-rows";
 
 /** The rows found by the account's own id, before the rows found through them. */
 type OwnedRows = Omit<
   AccountRows,
-  "deckCards" | "snapshots" | "packageCards" | "handles"
+  | "deckCards"
+  | "snapshots"
+  | "changeSets"
+  | "deckPrintingRules"
+  | "deckBuilds"
+  | "deckBuildChanges"
+  | "packageCards"
+  | "handles"
 >;
 
 /**
@@ -64,12 +82,35 @@ export async function readAccountRows(
   ];
   const deckIds = { in: owned.decks.map((deck) => deck.id) };
   const packageIds = { in: owned.cardPackages.map((pack) => pack.id) };
-  const [deckCards, snapshots, packageCards, handles] = await Promise.all([
-    prisma.deckCard.findMany({ where: { deckId: deckIds }, select: DECK_CARD }),
+  const [
+    deckCards,
+    snapshots,
+    changeSets,
+    deckPrintingRules,
+    builds,
+    packageCards,
+    handles,
+  ] = await Promise.all([
+    prisma.deckCard.findMany({
+      where: { deckId: deckIds },
+      select: DECK_CARD,
+    }),
     prisma.deckSnapshot.findMany({
       where: { deckId: deckIds },
       select: SNAPSHOT,
     }),
+    prisma.deckChangeSetApply.findMany({
+      where: { deckId: deckIds },
+      select: CHANGE_SET,
+      orderBy: { appliedAt: "asc" },
+    }),
+    noneBeforeTheTable(
+      prisma.deckPrintingRule.findMany({
+        where: { deckId: deckIds },
+        select: { deckId: true, ...PRINTING_PREFERENCE_ROW },
+      })
+    ),
+    readBuildRows(deckIds),
     prisma.cardPackageCard.findMany({
       where: { packageId: packageIds },
       select: PACKAGE_CARD,
@@ -79,7 +120,16 @@ export async function readAccountRows(
       select: HANDLE,
     }),
   ]);
-  return { ...owned, deckCards, snapshots, packageCards, handles };
+  return {
+    ...owned,
+    deckCards,
+    snapshots,
+    changeSets,
+    deckPrintingRules,
+    ...builds,
+    packageCards,
+    handles,
+  };
 }
 
 /** @returns the rows whose owning column is the account's id, or null with no account */
@@ -98,7 +148,7 @@ async function readOwnedRows(userId: string): Promise<OwnedRows | null> {
   };
 }
 
-/** The profile, decks, folders, collection, plans and packages. */
+/** The profile, decks, folders, collection, plans, packages, wanted cards, gift settings and deck projects. */
 async function readDeckbuildingRows(userId: string) {
   const byUser = { where: { userId } };
   const [
@@ -109,6 +159,9 @@ async function readDeckbuildingRows(userId: string) {
     acquisitionIntents,
     ruleZeroSheets,
     cardPackages,
+    wantedItems,
+    deckProjects,
+    wishlistSettings,
   ] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: PROFILE }),
     prisma.deck.findMany({ ...byUser, select: DECK }),
@@ -126,6 +179,9 @@ async function readDeckbuildingRows(userId: string) {
       where: { authorId: userId },
       select: CARD_PACKAGE,
     }),
+    readWantedRows(userId),
+    readDeckProjectRows(userId),
+    readWishlistSettings(userId),
   ]);
   return {
     profile,
@@ -135,6 +191,9 @@ async function readDeckbuildingRows(userId: string) {
     acquisitionIntents,
     ruleZeroSheets,
     cardPackages,
+    wantedItems,
+    deckProjects,
+    wishlistSettings,
   };
 }
 
@@ -159,15 +218,25 @@ async function readCommunityRows(userId: string) {
   return { ratings, votes, comments, playtests, following, followers };
 }
 
-/** Bookmarks, settings, API keys, reports filed and AI usage. */
+/** Bookmarks, settings, API keys, reports filed, decisions received, problem reports, sessions, security log, passkeys, two-step sign-in, linked accounts, release notes seen and AI usage. */
 async function readSettingsRows(userId: string) {
   const byUser = { where: { userId } };
   const [
     savedDecks,
     publicDeckFolders,
     notificationPreferences,
+    printingPreference,
+    printingPins,
     apiKeys,
     reportsFiled,
+    moderationDecisions,
+    bugReports,
+    userSessions,
+    securityEvents,
+    passkeys,
+    twoStep,
+    linkedAccounts,
+    siteReading,
     usageCounters,
     aiCalls,
   ] = await Promise.all([
@@ -177,8 +246,33 @@ async function readSettingsRows(userId: string) {
       ...byUser,
       select: NOTIFICATION_PREFERENCES,
     }),
+    prisma.printingPreference.findUnique({
+      ...byUser,
+      select: PRINTING_PREFERENCE_ROW,
+    }),
+    noneBeforeTheTable(
+      prisma.printingPin.findMany({ ...byUser, select: PRINTING_PIN_ROW })
+    ),
     prisma.apiKey.findMany({ ...byUser, select: API_KEY }),
-    prisma.deckReport.findMany({ ...byUser, select: REPORT }),
+    prisma.report.findMany({
+      where: { reporterId: userId },
+      select: REPORT,
+    }),
+    prisma.decision.findMany({
+      where: { authorId: userId },
+      select: DECISION,
+    }),
+    prisma.bugReport.findMany({ ...byUser, select: BUG_REPORT }),
+    noneBeforeTheTable(
+      prisma.userSession.findMany({ ...byUser, select: USER_SESSION })
+    ),
+    noneBeforeTheTable(
+      prisma.securityEvent.findMany({ ...byUser, select: SECURITY_EVENT })
+    ),
+    noneBeforeTheTable(prisma.passkey.findMany({ ...byUser, select: PASSKEY })),
+    readTwoStep(userId),
+    prisma.account.findMany({ ...byUser, select: LINKED_ACCOUNT }),
+    readSiteReadingRows(userId),
     prisma.usageCounter.findMany({ ...byUser, select: USAGE_COUNTER }),
     prisma.aiUsage.findMany({ ...byUser, select: AI_CALL }),
   ]);
@@ -186,8 +280,18 @@ async function readSettingsRows(userId: string) {
     savedDecks,
     publicDeckFolders,
     notificationPreferences,
+    printingPreference,
+    printingPins,
     apiKeys,
     reportsFiled,
+    moderationDecisions,
+    bugReports,
+    userSessions,
+    securityEvents,
+    passkeys,
+    twoStep,
+    linkedAccounts,
+    ...siteReading,
     usageCounters,
     aiCalls,
   };

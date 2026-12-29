@@ -24,10 +24,10 @@ describe("LandingFooter", () => {
   );
 
   it.each([
-    ["en", "Glossary", "/help/glossary"],
-    ["fr", "Glossaire", "/fr/help/glossary"],
+    ["en", "Help", "/help"],
+    ["fr", "Aide", "/fr/help"],
   ] as const)(
-    "leads to the glossary in the reader's language: %s",
+    "leads to the help centre in the reader's language: %s",
     (locale, name, href) => {
       renderWithIntl(<LandingFooter />, { locale });
 

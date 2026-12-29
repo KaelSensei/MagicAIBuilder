@@ -11,10 +11,17 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckCompletion } from "./DeckCompletion";
 
-const server = setupMsw();
+// No proposal of an earlier visit is left to take back.
+const server = setupMsw(
+  http.get("*/api/decks/deck-1/change-sets", () =>
+    HttpResponse.json({ newest: null })
+  ),
+  noPrintingRule
+);
 const STONE_ID = "00000000-0000-4000-8000-000000000001";
 
 function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
@@ -23,7 +30,6 @@ function anAnswer(overrides: Partial<CompletionAnswer> = {}): CompletionAnswer {
     deckVersion: 1,
     deck: aDeck(),
     alternativeCards: [],
-    heldBasics: [],
     ruleVersion: 1,
     bracket: 2,
     openSlots: 20,

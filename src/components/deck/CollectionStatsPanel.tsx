@@ -10,12 +10,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
-import {
-  Package,
-  ShoppingCart,
-  CheckCheck,
-} from "lucide-react";
+import { Package, ShoppingCart, CheckCheck } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
+import { StatTip } from "@/components/help/StatTip";
 import { motion } from "@/components/ui/motion";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
@@ -63,14 +60,25 @@ export function CollectionStatsPanel({
   }, [collectionCards, collectionCardsFoil]);
 
   const quantitySummary = useMemo(
-    () => summarizeDeckCollection(deck.cards, deck.commander, deck.partner, collectionQuantities),
+    () =>
+      summarizeDeckCollection(
+        deck.cards,
+        deck.commander,
+        deck.partner,
+        collectionQuantities
+      ),
     [deck.cards, deck.commander, deck.partner, collectionQuantities]
   );
   const pct = Math.round(quantitySummary.completionRatio * 100);
 
   /** Gather non-basic deck cards with only the quantity still missing. */
   const getMissingCards = useCallback((): DeckCard[] => {
-    return getMissingCollectionCards(deck.cards, deck.commander, deck.partner, collectionQuantities);
+    return getMissingCollectionCards(
+      deck.cards,
+      deck.commander,
+      deck.partner,
+      collectionQuantities
+    );
   }, [deck, collectionQuantities]);
 
   /**
@@ -165,12 +173,19 @@ export function CollectionStatsPanel({
                 {/* Progress bar */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--text-secondary)]">
-                      {t("deckPanel.progress", {
-                        owned: quantitySummary.ownedQuantity,
-                        missing: quantitySummary.missingQuantity,
-                      })}
-                    </span>
+                    <div className="flex flex-wrap items-center text-[var(--text-secondary)]">
+                      <span>
+                        {t("deckPanel.progress", {
+                          owned: quantitySummary.ownedQuantity,
+                          missing: quantitySummary.missingQuantity,
+                        })}
+                      </span>
+                      <StatTip stat="cards-owned" term={t("ownership.owned")} />
+                      <StatTip
+                        stat="cards-missing"
+                        term={t("deckPanel.missing")}
+                      />
+                    </div>
                     <span
                       className={cn(
                         "font-medium",
@@ -186,7 +201,9 @@ export function CollectionStatsPanel({
                     <div
                       className={cn(
                         "h-full rounded-full transition-all duration-500",
-                        pct === 100 ? "bg-[var(--tone-success)]" : "bg-[var(--accent)]"
+                        pct === 100
+                          ? "bg-[var(--tone-success)]"
+                          : "bg-[var(--accent)]"
                       )}
                       style={{ width: `${pct}%` }}
                     />
@@ -203,7 +220,8 @@ export function CollectionStatsPanel({
                           : t("deckPanel.missingCost")}
                       </span>
                       <span className="font-medium text-[var(--text-primary)]">
-                        {quantitySummary.unpricedQuantity === quantitySummary.missingQuantity
+                        {quantitySummary.unpricedQuantity ===
+                        quantitySummary.missingQuantity
                           ? deckT("buyList.priceUnavailable")
                           : `~${format.number(quantitySummary.missingCost, {
                               style: "currency",
@@ -213,7 +231,9 @@ export function CollectionStatsPanel({
                     </div>
                     {quantitySummary.unpricedQuantity > 0 && (
                       <p className="text-[0.6875rem] text-[var(--tone-warning)]">
-                        {deckT("buyList.withoutPrice", { count: quantitySummary.unpricedQuantity })}
+                        {deckT("buyList.withoutPrice", {
+                          count: quantitySummary.unpricedQuantity,
+                        })}
                       </p>
                     )}
                   </div>
@@ -235,7 +255,9 @@ export function CollectionStatsPanel({
                     className="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg border border-[var(--accent)]/50 text-[var(--accent-text)] text-xs font-medium hover:bg-[var(--accent)]/10 transition-colors"
                   >
                     <ShoppingCart className="w-3.5 h-3.5" />
-                    {t("deckPanel.shoppingList", { count: quantitySummary.missingQuantity })}
+                    {t("deckPanel.shoppingList", {
+                      count: quantitySummary.missingQuantity,
+                    })}
                   </button>
                 )}
 

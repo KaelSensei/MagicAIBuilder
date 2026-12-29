@@ -169,7 +169,7 @@ export function renderMarkdown(summary) {
   }
   lines.push(
     "",
-    "The score never fails the build. The HTML report is the `mutation-report` artifact of this run.",
+    "The score never fails the build. The HTML report is the `mutation-report-<context>` artifact of this run.",
     ""
   );
   return lines.join("\n");

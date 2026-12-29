@@ -21,9 +21,6 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { rateLimitResponse, type RouteParams } from "@/lib/api/route-kit";
 
-const RATE_LIMIT = 30;
-const RATE_WINDOW = 60_000;
-
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(MAX_WINDOW_DAYS).default(DEFAULT_WINDOW_DAYS),
 });
@@ -33,7 +30,7 @@ export async function GET(
   { params }: RouteParams<"commanderSlug">
 ) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`meta-history:${ip}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("meta-history", ip);
   if (!rl.allowed) {
     return rateLimitResponse(
       rl,

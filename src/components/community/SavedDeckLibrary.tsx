@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Folder, FolderPlus, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
@@ -153,9 +154,12 @@ export function SavedDeckLibrary() {
         </button>
       </div>
       {sections.every((section) => section.savedDecks.length === 0) ? (
-        <p className="py-12 text-center text-sm text-[var(--text-secondary)]">
+        <EmptyState
+          className="mx-auto max-w-prose items-center py-12 text-center"
+          help="share-a-deck"
+        >
           {t("empty")}
-        </p>
+        </EmptyState>
       ) : (
         sections.map(
           (section) =>

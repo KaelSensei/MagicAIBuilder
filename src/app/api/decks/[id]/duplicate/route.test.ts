@@ -19,6 +19,7 @@ const fake = vi.hoisted(() => ({
   auth: vi.fn(),
   user: { findUnique: vi.fn() },
   deck: { findUnique: vi.fn(), create: vi.fn() },
+  deckPrintingRule: { findFirst: vi.fn() },
 }));
 
 vi.mock(import("@/lib/auth/config"), () => ({ auth: fake.auth }));
@@ -31,6 +32,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const models: Readonly<Record<string, unknown>> = {
     user: fake.user,
     deck: fake.deck,
+    deckPrintingRule: fake.deckPrintingRule,
   };
   return {
     prisma: new Proxy(prisma, {
@@ -62,6 +64,7 @@ const SOL_RING = {
   isGameChanger: true,
   isBanned: false,
   price: 1.5,
+  priceEur: 1.2,
   imageUri: "https://cards.scryfall.io/normal/sol-ring.webp",
   artCropUri: "https://cards.scryfall.io/art_crop/sol-ring.webp",
   category: "ramp",
@@ -70,6 +73,7 @@ const SOL_RING = {
   isPartner: false,
   notes: "Turn-one play",
   zone: "main",
+  printingSource: "owned",
 };
 
 /** The stored deck, with a value in every column a copy could carry. */
@@ -90,6 +94,7 @@ const ORIGINAL = {
   shareToken: "share-token-1",
   shareEnabled: true,
   isPublic: true,
+  moderationState: "visible",
   seekingFeedback: true,
   feedbackQuestion: "Too many walkers?",
   isAIGenerated: true,
@@ -99,6 +104,11 @@ const ORIGINAL = {
   userId: OWNER_ID,
   folderId: "folder-1",
   idempotencyKey: "key-1",
+  theme: {
+    handles: [{ kind: "cardType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   createdAt: new Date("2026-08-01T10:00:00.000Z"),
   updatedAt: new Date("2026-08-20T10:00:00.000Z"),
   cards: [SOL_RING],
@@ -154,6 +164,7 @@ beforeEach(() => {
   vi.stubEnv("PLAYWRIGHT_TEST", "0");
   signInAs(OWNER_ID);
   fake.deck.findUnique.mockResolvedValue(ORIGINAL);
+  fake.deckPrintingRule.findFirst.mockResolvedValue(null);
   fake.deck.create.mockImplementation(async ({ data }) => ({
     ...data,
     id: "deck-copy",
@@ -175,6 +186,33 @@ describe("POST /api/decks/[id]/duplicate", () => {
     });
   });
 
+  // I-57 slice 10: a setting of the deck, like its budget and its theme.
+  it("gives the copy the deck's own printing rule", async () => {
+    const rule = {
+      order: "bling",
+      frame: null,
+      excludeUniversesBeyond: true,
+      excludeSecretLair: false,
+      excludeTheList: false,
+      excludePromo: false,
+      ownedFirst: false,
+    };
+    fake.deckPrintingRule.findFirst.mockResolvedValue(rule);
+
+    await duplicate();
+
+    expect(createdData().printingRule).toEqual({ create: rule });
+  });
+
+  it("copies a deck while the table of the decks' rules does not exist", async () => {
+    fake.deckPrintingRule.findFirst.mockRejectedValue(
+      Object.assign(new Error("no table"), { code: "P2021" })
+    );
+
+    expect((await duplicate()).status).toBe(201);
+    expect(createdData()).not.toHaveProperty("printingRule");
+  });
+
   it("writes the copy for the caller, with exactly these deck columns", async () => {
     await duplicate();
 
@@ -194,8 +232,18 @@ describe("POST /api/decks/[id]/duplicate", () => {
       partnerId: null,
       companionId: "card-companion",
       pairingType: "none",
+      theme: ORIGINAL.theme,
       userId: OWNER_ID,
     });
+  });
+
+  it("leaves the copy of a deck without a theme without one", async () => {
+    fake.deck.findUnique.mockResolvedValue({ ...ORIGINAL, theme: null });
+
+    await duplicate();
+
+    // Prisma refuses a plain `null` on a Json column; `undefined` leaves it empty.
+    expect(createdData().theme).toBeUndefined();
   });
 
   it("copies every card with exactly these columns, printing and zone included", async () => {
@@ -214,6 +262,7 @@ describe("POST /api/decks/[id]/duplicate", () => {
       isGameChanger: true,
       isBanned: false,
       price: 1.5,
+      priceEur: 1.2,
       imageUri: "https://cards.scryfall.io/normal/sol-ring.webp",
       artCropUri: "https://cards.scryfall.io/art_crop/sol-ring.webp",
       category: "ramp",
@@ -221,6 +270,7 @@ describe("POST /api/decks/[id]/duplicate", () => {
       isCommander: false,
       isPartner: false,
       zone: "main",
+      printingSource: "owned",
     });
   });
 
@@ -377,5 +427,20 @@ it("gives the copy each card's status under today's Commander rules", async () =
 
   await duplicate();
 
-  expect(createdCard()).toMatchObject({ name: "Farewell", isGameChanger: true });
+  expect(createdCard()).toMatchObject({
+    name: "Farewell",
+    isGameChanger: true,
+  });
+});
+
+// I-38 slice 9: a copy of a hidden deck would be the same content, public again.
+it("refuses to copy a deck a moderator hid", async () => {
+  signInAs(OWNER_ID);
+  fake.deck.findUnique.mockResolvedValue({
+    ...ORIGINAL,
+    moderationState: "hidden",
+  });
+
+  expect((await duplicate()).status).toBe(403);
+  expect(fake.deck.create).not.toHaveBeenCalled();
 });

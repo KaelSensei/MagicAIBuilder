@@ -24,7 +24,12 @@ import {
   usernameProblem,
   type UsernameProblem,
 } from "@/lib/social/username-rule";
-import { requestUsername, type UsernameRefusal } from "./username-request";
+import { minutesFrom } from "./retry-after";
+import {
+  requestUsername,
+  type UsernameAnswer,
+  type UsernameRefusal,
+} from "./username-request";
 
 /** Where the save stands. Each reason names its message in the catalogs. */
 type SaveState =
@@ -33,7 +38,16 @@ type SaveState =
   | {
       readonly kind: "refused";
       readonly reason: UsernameProblem | UsernameRefusal;
-    };
+    }
+  | Extract<UsernameAnswer, { readonly kind: "rate-limited" }>;
+
+/** The states that say why nothing was saved. */
+type Refusal = Extract<
+  SaveState,
+  { readonly kind: "refused" | "rate-limited" }
+>;
+
+const LENGTHS = { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH };
 
 /** The form's state and what sending it does. `onSaved` receives the stored form. */
 function useUsernameForm(
@@ -47,12 +61,10 @@ function useUsernameForm(
   async function save(wanted: string) {
     setState({ kind: "saving" });
     const answer = await requestUsername(wanted);
-    if (answer.kind === "refused") {
-      setState(answer);
-      return;
+    if (answer.kind === "saved") {
+      onSaved(answer.username);
+      setTyped(answer.username);
     }
-    onSaved(answer.username);
-    setTyped(answer.username);
     setState(answer);
   }
 
@@ -70,6 +82,17 @@ function useUsernameForm(
   }
 
   return { typed, setTyped, state, submit, inputRef };
+}
+
+/** Why nothing was saved, and when to try again if that is known. */
+function RefusalWords({ refusal }: { readonly refusal: Refusal }) {
+  const t = useTranslations("settings.account.username");
+  if (refusal.kind === "refused") {
+    return t(`refused.${refusal.reason}`, LENGTHS);
+  }
+  return refusal.retryAfterSeconds === null
+    ? t("tooManyAttemptsLater")
+    : t("tooManyAttempts", { minutes: minutesFrom(refusal.retryAfterSeconds) });
 }
 
 interface UsernameSectionProps {
@@ -90,8 +113,8 @@ function UsernameForm({
     onSaved
   );
   const id = useId();
-  const refused = state.kind === "refused";
-  const lengths = { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH };
+  const refusal =
+    state.kind === "refused" || state.kind === "rate-limited" ? state : null;
 
   return (
     <form onSubmit={submit} noValidate className="space-y-2">
@@ -110,21 +133,21 @@ function UsernameForm({
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          aria-invalid={refused}
-          aria-describedby={refused ? `${id}-error ${id}-rules` : `${id}-rules`}
+          aria-invalid={state.kind === "refused"}
+          aria-describedby={refusal ? `${id}-error ${id}-rules` : `${id}-rules`}
           className={cn("min-w-0 flex-1 basis-48", TOUCH_MIN_HEIGHT)}
         />
         <Button type="submit" size="md" disabled={state.kind === "saving"}>
           {state.kind === "saving" ? t("saving") : t("save")}
         </Button>
       </div>
-      {refused && (
+      {refusal && (
         <ErrorLine id={`${id}-error`} className="text-sm">
-          {t(`refused.${state.reason}`, lengths)}
+          <RefusalWords refusal={refusal} />
         </ErrorLine>
       )}
       <p id={`${id}-rules`} className="text-xs text-[var(--text-secondary)]">
-        {t("rules", lengths)}
+        {t("rules", LENGTHS)}
       </p>
       <output className="block text-sm break-words text-[var(--text-primary)]">
         {state.kind === "saved" && t("saved", { username: state.username })}

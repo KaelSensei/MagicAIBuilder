@@ -14,10 +14,26 @@ export interface SuggestionDiff {
   readonly removals: readonly string[];
 }
 
-/** Why a verified card cannot join the deck; a legality failure names the deck's format. */
+/** A rule that refuses a suggested card; a legality failure names the deck's format. */
 export type LegalityFailure =
+  /** Scryfall answered that no card has the name. */
+  | { readonly kind: "unknownCard" }
+  /** Outside the commander's colour identity (CR 903.5c). */
   | { readonly kind: "colorIdentity" }
-  | { readonly kind: "formatLegality"; readonly format: DeckFormat };
+  | {
+      readonly kind: "formatLegality" | "banned";
+      readonly format: DeckFormat;
+    }
+  /** Not legal only because its set is not out yet; `releasesOn` is "YYYY-MM-DD" (I-73 3.5). */
+  | {
+      readonly kind: "preview";
+      readonly format: DeckFormat;
+      readonly releasesOn: string;
+    }
+  /** The deck holds `limit` copies, all the rules allow (CR 903.5b). */
+  | { readonly kind: "copyLimit"; readonly limit: number }
+  /** The card is the deck's commander or its partner. */
+  | { readonly kind: "commandZone" };
 export type SuggestionLegality =
   | { readonly status: "valid"; readonly reasons: readonly [] }
   | { readonly status: "unverified"; readonly reasons: readonly [] }
@@ -26,20 +42,45 @@ export type SuggestionLegality =
       readonly reasons: readonly LegalityFailure[];
     };
 
-/** Separates deterministic legality failures from optional strategic advice. */
+/** The format's refusal of a card, a ban and a preview told apart from the rest. */
+function formatFailure(
+  format: DeckFormat,
+  problem: SuggestionEvidence["legalityProblem"]
+): LegalityFailure {
+  switch (problem?.reason) {
+    case "banned":
+      return { kind: "banned", format };
+    case "preview":
+      return { kind: "preview", format, releasesOn: problem.releasesOn };
+    case "not_legal":
+    case undefined:
+      return { kind: "formatLegality", format };
+    default: {
+      const unhandled: never = problem;
+      return unhandled;
+    }
+  }
+}
+
+/**
+ * Separates deterministic legality failures from optional strategic advice. A card that was not
+ * found is refused only when Scryfall answered that no card has its name.
+ */
 export function getSuggestionLegality(
   evidence: SuggestionEvidence | undefined
 ): SuggestionLegality {
+  if (evidence?.unknownName) {
+    return { status: "blocked", reasons: [{ kind: "unknownCard" }] };
+  }
   if (!evidence?.verified) return { status: "unverified", reasons: [] };
   const reasons: LegalityFailure[] = [];
   if (evidence.colorCompatible === false) {
     reasons.push({ kind: "colorIdentity" });
   }
   if (evidence.formatLegality?.legal === false) {
-    reasons.push({
-      kind: "formatLegality",
-      format: evidence.formatLegality.format,
-    });
+    reasons.push(
+      formatFailure(evidence.formatLegality.format, evidence.legalityProblem)
+    );
   }
   return reasons.length > 0
     ? { status: "blocked", reasons }

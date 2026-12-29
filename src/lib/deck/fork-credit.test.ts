@@ -38,6 +38,15 @@ describe("forkCreditOf", () => {
     });
   });
 
+  it("names the build it was copied from beside a public original only (I-55 9.5)", () => {
+    const build = { slug: "table-b2", name: "Table B2" };
+
+    expect(
+      forkCreditOf(COPY, { name: "Turbo Naus", author: "Alex" }, build)
+    ).toMatchObject({ name: "Turbo Naus", build });
+    expect(forkCreditOf(COPY, null, build)).not.toHaveProperty("build");
+  });
+
   it("credits nobody when the copy stored no name and no public original is found", () => {
     expect(
       forkCreditOf({ ...COPY, forkedFromDeckName: null }, null)

@@ -129,7 +129,7 @@ describe("the builder of a Duel Commander deck", () => {
       await openBuilder(format);
 
       fireEvent.click(
-        screen.getByTitle("Filter for legendary creatures (commanders)")
+        screen.getByRole("button", { name: "Commander", pressed: false })
       );
       searchFor("Lumra");
 

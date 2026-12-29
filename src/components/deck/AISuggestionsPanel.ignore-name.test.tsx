@@ -68,11 +68,12 @@ describe("AISuggestionsPanel Ignore button name", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the same name as its tooltip, since the button shows only a cross", () => {
+  // I-64 requirement 4.5: a hover title repeated it for the mouse alone.
+  it("says its name once, to a screen reader", () => {
     renderPanel();
 
     expect(
       screen.getByRole("button", { name: "Ignore Sol Ring" })
-    ).toHaveAttribute("title", "Ignore Sol Ring");
+    ).not.toHaveAttribute("title");
   });
 });

@@ -29,13 +29,18 @@ import {
   expectNoCutText,
 } from "./phone-controls";
 import {
+  clearWantedList,
   LONG_NAMES_DECK,
   type PhonePageSeeds,
+  removeDeckProjects,
   removeSavedFolder,
   seedCommanderListing,
+  seedDeckProject,
   seedDeckToComplete,
   seedPublishedDeck,
   seedSavedDeck,
+  seedGiftPage,
+  seedWantedList,
 } from "./phone-seeds";
 
 /** The seeded owner of the public profile the gate checks. */
@@ -141,11 +146,27 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "second step",
+    path: "/auth/two-step",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
     name: "install help",
     path: "/install",
     signedIn: false,
     topBar: "app-header",
     inBothLanguages: true,
+  },
+  {
+    name: "report form",
+    path: "/report-problem",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+    // The form appears once the page has hydrated.
+    reach: (page) => page.getByRole("textbox").first().waitFor(),
   },
   {
     name: "API changelog",
@@ -167,6 +188,21 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     signedIn: false,
     topBar: "none",
     reach: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
+  },
+  {
+    name: "help index",
+    path: "/help",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "help article",
+    // The longest one, with a decklist and the address of a site.
+    path: "/help/import-a-deck",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
   },
   {
     name: "offline page with no saved deck in French",
@@ -247,8 +283,26 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
   },
   {
+    name: "my reports in French",
+    path: "/fr/settings/my-reports",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
     name: "notification settings",
     path: "/settings/notifications",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
+    name: "printing settings",
+    path: "/settings/printings",
+    signedIn: true,
+    topBar: "app-header",
+  },
+  {
+    name: "security settings",
+    path: "/settings/security",
     signedIn: true,
     topBar: "app-header",
   },
@@ -259,6 +313,17 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
     prepare: seedCollectionRows,
     cleanUp: removeCollectionRows,
+  },
+  {
+    name: "wanted list",
+    path: "/collection/wanted",
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    prepare: seedWantedList,
+    cleanUp: clearWantedList,
   },
   {
     name: "public deck",
@@ -289,6 +354,14 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "gift page of a wanted list",
+    path: ({ request }) => seedGiftPage(request),
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+    cleanUp: clearWantedList,
+  },
+  {
     // Signed in, so that the vote buttons work.
     name: "public decks of a commander",
     path: seedCommanderListing,
@@ -304,6 +377,29 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
     reach: (page) => page.getByRole("article").first().waitFor(),
     cleanUp: removeSavedFolder,
+  },
+  {
+    name: "deck projects",
+    path: async (seeds) => {
+      await seedDeckProject(seeds);
+      return "/projects";
+    },
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
+  },
+  {
+    name: "deck project",
+    path: seedDeckProject,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
   },
   {
     name: "deck completed from the collection",
@@ -432,9 +528,14 @@ async function expectMenuReachesEveryLink(page: Page): Promise<void> {
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-  const menuId = await toggle.getAttribute("aria-controls");
-  const links = page.locator(`[id="${menuId}"] a[href]`);
-  await expect(links.first()).toBeVisible();
+  // React may replace the server's generated id while the page starts, so an id
+  // read once can name an element that is gone (run 52064618177).
+  let links = page.locator("a[href]");
+  await expect(async () => {
+    const menuId = await toggle.getAttribute("aria-controls");
+    links = page.locator(`[id="${menuId}"] a[href]`);
+    await expect(links.first()).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5_000 });
   // Each link's text, unless it is hidden or runs past the window's edge.
   const unreachable = await links.evaluateAll((elements) =>
     elements

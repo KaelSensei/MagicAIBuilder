@@ -7,6 +7,7 @@
  */
 import type { unstable_cache } from "next/cache";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 
 const {
   mockUserFindFirst,
@@ -120,6 +121,7 @@ it.each([
       followerCount: 12,
       followingCount: 4,
       isFollowing: false,
+      isHidden: false,
       badges: [],
     });
   }
@@ -137,6 +139,21 @@ it.each([
     expect(mockFollowCount).not.toHaveBeenCalled();
   }
 );
+
+// I-38 requirement 3.1.
+it("answers a profile a moderator hid to its owner alone, marked as hidden", async () => {
+  mockUserFindFirst.mockResolvedValue({
+    ...KAEL_RECORD,
+    moderationState: "hidden",
+  });
+
+  await expect(findPublicProfile("kael", null)).resolves.toBeNull();
+  await expect(findPublicProfile("kael", "viewer-1")).resolves.toBeNull();
+  await expect(findPublicProfile("kael", "user-1")).resolves.toMatchObject({
+    username: "kael",
+    isHidden: true,
+  });
+});
 
 it("matches the username case-insensitively, so /u/Kael and /u/kael are one profile", async () => {
   mockUserFindFirst.mockResolvedValue(KAEL_RECORD);
@@ -229,7 +246,10 @@ it("findPublicProfileForViewer serves a signed-out visitor from the data cache f
   expect(mockUnstableCache).toHaveBeenCalledWith(
     expect.any(Function),
     ["public-profile"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   );
 });
 

@@ -11,9 +11,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
 import { requireAuth } from "@/lib/auth/helpers";
+import {
+  isHidden,
+  PUBLIC_NAME_SELECT,
+  PUBLIC_PACKAGE,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
 import { scryfallIdSchema } from "@/lib/validation/scryfall-id";
 
@@ -59,7 +67,7 @@ export async function GET(request: Request) {
     const packages = await prisma.cardPackage.findMany({
       where: mine && authentication?.session
         ? { authorId: authentication.session.user.id }
-        : { isPublic: true },
+        : PUBLIC_PACKAGE,
       orderBy: { updatedAt: "desc" },
       take: 50,
       select: {
@@ -68,8 +76,9 @@ export async function GET(request: Request) {
         description: true,
         category: true,
         isPublic: true,
+        moderationState: true,
         updatedAt: true,
-        author: { select: { username: true, name: true } },
+        author: { select: PUBLIC_NAME_SELECT },
         cards: {
           orderBy: { name: "asc" },
           select: {
@@ -84,7 +93,14 @@ export async function GET(request: Request) {
         },
       },
     });
-    return NextResponse.json(packages);
+    return NextResponse.json(
+      packages.map(({ moderationState, author, ...cardPackage }) => ({
+        ...cardPackage,
+        // Only the author's own list can hold a hidden one.
+        isHidden: isHidden({ moderationState }),
+        author: publicNameOf(author),
+      }))
+    );
   } catch (error) {
     logger.error("Unexpected error", "GET /api/community/card-packages", error);
     return NextResponse.json({ error: "Failed to load card packages" }, { status: 500 });
@@ -96,6 +112,12 @@ export async function POST(request: Request) {
   try {
     const authentication = await requireAuth();
     if (authentication.error) return authentication.error;
+
+    const budget = await checkRateLimit(
+      "community-package",
+      authentication.session.user.id
+    );
+    if (!budget.allowed) return rateLimitResponse(budget, "Too many packages");
 
     const jsonBody = await readJsonBody(request);
     if (!jsonBody.ok) return jsonBody.response;

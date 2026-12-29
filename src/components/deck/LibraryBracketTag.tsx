@@ -2,9 +2,10 @@
  * The outlined "B3" tag of a deck in My Decks, on its card and in its row.
  *
  * Deck building (ui). It shows a bracket the owner chose, never our estimate:
- * the target, titled "Target" (I-77 11.2), or a bracket set by hand, with a ⚙
- * and its own title (1.6). Not responsible for which bracket that is
- * (`libraryBracket`).
+ * the target, called "Target" (I-77 11.2), or a bracket set by hand, with a ⚙
+ * and its own words (1.6). A screen reader hears the words in the tag; the eye
+ * reads them once, under the list (`DeckLibraryNotes`). Not responsible for
+ * which bracket that is (`libraryBracket`).
  */
 import { useTranslations } from "next-intl";
 import { libraryBracket } from "@/lib/deck/library-bracket";
@@ -23,8 +24,10 @@ export function LibraryBracketTag({ deck }: { readonly deck: Deck }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center rounded border px-1 text-xs leading-[18px] font-medium tabular-nums ${BRACKET_TAG[bracket.level]}`}
-      title={bracket.setByHand ? t("card.manualBracket") : t("bracket.target")}
     >
+      <span className="sr-only">
+        {bracket.setByHand ? t("card.manualBracket") : t("bracket.target")}{" "}
+      </span>
       B{bracket.level}
       {bracket.setByHand ? " ⚙" : ""}
     </span>

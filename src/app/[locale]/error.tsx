@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { RotateCcw } from "lucide-react";
+import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import * as Sentry from "@sentry/nextjs";
 
@@ -17,12 +19,17 @@ interface ErrorBoundaryProps {
  *
  * Without this file a render failure falls through to Next.js' default error
  * screen, which is untranslated and offers no way back into the app.
+ *
+ * It also leads to the report form with the error's codes, so that a player's
+ * words reach the team beside the stack trace (I-52 requirement 2.2).
  */
 export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
   const t = useTranslations("common.error");
+  const problemReport = useTranslations("problemReport");
+  const [eventId, setEventId] = useState<string>();
 
   useEffect(() => {
-    Sentry.captureException(error);
+    setEventId(Sentry.captureException(error));
   }, [error]);
 
   return (
@@ -59,8 +66,16 @@ export default function LocaleError({ error, reset }: ErrorBoundaryProps) {
           </Link>
         </div>
 
+        <ReportProblemLink
+          errorDigest={error.digest}
+          errorEventId={eventId}
+          className={`mt-6 inline-flex min-h-6 items-center text-sm text-[var(--text-secondary)] underline hover:text-[var(--text-primary)] ${TOUCH_MIN_HEIGHT}`}
+        >
+          {problemReport("title")}
+        </ReportProblemLink>
+
         {error.digest && (
-          <p className="mt-6 text-xs text-[var(--text-secondary)] opacity-60">
+          <p className="mt-6 text-xs text-[var(--text-secondary)]">
             {t("reference")}: {error.digest}
           </p>
         )}

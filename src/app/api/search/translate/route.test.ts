@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RateLimitDecision } from "@/lib/rate-limit";
 import type { ReplyInterpretation } from "@/lib/ai/metered-model";
 import {
   countsAgainstAllowance,
@@ -6,9 +7,7 @@ import {
 } from "@/lib/ai/usage/policy";
 
 const mocks = vi.hoisted(() => {
-  const allow = ():
-    | { readonly allowed: true }
-    | { readonly allowed: false; readonly retryAfterMs: number } => ({ allowed: true });
+  const allow = async (): Promise<RateLimitDecision> => ({ allowed: true });
   const settledOutcomes: AiCallOutcome[] = [];
   return {
     requireAuth: vi.fn(),
@@ -49,7 +48,7 @@ function post(body: unknown = BODY): Request {
 describe("POST /api/search/translate", () => {
   beforeEach(() => {
     mocks.requireAuth.mockResolvedValue({ session: { user: { id: "user-1" } }, error: null });
-    mocks.checkRateLimit.mockReturnValue({ allowed: true });
+    mocks.checkRateLimit.mockResolvedValue({ allowed: true });
     mocks.reserve.mockResolvedValue({ ok: true, ticket: { userId: "user-1", route: "translate" } });
     mocks.modelText = '{"query":"t:instant o:\\"draw a card\\" legal:vintage"}';
     mocks.settledOutcomes.length = 0;
@@ -181,7 +180,7 @@ describe("POST /api/search/translate", () => {
   });
 
   it("rate limits repeated descriptions", async () => {
-    mocks.checkRateLimit.mockReturnValueOnce({ allowed: false, retryAfterMs: 1500 });
+    mocks.checkRateLimit.mockResolvedValueOnce({ allowed: false, retryAfterMs: 1500 });
     const response = await POST(post());
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("2");

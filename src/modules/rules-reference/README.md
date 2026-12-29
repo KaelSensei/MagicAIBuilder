@@ -245,7 +245,7 @@ The strategy follows [ADR 0005](../../../docs/adr/0005-testing-strategy-fakes-co
   `ui/Pagination.test.tsx` (9), `ui/ComprehensiveRulesView.test.tsx` (5, a parsed fixture, the
   server intl mocked per locale, the server clock west of UTC). `entry-points.test.ts` (2).
 - **Mutation testing.** `stryker.config.mjs` mutates `src/modules/*/domain/**`, so the two domain
-  files are in the nightly advisory run; no score was recorded in this slice.
+  files are in the weekly advisory run; no score was recorded in this slice.
 - **E2E.** No Playwright spec drives the two pages. `e2e/warmup.setup.ts` warms
   `/rules/game-changers`; `e2e/banlist-printings.spec.ts` is an `@external` check of Scryfall's
   data, not of the app.

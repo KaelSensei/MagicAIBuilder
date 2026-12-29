@@ -5,14 +5,20 @@
  * Collection context, pure. Copies in the main deck and the command zone
  * commit a printing. Considering (`maybeboard`) and the sideboard do not, and
  * a companion does not: it is outside the deck (CR 702.139a). One owned copy
- * used by three decks is free in none of them. The index does not change
- * ownership and is not a ranking.
+ * used by three decks is free in none of them. A deck with builds commits the
+ * most copies any one of its lists plays, and those of the builds assembled
+ * separately on top (I-55 8.1, 8.2). The index does not change ownership and is
+ * not a ranking.
  *
  * Not responsible for: free-cards ranking (slice 7) or the "1 of 3 free" line
  * in search (slice 6).
  *
  * @module collection/commitment-index
  */
+import {
+  copiesNeeded,
+  type CountedList,
+} from "@/lib/deck/builds/copies-needed";
 import { compareCodeUnits } from "@/lib/text/code-unit-order";
 
 /** One deck row the index may commit. Commanders are flagged, not zoned apart. */
@@ -29,6 +35,17 @@ export interface CommitmentDeckRow {
   /** `companion` is outside the deck and does not commit. */
   readonly category: string;
 }
+
+/** A build of a deck, with every row it holds (I-55 8.1). */
+export interface CommitmentBuild extends Omit<CountedList, "copies"> {
+  readonly deckId: string;
+  readonly deckName: string;
+  readonly rows: readonly CommittedRow[];
+}
+
+/** The columns of a row that say which copies it commits. */
+type CommittedRow = CommittingRow &
+  Pick<CommitmentDeckRow, "scryfallId" | "quantity">;
 
 /** One owned row. Foil and non-foil of one printing id add together. */
 export interface CommitmentCollectionRow {
@@ -71,14 +88,20 @@ interface PrintingTally {
  *
  * @param decks - the player's deck rows, one line per printing in a deck
  * @param collection - the player's owned rows, foil and non-foil separate
+ * @param builds - the builds of those decks besides their main one, whose rows are in `decks`
  * @returns the index, or `not-a-copy-count` when a quantity is negative or not a whole number
  */
 export function commitmentIndex(
   decks: readonly CommitmentDeckRow[],
-  collection: readonly CommitmentCollectionRow[]
+  collection: readonly CommitmentCollectionRow[],
+  builds: readonly CommitmentBuild[] = []
 ): CommitmentIndex {
   const tallies = new Map<string, PrintingTally>();
-  if (!addCollection(tallies, collection) || !addDecks(tallies, decks)) {
+  if (
+    !addCollection(tallies, collection) ||
+    !addDecks(tallies, decks) ||
+    !addBuilds(tallies, { decks, builds })
+  ) {
     return { kind: "rejected", reason: "not-a-copy-count" };
   }
   return { kind: "indexed", printings: publish(tallies) };
@@ -114,6 +137,61 @@ function addDecks(
     });
   }
   return true;
+}
+
+/**
+ * Replaces what each deck with builds commits by what its lists need together.
+ *
+ * @returns false when a build's quantity is not a copy count.
+ */
+function addBuilds(
+  tallies: Map<string, PrintingTally>,
+  {
+    decks,
+    builds,
+  }: {
+    readonly decks: readonly CommitmentDeckRow[];
+    readonly builds: readonly CommitmentBuild[];
+  }
+): boolean {
+  if (
+    !builds.every(({ rows }) =>
+      rows.every(({ quantity }) => isCopyCount(quantity))
+    )
+  ) {
+    return false;
+  }
+  const rowsOf = Map.groupBy(decks, ({ deckId }) => deckId);
+  for (const [deckId, ofDeck] of Map.groupBy(builds, (build) => build.deckId)) {
+    const needed = copiesNeeded(
+      committedCopies(rowsOf.get(deckId) ?? []),
+      ofDeck.map(({ id, name, assembledSeparately, rows }) => ({
+        id,
+        name,
+        assembledSeparately,
+        copies: committedCopies(rows),
+      }))
+    );
+    const [{ deckName }] = ofDeck;
+    for (const [scryfallId, { quantity }] of needed) {
+      const { decks: committed } = tallyFor(tallies, scryfallId);
+      committed.set(deckId, { deckId, deckName, quantity });
+    }
+  }
+  return true;
+}
+
+/** @returns the copies one list commits, by printing */
+function committedCopies(
+  rows: readonly CommittedRow[]
+): ReadonlyMap<string, number> {
+  const copies = new Map<string, number>();
+  for (const row of rows) {
+    if (!commits(row)) continue;
+    const { scryfallId, quantity } = row;
+    copies.set(scryfallId, (copies.get(scryfallId) ?? 0) + quantity);
+  }
+  return copies;
 }
 
 /** The columns that decide whether a deck row commits its copies. */

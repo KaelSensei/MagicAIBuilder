@@ -146,7 +146,6 @@ export function CardFlip({
       <button
         type="button"
         aria-label={flipLabel}
-        title={flipLabel}
         onClick={flip}
         className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150 ring-1 ring-white/20"
       >
@@ -165,9 +164,11 @@ export function CardFlip({
             ? "bg-black/80 text-white"
             : "bg-black/60 text-white/90",
         )}
-        title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
       >
-        {isFlexibleLand ? "△▽ LAND" : "△▽"}
+        <span aria-hidden="true">{isFlexibleLand ? "△▽ LAND" : "△▽"}</span>
+        <span className="sr-only">
+          {isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
+        </span>
       </div>
     </div>
   );

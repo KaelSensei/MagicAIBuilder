@@ -16,10 +16,14 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 // From `scopes`, never `keys`: the latter imports node:crypto, and pulling it
 // into a client component would ship the minting code to the browser.
 import { API_SCOPES } from "@/lib/api/scopes";
+import type { HelpPanelId } from "@/lib/help/help-panels";
+import { EmptyState } from "@/components/help/EmptyState";
+import { WhatsThisPanel } from "@/components/help/WhatsThisPanel";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
+import { useProofRequest } from "./reauth/useProofRequest";
 
 /** Expiry choices offered; `0` means "until revoked". */
 const EXPIRY_CHOICES = [0, 30, 90, 365] as const;
@@ -164,7 +168,12 @@ function KeyRow({
   );
 }
 
-export function ApiKeysPageClient() {
+interface ApiKeysPageClientProps {
+  /** The help panels the account dismissed, as the page's server read them; null when it could not. */
+  readonly dismissedPanels: readonly HelpPanelId[] | null;
+}
+
+export function ApiKeysPageClient({ dismissedPanels }: ApiKeysPageClientProps) {
   const t = useTranslations("settings");
   const {
     keys,
@@ -181,6 +190,8 @@ export function ApiKeysPageClient() {
   const [scopes, setScopes] = useState<readonly string[]>(["decks:read"]);
   const [expiresInDays, setExpiresInDays] = useState<number>(0);
 
+  const { ask, dialog } = useProofRequest();
+
   const canSubmit = name.trim().length > 0 && scopes.length > 0 && !isSubmitting;
 
   // `SyntheticEvent`, not `FormEvent`: React's own types deprecate the latter
@@ -188,12 +199,18 @@ export function ApiKeysPageClient() {
   // still assignable to `onSubmit`.
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSubmit) return;
-    const created = await createKey({
-      name: name.trim(),
-      scopes,
-      expiresInDays: expiresInDays === 0 ? undefined : expiresInDays,
-    });
+    if (canSubmit) await create();
+  }
+
+  async function create() {
+    const created = await createKey(
+      {
+        name: name.trim(),
+        scopes,
+        expiresInDays: expiresInDays === 0 ? undefined : expiresInDays,
+      },
+      (proof) => ask(proof, () => void create())
+    );
     if (created) setName("");
   }
 
@@ -217,10 +234,12 @@ export function ApiKeysPageClient() {
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.intro")}</p>
       </header>
+      <WhatsThisPanel panel="api-keys" dismissed={dismissedPanels} />
 
       {freshToken && (
         <FreshTokenPanel token={freshToken} onDismiss={dismissFreshToken} />
       )}
+      {dialog}
 
       {error && <ErrorLine className="text-sm">{error}</ErrorLine>}
 
@@ -312,7 +331,7 @@ export function ApiKeysPageClient() {
         {isLoading && <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.loading")}</p>}
 
         {!isLoading && keys.length === 0 && (
-          <p className="text-sm text-[var(--text-secondary)]">{t("apiKeys.empty")}</p>
+          <EmptyState help="your-account">{t("apiKeys.empty")}</EmptyState>
         )}
 
         {keys.length > 0 && (

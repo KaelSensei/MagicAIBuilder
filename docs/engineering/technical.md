@@ -243,18 +243,19 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 
 ## Prisma Schema
 
-`prisma/schema.prisma` holds 29 models. Grouped by the bounded context that owns them (see
+`prisma/schema.prisma` holds 55 models. Grouped by the bounded context that owns them (see
 [architecture.md](architecture.md#bounded-contexts)):
 
-| Context       | Models                                                                                                                                       |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`                                                                                             |
-| Playtest      | `PlaytestSession`                                                                                                                            |
-| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                           |
-| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                  |
-| Collection    | `CollectionCard`, `AcquisitionIntent`                                                                                                        |
-| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `DeckReport`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow` |
-| Identity      | `User`, `Account`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`                                                        |
+| Context       | Models                                                                                                                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deck building | `Deck`, `DeckCard`, `DeckFolder`, `DeckSnapshot`, `DeckChangeSetApply`, `DeckBuild`, `DeckBuildChange`, `DeckProject`, `ProjectSlot`, `DeckForkBuild`, `DeckPrintingRule`                                                                                                       |
+| Playtest      | `PlaytestSession`                                                                                                                                                                                                                                                               |
+| Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                                                                                                                                              |
+| Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                                                                                                                                                     |
+| Collection    | `CollectionCard`, `AcquisitionIntent`, `WantedItem`, `WishlistSettings`                                                                                                                                                                                                         |
+| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `PublicDeckSearch`, `CardPackage`, `CardPackageCard`, `UserFollow`                                                                                                        |
+| Identity      | `User`, `Account`, `UserSession`, `SecurityEvent`, `Passkey`, `AuthChallenge`, `TotpFactor`, `RecoveryCode`, `PendingSignIn`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`, `PrintingPreference`, `PrintingPin`, `ReleaseNotesSeen`, `HelpPanelDismissal` |
+| Shared kernel | `RateLimitCounter`                                                                                                                                                                                                                                                              |
 
 ---
 
@@ -385,12 +386,13 @@ The analyzer is disabled by default and has zero impact on normal builds (`pnpm 
 
 ### Environment Variables
 
-| Variable                | Required    | Description                                                                                                                                                                                                                                                                |
-| ----------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`          | ✅ Yes      | PostgreSQL connection string (e.g. `postgresql://user:pass@localhost:5432/magicai`)                                                                                                                                                                                        |
-| `ANTHROPIC_API_KEY`     | ⚠️ Optional | Enables Claude AI suggestions (falls back to mock)                                                                                                                                                                                                                         |
-| `OPENAI_API_KEY`        | ⚠️ Optional | Secondary AI provider fallback                                                                                                                                                                                                                                             |
-| `SCRYFALL_API_BASE_URL` | ⚠️ Optional | Origin of the Scryfall API the server calls; default `https://api.scryfall.com`. Must be an absolute http(s) URL or the server refuses to start. Set only by the E2E stack, which points it at a fixture stand-in (`docs/engineering/quality-gate.md`, _E2E environment_). |
+| Variable                       | Required    | Description                                                                                                                                                                                                                                                                |
+| ------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                 | ✅ Yes      | PostgreSQL connection string (e.g. `postgresql://user:pass@localhost:5432/magicai`)                                                                                                                                                                                        |
+| `ANTHROPIC_API_KEY`            | ⚠️ Optional | Enables Claude AI suggestions (falls back to mock)                                                                                                                                                                                                                         |
+| `OPENAI_API_KEY`               | ⚠️ Optional | Secondary AI provider fallback                                                                                                                                                                                                                                             |
+| `SCRYFALL_API_BASE_URL`        | ⚠️ Optional | Origin of the Scryfall API the server calls; default `https://api.scryfall.com`. Must be an absolute http(s) URL or the server refuses to start. Set only by the E2E stack, which points it at a fixture stand-in (`docs/engineering/quality-gate.md`, _E2E environment_). |
+| `PWNED_PASSWORDS_API_BASE_URL` | ⚠️ Optional | Where the server asks whether a password is known from a public leak; default `https://api.pwnedpasswords.com`. When it does not answer, a list in the code decides. Set only by the unit tests and the E2E stack (`docs/security/security.md`, _Leaked passwords_).       |
 
 See `docs/engineering/infrastructure.md` for Docker + full infra setup.
 
@@ -494,7 +496,7 @@ Domain jargon is deliberately **not** extracted. Archetype names (`Tokens`, `Ari
 
 ### Money
 
-Card prices come from Scryfall's **`prices.usd`** on every ingest path — `PrintingSelectorModal`, `AddToCollectionDialog`, `QuickAddCollectionButton`, `CollectionPageClient`. The currency is USD and nothing converts it.
+Card prices come from Scryfall's **`prices.usd`** on every ingest path — `PrintingSelectorModal`, `AddToCollectionDialog`, `QuickAddCollectionButton`, `CollectionPageClient`. The currency is USD and nothing converts it. A deck row also keeps Scryfall's `prices.eur` for the same printing (`DeckCard.priceEur`, I-96), read by `priceEurOf` in `lib/scryfall/price.ts`; the two are never added or converted.
 
 Two unmounted modals (`BudgetOptimizationModal` and `PricingShoppingListModal`, both deleted in P1-31) and the shopping-list CSV nonetheless printed a **euro sign**, so the same figure read as `$12.50` in the stats panel and `€12.50` in the budget modal, and an exported file named a currency its numbers were never in. A user setting a "€50" budget was setting $50.
 
@@ -828,7 +830,7 @@ The earlier 3D spellbook scene (Three.js, React Three Fiber, gsap) was removed f
 ### Edition Picker in Deck List (`feat/import-fix-and-edition-picker`)
 
 - Layers icon on hover in list view → `PrintingSelectorModal` (same modal as search results)
-- `swapCardPrinting(cardId, ScryfallCard)` — updates `scryfallId`, `imageUri`, `artCropUri` and `price` (the printing's USD price, `null` when Scryfall has none; `printingColumns` in `lib/deck/store-card-faces.ts`) optimistically and persists them in one PATCH; a failed save restores all four (I-57 defect 2)
+- `swapCardPrinting(cardId, ScryfallCard)` — updates `scryfallId`, `imageUri`, `artCropUri`, `price` and `priceEur` (the printing's USD and EUR prices, each `null` when Scryfall has none; `printingColumns` in `lib/deck/store-card-faces.ts`) optimistically and persists them in one PATCH; a failed save restores them all (I-57 defect 2, I-96)
 
 ### Commander in Grid View (`feat/commander-card-in-grid-view`)
 
@@ -859,6 +861,10 @@ Field `tags String[] @default([])` on `Deck` (PostgreSQL array). Tags are synced
 ### Target Bracket
 
 Field `targetBracket Int @default(3)` on `Deck`: the official Commander Bracket (1 Exhibition to 5 cEDH, `BRACKET_LEVELS` in `src/lib/constants/brackets.ts`) the player builds for. `DeckTargetBracketPicker`, in the **Deck details** panel, sets it through `setTargetBracket`, which writes to the store's active deck. It is shown only for formats with `hasBracketScoring` (Commander). `GameChangersBadge` and the `DeckStats` benchmarks measure the deck against it; `BracketIndicator` shows it beside the bracket estimate when they differ.
+
+### Theme
+
+Field `theme Json?` on `Deck`: the one to three handles its owner named and how they match (`DeckTheme`, I-102), or `null`. `PUT /api/decks/[id]/theme` stores it, versioned like a card write; the store's `setTheme` sends it. The Theme panel (`ThemePanel`, in the **Deck details** panel) edits it in a chunk of its own (`OpenedTheme`). Read it through `readStoredTheme` (`src/lib/deck/stored-theme.ts`) only: it never throws, and answers `unreadable` for a theme another version wrote. The field is private: no public read may select it (`src/lib/deck/deck-theme-privacy.test.ts`).
 
 ### Budget per Card
 
@@ -972,10 +978,10 @@ Two different URLs are required — one for migrations, one for the running app:
 - GitHub Actions CI on every push and PR: lint and typecheck, tests with coverage in shards, and build, in parallel jobs
 - Branch protection on `main`: `CI / Lint, Typecheck, Test, Build` is the **only required** status check
 - Pre-commit hooks via Husky + lint-staged: `eslint --fix` + `prettier --write`
-- SonarCloud quality gate runs on every PR via `sonar.yml` but is **NOT a required check** in branch protection
+- SonarCloud quality gate runs on every PR via the job `sonar` of `ci.yml` but is **NOT a required check** in branch protection
 
 > **Do not add `SonarCloud Code Analysis` as a required branch protection check.**
-> SonarCloud already runs automatically via `sonar.yml` on every PR and its result appears in the PR
+> SonarCloud already runs automatically via `ci.yml` on every PR and its result appears in the PR
 > checks list. Making it "Required" creates a duplicate gate and blocks merges when SonarCloud is slow,
 > unavailable, or when the PR was opened before the first Sonar scan completes.
 > If you ever reconfigure branch protection, keep only `CI / Lint, Typecheck, Test, Build` as required.
@@ -990,4 +996,4 @@ Used by UptimeRobot (configure once app is deployed).
 - `sentry.client.config.ts` — browser error capture, 10% trace sampling
 - `sentry.server.config.ts` — server/API route error capture
 - `sentry.edge.config.ts` — edge runtime error capture
-- Source maps uploaded automatically on Vercel deploy via `SENTRY_AUTH_TOKEN`
+- Source maps uploaded on each Vercel deploy to the `magic-ai-builder` project of the `france-oh` Sentry organization, when Vercel has a `SENTRY_AUTH_TOKEN`. The token must come from that organization: `sentry-cli` follows the organization of an organization token, not the one in `next.config.ts`

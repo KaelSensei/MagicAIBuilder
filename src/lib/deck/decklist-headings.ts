@@ -45,24 +45,24 @@ const HEADING_WORDS: Readonly<Record<HeadingKind, readonly string[]>> = {
   maybeboard: ["maybeboard", "considering", "a considerer"],
   group: [
     // Card types.
-    ...["creature", "creatures"],
-    ...["instant", "instants", "ephemere", "ephemeres"],
-    ...["sorcery", "sorceries", "rituel", "rituels"],
-    ...["artifact", "artifacts", "artefact", "artefacts"],
-    ...["enchantment", "enchantments", "enchantement", "enchantements"],
-    ...["planeswalker", "planeswalkers"],
-    ...["battle", "battles", "bataille", "batailles"],
-    ...["land", "lands", "terrain", "terrains"],
+    ["creature", "creatures"],
+    ["instant", "instants", "ephemere", "ephemeres"],
+    ["sorcery", "sorceries", "rituel", "rituels"],
+    ["artifact", "artifacts", "artefact", "artefacts"],
+    ["enchantment", "enchantments", "enchantement", "enchantements"],
+    ["planeswalker", "planeswalkers"],
+    ["battle", "battles", "bataille", "batailles"],
+    ["land", "lands", "terrain", "terrains"],
     // The site's own categories.
     // "Rampe" was the French word until 0.3.0; lists copied before keep it.
-    ...["ramp", "rampe", "acceleration de mana"],
-    ...["card draw", "pioche"],
-    ...["removal", "retraits"],
-    ...["board wipes", "destructions de masse"],
-    ...["win conditions", "conditions de victoire"],
+    ["ramp", "rampe", "acceleration de mana"],
+    ["card draw", "pioche"],
+    ["removal", "retraits"],
+    ["board wipes", "destructions de masse"],
+    ["win conditions", "conditions de victoire"],
     "protection",
-    ...["other", "autre"],
-  ],
+    ["other", "autre"],
+  ].flat(),
 };
 
 const KIND_OF_WORD: ReadonlyMap<string, HeadingKind> = new Map(

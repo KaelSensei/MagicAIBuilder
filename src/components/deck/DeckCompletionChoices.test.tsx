@@ -18,10 +18,17 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckCompletion } from "./DeckCompletion";
 
-const server = setupMsw();
+// No proposal of an earlier visit is left to take back.
+const server = setupMsw(
+  http.get("*/api/decks/deck-1/change-sets", () =>
+    HttpResponse.json({ newest: null })
+  ),
+  noPrintingRule
+);
 
 const RAMP = "{T}: Add {C}.";
 const DRAW = "Draw three cards.";
@@ -105,10 +112,10 @@ function theAnswer() {
 }
 
 interface Write {
-  readonly fromCompletion?: boolean;
   readonly name?: string;
-  readonly addCards?: readonly { name: string; quantity: number }[];
-  readonly quantityChanges?: readonly { cardId: string; quantity: number }[];
+  /** Printings and basic lands of a whole proposal. */
+  readonly cards?: readonly string[];
+  readonly basics?: readonly { name: string; count: number }[];
 }
 
 /** Serves the page; `status` is what the deck's card routes answer. */
@@ -124,7 +131,8 @@ function serves(status = 200) {
       {
         id: "row-1",
         version,
-        cards: (body.addCards ?? []).map((card) => ({ ...card, zone: "main" })),
+        snapshotName: "Before",
+        items: body.cards ?? [],
       },
       { status }
     );
@@ -134,10 +142,9 @@ function serves(status = 200) {
       reads.proposals += 1;
       return HttpResponse.json(theAnswer());
     }),
-    http.post("*/api/decks/deck-1/snapshots", () =>
-      HttpResponse.json({ id: "snap-1", name: "Before", cardList: [] })
+    http.post("*/api/decks/deck-1/change-sets", ({ request }) =>
+      saved(request)
     ),
-    http.patch("*/api/decks/deck-1/cards", ({ request }) => saved(request)),
     http.post("*/api/decks/deck-1/cards", ({ request }) => saved(request)),
     http.get(
       "*/api/cache/cards",
@@ -149,19 +156,6 @@ function serves(status = 200) {
     }),
     http.get("https://api.scryfall.com/cards/:id", ({ params }) =>
       HttpResponse.json(EVERY_CARD.find(({ id }) => id === params.id))
-    ),
-    http.post<never, { identifiers: { id?: string; name?: string }[] }>(
-      "https://api.scryfall.com/cards/collection",
-      async ({ request }) => {
-        const { identifiers } = await request.json();
-        return HttpResponse.json({
-          object: "list",
-          not_found: [],
-          data: EVERY_CARD.filter(({ id, name }) =>
-            identifiers.some((asked) => asked.id === id || asked.name === name)
-          ),
-        });
-      }
     )
   );
   return { writes, reads };
@@ -251,7 +245,7 @@ describe("a swap", () => {
     expect(writes).toEqual([]);
   });
 
-  it("is what the whole proposal then writes, marked for the server to check", async () => {
+  it("is what the whole proposal then writes", async () => {
     const { writes } = serves();
     open();
     await swapInStone();
@@ -263,13 +257,10 @@ describe("a swap", () => {
     ).toBeVisible();
     expect(writes).toEqual([
       expect.objectContaining({
-        fromCompletion: true,
-        addCards: [
-          expect.objectContaining({ name: "Mind Stone", quantity: 1 }),
-          expect.objectContaining({ name: "Opt", quantity: 1 }),
-        ],
-        // Six more in the row the deck holds, and no Island.
-        quantityChanges: [{ cardId: "plains-row", quantity: 36 }],
+        kind: "completion",
+        cards: [STONE.id, OPT.id],
+        // Six Plains, and no Island.
+        basics: [{ name: "Plains", count: 6 }],
       }),
     ]);
   });
@@ -298,7 +289,7 @@ describe("a swap", () => {
     expect(screen.queryByRole("button", { name: /Add Plains/ })).toBeNull();
     await press("Add 2 cards");
     await waitFor(() => expect(writes).toHaveLength(2));
-    expect(writes[1]?.quantityChanges).toEqual([]);
+    expect(writes[1]?.basics).toEqual([]);
   });
 
   it("is over once the card is in the deck", async () => {
@@ -422,7 +413,7 @@ describe("a card the server no longer accepts", () => {
     await press("Add 2 cards and 6 basic lands");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Nothing was added: a proposed card no longer fits this deck, or is no longer in your collection."
+      /^Nothing was added: these cards no longer fit this deck, or are no longer in your collection: /
     );
     await press("Make a new proposal");
     await waitFor(() => expect(reads.proposals).toBe(2));

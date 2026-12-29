@@ -63,7 +63,11 @@ const DEMO_CALL = modelCallIdentity("mock", "placeholder");
 
 /** The event without its reproducibility line, so two providers can be compared. */
 function withoutReproduction(event: unknown): unknown {
-  if (typeof event !== "object" || event === null || !("reproduction" in event)) {
+  if (
+    typeof event !== "object" ||
+    event === null ||
+    !("reproduction" in event)
+  ) {
     return event;
   }
   return Object.fromEntries(
@@ -303,6 +307,42 @@ describe("POST /api/ai/build event stream", () => {
           category: "commander",
           quantity: 1,
         },
+        {
+          type: "done",
+          totalCards: 99,
+          source: "ai",
+          reproduction: ANTHROPIC_CALL,
+          corrections: [],
+        },
+      ]);
+    });
+
+    it("reads past a printing the model names, so the card is kept and the player's rule chooses (I-57 3.4)", async () => {
+      server.use(
+        anthropicAnswers(
+          JSON.stringify({
+            commander: "Talrand, Sky Summoner (M13) 72",
+            partner: null,
+            cards: [
+              {
+                name: "Sol Ring (LEA) 270",
+                quantity: 1,
+                category: "ramp",
+                set: "lea",
+              },
+              { name: "Island [land]", quantity: 98, category: "land" },
+            ],
+          })
+        )
+      );
+
+      const events = await readNdjsonEvents(await POST(buildRequest()));
+
+      expect(events.slice(2)).toEqual([
+        { type: "commander", name: "Talrand, Sky Summoner" },
+        BUILDING_STATUS,
+        { type: "card", name: "Sol Ring", category: "ramp", quantity: 1 },
+        { type: "card", name: "Island", category: "land", quantity: 98 },
         {
           type: "done",
           totalCards: 99,

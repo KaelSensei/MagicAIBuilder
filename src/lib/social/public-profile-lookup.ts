@@ -21,6 +21,11 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
+import {
+  isHidden,
+  PUBLIC_DECK,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import { calculateAverageRating } from "@/lib/ratings/ratings";
 import {
@@ -33,16 +38,17 @@ import { usernameFilter } from "@/lib/social/username-filter";
 
 /**
  * The account columns and public decks a visitor may read. Never the email or
- * any account setting; never a private deck.
+ * any account setting; never a private or hidden deck.
  */
 const PUBLIC_PROFILE_SELECT = {
   id: true,
   name: true,
   username: true,
   image: true,
+  moderationState: true,
   createdAt: true,
   decks: {
-    where: { isPublic: true },
+    where: PUBLIC_DECK,
     select: {
       id: true,
       name: true,
@@ -157,8 +163,10 @@ function toPublicProfile(
   record: ProfileRecord,
   stats: CommunityStats
 ): PublicProfile {
+  const { moderationState, ...shown } = record;
   return {
-    ...record,
+    ...shown,
+    isHidden: isHidden({ moderationState }),
     createdAt: record.createdAt.toISOString(),
     decks: record.decks.map((deck) => ({
       ...deck,
@@ -175,6 +183,7 @@ async function readPublicProfile(
 ): Promise<PublicProfile | null> {
   const record = await readProfileRecord(username);
   if (!record || !isClaimedProfile(record)) return null;
+  if (isHidden(record) && record.id !== viewerId) return null;
   const deckIds = record.decks.map((deck) => deck.id);
   return toPublicProfile(
     record,
@@ -189,7 +198,10 @@ function readAnonymousPublicProfileCached(
   return unstable_cache(
     (name: string) => readPublicProfile(name, null),
     ["public-profile"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   )(username);
 }
 
@@ -202,7 +214,8 @@ function readAnonymousPublicProfileCached(
  * @param username - the `[username]` segment; callers reject values that fail
  *   `isUsername` before calling
  * @param viewerId - the signed-in user's id, or null for a signed-out viewer
- * @returns the profile, or null when no account carries the username
+ * @returns the profile, or null when no account carries the username or a
+ *   moderator hid the profile from this viewer
  * @throws whatever Prisma throws when the database is unavailable
  */
 export function findPublicProfile(
@@ -224,7 +237,8 @@ export function findPublicProfile(
  * @param username - the `[username]` segment; callers reject values that fail
  *   `isUsername` before calling, which keeps junk out of the cache
  * @param viewerId - the signed-in user's id, or null for a signed-out viewer
- * @returns the profile, or null when no account carries the username
+ * @returns the profile, or null when no account carries the username or a
+ *   moderator hid the profile from this viewer
  * @throws whatever Prisma throws when the database is unavailable
  */
 export function findPublicProfileForViewer(

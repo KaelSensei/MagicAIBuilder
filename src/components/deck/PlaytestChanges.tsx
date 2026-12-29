@@ -12,6 +12,7 @@
 import { useId, useMemo, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
+import { EmptyState } from "@/components/help/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useLastPlayedList } from "@/hooks/useLastPlayedList";
@@ -48,7 +49,12 @@ export function PlaytestChanges({
     case "signed-out":
       return <Sentence>{t("signIn")}</Sentence>;
     case "no-playtest":
-      return <Sentence>{t("noPlaytest")}</Sentence>;
+      return (
+        <EmptyState className="text-xs" help="getting-started">
+          {/* Announced, as the other answers are. */}
+          <output>{t("noPlaytest")}</output>
+        </EmptyState>
+      );
     case "no-saved-list":
       return (
         <Sentence>

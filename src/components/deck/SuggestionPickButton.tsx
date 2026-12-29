@@ -40,7 +40,7 @@ export interface SuggestionPickButtonProps {
 
 /**
  * A toggle button that picks an AI suggestion's card for the change preview.
- * The label doubles as its hover tooltip, since it shows only a glyph.
+ * It shows only a glyph, so the label is its accessible name.
  */
 export function SuggestionPickButton({
   label,
@@ -56,7 +56,6 @@ export function SuggestionPickButton({
       onClick={onToggle}
       aria-pressed={picked}
       aria-label={label}
-      title={label}
       className={cn(className, picked ? colours.picked : colours.idle)}
     >
       {picked ? (

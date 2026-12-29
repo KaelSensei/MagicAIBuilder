@@ -1,11 +1,20 @@
 /**
  * In-memory Prisma tables behind recorded playtests (one deck, its cards,
  * snapshots and sessions), so tests can follow a run to the stored rows.
- * Supports equality `where`, `orderBy` on `createdAt` and `take`; `select`
- * and `include` are ignored, and a deck comes back with its cards. Card rows
- * can be deleted and created in bulk, the deck's commander columns updated
- * and a snapshot deleted, as a snapshot restore and delete do.
+ * Supports `where` by equality, `in`, `notIn` and `OR`, `orderBy` on
+ * `createdAt` and `take`; `select` and `include` are ignored, and a deck comes
+ * back with its cards. Card rows can be deleted and created in bulk, the
+ * deck's commander columns updated and a snapshot deleted, as a snapshot
+ * restore and delete do. The deck may have builds, and the one raw query
+ * answered is the read of the builds its snapshots were played as.
  */
+import { noDeckToList, noSearchRow } from "@/test/no-search-row";
+import {
+  changeColumns,
+  type BuildChangeColumns,
+} from "@/lib/deck/builds/stored-change";
+import type { BuildChangeWithCard } from "@/lib/deck/builds/build-rows";
+import { isRecord } from "@/lib/guards";
 import { prismaQuery } from "@/test/prisma-query";
 
 /** One `DeckCard` row, with the columns a snapshot copies. */
@@ -24,6 +33,7 @@ export type FakeDeckCard = {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -32,6 +42,7 @@ export type FakeDeckCard = {
   readonly isPartner: boolean;
   readonly notes: string | null;
   readonly zone: string;
+  readonly printingSource: string;
 };
 
 /** One `Deck` row, reduced to the columns the playtest and snapshot routes read. */
@@ -73,6 +84,13 @@ export type FakeSession = {
   readonly additionalCardsSeen: number | null;
   readonly createdAt: Date;
 };
+
+/** A build of the deck, with its changes as the tables hold them. */
+interface FakeBuild {
+  readonly id: string;
+  readonly name: string;
+  readonly changes: readonly BuildChangeColumns[];
+}
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -122,6 +140,7 @@ export function deckCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",
@@ -130,19 +149,38 @@ export function deckCard(
     isPartner: false,
     notes: null,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }
 
 /**
+ * Whether a column satisfies its filter. As in SQL, NULL is neither in a list
+ * nor outside it.
+ */
+function satisfies(column: unknown, filter: unknown): boolean {
+  if (!isRecord(filter)) return column === filter;
+  const { in: inside, notIn: outside } = filter;
+  if (Array.isArray(inside)) return inside.includes(column);
+  if (Array.isArray(outside)) {
+    return column !== null && !outside.includes(column);
+  }
+  throw new Error("The fake does not know this filter");
+}
+
+/**
  * @param row - Stored row.
- * @param where - Equality filter; undefined values are ignored, as Prisma does.
+ * @param where - Filter; undefined values are ignored, as Prisma does.
  * @returns Whether the row satisfies every filter field.
  */
 function matches(row: Row, where: Row = {}): boolean {
-  return Object.entries(where).every(
-    ([key, value]) => value === undefined || row[key] === value
-  );
+  return Object.entries(where).every(([key, value]) => {
+    if (value === undefined) return true;
+    if (key === "OR" && Array.isArray(value)) {
+      return value.some((either) => matches(row, either));
+    }
+    return satisfies(row[key], value);
+  });
 }
 
 /**
@@ -227,6 +265,7 @@ function createPlaytestDb() {
   let cards: readonly Row[] = [];
   let snapshots: FakeSnapshot[] = [];
   let sessions: FakeSession[] = [];
+  let builds: readonly FakeBuild[] = [];
   let sequence = 0;
 
   /** Strictly increasing timestamps, so "newest first" is never a tie. */
@@ -247,7 +286,9 @@ function createPlaytestDb() {
           image: null,
         }),
     },
+    ...noSearchRow,
     deck: {
+      ...noDeckToList,
       findUnique: ({ where }: FindArgs) =>
         Promise.resolve(
           matches(deck, where) ? { ...deck, cards: [...cards] } : null
@@ -263,7 +304,8 @@ function createPlaytestDb() {
       update: ({ where, data }: FindArgs & CreateArgs) =>
         prismaQuery(() => {
           // Prisma rejects an update that matches no row (P2025).
-          if (!matches(deck, where)) throw new Error("Record to update not found.");
+          if (!matches(deck, where))
+            throw new Error("Record to update not found.");
           deck = {
             ...deck,
             commanderId: nullableText(data.commanderId),
@@ -310,6 +352,20 @@ function createPlaytestDb() {
           snapshots = snapshots.filter((snapshot) => snapshot !== doomed);
           return doomed;
         }),
+      update: ({ where, data }: FindArgs & CreateArgs) =>
+        prismaQuery(() => {
+          const [found] = find(snapshots, { where });
+          // Prisma rejects an update that matches no row (P2025).
+          if (!found) throw new Error("Record to update not found.");
+          const written: FakeSnapshot = {
+            ...found,
+            cardList: asStoredJson(data.cardList),
+            commander: nullableText(data.commander),
+            cardCount: count(data.cardCount, found.cardCount),
+          };
+          snapshots = snapshots.map((row) => (row === found ? written : row));
+          return written;
+        }),
       create: ({ data }: CreateArgs) =>
         prismaQuery(() => {
           const snapshot: FakeSnapshot = {
@@ -327,6 +383,19 @@ function createPlaytestDb() {
     },
     playtestSession: {
       findMany: (args: FindArgs) => Promise.resolve(find(sessions, args)),
+      /** Counts by `snapshotId`, the only grouping asked for. */
+      groupBy: ({ where }: FindArgs) => {
+        const games = new Map<string | null, number>();
+        for (const { snapshotId } of find(sessions, { where })) {
+          games.set(snapshotId, (games.get(snapshotId) ?? 0) + 1);
+        }
+        return Promise.resolve(
+          [...games].map(([snapshotId, _all]) => ({
+            snapshotId,
+            _count: { _all },
+          }))
+        );
+      },
       create: ({ data }: CreateArgs) =>
         prismaQuery(() => {
           const session: FakeSession = {
@@ -348,6 +417,55 @@ function createPlaytestDb() {
           return session;
         }),
     },
+    deckBuild: {
+      /** One build of the deck, whole: its deck, its cards and its changes. */
+      findFirst: ({ where = {} }: FindArgs) => {
+        const build = builds.find(({ id }) => id === where.id);
+        if (!build || !isRecord(where.deck) || !matches(deck, where.deck)) {
+          return Promise.resolve(null);
+        }
+        const { id, name, changes } = build;
+        const at = new Date(Date.UTC(2026, 10, 9));
+        return Promise.resolve({
+          id,
+          name,
+          slug: id,
+          description: null,
+          position: 0,
+          targetBracket: null,
+          manualBracket: null,
+          createdAt: at,
+          updatedAt: at,
+          reviewedSnapshotId: null,
+          _count: { changes: changes.length },
+          changes: [...changes],
+          deck: {
+            name: "Playtested",
+            format: "commander",
+            version: deck.version,
+            targetBracket: 3,
+            manualBracket: null,
+            cards: [...cards],
+          },
+        });
+      },
+      findMany: ({ where = {} }: FindArgs) =>
+        Promise.resolve(
+          isRecord(where.deck) && matches(deck, where.deck)
+            ? builds.map(({ id, name }) => ({ id, name }))
+            : []
+        ),
+    },
+    /** `"cardList" #> '{0,build}'` of each snapshot of the deck that has one. */
+    $queryRaw: (_sql: TemplateStringsArray, deckId: string) =>
+      Promise.resolve(
+        find(snapshots, { where: { deckId } }).flatMap(({ id, cardList }) => {
+          const first: unknown = Array.isArray(cardList) ? cardList[0] : null;
+          return isRecord(first) && first.build !== undefined
+            ? [{ id, build: first.build }]
+            : [];
+        })
+      ),
   };
 
   const prisma = {
@@ -370,6 +488,7 @@ function createPlaytestDb() {
       cards = deckCards;
       snapshots = [];
       sessions = [];
+      builds = [];
       sequence = 0;
     },
     /**
@@ -379,6 +498,20 @@ function createPlaytestDb() {
      */
     saveCards(deckCards: readonly FakeDeckCard[]): void {
       cards = deckCards;
+    },
+    /** Stores a build of the deck, or the same one with other changes. */
+    saveBuild(
+      { id, name }: Pick<FakeBuild, "id" | "name">,
+      changes: readonly BuildChangeWithCard[]
+    ): void {
+      builds = [
+        ...builds.filter((build) => build.id !== id),
+        { id, name, changes: changes.map(changeColumns) },
+      ];
+    },
+    /** Deletes a build, as its route does. */
+    deleteBuild(buildId: string): void {
+      builds = builds.filter(({ id }) => id !== buildId);
     },
     /** @returns Every stored snapshot, oldest first. */
     snapshots: (): readonly FakeSnapshot[] => [...snapshots],

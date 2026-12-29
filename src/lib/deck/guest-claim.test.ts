@@ -8,6 +8,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { aDeckCard } from "@/test/builders/card";
 import { claimGuestDeck } from "./guest-claim";
 import type { Deck } from "./types";
 
@@ -43,6 +44,11 @@ const DRAGONS: Deck = {
  * @returns the `Idempotency-Key` header of the claim request, or null
  */
 async function keySentToClaim(deck: Deck): Promise<string | null> {
+  return (await claimSent(deck)).headers.get("Idempotency-Key");
+}
+
+/** Claims `deck` once and gives back the request that claim sent. */
+async function claimSent(deck: Deck): Promise<Request> {
   const fetchStub = vi.fn<typeof fetch>(
     async () => new Response(null, { status: 503 })
   );
@@ -51,7 +57,7 @@ async function keySentToClaim(deck: Deck): Promise<string | null> {
   await claimGuestDeck(deck);
 
   const [, init] = fetchStub.mock.calls[0] ?? [];
-  return new Headers(init?.headers).get("Idempotency-Key");
+  return new Request("http://localhost/api/decks", init);
 }
 
 describe("claimGuestDeck — idempotency key", () => {
@@ -69,5 +75,52 @@ describe("claimGuestDeck — idempotency key", () => {
     expect(await keySentToClaim(renamed)).not.toBe(
       await keySentToClaim(DRAGONS)
     );
+  });
+
+  // I-57 2.4: a card saved before rows recorded a reason must not change the key.
+  it("sends the same key for a card saved without its printing's reason (pinned)", async () => {
+    const deck = { ...DRAGONS, cards: [aDeckCard({ name: "Sol Ring" })] };
+
+    expect(await keySentToClaim(deck)).toBe("guest-claim-1juap1ugah1");
+  });
+
+  // I-102 slice 2: a deck saved before themes, or whose theme was removed.
+  it("sends the same key for a deck without a theme (pinned)", async () => {
+    expect(await keySentToClaim({ ...DRAGONS, theme: null })).toBe(
+      "guest-claim-0anmy1qga1r"
+    );
+  });
+
+  it("claims the deck's theme, as this browser holds it", async () => {
+    const theme = {
+      handles: [{ kind: "creatureType", value: "Dragon" }],
+      match: "any",
+      countBasics: false,
+    };
+
+    const sent = await claimSent({ ...DRAGONS, theme });
+
+    expect(await sent.json()).toMatchObject({ theme });
+  });
+
+  // I-96 slice 4
+  it("claims each card's euros beside its dollars", async () => {
+    const priced = aDeckCard({ name: "Sol Ring", price: 1.25, priceEur: 0.9 });
+
+    const sent = await claimSent({ ...DRAGONS, cards: [priced] });
+
+    expect(await sent.json()).toMatchObject({
+      cards: [{ name: "Sol Ring", price: 1.25, priceEur: 0.9 }],
+    });
+  });
+
+  it("claims why each card has its printing", async () => {
+    const picked = aDeckCard({ name: "Sol Ring", printingSource: "explicit" });
+
+    const sent = await claimSent({ ...DRAGONS, cards: [picked] });
+
+    expect(await sent.json()).toMatchObject({
+      cards: [{ name: "Sol Ring", printingSource: "explicit" }],
+    });
   });
 });

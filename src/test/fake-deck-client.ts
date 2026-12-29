@@ -34,6 +34,7 @@ import { http, HttpResponse, type HttpHandler } from "msw";
 import { z } from "zod";
 import { ALL_FORMATS } from "@/lib/deck/formats";
 import { CARD_CATEGORIES } from "@/lib/deck/types";
+import { PRINTING_SOURCES } from "@/lib/printing/printing-source";
 import { VALID_ZONES } from "@/lib/validation/card";
 import { pairingTypeSchema } from "@/lib/validation/deck";
 import type { DeckWriteTarget } from "@/lib/db/deck-api";
@@ -44,6 +45,7 @@ import {
   type InMemoryDeckApi,
 } from "@/test/in-memory-deck-api";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 
 export { DeckApiRefusal, emptyApiDeck } from "@/test/in-memory-deck-api";
 export type {
@@ -69,6 +71,7 @@ const addCardPayloadSchema = z.looseObject({
   isGameChanger: z.boolean().optional(),
   isBanned: z.boolean().optional(),
   price: z.number().nullable().optional(),
+  priceEur: z.number().nullable().optional(),
   imageUri: z.string().optional(),
   artCropUri: z.string().optional(),
   category: z.string().optional(),
@@ -76,6 +79,7 @@ const addCardPayloadSchema = z.looseObject({
   isCommander: z.boolean().optional(),
   isPartner: z.boolean().optional(),
   zone: z.enum(VALID_ZONES).optional(),
+  printingSource: z.enum(PRINTING_SOURCES).optional(),
   notes: z.string().nullable().optional(),
 });
 
@@ -144,6 +148,11 @@ const deckPatchSchema = deckFieldsSchema.extend({
   pairingType: refusedCommandField,
 });
 
+const themeBodySchema = z.object({
+  theme: z.json(),
+  ...expectedVersionField,
+});
+
 const cardChangesSchema = z.object({
   removeCardIds: z.array(z.string()),
   quantityChanges: z.array(
@@ -157,6 +166,8 @@ const cardChangesSchema = z.object({
         imageUri: z.string(),
         artCropUri: z.string(),
         price: z.number().nullable(),
+        priceEur: z.number().nullable(),
+        printingSource: z.enum(PRINTING_SOURCES),
       })
     )
     .optional(),
@@ -199,6 +210,8 @@ const cardPatchSchema = z.object({
   imageUri: z.string().optional(),
   artCropUri: z.string().optional(),
   price: z.number().nullable().optional(),
+  priceEur: z.number().nullable().optional(),
+  printingSource: z.enum(PRINTING_SOURCES).optional(),
   ...expectedVersionField,
 });
 
@@ -244,7 +257,13 @@ function patchCard(
   if (patch.zone !== undefined)
     return client.updateCardZone(deck, cardId, patch.zone);
   if (patch.quantity !== undefined)
-    return client.updateCardQuantity(deck, cardId, patch.quantity);
+    return client.updateCardQuantity(
+      deck,
+      cardId,
+      patch.quantity,
+      // Sent only when the player picked the row's own printing again.
+      ...(patch.printingSource ? [patch.printingSource] : [])
+    );
   if (patch.scryfallId !== undefined)
     return client.updateCardPrinting(deck, cardId, {
       scryfallId: patch.scryfallId,
@@ -252,6 +271,9 @@ function patchCard(
       artCropUri: patch.artCropUri,
       // As the route does: an absent price keeps the stored one.
       ...(patch.price === undefined ? {} : { price: patch.price }),
+      // As the route does: a new printing sent without euros has none.
+      priceEur: patch.priceEur ?? null,
+      ...(patch.printingSource && { printingSource: patch.printingSource }),
     });
   throw new DeckApiRefusal(400, "fake deck client: empty card patch");
 }
@@ -273,6 +295,8 @@ type CardParams = { deckId: string; cardId: string };
  */
 export function deckApiHandlers(client: DeckApiOperations): HttpHandler[] {
   return [
+    // A test of the rule puts its own handler first.
+    noPrintingRule,
     http.get(DECKS, ({ request }) => {
       const query = new URL(request.url).searchParams;
       const page = Number(query.get("page") ?? 0);
@@ -290,6 +314,11 @@ export function deckApiHandlers(client: DeckApiOperations): HttpHandler[] {
     http.patch<DeckParams>(DECK, ({ request, params }) =>
       answerBody(request, deckPatchSchema, (patch) =>
         client.updateDeck(params.deckId, patch)
+      )
+    ),
+    http.put<DeckParams>(`${DECK}/theme`, ({ request, params }) =>
+      answerBody(request, themeBodySchema, ({ theme, expectedVersion }) =>
+        client.updateDeckTheme(target(params.deckId, expectedVersion), theme)
       )
     ),
     http.delete<DeckParams>(DECK, ({ params }) =>

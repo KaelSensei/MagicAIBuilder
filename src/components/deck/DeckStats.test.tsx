@@ -14,7 +14,6 @@ import type { DeckFormat } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { computeDeckStats } from "@/lib/deck/stats";
 import { aManaBaseDeck } from "@/lib/deck/fixtures/mana-base-deck";
-import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import type { FormatStats } from "@/lib/deck/format-stats";
 import type { ManaAlignment } from "@/lib/deck/mana-alignment";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
@@ -314,7 +313,7 @@ describe("DeckStats", () => {
   });
 
   describe("mana base check (I-58 slice 3)", () => {
-    /** The Stats panel of the mana base fixture deck, with the check the builder passes. */
+    /** The Stats panel of the mana base fixture deck, with the deck the builder passes. */
     function renderCheckedStats() {
       const deck = aManaBaseDeck();
       const stats = computeDeckStats(deck);
@@ -323,10 +322,7 @@ describe("DeckStats", () => {
           stats={{ ...stats, manaAlignment: makeAlignment() }}
           format="commander"
           targetBracket={3}
-          manaBaseCheck={buildManaBaseCheck({
-            deck,
-            averageManaValue: stats.avgCmc,
-          })}
+          manaBaseDeck={deck}
         />
       );
     }
@@ -346,6 +342,22 @@ describe("DeckStats", () => {
       ).not.toHaveAttribute("aria-busy");
       // The check's source targets replace the pip-proportional recommendation (I-58 slice 3).
       expect(screen.queryByText("Mana Alignment")).toBeNull();
+    });
+
+    it("works the check out from the average mana value the panel shows", async () => {
+      const deck = aManaBaseDeck();
+      renderWithProviders(
+        <DeckStats
+          stats={{ ...computeDeckStats(deck), avgCmc: 4.25 }}
+          format="commander"
+          manaBaseDeck={deck}
+        />
+      );
+
+      const check = await screen.findByRole("region", {
+        name: "Mana base check",
+      });
+      expect(check).toHaveTextContent(/average mana value[^.]*4\.25/i);
     });
 
     it("keeps Mana Alignment when the builder passes no check", () => {

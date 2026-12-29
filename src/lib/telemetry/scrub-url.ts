@@ -13,16 +13,24 @@
 import { DORMANT_LOCALES, SUPPORTED_LOCALES } from "@/i18n/routing";
 
 /**
+ * The Pwned Passwords address the server asks: five characters of the hash of
+ * a player's password (`src/lib/auth/leaked-passwords/pwned-passwords.ts`).
+ */
+const LEAKED_PASSWORD_QUESTION = "/range/[prefix]";
+
+/**
  * Routes whose dynamic segments hold a private value, written as their folder
- * path under `src/app`. A path matches a route when it starts with the route's
+ * path under `src/app`, and the one outgoing request that holds one. A path matches a route when it starts with the route's
  * segments; deeper segments are kept.
  */
 export const SCRUBBED_ROUTES = [
   "/[locale]/share/[token]",
+  "/[locale]/wishlist/[token]",
   "/[locale]/u/[username]",
   "/api/share/[token]",
   "/api/users/[username]",
   "/api/community/users/[username]",
+  LEAKED_PASSWORD_QUESTION,
 ] as const;
 
 /**
@@ -43,8 +51,11 @@ const CATALOG_LOCALES: ReadonlySet<string> = new Set([
 /** Where the query string or the fragment of a URL starts. */
 const QUERY_OR_FRAGMENT = /[?#]/;
 
-/** The method a transaction or span name starts with, as in `GET /api/x`. */
-const HTTP_METHOD_PREFIX = /^[A-Z]+ /;
+/**
+ * The method a transaction or span name starts with, as in `GET /api/x`, or
+ * `fetch GET https://host/x` for the span Next.js 15 opens around a `fetch`.
+ */
+const HTTP_METHOD_PREFIX = /^(?:fetch )?[A-Z]+ /;
 
 /** A URL with a scheme and an authority, as in `https://host/path`. */
 const ABSOLUTE_URL = /^[a-z][a-z\d+.-]*:\/\//i;

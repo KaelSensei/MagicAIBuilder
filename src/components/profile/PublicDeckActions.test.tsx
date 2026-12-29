@@ -4,6 +4,7 @@ import {
   NO_INSPIRED_FORKS,
   type InspiredFork,
 } from "@/lib/deck/inspired-forks";
+import { DeckApiError } from "@/lib/db/deck-api-answer";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { PublicDeckActions } from "./PublicDeckActions";
 
@@ -21,7 +22,7 @@ vi.mock(import("@/i18n/navigation"), async (importOriginal) => {
   return { ...navigation, useRouter: () => ({ ...stub.useRouter(), push }) };
 });
 vi.mock(import("@/lib/db/deck-api"), () => ({
-  forkPublicDeck: (id: string) => forkPublicDeck(id),
+  forkPublicDeck: (...asked: readonly unknown[]) => forkPublicDeck(...asked),
 }));
 
 describe("PublicDeckActions", () => {
@@ -90,6 +91,47 @@ describe("PublicDeckActions", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Fork deck" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/builder/new-deck"));
+  });
+
+  // I-55 9.5: the build being read is the one copied, and the one credited.
+  it("forks the build being read, and says so when it is not shown any more", async () => {
+    forkPublicDeck.mockRejectedValue(new DeckApiError("forkPublicDeck", 409));
+    renderWithIntl(
+      <PublicDeckActions
+        deckId="source"
+        deckName="Source"
+        buildSlug="table-b2"
+        isSignedIn
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Fork deck" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This build is no longer shown by the deck’s owner, so it was not copied. You can still copy the main build."
+    );
+    expect(forkPublicDeck).toHaveBeenCalledWith("source", "source", "table-b2");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("credits the build a deck was forked from, linked to it", () => {
+    renderWithIntl(
+      <PublicDeckActions
+        deckId="fork"
+        deckName="Fork"
+        isSignedIn
+        forkCredit={{
+          name: "Original",
+          author: "Kael",
+          linkedDeckId: "source",
+          build: { slug: "table-b2", name: "Table B2" },
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Original, build “Table B2” by Kael" })
+    ).toHaveAttribute("href", "/deck/source?build=table-b2");
   });
 
   it("saves a public deck to the signed-in player's unfiled library", async () => {

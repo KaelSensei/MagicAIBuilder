@@ -172,9 +172,7 @@ test.describe("Deck snapshots", () => {
     await activate(entry.getByRole("button", { name: "Delete snapshot" }));
     await activate(entry.getByRole("button", { name: "Delete?" }));
     expect((await deleted).ok()).toBe(true);
-    await expect(
-      page.getByText("No snapshots yet. Save one above!")
-    ).toBeVisible();
+    await expect(page.getByText(/^No snapshots yet\./)).toBeVisible();
   });
 
   test("restores the deck to a snapshot after a card was cut", async ({

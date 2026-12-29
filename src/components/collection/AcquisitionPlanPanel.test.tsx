@@ -54,6 +54,35 @@ describe("AcquisitionPlanPanel", () => {
     expect(within(line).getByText("3 copies required across 2 decks")).toBeInTheDocument();
   });
 
+  it("says which build is the reason for the copies a deck needs (I-55 8.1, 8.2)", async () => {
+    const item = {
+      requiredQuantity: 3, ownedQuantity: 0, acquireQuantity: 3, deferredQuantity: 0, price: 2, deferred: [],
+    };
+    const deck = { id: "a", name: "Artifacts", quantity: 3 };
+    const b2 = { id: "b2", name: "Table B2", quantity: 3, assembledSeparately: false };
+    const paper = { id: "paper", name: "Paper", quantity: 1, assembledSeparately: true };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({
+      deckCount: 1,
+      decks: [{ id: "a", name: "Artifacts" }],
+      items: [
+        { ...item, scryfallId: "remora", name: "Mystic Remora", decks: [{ ...deck, builds: [b2] }] },
+        { ...item, scryfallId: "ring", name: "Sol Ring", decks: [{ ...deck, builds: [paper] }] },
+        { ...item, scryfallId: "study", name: "Rhystic Study", decks: [deck] },
+        { ...item, scryfallId: "relic", name: "Mox", acquireQuantity: 0, deferredQuantity: 3, decks: [{ ...deck, builds: [b2] }], deferred: [{ ...deck, mode: "buy_later" }] },
+      ],
+    })));
+    const user = userEvent.setup();
+
+    renderWithIntl(<AcquisitionPlanPanel />);
+    await user.click(screen.getByRole("button", { name: "Acquisition plan" }));
+    const [remora, ring, study, mox] = await screen.findAllByRole("listitem");
+
+    expect(remora).toHaveTextContent("because the build “Table B2” needs 3");
+    expect(ring).toHaveTextContent("including 1 for the build “Paper”, assembled separately");
+    expect(study).not.toHaveTextContent("build");
+    expect(mox).toHaveTextContent("because the build “Table B2” needs 3");
+  });
+
   it("offers retry when a stalled acquisition plan request times out", async () => {
     const timeoutController = new AbortController();
     const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutController.signal);
@@ -296,7 +325,7 @@ describe("AcquisitionPlanPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the acquisition plan.");
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("Create a deck to start a purchase plan.")).toBeInTheDocument();
+    expect(await screen.findByText(/starts with your first deck/)).toBeInTheDocument();
     expect(fetchPlan).toHaveBeenCalledTimes(2);
   });
 

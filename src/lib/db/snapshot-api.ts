@@ -7,6 +7,7 @@
  * @module db/snapshot-api
  */
 import { DeckApiError } from "@/lib/db/deck-api-answer";
+import type { BuildCard } from "@/lib/deck/builds/build-rows";
 import type { PlayableSnapshotCard } from "@/lib/deck/snapshot-played-cards";
 
 export interface SnapshotMeta {
@@ -110,6 +111,27 @@ export async function readPlayedCards(
     return rejectRefusal(res, "readPlayedCards", "Failed to read snapshot");
   }
   return res.json();
+}
+
+/**
+ * Read every card of a snapshot, zone by zone, to compare it with a build (I-55 3.8).
+ * @returns null when the snapshot is no longer there (404).
+ * @throws {DeckApiError} when the route refuses or fails otherwise.
+ */
+export async function fetchSnapshotCards(
+  deckId: string,
+  snapshotId: string
+): Promise<readonly BuildCard[] | null> {
+  const res = await fetch(
+    `/api/decks/${encodeURIComponent(deckId)}/snapshots/${encodeURIComponent(snapshotId)}/cards`,
+    { signal: AbortSignal.timeout(SNAPSHOT_LIST_TIMEOUT_MS) }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    return rejectRefusal(res, "fetchSnapshotCards", "Failed to read snapshot");
+  }
+  const { cards }: { readonly cards: readonly BuildCard[] } = await res.json();
+  return cards;
 }
 
 /**

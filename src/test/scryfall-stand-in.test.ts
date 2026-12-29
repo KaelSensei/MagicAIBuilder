@@ -88,6 +88,16 @@ describe("the stand-in's card search", () => {
     );
   });
 
+  it("shows the oldest printing of a card when prefer:oldest is asked", async () => {
+    const [newest, tenthEdition] = GRIZZLY_BEARS_PRINTINGS_RECORDED;
+    expect(await ids(await search({ q: '!"Grizzly Bears"' }))).toEqual([
+      newest?.id,
+    ]);
+    expect(
+      await ids(await search({ q: '!"Grizzly Bears" prefer:oldest' }))
+    ).toEqual([tenthEdition?.id]);
+  });
+
   it("lists one card per name otherwise", async () => {
     expect(await names(await search({ q: "grizzly" }))).toEqual([
       "Grizzly Bears",
@@ -187,6 +197,21 @@ describe("the stand-in's collection endpoint", () => {
       data: [{ name: "Grizzly Bears", set: "10e" }],
       not_found: [{ set: "10e", collector_number: "999" }],
     });
+  });
+
+  it("finds a card by its Oracle id, and reports one no card has", async () => {
+    const response = await postCollection([
+      { oracle_id: LIGHTNING_BOLT_NAMED_RECORDED.oracle_id },
+      { oracle_id: "00000000-0000-4000-8000-000000000602" },
+    ]);
+    const body = (await response.json()) as {
+      data: { name: string }[];
+      not_found: unknown[];
+    };
+    expect(body.data.map((card) => card.name)).toEqual(["Lightning Bolt"]);
+    expect(body.not_found).toEqual([
+      { oracle_id: "00000000-0000-4000-8000-000000000602" },
+    ]);
   });
 
   it("reports an unknown printing id as not found, as live Scryfall does for a spec's stub ids", async () => {

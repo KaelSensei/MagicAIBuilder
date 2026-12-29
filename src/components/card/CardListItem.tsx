@@ -12,8 +12,9 @@
  *
  * @module card/CardListItem
  */
+import { HelpTip } from "@/components/help/HelpTip";
 import { motion } from "@/components/ui/motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   X,
   XCircle,
@@ -21,7 +22,6 @@ import {
   Bookmark,
   RefreshCw,
   Layers,
-  CircleHelp,
   ChevronDown,
   FileText,
 } from "lucide-react";
@@ -31,6 +31,7 @@ import type { DeckFormat } from "@/lib/deck/formats";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
+import { StoredPrices } from "@/components/card/StoredPrices";
 import { CardWarning } from "@/components/deck/CardWarning";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
 import {
@@ -38,7 +39,6 @@ import {
   useLocalizedFaces,
 } from "@/components/card/LocalizedDeckTextContext";
 import { getCardRoleExplanation } from "@/lib/deck/card-role-explanation";
-import { formatUsdPrice } from "@/i18n/number-format";
 import {
   CardQuantityStepper,
   CardRowActions,
@@ -115,7 +115,6 @@ function TurnOverButton({
       type="button"
       onClick={onFlip}
       aria-label={label}
-      title={label}
       className={TURN_OVER_BUTTON_CLASS}
     >
       <RefreshCw
@@ -134,14 +133,16 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
   return (
     <span
       className={cn(
-        "shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
+        "relative shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
         isFlexibleLand
           ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
           : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
       )}
-      title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
     >
-      {isFlexibleLand ? "△▽ LAND" : "△▽"}
+      <span aria-hidden="true">{isFlexibleLand ? "△▽ LAND" : "△▽"}</span>
+      <span className="sr-only">
+        {isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
+      </span>
     </span>
   );
 }
@@ -149,7 +150,6 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
 function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   const t = useTranslations("card");
   const tBuilder = useTranslations("builder");
-  const [isOpen, setIsOpen] = useState(false);
   const name = useLocalizedDeckName(card.name);
   const explanation = getCardRoleExplanation(card);
   let description: string;
@@ -169,25 +169,12 @@ function CardRoleExplanation({ card }: { readonly card: DeckCard }) {
   }
 
   return (
-    <div className="relative shrink-0 stacked-row:group-data-[actions=closed]:hidden">
-      <button
-        type="button"
-        aria-label={t("roleExplanation.label", { name })}
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-        className={ROLE_EXPLANATION_BUTTON_CLASS}
-      >
-        <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-      {isOpen && (
-        <div
-          role="note"
-          className="absolute right-0 top-full z-30 mt-1 w-56 stacked-row:left-0 stacked-row:right-auto rounded-md border border-[var(--line)] bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text-secondary)] shadow-xl"
-        >
-          {description}
-        </div>
-      )}
-    </div>
+    <HelpTip
+      label={t("roleExplanation.label", { name })}
+      explains={{ text: description }}
+      className="stacked-row:group-data-[actions=closed]:hidden"
+      buttonClassName={ROLE_EXPLANATION_BUTTON_CLASS}
+    />
   );
 }
 
@@ -236,7 +223,6 @@ export function CardListItem({
   showNotes = false,
 }: CardListItemProps) {
   const t = useTranslations("card");
-  const locale = useLocale();
   const tBuilder = useTranslations("builder");
   const [isFlipped, setIsFlipped] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -274,16 +260,10 @@ export function CardListItem({
             {card.cmc > 0 ? card.cmc : "—"}
           </span>
           <CardRoleExplanation card={card} />
-          {card.price !== null && (
-            <span
-              className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-[var(--tone-success-fill)] text-[var(--tone-success)] leading-none"
-              title={t("priceLabel", {
-                price: formatUsdPrice(locale, card.price),
-              })}
-            >
-              {formatUsdPrice(locale, card.price)}
-            </span>
-          )}
+          <StoredPrices
+            card={card}
+            className="rounded bg-[var(--tone-success-fill)] px-1 py-px font-medium text-[var(--tone-success)]"
+          />
           <DeckCardOwnershipBadge card={card} />
           {format && isGameChangerInFormat(card, format) && (
             <CardWarning
@@ -294,8 +274,12 @@ export function CardListItem({
           )}
           {card.isBanned && <CardWarning icon={XCircle} label={t("banned")} />}
           {showNotes && card.notes && (
-            <span title={card.notes} className="line-row:hidden">
-              <FileText className="h-3 w-3 text-[var(--text-primary)]" aria-hidden="true" />
+            // A press on the note's button, among the row's actions, shows it.
+            <span className="relative line-row:hidden">
+              <FileText
+                className="h-3 w-3 text-[var(--text-primary)]"
+                aria-hidden="true"
+              />
               <span className="sr-only">{card.notes}</span>
             </span>
           )}

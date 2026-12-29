@@ -22,9 +22,6 @@ import {
 } from "@/lib/deck/completion-read";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-const PROPOSALS_PER_PLAYER = 6;
-const WINDOW_MS = 60_000;
-
 /** GET /api/decks/[id]/completion — the proposal, 422 when the deck cannot have one, 503 when Scryfall asks to wait. */
 export async function GET(
   _request: Request,
@@ -35,11 +32,7 @@ export async function GET(
     const ownership = await requireDeckOwner(deckId);
     if (ownership.error) return ownership.error;
 
-    const budget = checkRateLimit(
-      `deck-completion:${ownership.userId}`,
-      PROPOSALS_PER_PLAYER,
-      WINDOW_MS
-    );
+    const budget = await checkRateLimit("deck-completion", ownership.userId);
     if (!budget.allowed) return rateLimitResponse(budget, "Too many requests");
 
     return responseOf(await readCompletion(ownership.userId, deckId));

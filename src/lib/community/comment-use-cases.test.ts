@@ -392,3 +392,58 @@ describe("deleteComment", () => {
     expect(store.rows.has(comment.id)).toBe(true);
   });
 });
+
+// I-38 slice 9: a comment a moderator hid is its author's alone.
+describe("a hidden comment", () => {
+  const listFor = async (viewerId: string | null) => {
+    const result = await useCases.listComments({
+      deckId: PUBLIC_DECK.id,
+      viewerId,
+    });
+    return result.status === "ok" ? result : null;
+  };
+
+  it.each([
+    ["a visitor", null],
+    ["another player", STRANGER],
+    ["the deck's owner", OWNER],
+  ])("is not sent to %s, whose reading keeps the replies", async (_who, id) => {
+    const top = seedComment();
+    seedComment({ parentId: top.id, authorId: STRANGER });
+    store.hide(top.id);
+
+    const listed = await listFor(id);
+
+    expect(listed?.count).toBe(1);
+    expect(listed?.comments.map(({ parentId }) => parentId)).toEqual([top.id]);
+  });
+
+  it("is sent to its author, marked", async () => {
+    store.hide(seedComment().id);
+
+    expect((await listFor(AUTHOR))?.comments).toEqual([
+      expect.objectContaining({ body: "Nice list!", isHidden: true }),
+    ]);
+  });
+
+  it("stays hidden when its author edits it, and takes no reply", async () => {
+    const { id } = seedComment();
+    store.hide(id);
+    const command = { deckId: PUBLIC_DECK.id, body: "Better words" };
+
+    expect(
+      await useCases.editComment({
+        ...command,
+        commentId: id,
+        viewerId: AUTHOR,
+      })
+    ).toMatchObject({ status: "edited", comment: { isHidden: true } });
+    expect(
+      await useCases.postComment({
+        ...command,
+        parentId: id,
+        viewerId: STRANGER,
+      })
+    ).toEqual({ status: "parent-not-found" });
+  });
+});

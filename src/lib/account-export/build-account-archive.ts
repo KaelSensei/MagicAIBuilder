@@ -11,12 +11,22 @@
  *
  * @module account-export/build-account-archive
  */
+import { issueAddress } from "@/lib/bug-report/github-issue";
+import { reportReferenceOf } from "@/lib/community/reports/report-contract";
 import {
   ACCOUNT_ARCHIVE_SCHEMA_VERSION,
   type AccountArchive,
 } from "./archive-schema";
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
+import { linkedAccountOf } from "./archive-linked-accounts";
+import { passkeyOf } from "./archive-passkeys";
+import { archivedDeckProjectOf } from "./archive-deck-projects";
+import { archivedWantedItemOf } from "./archive-wanted-items";
+import { archivedWishlistSettingsOf } from "./archive-wishlist-settings";
+import { securityEventOf, sessionOf } from "./archive-sessions";
+import { twoStepOf } from "./archive-two-step";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
+import { printingRuleOf } from "./archive-printing-rule";
 
 /** @returns the instant as ISO 8601, or null for no instant */
 function isoOrNull(instant: Date | null): string | null {
@@ -54,8 +64,27 @@ export function buildAccountArchive(
     notificationPreferences: notificationPreferencesOf(
       rows.notificationPreferences
     ),
+    printingPreference:
+      rows.printingPreference && printingRuleOf(rows.printingPreference),
+    printingPins: rows.printingPins.map(({ createdAt, ...pin }) => ({
+      ...pin,
+      pinnedAt: createdAt.toISOString(),
+    })),
+    wantedItems: rows.wantedItems.map(archivedWantedItemOf),
+    deckProjects: rows.deckProjects.map(archivedDeckProjectOf),
+    wishlistSettings:
+      rows.wishlistSettings.map(archivedWishlistSettingsOf)[0] ?? null,
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
+    moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),
+    problemReports: rows.bugReports.map(problemReportOf),
+    sessions: rows.userSessions.map(sessionOf),
+    securityEvents: rows.securityEvents.map(securityEventOf),
+    passkeys: rows.passkeys.map(passkeyOf),
+    twoStep: twoStepOf(rows.twoStep),
+    linkedAccounts: rows.linkedAccounts.map(linkedAccountOf),
+    releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
+    helpPanelsDismissed: rows.helpPanelDismissals.map(({ panel }) => panel),
     aiUsage: aiUsageOf(rows),
   };
 }
@@ -214,6 +243,12 @@ function notificationPreferencesOf(
   };
 }
 
+function releaseNotesSeenOf([
+  seen,
+]: AccountRows["releaseNotesSeen"]): AccountArchive["releaseNotesSeen"] {
+  return seen === undefined ? null : { version: seen.version };
+}
+
 function apiKeyOf(key: RowOf<"apiKeys">): AccountArchive["apiKeys"][number] {
   return {
     name: key.name,
@@ -229,12 +264,60 @@ function reportOf(
   report: RowOf<"reportsFiled">
 ): AccountArchive["reportsFiled"][number] {
   return {
-    deckId: report.deckId,
+    reference: reportReferenceOf(report.id),
+    targetType: report.targetType,
+    targetId: report.targetId,
     reason: report.reason,
+    explanation: report.explanation,
+    goodFaith: report.goodFaith,
     status: report.status,
     reviewedAt: isoOrNull(report.reviewedAt),
     createdAt: report.createdAt.toISOString(),
     updatedAt: report.updatedAt.toISOString(),
+  };
+}
+
+function moderationDecisionOf(
+  decision: RowOf<"moderationDecisions">
+): AccountArchive["moderationDecisions"][number] {
+  return {
+    targetType: decision.targetType,
+    targetId: decision.targetId,
+    action: decision.action,
+    origin: decision.origin,
+    ground: decision.ground,
+    facts: decision.facts,
+    decidedAt: decision.decidedAt.toISOString(),
+  };
+}
+
+function problemReportOf(
+  report: RowOf<"bugReports">
+): AccountArchive["problemReports"][number] {
+  return {
+    reference: report.id,
+    kind: report.kind,
+    description: report.description,
+    expected: report.expected,
+    deckId: report.deckId,
+    page: report.page,
+    locale: report.locale,
+    build: report.build,
+    browser: report.browser,
+    browserMajor: report.browserMajor,
+    os: report.os,
+    viewport: report.viewport,
+    errorDigest: report.errorDigest,
+    errorEventId: report.errorEventId,
+    createdAt: report.createdAt.toISOString(),
+    status: report.status,
+    answer: report.answer,
+    issue:
+      report.githubIssueNumber === null
+        ? null
+        : issueAddress(report.githubIssueNumber),
+    triagedAt: isoOrNull(report.triagedAt),
+    closedAt: isoOrNull(report.closedAt),
   };
 }
 

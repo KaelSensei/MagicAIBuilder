@@ -14,6 +14,7 @@
 import { useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ManaSymbol } from "@/components/card/ManaSymbol";
+import { StatTip } from "@/components/help/StatTip";
 import { cn } from "@/components/ui/utils";
 import { CURVE_COLOURS, type CurveColour } from "@/lib/deck/curve-breakdown";
 import { ChartOrTable } from "./ChartOrTable";
@@ -79,12 +80,18 @@ export function ColorDistribution({
         className
       )}
     >
-      <Title
-        id={titleId}
-        className="mb-3 text-xs font-medium text-[var(--text-primary)]"
-      >
-        {t("stats.colorDistribution")}
-      </Title>
+      <div className="mb-3 flex items-center gap-0.5">
+        <Title
+          id={titleId}
+          className="text-xs font-medium text-[var(--text-primary)]"
+        >
+          {t("stats.colorDistribution")}
+        </Title>
+        <StatTip
+          stat="color-distribution"
+          term={t("stats.colorDistribution")}
+        />
+      </div>
 
       <ChartOrTable
         titleId={titleId}
@@ -103,20 +110,14 @@ export function ColorDistribution({
 
 /** The stacked bar. The rows give the same names and counts, so only they are read out. */
 function ColorSegments({ shares }: ColorSharesProps) {
-  const t = useTranslations("deck");
-  const format = useFormatter();
   return (
     <div
       aria-hidden="true"
       className="mb-3 flex h-6 gap-0.5 overflow-hidden rounded"
     >
-      {shares.map(({ colour, name, count }) => (
+      {shares.map(({ colour, count }) => (
         <div
           key={colour}
-          title={t("curve.colourCount", {
-            colour: name,
-            count: format.number(count),
-          })}
           className="chart-mark @container flex items-center justify-center"
           style={{ flex: count, ...markStyle(colour) }}
         >

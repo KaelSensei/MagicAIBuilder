@@ -12,6 +12,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
 
@@ -30,6 +31,7 @@ const PRINTINGS = [
 const asked: unknown[] = [];
 
 const server = setupMsw(
+  noDeckPrintingRule,
   http.post(COLLECTION, async ({ request }) => {
     asked.push(await request.json());
     return HttpResponse.json({

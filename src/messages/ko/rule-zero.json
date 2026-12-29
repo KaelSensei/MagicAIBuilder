@@ -38,5 +38,10 @@
     "method": "Method version {version}",
     "rules": "Rules {version}",
     "audit": "How this estimate was reached"
+  },
+  "theme": {
+    "label": "Your theme",
+    "line": "{handles}; {coverage}",
+    "origin": "You named this theme. The site counts the cards."
   }
 }

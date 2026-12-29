@@ -8,21 +8,33 @@
  * @module deck/bulk-edit-request
  */
 import type { DeckCardChanges } from "@/lib/db/deck-api";
+import { printingsByRule } from "@/lib/printing/ask-printing-rule";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import type { BulkEdit, CardPrintingChange } from "./bulk-edit";
+import { commandSlotIdsOf } from "./bulk-edit-command-zone";
 import { addCardPayload, commandCardPayload } from "./store-factories";
-import type { Deck, DeckCard, PrintingChoice } from "./types";
+import type {
+  CommandZonePrinting,
+  Deck,
+  DeckCard,
+  PrintingChoice,
+} from "./types";
 import { cardsFromZoneSource } from "./zone-source";
 
 /** What the store knows and an edit does not. */
 export interface CardAdditionRules {
-  /** The printing a card enters the deck in. */
-  readonly printingToAdd: (
+  /** The deck edited: a guest's follows no printing rule. */
+  readonly deckId: string;
+  /** The row of a card in the printing it enters the deck in, flagged as `commandRow` does. */
+  readonly rowToAdd: (
     card: ScryfallCard,
     choice: PrintingChoice
-  ) => Promise<ScryfallCard>;
-  /** The deck row of a card, flagged from the lists the store holds. */
-  readonly toRow: (card: ScryfallCard) => DeckCard;
+  ) => Promise<DeckCard>;
+  /** The row of a card that takes a command slot, flagged from the lists the store holds. */
+  readonly commandRow: (
+    card: ScryfallCard,
+    printing: CommandZonePrinting
+  ) => DeckCard;
 }
 
 /**
@@ -30,22 +42,43 @@ export interface CardAdditionRules {
  *
  * @param edit - the edit, resolved
  * @param rules - how the store turns a card into a row
- * @returns the changes; a new card takes an owned printing when there is one, as a card added by
- *   hand does, unless its line names a printing
+ * @returns the changes; a new card takes the printing its line names, else the one the player's
+ *   saved rule gives (I-57 slice 5), else an owned one when there is one; a command slot keeps the
+ *   printing its name found instead of an owned one
  */
 export async function bulkEditRequest(
   edit: BulkEdit,
-  { printingToAdd, toRow }: CardAdditionRules
+  { deckId, rowToAdd, commandRow }: CardAdditionRules
 ): Promise<DeckCardChanges> {
   const zone = edit.commandZone;
+  const seated = zone?.cards ?? [];
+  const unnamed = [...seated, ...edit.additions].filter(
+    ({ printing }) => !printing
+  );
+  const ruled =
+    unnamed.length > 0
+      ? await printingsByRule(
+          deckId,
+          unnamed.map(({ card }) => card.name)
+        )
+      : null;
   const additions = await Promise.all(
     edit.additions.map(async (addition) => ({
-      ...toRow(
-        await printingToAdd(addition.card, addition.printing ?? "owned-first")
-      ),
+      ...(await rowToAdd(
+        addition.card,
+        addition.printing ??
+          ruled?.byName.get(addition.card.name) ??
+          "owned-first"
+      )),
       quantity: addition.quantity,
       zone: addition.zone,
     }))
+  );
+  const commandRows = seated.map(({ card, slot, printing }) =>
+    commandCardPayload(
+      commandRow(card, printing ?? ruled?.byName.get(card.name) ?? "as-found"),
+      slot
+    )
   );
   return {
     removeCardIds: edit.removedCardIds,
@@ -54,14 +87,12 @@ export async function bulkEditRequest(
       cardId,
       ...to,
     })),
-    addCards: [
-      ...(zone?.cards ?? []).map(({ card, slot }) =>
-        commandCardPayload(toRow(card), slot)
-      ),
-      ...additions.map(addCardPayload),
-    ],
+    addCards: [...commandRows, ...additions.map(addCardPayload)],
     clearCommandSlots: zone?.clearedSlots ?? [],
-    commandZone: zone?.patch,
+    // The deck records the printing of each slot, which the rule may have changed.
+    commandZone: zone
+      ? { ...zone.patch, ...commandSlotIdsOf(commandRows) }
+      : undefined,
   };
 }
 

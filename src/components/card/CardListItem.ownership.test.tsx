@@ -170,6 +170,23 @@ describe("CardListItem ownership badge", () => {
     ).toBeInTheDocument();
   });
 
+  // I-64 requirement 4.5: how many are missing was in a hover title.
+  it("writes on the badge how many copies are missing, when it is more than one", () => {
+    ownCopies(collectionCopy("rats-m12", 3));
+
+    renderWithIntl(
+      <CardListItem
+        card={deckCard({
+          scryfallId: "rats-m12",
+          name: "Relentless Rats",
+          quantity: 20,
+        })}
+      />
+    );
+
+    expect(screen.getByText("Buy 17")).toBeInTheDocument();
+  });
+
   it("asks for the missing copies when the collection holds fewer than the deck needs", () => {
     ownCopies(collectionCopy("rats-m12", 3));
 
@@ -276,7 +293,7 @@ describe("CardListItem ownership badge", () => {
         "Possédée : 1 exemplaire de cette édition dans votre collection"
       )
     ).toBeInTheDocument();
-    expect(screen.getByText("Acheter")).toBeInTheDocument();
+    expect(screen.getByText("Acheter 2")).toBeInTheDocument();
     expect(
       screen.getByText(
         "À acheter : 2 exemplaires manquants de cette édition, 3 dans votre collection"

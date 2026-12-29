@@ -4,15 +4,20 @@
  * Session-authenticated, not key-authenticated. A key must never be able to
  * mint another key: that would turn a single leaked credential into permanent
  * access no revocation could catch, since the thief could keep issuing
- * replacements. Managing keys stays behind the browser session that owns them.
+ * replacements. Managing keys stays behind the browser session that owns them,
+ * and making one also needs a proof of the last ten minutes that the owner is
+ * there (I-61 requirement 2.1): POST answers 403 with a `reason` without it.
  */
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
+import { recentProofRefusal } from "@/lib/auth/reauthentication/require-recent-proof";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
+import { rateLimitResponse } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { API_SCOPES, DEFAULT_API_SCOPES, mintApiKey } from "@/lib/api/keys";
 
 /**
@@ -63,6 +68,9 @@ export async function POST(request: Request) {
   const result = await requireAuth();
   if (result.error) return result.error;
 
+  const budget = await checkRateLimit("api-key-create", result.session.user.id);
+  if (!budget.allowed) return rateLimitResponse(budget, "Too many new API keys");
+
   const body = await readJsonBody(request);
   if (!body.ok) return body.response;
 
@@ -75,6 +83,10 @@ export async function POST(request: Request) {
   const { name, scopes, expiresInDays } = parsed.data;
 
   try {
+    // A key outlives the session, so an unattended or stolen one must not make it.
+    const refusal = await recentProofRefusal(result.session);
+    if (refusal) return refusal;
+
     const liveKeys = await prisma.apiKey.count({ where: { userId, revokedAt: null } });
     if (liveKeys >= MAX_KEYS_PER_USER) {
       return NextResponse.json(

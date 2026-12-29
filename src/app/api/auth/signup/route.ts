@@ -1,26 +1,33 @@
 import { NextResponse } from "next/server";
-import { hash } from "bcryptjs";
 import { z } from "zod";
-import { PASSWORD_HASH_COST } from "@/lib/auth/password-hash";
+import { leakedPasswords } from "@/lib/auth/leaked-passwords/check";
+import { passwordHasher } from "@/lib/auth/password-hash";
+import {
+  hasNewPasswordLength,
+  MAX_PASSWORD_CHARACTERS,
+  MIN_PASSWORD_CHARACTERS,
+} from "@/lib/auth/password-policy";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/api/json-body";
-import { rateLimitResponse } from "@/lib/api/route-kit";
-
-const RATE_LIMIT = 5; // max signup attempts
-const RATE_WINDOW = 15 * 60_000; // per 15 minutes per IP
+import { jsonError, rateLimitResponse } from "@/lib/api/route-kit";
 
 const signupSchema = z.object({
   name: z.string().min(1).max(100),
   email: z.email().max(255),
-  password: z.string().min(8).max(128),
+  password: z
+    .string()
+    .refine(
+      hasNewPasswordLength,
+      `A password has ${MIN_PASSWORD_CHARACTERS} to ${MAX_PASSWORD_CHARACTERS} characters`
+    ),
 });
 
 /** POST /api/auth/signup — Register a new user with email + password */
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`signup:${ip}`, RATE_LIMIT, RATE_WINDOW);
+  const rl = await checkRateLimit("signup", ip);
   if (!rl.allowed) {
     return rateLimitResponse(
       rl,
@@ -43,6 +50,14 @@ export async function POST(request: Request) {
 
     const { name, email, password } = parsed.data;
 
+    // Before the account is looked up: the answer, and the time it takes, are
+    // then the same whether or not the address has one (I-61 requirement 5.3).
+    if (await leakedPasswords.includes(password)) {
+      return jsonError(422, "This password is known from a public leak", {
+        reason: "leaked-password",
+      });
+    }
+
     const existing = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
     });
@@ -54,7 +69,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const hashedPassword = await hash(password, PASSWORD_HASH_COST);
+    const hashedPassword = await passwordHasher.hash(password);
 
     const user = await prisma.user.create({
       data: {

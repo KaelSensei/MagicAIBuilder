@@ -1,4 +1,9 @@
 import type { Prisma } from "@prisma/client";
+import {
+  PUBLIC_DECK,
+  PUBLIC_NAME_SELECT,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
 import { prisma } from "@/lib/db/prisma";
 import type { BracketLevel } from "@/lib/constants/brackets";
 import { isCommanderRow } from "@/lib/deck/bulk-edit-command-zone";
@@ -44,7 +49,7 @@ export const DECK_IMAGE_SELECT = {
   format: true,
   targetBracket: true,
   forkedFromDeckId: true,
-  user: { select: { name: true, username: true } },
+  user: { select: PUBLIC_NAME_SELECT },
   cards: {
     where: { zone: "main" },
     select: {
@@ -89,7 +94,7 @@ export async function loadPublicDeckImage(
   if (deckId.length === 0 || deckId.length > MAX_DECK_ID_LENGTH) return null;
 
   const row = await prisma.deck.findFirst({
-    where: { id: deckId, isPublic: true },
+    where: { id: deckId, ...PUBLIC_DECK },
     select: DECK_IMAGE_SELECT,
   });
 
@@ -118,7 +123,7 @@ function toDeckImage(
     commanders: [...new Set(commanderCards.map((card) => card.name))],
     colorIdentity: colorIdentityOf(identitySource),
     cardCount: row.cards.reduce((sum, card) => sum + card.quantity, 0),
-    author: displayNameOf(row.user),
+    author: displayNameOf(row.user && publicNameOf(row.user)),
     targetBracket: printedTargetBracket(row),
     forkedFrom,
   };

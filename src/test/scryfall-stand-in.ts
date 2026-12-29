@@ -11,7 +11,7 @@
  * term (`!"Grizzly Bears"`), a regex name term (`name:/lightning bolt/`, which the builder sends)
  * and bare words. Every other term (`legal:commander`, `is:gamechanger`, `o:"Partner"`…) narrows
  * nothing, and a query with no name term matches nothing, as the catalogs the editor loads on its
- * own do. Scryfall's own 404 for an empty match is reproduced, because the client treats it as an
+ * own do. `prefer:oldest` picks the printing that stands for its card. Scryfall's own 404 for an empty match is reproduced, because the client treats it as an
  * empty page. Language works as on Scryfall (https://scryfall.com/docs/syntax, read 2026-11-12):
  * only English printings are listed unless the query carries `lang:` and the request
  * `include_multilingual=true`.
@@ -88,6 +88,8 @@ interface NameTerms {
   readonly patterns: readonly RegExp[];
   readonly words: readonly string[];
   readonly lang: string | null;
+  /** `prefer:oldest`: the oldest printing stands for its card. */
+  readonly prefersOldest: boolean;
 }
 
 /**
@@ -220,12 +222,14 @@ interface NameTermsDraft {
   readonly patterns: RegExp[];
   readonly words: string[];
   lang: string | null;
+  prefersOldest: boolean;
 }
 
-/** `lang:` picks the language, `name:` names the card as a regex or words; any other key narrows nothing. */
+/** `lang:` picks the language, `prefer:oldest` the printing shown, `name:` names the card as a regex or words; any other key narrows nothing. */
 function collectPair(draft: NameTermsDraft, key: string, value: string): void {
   const lowerKey = key.toLowerCase();
   if (lowerKey === "lang") draft.lang = value.toLowerCase();
+  if (lowerKey === "prefer") draft.prefersOldest = value === "oldest";
   if (lowerKey !== "name") return;
   if (value.startsWith("/")) {
     draft.patterns.push(new RegExp(value.slice(1, -1), "i"));
@@ -262,6 +266,7 @@ function parseNameTerms(query: string): NameTerms {
     patterns: [],
     words: [],
     lang: null,
+    prefersOldest: false,
   };
   // Parentheses group OR clauses, which this matcher does not model.
   for (const term of scanQueryTerms(query.replaceAll(/[()]/g, " "))) {
@@ -306,8 +311,13 @@ function searchResponse(params: URLSearchParams): Response {
         (card) => (card.lang ?? "en") === lang && matchesNameTerms(card, terms)
       )
     : [];
+  const shownFirst = terms.prefersOldest
+    ? matching.toSorted((a, b) =>
+        (a.released_at ?? "9999").localeCompare(b.released_at ?? "9999")
+      )
+    : matching;
   const data =
-    params.get("unique") === "prints" ? matching : uniqueByCard(matching);
+    params.get("unique") === "prints" ? shownFirst : uniqueByCard(shownFirst);
   if (data.length === 0) {
     return HttpResponse.json(SEARCH_NOT_FOUND_RECORDED, { status: 404 });
   }
@@ -391,6 +401,7 @@ const COLLECTION_REQUEST = z.object({
   identifiers: z.array(
     z.object({
       id: z.string().optional(),
+      oracle_id: z.string().optional(),
       name: z.string().optional(),
       set: z.string().optional(),
       collector_number: z.string().optional(),
@@ -405,6 +416,11 @@ function findByIdentifier(
     return (
       STAND_IN_CARDS.find((card) => card.id === identifier.id) ??
       SAMPLE_DECK_CARDS.find((card) => card.id === identifier.id)
+    );
+  }
+  if (identifier.oracle_id !== undefined) {
+    return STAND_IN_CARDS.find(
+      (card) => card.oracle_id === identifier.oracle_id
     );
   }
   if (identifier.name !== undefined) {

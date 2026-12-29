@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { planBulkEdit, resolveBulkEdit } from "./bulk-edit";
 import { parseTextDecklist } from "./import";
+import { indexPrintings } from "./import-printings";
 import type { DeckFormat } from "./formats";
 import type { DeckCard } from "./types";
 import type { ScryfallCard } from "@/lib/scryfall/types";
@@ -105,6 +106,55 @@ describe("planBulkEdit", () => {
 
     expect(plan.removedCardIds).toEqual(["forest-c"]);
     expect(plan.quantityChanges).toEqual([{ cardId: "forest-b", quantity: 2 }]);
+  });
+
+  // I-96 slice 4: an undo gives the row back what it held, so both prices leave with the printing.
+  it("says both prices of the printing a row leaves and of the one it takes", () => {
+    const forest = row("forest", "Forest", {
+      scryfallId: "old",
+      price: 1.25,
+      priceEur: 0.9,
+      printingSource: "owned",
+    });
+    const printed = scryfall("Forest", {
+      id: "new",
+      set: "lea",
+      collector_number: "294",
+      prices: { usd: "20.00", eur: "15.50" },
+    });
+
+    const plan = planBulkEdit(
+      deckOf([forest]),
+      parseTextDecklist("1 Forest (LEA) 294"),
+      indexPrintings([printed])
+    );
+
+    expect(plan.printingChanges).toMatchObject([
+      {
+        from: {
+          scryfallId: "old",
+          price: 1.25,
+          priceEur: 0.9,
+          printingSource: "owned",
+        },
+        to: { scryfallId: "new", price: 20, priceEur: 15.5 },
+      },
+    ]);
+  });
+
+  it("says a row saved before the euro price has none, and gives no reason for its printing", () => {
+    const { priceEur: _priceEur, ...older } = row("forest", "Forest");
+    const printed = scryfall("Forest", { set: "lea", collector_number: "294" });
+
+    const plan = planBulkEdit(
+      deckOf([older]),
+      parseTextDecklist("1 Forest (LEA) 294"),
+      indexPrintings([printed])
+    );
+
+    expect(plan.printingChanges).toMatchObject([
+      { from: { priceEur: null, printingSource: "legacy" } },
+    ]);
   });
 
   it("caps repeated lines of one card at the 99 copies a single line allows", () => {

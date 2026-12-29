@@ -54,6 +54,24 @@ function cardMatchesSearch(card: ScryfallCard, query: string): boolean {
   return printed?.toLowerCase().includes(query) ?? false;
 }
 
+/** A card's printings, to look at: choosing one changes nothing here, so it only closes the list. */
+function PrintingsToSee({
+  card,
+  onClose,
+}: {
+  readonly card: ScryfallCard;
+  readonly onClose: () => void;
+}) {
+  return (
+    <PrintingSelectorModal
+      card={card}
+      isForDeck={false}
+      onSelect={onClose}
+      onClose={onClose}
+    />
+  );
+}
+
 /**
  * The Game Changers grouped by category when `grouped`, and the cards the zoom walks: the groups'
  * cards in the order they are drawn, or the banlist's page.
@@ -152,9 +170,8 @@ export function GameChangersPageClient({
       )}
 
       {printingsCard && (
-        <PrintingSelectorModal
+        <PrintingsToSee
           card={printingsCard}
-          onSelect={() => setPrintingsCard(null)}
           onClose={() => setPrintingsCard(null)}
         />
       )}

@@ -289,16 +289,6 @@
       "count": 4
     }
   },
-  "src/app/api/moderation/deck-reports/[reportId]/route.test.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/api/moderation/deck-reports/route.test.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/api/search/translate/route.test.ts": {
     "no-restricted-syntax": {
       "count": 4
@@ -520,11 +510,6 @@
       "count": 1
     }
   },
-  "src/components/community/DeckReportButton.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/community/SavePublicDeckButton.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -595,14 +580,6 @@
       "count": 1
     }
   },
-  "src/components/deck/BulkEditModal.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/deck/CardPackageCreator.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -634,11 +611,6 @@
   },
   "src/components/deck/DeckComparisonPanel.test.tsx": {
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/deck/DeckComparisonPanel.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -888,7 +860,7 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/landing/CapabilityAtlas.test.tsx": {
@@ -909,16 +881,6 @@
       "count": 1
     },
     "vitest/prefer-import-in-mock": {
-      "count": 1
-    }
-  },
-  "src/components/moderation/DeckReportQueue.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/moderation/DeckReportQueue.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -1003,7 +965,7 @@
   },
   "src/components/profile/PublicDeckView.test.tsx": {
     "no-restricted-syntax": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/profile/PublicProfileView.test.tsx": {
@@ -1063,9 +1025,6 @@
   },
   "src/hooks/useAISuggestions.ts": {
     "@typescript-eslint/max-params": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     },
     "max-lines-per-function": {
@@ -1140,11 +1099,6 @@
       "count": 1
     }
   },
-  "src/i18n/request.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "src/lib/ai/archetypes.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -1177,9 +1131,6 @@
   },
   "src/lib/ai/suggest-payload.ts": {
     "@typescript-eslint/max-params": {
-      "count": 2
-    },
-    "complexity": {
       "count": 1
     }
   },

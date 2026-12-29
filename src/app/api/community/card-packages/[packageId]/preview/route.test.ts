@@ -14,6 +14,10 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     deck: { findFirst: mockDeckFindFirst },
     cardPackage: { findFirst: mockPackageFindFirst },
+    // A player who saved no printing rule.
+    printingPin: { findMany: async () => [] },
+    printingPreference: { findUnique: async () => null },
+    deckPrintingRule: { findFirst: async () => null },
   });
 });
 
@@ -57,7 +61,7 @@ describe("POST /api/community/card-packages/[packageId]/preview", () => {
       where: { id: "deck-1", userId: "user-1" },
     }));
     expect(mockPackageFindFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "package-1", OR: [{ isPublic: true }, { authorId: "user-1" }] },
+      where: { id: "package-1", OR: [{ isPublic: true, moderationState: "visible" }, { authorId: "user-1" }] },
     }));
   });
 

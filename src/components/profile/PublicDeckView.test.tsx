@@ -17,9 +17,6 @@ vi.mock(import("@/components/community/DeckRatingPanel"), () => ({
 vi.mock(import("@/components/community/DeckCommentPanel"), () => ({
   DeckCommentPanel: () => <></>,
 }));
-vi.mock(import("@/components/community/DeckReportButton"), () => ({
-  DeckReportButton: () => null,
-}));
 vi.mock(import("@/components/community/SavePublicDeckButton"), () => ({
   SavePublicDeckButton: () => null,
 }));
@@ -395,6 +392,35 @@ describe("PublicDeckView Game Changer mark", () => {
       <PublicDeckView deck={{ ...deck, format, cards }} isSignedIn={false} />
     );
 
-    expect(screen.queryAllByTitle("Game Changer")).toHaveLength(times);
+    expect(screen.queryAllByText("Game Changer")).toHaveLength(times);
+    expect(screen.queryAllByText(/^GC: Game Changer/)).toHaveLength(times);
   });
+});
+
+// I-38 requirement 2.1: anyone but its owner can report a public deck.
+describe("PublicDeckView report", () => {
+  it.each([
+    ["offers it to a reader", false, 1],
+    ["hides it from the owner", true, 0],
+  ])("%s", (_case, isOwner, buttons) => {
+    renderWithIntl(<PublicDeckView deck={{ ...deck, isOwner }} isSignedIn />);
+
+    expect(
+      screen.queryAllByRole("button", { name: "Report deck" })
+    ).toHaveLength(buttons);
+  });
+});
+
+// I-38 requirement 3.3.
+it("tells the owner of a hidden deck, beside its actions", async () => {
+  renderWithProviders(
+    <PublicDeckView
+      deck={{ ...deck, isOwner: true, isHidden: true }}
+      isSignedIn
+    />
+  );
+
+  expect(
+    await screen.findByText("A moderator hid this deck. Only you can see it.")
+  ).toBeInTheDocument();
 });

@@ -52,6 +52,7 @@ export async function GET(request: Request, { params }: Params) {
             isPartner: true,
             zone: true,
             price: true,
+            priceEur: true,
           },
           orderBy: { name: "asc" },
         },

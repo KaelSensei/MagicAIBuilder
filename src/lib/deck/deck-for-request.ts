@@ -11,11 +11,13 @@
  */
 import "server-only";
 import { cache } from "react";
-import { auth } from "@/lib/auth/config";
+import { readViewerId } from "@/lib/auth/session-registry/current-session";
 import {
   findDeckForViewer,
   type DeckForViewer,
 } from "@/lib/deck/deck-for-viewer";
+import { viewerDeckOnBuild, type DeckOnBuild } from "@/lib/deck/deck-on-build";
+import type { PublicDeck } from "@/lib/deck/public-deck";
 import { findPublicForkSource } from "@/lib/deck/public-fork-source";
 
 /**
@@ -28,10 +30,24 @@ import { findPublicForkSource } from "@/lib/deck/public-fork-source";
  */
 export const fetchDeckForViewer = cache(
   async (id: string): Promise<DeckForViewer | null> => {
-    const session = await auth();
-    return findDeckForViewer(id, session?.user?.id ?? null);
+    return findDeckForViewer(id, await readViewerId());
   }
 );
+
+/**
+ * The deck as this request's viewer may see it, on one of the builds its owner shows (I-55 9.2).
+ *
+ * @param slug - the build the address names, unchecked; null for the main build
+ * @returns null as {@link fetchDeckForViewer} does
+ * @throws when the deck, or a build it shows, cannot be read
+ */
+export async function fetchDeckOnBuild(
+  id: string,
+  slug: string | null
+): Promise<DeckOnBuild<PublicDeck> | null> {
+  const deck = await fetchDeckForViewer(id);
+  return deck && viewerDeckOnBuild(deck, await readViewerId(), slug);
+}
 
 /**
  * The public original of a copied deck; see {@link findPublicForkSource},

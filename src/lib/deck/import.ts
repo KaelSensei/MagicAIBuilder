@@ -1,7 +1,12 @@
 // Deck import from text format — with input sanitization
 import { sectionAfterHeading, type DecklistSection } from "./decklist-headings";
 import { splitLineMarks, type MarkedLine, type TaggedLine } from "./line-marks";
-import { splitPrinting, type SourcePrinting } from "./line-printing";
+import {
+  markedFinish,
+  splitPrinting,
+  type MarkedFinish,
+  type SourcePrinting,
+} from "./line-printing";
 import type { DeckCard, DeckZone } from "./types";
 
 /** A command-zone slot a decklist can fill. */
@@ -31,7 +36,8 @@ export interface ImportResult {
   errors: string[];
 }
 
-const MAX_LINES = 500;
+/** Most lines of a decklist that are read; those after them are not. */
+export const MAX_DECKLIST_LINES = 500;
 const MAX_NAME_LENGTH = 200;
 /** Most copies one decklist line may ask for. */
 export const MAX_QUANTITY = 99;
@@ -80,35 +86,73 @@ function assignImportCard(
   state.cards.push({ name, quantity, ...(zone && { zone }), ...(printing && { printing }) });
 }
 
-/** Process a single line and mutate state accordingly */
-function processImportLine(line: string, state: ParseState): void {
+/** What one line of a decklist says. */
+export type DecklistLineRead =
+  /** A heading, or a comment that is one: the cards after it belong to `section`. */
+  | { readonly kind: "heading"; readonly section: DecklistSection }
+  | { readonly kind: "comment" }
+  /** A line that names no card once its marks are off; `isCounted` when it starts with a number. */
+  | { readonly kind: "unnamed"; readonly isCounted: boolean }
+  | ({
+      readonly kind: "card";
+      readonly name: string;
+      /** The copies as written, 1 without a number: not bounded, and 0 when the line says so. */
+      readonly asked: number;
+      readonly printing?: SourcePrinting;
+      /** The finish it marks, which a deck does not keep. */
+      readonly finish?: MarkedFinish;
+    } & Pick<MarkedLine, "isCommander" | "tags">);
+
+/**
+ * Reads one line of a decklist: the one reader of the text format, for a deck and for any other
+ * list written like one.
+ *
+ * @param line - the line, trimmed and not empty
+ * @param section - the section it stands in
+ */
+export function readDecklistLine(line: string, section: DecklistSection): DecklistLineRead {
   const isComment = line.startsWith("//") || line.startsWith("#");
   const heading = isComment ? line.replace(/^[/#]+/, "").trim() : line;
-  const section = sectionAfterHeading(heading, state.section);
-  if (section) {
-    state.section = section;
-    return;
-  }
-  if (isComment) return;
+  const opened = sectionAfterHeading(heading, section);
+  if (opened) return { kind: "heading", section: opened };
+  if (isComment) return { kind: "comment" };
 
-  const match = /^(\d+)[xX]?\s+(\S.*)$/.exec(line);
+  const match = /^(\d+)[xX×]?\s+(\S.*)$/.exec(line);
   const { text, isCommander, tags } = splitLineMarks(match ? match[2] : line);
   const { name: rawName, printing } = splitPrinting(text);
-  const quantity = match ? Math.min(Number.parseInt(match[1], 10), MAX_QUANTITY) : 1;
   const name = sanitizeName(rawName);
+  if (!name) return { kind: "unnamed", isCounted: match !== null };
+  const asked = match ? Number.parseInt(match[1], 10) : 1;
+  return { kind: "card", name, asked, printing, finish: markedFinish(text), isCommander, tags };
+}
 
-  if (!name) {
-    if (match) state.errors.push(`Skipped empty card name on line: ${line.slice(0, 50)}`);
-    return;
+/** Process a single line and mutate state accordingly */
+function processImportLine(line: string, state: ParseState): void {
+  const read = readDecklistLine(line, state.section);
+  switch (read.kind) {
+    case "heading":
+      state.section = read.section;
+      return;
+    case "comment":
+      return;
+    case "unnamed":
+      if (read.isCounted) state.errors.push(`Skipped empty card name on line: ${line.slice(0, 50)}`);
+      return;
+    case "card": {
+      const { name, asked, printing, isCommander, tags } = read;
+      if (asked === 0) {
+        state.zeroCopyNames = [...(state.zeroCopyNames ?? []), name];
+        return;
+      }
+      if (tags.length > 0) state.taggedLines = [...(state.taggedLines ?? []), { name, tags }];
+      assignImportCard(state, { name, quantity: Math.min(asked, MAX_QUANTITY), printing, isCommander });
+      return;
+    }
+    default: {
+      const unhandled: never = read;
+      return unhandled;
+    }
   }
-
-  if (quantity === 0) {
-    state.zeroCopyNames = [...(state.zeroCopyNames ?? []), name];
-    return;
-  }
-
-  if (tags.length > 0) state.taggedLines = [...(state.taggedLines ?? []), { name, tags }];
-  assignImportCard(state, { name, quantity, printing, isCommander });
 }
 
 /** Parse a plain-text decklist (1x Card Name or 1 Card Name format) */
@@ -119,7 +163,7 @@ export function parseTextDecklist(text: string): ImportResult {
 
   const lines = text
     .split("\n")
-    .slice(0, MAX_LINES)
+    .slice(0, MAX_DECKLIST_LINES)
     .map((l) => l.trim())
     .filter(Boolean);
 

@@ -2,7 +2,7 @@
   "loading": "Loading profile...",
   "memberSince": "@{username} · Member since {date}",
   "publicDecks": "Public Decks",
-  "noPublicDecks": "No public decks yet.",
+  "noPublicDecks": "No public decks yet. The decks this player makes public show here.",
   "follow": "Follow",
   "unfollow": "Unfollow",
   "following": "Following",
@@ -12,5 +12,7 @@
   "followFailed": "Could not update follow. Try again.",
   "badgeCommunityBuilder": "Community Builder",
   "badgeHighlyRated": "Highly Rated",
-  "badgeTrending": "Trending"
+  "badgeTrending": "Trending",
+  "noPublicDecksOwn": "No public decks yet. The decks you make public show here, for everyone to read.",
+  "seePrecons": "See the official precons"
 }

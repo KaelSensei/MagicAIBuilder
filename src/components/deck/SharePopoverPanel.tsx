@@ -44,7 +44,6 @@ function ShareLinkRow({ shareUrl }: { readonly shareUrl: string }) {
           type="button"
           onClick={() => void copy(shareUrl)}
           aria-label={copied ? t("share.copiedLink") : t("share.copyLink")}
-          title={t("share.copyLink")}
           className="shrink-0 rounded border border-[var(--line)] p-1.5 text-[var(--text-secondary)] transition-all hover:border-[var(--border)] hover:text-[var(--text-primary)]"
         >
           {copied ? (

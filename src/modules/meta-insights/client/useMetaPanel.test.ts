@@ -4,6 +4,7 @@
  * contract for what a visitor sees; these pin the hook's own API for its next
  * user, through the fetch boundary the two source hooks read.
  */
+import { useState } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MetaShift } from "@/modules/meta-insights/domain/history";
@@ -107,11 +108,24 @@ const ALL_SOURCES: MetaApi = {
   history: historyWith([rose("Sol Ring"), STEADY]),
 };
 
+/** The hook with the open state `MetaPanel` gives it, closed at first. */
+function useOpenablePanel(
+  commanderName: string | null,
+  deckCardNames: ReadonlySet<string>
+) {
+  const [expanded, setExpanded] = useState(false);
+  return {
+    ...useMetaPanel(commanderName, deckCardNames, expanded),
+    expanded,
+    toggleExpanded: () => setExpanded((open) => !open),
+  };
+}
+
 function renderPanel(
   commanderName: string | null = "Atraxa, Praetors' Voice",
   deckCardNames: ReadonlySet<string> = new Set()
 ) {
-  return renderHook(() => useMetaPanel(commanderName, deckCardNames));
+  return renderHook(() => useOpenablePanel(commanderName, deckCardNames));
 }
 
 beforeEach(() => {
@@ -165,7 +179,7 @@ describe("useMetaPanel", () => {
     };
     const { result, rerender } = renderHook(
       ({ commander }: typeof initialProps) =>
-        useMetaPanel(commander, deckCardNames),
+        useOpenablePanel(commander, deckCardNames),
       { initialProps }
     );
     act(() => result.current.toggleExpanded());

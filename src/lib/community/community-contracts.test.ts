@@ -9,10 +9,8 @@ import {
   isDeckCommentsResponse,
   isDeckRatingsResponse,
   isFollowResponse,
-  isReportReason,
   isSavedDeckLibraryBody,
   isVoteTallyResponse,
-  REPORT_REASONS,
 } from "@/lib/community/community-contracts";
 
 const AUTHOR = { name: "Ana", username: "ana", image: null };
@@ -28,6 +26,7 @@ function comment(overrides: Record<string, unknown> = {}) {
     author: AUTHOR,
     isDeckOwner: false,
     isAuthor: false,
+    isHidden: false,
     replies: [],
     ...overrides,
   };
@@ -84,6 +83,7 @@ describe("isDeckRatingsResponse", () => {
       title: "Tight",
       body: "Fast.",
       author: AUTHOR,
+      isHidden: false,
       createdAt: new Date("2026-08-01"),
       helpfulCount: 3,
     };
@@ -160,31 +160,5 @@ describe("isSavedDeckLibraryBody", () => {
   it("refuses a library missing a list", () => {
     expect(isSavedDeckLibraryBody({ folders: [] })).toBe(false);
     expect(isSavedDeckLibraryBody(null)).toBe(false);
-  });
-});
-
-describe("REPORT_REASONS", () => {
-  it("lists the route's four reasons, in the order the report dialog shows them", () => {
-    expect(REPORT_REASONS).toEqual([
-      "spam",
-      "harassment",
-      "illegal_content",
-      "other",
-    ]);
-  });
-});
-
-describe("isReportReason", () => {
-  it("accepts each reason of the catalog", () => {
-    for (const reason of REPORT_REASONS) {
-      expect(isReportReason(reason)).toBe(true);
-    }
-  });
-
-  it("refuses a reason outside the catalog, whatever its type", () => {
-    expect(isReportReason("rude")).toBe(false);
-    expect(isReportReason("")).toBe(false);
-    expect(isReportReason(0)).toBe(false);
-    expect(isReportReason(null)).toBe(false);
   });
 });

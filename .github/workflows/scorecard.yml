@@ -1,0 +1,49 @@
+name: OpenSSF Scorecard
+
+# Scores the repository's security practices and publishes the result, which
+# the badge in README.md shows: https://scorecard.dev/viewer/?uri=github.com/KaelSensei/MagicAIBuilder
+#
+# Scorecard reads the default branch only, so this runs on `main`: after each
+# release, when its protection changes, and weekly, because new advisories and
+# new checks move the score without a commit.
+#
+# Scorecard refuses the results of a workflow that breaks its rules (no script,
+# variable, container or other action in the job):
+# https://github.com/ossf/scorecard-action#workflow-restrictions, read 2026-12-27.
+# scripts/workflow-security.test.ts holds them before a merge.
+on:
+  branch_protection_rule:
+  schedule:
+    - cron: "37 5 * * 1"
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  scorecard:
+    name: Security practices score
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ github.event.repository.default_branch == github.ref_name }}
+    permissions:
+      # Signs the published result, so that Scorecard knows who sent it.
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Score the repository
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: true
+          fail_on_publish_error: true

@@ -43,6 +43,7 @@ const SOL_RING_C21: ApiDeckCard = {
   isGameChanger: true,
   isBanned: false,
   price: 2.5,
+  priceEur: 2.1,
   imageUri: "https://img.test/sol-ring-c21-grid.webp",
   artCropUri: "https://img.test/sol-ring-c21-art.webp",
   category: "ramp",
@@ -58,7 +59,7 @@ const SOL_RING_LTC = aScryfallCard({
   id: "sol-ring-ltc",
   name: "Sol Ring",
   type_line: "Artifact",
-  prices: { usd: "4.99", usd_foil: null, eur: null },
+  prices: { usd: "4.99", usd_foil: null, eur: "4.20" },
   image_uris: {
     grid: "https://img.test/sol-ring-ltc-grid.webp",
     art: "https://img.test/sol-ring-ltc-art.webp",
@@ -75,6 +76,35 @@ beforeEach(async () => {
   api.seedDeck({ ...emptyApiDeck(DECK_ID, "Artifacts"), cards: [SOL_RING_C21] });
   useDeckStore.setState({ decks: {}, activeDeckId: null, undoStack: [] });
   await store().setActiveDeck(DECK_ID);
+});
+
+// I-96 slice 4: the euros follow the dollars, both read from the same printing.
+describe("deck store — a printing swap carries the new printing's euros", () => {
+  it("gives the row the new printing's euro price, on screen and in the saved deck", async () => {
+    await store().swapCardPrinting(SOL_RING_C21.id, SOL_RING_LTC);
+
+    expect(heldRow()).toMatchObject({ price: 4.99, priceEur: 4.2 });
+    expect(savedRow()).toMatchObject({ price: 4.99, priceEur: 4.2 });
+  });
+
+  it("leaves the euros unknown when Scryfall has none for the new printing", async () => {
+    const unpriced = { ...SOL_RING_LTC, prices: { usd: "4.99", eur: null } };
+
+    await store().swapCardPrinting(SOL_RING_C21.id, unpriced);
+
+    expect(heldRow()).toMatchObject({ price: 4.99, priceEur: null });
+    expect(savedRow()).toMatchObject({ price: 4.99, priceEur: null });
+  });
+
+  it("puts the previous printing's euros back when the save fails", async () => {
+    api.updateCardPrinting.mockRejectedValueOnce(
+      new DeckApiRefusal(500, "Failed to update card")
+    );
+
+    await store().swapCardPrinting(SOL_RING_C21.id, SOL_RING_LTC);
+
+    expect(heldRow()).toMatchObject({ price: 2.5, priceEur: 2.1 });
+  });
 });
 
 describe("deck store — a printing swap carries the new printing's price (I-57 defect 2)", () => {

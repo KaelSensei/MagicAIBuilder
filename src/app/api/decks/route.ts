@@ -29,6 +29,8 @@ import { deckCardIdSchema, pairingTypeSchema } from "@/lib/validation/deck";
 import { addCardSchema, type AddCardInput } from "@/lib/validation/card";
 import { readIdempotencyKey } from "@/lib/api/idempotency-key";
 import { createOnce } from "@/lib/db/create-once";
+import { toJsonPayload } from "@/lib/db/json-payload";
+import { readStoredTheme } from "@/lib/deck/stored-theme";
 import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
 import {
   DECK_LISTING_INCLUDE,
@@ -82,6 +84,9 @@ const createDeckFieldsSchema = z.object({
   manualBracket: z.number().int().min(1).max(5).nullable().optional(),
   description: z.string().max(2000).optional(),
   tags: z.array(z.string().max(50)).max(20).optional(),
+  // Read by `readStoredTheme`, not refused: a guest deck may hold a theme an
+  // older version wrote, and the deck is worth more than its theme (I-102).
+  theme: z.unknown().optional(),
   // A whole deck in one request — how a guest deck reaches a new account.
   cards: z.array(addCardSchema).max(MAX_CREATE_CARDS).optional().default([]),
 });
@@ -146,6 +151,7 @@ function buildCreateDeckData(
   userId: string,
   idempotencyKey: string | null
 ) {
+  const stored = readStoredTheme(fields.theme);
   return {
     name,
     format: fields.format,
@@ -159,6 +165,7 @@ function buildCreateDeckData(
     partnerId: fields.partnerId ?? null,
     companionId: fields.companionId ?? null,
     pairingType: fields.pairingType,
+    theme: stored.kind === "theme" ? toJsonPayload(stored.theme) : undefined,
     isAIGenerated: fields.isAIGenerated ?? false,
     userId,
     idempotencyKey,

@@ -42,7 +42,6 @@ export function ComparisonCopyButton({
         type="button"
         onClick={() => void copy(text)}
         aria-label={name}
-        title={name}
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]",
           TOUCH_MIN_HEIGHT,

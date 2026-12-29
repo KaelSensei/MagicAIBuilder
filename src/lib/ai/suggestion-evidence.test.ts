@@ -41,6 +41,7 @@ describe("buildSuggestionEvidence", () => {
       formatLegality: { format: "commander", legal: true },
       priceUsd: 1.25,
       verified: true,
+      card: { id: "card-1", name: "Arcane Signet" },
     });
   });
 

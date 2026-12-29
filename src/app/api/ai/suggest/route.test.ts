@@ -14,13 +14,15 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     ...db,
     playtestSession: { findMany: mocks.findMany },
+    // No build of the deck was ever played.
+    $queryRaw: async () => [],
   });
 });
 vi.mock(import("@/lib/auth/helpers"), () => ({
   requireAuth: mocks.requireAuth,
 }));
 vi.mock(import("@/lib/rate-limit"), () => ({
-  checkRateLimit: () => ({ allowed: true, retryAfterMs: 0 }),
+  checkRateLimit: async () => ({ allowed: true, retryAfterMs: 0 }),
 }));
 
 import { readCopilotClaim } from "@/lib/ai/suggestion-claim-read";

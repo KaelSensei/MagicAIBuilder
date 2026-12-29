@@ -112,6 +112,48 @@ describe("compareDeckCards", () => {
   });
 });
 
+describe("compareDeckCards between zones", () => {
+  const ring = (zone?: "main" | "sideboard" | "maybeboard", quantity = 1) => ({
+    name: "Sol Ring",
+    colorIdentity: [],
+    quantity,
+    ...(zone && { zone }),
+  });
+
+  it("reports a card moved to the sideboard, which is still a shared card", () => {
+    const result = compareDeckCards([ring("main")], [ring("sideboard")]);
+    expect(result.moved).toMatchObject([
+      { name: "Sol Ring", quantity: 1, from: "main", to: "sideboard" },
+    ]);
+    expect(result.shared).toHaveLength(1);
+    expect(result.onlyLeft).toEqual([]);
+    expect(result.quantityChanges).toEqual([]);
+  });
+
+  it("reads a row without a zone as one of the main deck", () => {
+    expect(compareDeckCards([ring()], [ring("main")]).moved).toEqual([]);
+  });
+
+  it("adds up the rows of one zone, whatever their printing", () => {
+    const result = compareDeckCards(
+      [ring("main"), ring("main")],
+      [ring("sideboard", 2)]
+    );
+    expect(result.moved).toMatchObject([{ quantity: 2 }]);
+  });
+
+  it("counts a copy added elsewhere as a quantity change, not a move", () => {
+    const result = compareDeckCards(
+      [ring("main")],
+      [ring("main"), ring("sideboard")]
+    );
+    expect(result.moved).toEqual([]);
+    expect(result.quantityChanges).toMatchObject([
+      { leftQuantity: 1, rightQuantity: 2 },
+    ]);
+  });
+});
+
 describe("compareDeckProfiles", () => {
   it("explains curve, budget, and color identity differences", () => {
     const result = compareDeckProfiles(

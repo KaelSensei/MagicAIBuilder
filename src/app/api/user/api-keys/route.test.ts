@@ -1,20 +1,29 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockRequireAuth, mockFindMany, mockCount, mockCreate, mockLogError } = vi.hoisted(
-  () => ({
-    mockRequireAuth: vi.fn(),
-    mockFindMany: vi.fn(),
-    mockCount: vi.fn(),
-    mockCreate: vi.fn(),
-    mockLogError: vi.fn(),
-  })
-);
+const {
+  mockRequireAuth,
+  mockFindUser,
+  mockFindMany,
+  mockCount,
+  mockCreate,
+  mockLogError,
+} = vi.hoisted(() => ({
+  mockRequireAuth: vi.fn(),
+  mockFindUser: vi.fn(),
+  mockFindMany: vi.fn(),
+  mockCount: vi.fn(),
+  mockCreate: vi.fn(),
+  mockLogError: vi.fn(),
+}));
 
 vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mockRequireAuth }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
     apiKey: { findMany: mockFindMany, count: mockCount, create: mockCreate },
+    user: { findUnique: mockFindUser },
+    // No passkey to prove oneself with.
+    passkey: { findMany: async () => [] },
   });
 });
 vi.mock(import("@/lib/logger"), () => ({
@@ -23,6 +32,7 @@ vi.mock(import("@/lib/logger"), () => ({
 
 import { GET, POST } from "./route";
 import { isWellFormedApiKey } from "@/lib/api/keys";
+import { answerPastTheLimit } from "@/test/route-budget";
 
 function postRequest(body: unknown) {
   return new Request("http://localhost/api/user/api-keys", {
@@ -31,9 +41,25 @@ function postRequest(body: unknown) {
   });
 }
 
+/** A player of each test's own: the route limits how many keys one account makes in a row. */
+let player = 0;
+let userId: string;
+
+const MINUTE = 60_000;
+
+/** The session of a player who last proved to be there `ms` ago. */
+function signedInAgo(ms: number) {
+  mockRequireAuth.mockResolvedValue({
+    session: { user: { id: userId }, provenAt: Date.now() - ms },
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  mockRequireAuth.mockResolvedValue({ session: { user: { id: "user-1" } } });
+  player += 1;
+  userId = `user-${player}`;
+  signedInAgo(0);
+  mockFindUser.mockResolvedValue({ email: "ada@test.com", password: "a hash" });
   mockFindMany.mockResolvedValue([]);
   mockCount.mockResolvedValue(0);
   mockCreate.mockImplementation((args: { data: Record<string, unknown> }) =>
@@ -51,12 +77,14 @@ beforeEach(() => {
 describe("GET /api/user/api-keys", () => {
   it("never selects the token hash", async () => {
     await GET();
-    expect(mockFindMany.mock.calls[0][0].select).not.toHaveProperty("tokenHash");
+    expect(mockFindMany.mock.calls[0][0].select).not.toHaveProperty(
+      "tokenHash"
+    );
   });
 
   it("lists only the caller's keys", async () => {
     await GET();
-    expect(mockFindMany.mock.calls[0][0].where).toEqual({ userId: "user-1" });
+    expect(mockFindMany.mock.calls[0][0].where).toEqual({ userId });
   });
 });
 
@@ -69,6 +97,38 @@ describe("POST /api/user/api-keys", () => {
     expect(isWellFormedApiKey(body.token)).toBe(true);
     expect(body.key).not.toHaveProperty("tokenHash");
     expect(JSON.stringify(body.key)).not.toContain(body.token);
+  });
+
+  it.each([
+    ["the password", "a hash", "password-required"],
+    ["a new Google sign-in without one", null, "sign-in-again"],
+  ])(
+    "asks for %s when the last proof is ten minutes old, and makes no key",
+    async (_name, password, reason) => {
+      signedInAgo(10 * MINUTE);
+      mockFindUser.mockResolvedValue({ email: "ada@test.com", password });
+
+      const res = await POST(postRequest({ name: "CLI" }));
+
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ reason });
+      expect(mockCreate).not.toHaveBeenCalled();
+    }
+  );
+
+  it("makes the key within the ten minutes, without another read", async () => {
+    signedInAgo(9 * MINUTE);
+
+    expect((await POST(postRequest({ name: "CLI" }))).status).toBe(201);
+    expect(mockFindUser).not.toHaveBeenCalled();
+  });
+
+  it("answers 500 and makes no key when it cannot tell what to ask", async () => {
+    signedInAgo(10 * MINUTE);
+    mockFindUser.mockRejectedValue(new Error("no answer"));
+
+    expect((await POST(postRequest({ name: "CLI" }))).status).toBe(500);
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
   it("stores a hash, never the token", async () => {
@@ -98,7 +158,9 @@ describe("POST /api/user/api-keys", () => {
   });
 
   it("rejects a scope the API does not define", async () => {
-    const res = await POST(postRequest({ name: "CLI", scopes: ["decks:write"] }));
+    const res = await POST(
+      postRequest({ name: "CLI", scopes: ["decks:write"] })
+    );
     expect(res.status).toBe(400);
     expect(mockCreate).not.toHaveBeenCalled();
   });
@@ -137,14 +199,31 @@ describe("POST /api/user/api-keys", () => {
 
   it("counts only live keys against the cap, so revoking frees a slot", async () => {
     await POST(postRequest({ name: "CLI" }));
-    expect(mockCount.mock.calls[0][0].where).toEqual({ userId: "user-1", revokedAt: null });
+    expect(mockCount.mock.calls[0][0].where).toEqual({
+      userId,
+      revokedAt: null,
+    });
   });
 
   it("returns 500 without leaking the database error", async () => {
-    mockCreate.mockRejectedValue(new Error('duplicate key value violates "ApiKey_pkey"'));
+    mockCreate.mockRejectedValue(
+      new Error('duplicate key value violates "ApiKey_pkey"')
+    );
     const res = await POST(postRequest({ name: "CLI" }));
     expect(res.status).toBe(500);
-    await expect(res.json()).resolves.toEqual({ error: "Could not create the API key" });
+    await expect(res.json()).resolves.toEqual({
+      error: "Could not create the API key",
+    });
     expect(mockLogError).toHaveBeenCalled();
+  });
+
+  it("refuses a player who asks for key after key, before any read", async () => {
+    const refused = await answerPastTheLimit("user/api-keys", () =>
+      POST(postRequest({}))
+    );
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
+    expect(mockCount).not.toHaveBeenCalled();
   });
 });

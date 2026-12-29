@@ -100,3 +100,12 @@ export function parseApplyAnswer(value: unknown): ApplyAnswer | null {
   if (!isCount(addedCount) || !isCount(blockedCount)) return null;
   return { addedCount, blockedCount };
 }
+
+/**
+ * Whether the preview says that the player saved a printing rule, which the page then offers.
+ *
+ * @param value - `response.json()` of `POST …/card-packages/[id]/preview`, untrusted
+ */
+export function offersPrintingRule(value: unknown): boolean {
+  return isRecord(value) && value.hasPrintingRule === true;
+}

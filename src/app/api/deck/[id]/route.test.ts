@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockDeckFindUnique, mockAuth } = vi.hoisted(() => ({
-  mockDeckFindUnique: vi.fn(),
-  mockAuth: vi.fn(),
-}));
+const { mockDeckFindUnique, mockSourceFindFirst, mockAuth } = vi.hoisted(
+  () => ({
+    mockSourceFindFirst: vi.fn(),
+    mockDeckFindUnique: vi.fn(),
+    mockAuth: vi.fn(),
+  })
+);
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
-    deck: { findUnique: mockDeckFindUnique },
+    deckBuild: { findMany: async () => [] },
+    user: { findUnique: anyAccount },
+    deck: { findUnique: mockDeckFindUnique, findFirst: mockSourceFindFirst },
   });
 });
 vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
@@ -127,6 +133,7 @@ const CARD_ROWS: readonly CardRow[] = [COMMANDER, SOL_RING, CONSIDERING];
 
 const AUTHOR_ROW = {
   id: OWNER,
+  moderationState: "visible",
   name: "Deck Owner",
   username: "owner",
   image: null,
@@ -154,6 +161,7 @@ const PUBLIC_DECK_ROW = {
   shareToken: "secret-share-token",
   shareEnabled: true,
   isPublic: true,
+  moderationState: "visible",
   seekingFeedback: true,
   feedbackQuestion: "Too few board wipes?",
   isAIGenerated: false,
@@ -167,6 +175,10 @@ const PUBLIC_DECK_ROW = {
 } as const;
 
 const PRIVATE_DECK_ROW = { ...PUBLIC_DECK_ROW, isPublic: false } as const;
+const HIDDEN_DECK_ROW = {
+  ...PUBLIC_DECK_ROW,
+  moderationState: "hidden",
+} as const;
 
 function isRecord(value: unknown): value is Row {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -271,12 +283,15 @@ function ownerView(row: typeof PUBLIC_DECK_ROW | typeof PRIVATE_DECK_ROW) {
     cards: CARD_ROWS,
     user: { id: OWNER, name: "Deck Owner", username: "owner", image: null },
     isOwner: true,
+    isHidden: false,
   };
 }
 
 beforeEach(() => {
   mockDeckFindUnique.mockReset();
   mockAuth.mockReset();
+  // The original this deck was forked from is not hidden.
+  mockSourceFindFirst.mockReset().mockResolvedValue(null);
   storeDeck(PUBLIC_DECK_ROW);
 });
 
@@ -308,6 +323,36 @@ describe("GET /api/deck/[id] — who may see a deck", () => {
     signedOut();
 
     expect((await getDeck()).status).toBe(404);
+  });
+
+  // I-38 requirement 3.1.
+  it("keeps a deck a moderator hid for its owner, marked as hidden", async () => {
+    storeDeck(HIDDEN_DECK_ROW);
+
+    signedOut();
+    expect((await getDeck()).status).toBe(404);
+    signedInAs(STRANGER);
+    expect((await getDeck()).status).toBe(404);
+    signedInAs(OWNER);
+    expect(await (await getDeck()).json()).toMatchObject({
+      name: HIDDEN_DECK_ROW.name,
+      isOwner: true,
+      isHidden: true,
+    });
+  });
+
+  it("credits no original, once a moderator hid it or its author", async () => {
+    signedOut();
+    expect(await (await getDeck()).json()).toMatchObject({
+      forkedFromDeckName: "Original Atraxa",
+    });
+
+    mockSourceFindFirst.mockResolvedValue({ id: "deck-0" });
+
+    expect(await (await getDeck()).json()).toMatchObject({
+      forkedFromDeckName: null,
+      forkedFromUserName: null,
+    });
   });
 });
 

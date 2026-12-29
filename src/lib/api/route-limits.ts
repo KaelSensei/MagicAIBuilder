@@ -1,228 +1,326 @@
 /**
- * The rate limit declared for every API route.
+ * The rate limit each verb of every API route spends.
  *
- * Production safety (I-05). The edge middleware does not see `/api`, and the
- * in-memory limiter is the only limit a route has. A route that is not in
- * this list can ship with no declared limit. `routeLimitGaps` is the check:
- * every route file is here, a route that calls `checkRateLimit` is `limited`,
- * and a route that does not is `unlimited`.
+ * Production safety (I-05). The edge middleware does not see `/api`, so the
+ * limit a handler checks is the only one it has. `route-limit-gaps.ts` fails the
+ * test on a route or a verb missing here, and on a write open without a reason.
+ * The numbers are in `lib/rate-limit/limits.ts`.
  *
- * The numbers are the arguments those routes pass to `checkRateLimit`, read
- * on 2026-11-20. Changing a route's numbers without changing this list leaves
- * the declaration stale; the call-or-not check still holds.
- * Not responsible for: the shared store M2 asks for, or enforcing the limit.
+ * Shared kernel, data. Not responsible for enforcing a
+ * limit: `checkRateLimit` does.
  *
  * @module api/route-limits
  */
+import type { RateLimitName } from "@/lib/rate-limit/limits";
 
-/** A counted limit: this many requests per window. */
-export interface CountedLimit {
+/** The verbs a route file can answer, reads first. */
+export const HTTP_VERBS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
+
+/** One of {@link HTTP_VERBS}. */
+export type HttpVerb = (typeof HTTP_VERBS)[number];
+
+/** The verb checks these limits, each on its own. */
+export interface LimitedVerb {
   readonly kind: "limited";
-  /** How many requests the window allows. At least 1. */
-  readonly requests: number;
-  /** Window length in milliseconds. At least 1. */
-  readonly windowMs: number;
+  readonly limits: readonly RateLimitName[];
 }
 
-/** The route calls no limiter. The declaration says so on purpose. */
-export interface UnlimitedRoute {
-  readonly kind: "unlimited";
+/** A read nobody counts. */
+export interface OpenRead {
+  readonly kind: "open-read";
 }
 
-/** Whether a route is limited, and to what. */
-export type RouteLimit = CountedLimit | UnlimitedRoute;
-
-/** One route's declared limit. `route` is its folder under `src/app/api`. */
-export interface RouteLimitDeclaration {
-  readonly route: string;
-  readonly limit: RouteLimit;
+/** A write nobody counts, and why that is acceptable. */
+export interface OpenWrite {
+  readonly kind: "open-write";
+  readonly why: string;
 }
 
-/** A route file as the inventory read it. */
-export interface RouteOnDisk {
-  readonly route: string;
-  /** True when the file calls `checkRateLimit`. */
-  readonly callsLimiter: boolean;
+/** What one verb of a route declares. */
+export type VerbLimit = LimitedVerb | OpenRead | OpenWrite;
+
+/** What each verb of each route declares, by the route's folder under `src/app/api`. */
+export type RouteLimits = Readonly<
+  Record<string, Readonly<Partial<Record<HttpVerb, VerbLimit>>>>
+>;
+
+const OPEN_READ: OpenRead = { kind: "open-read" };
+
+const OWN_ROWS =
+  "Private rows of the signed-in player, which the editors save at each change. What is missing is a cap on their number (I-05 M3), not a rate.";
+const ONE_OWN_ROW =
+  "One small row of the player's own, written over at each call.";
+const REVOKING = "Taking a leaked key back must never have to wait.";
+const ENDING_A_SESSION =
+  "Ending a stranger's session must never have to wait. It ends each once, and first asks for a proof whose attempts are limited.";
+const REMOVING_A_PASSKEY =
+  "Taking away the passkey of a lost device must never have to wait. It removes each once, and first asks for a recent proof.";
+const DELETING_A_COMMENT = "Removes one's own words, once each.";
+const MODERATOR = "Behind the moderator role.";
+
+function limited(...limits: readonly RateLimitName[]): LimitedVerb {
+  return { kind: "limited", limits };
 }
 
-/** One way the registry and the route files disagree. */
-export type RouteLimitGap =
-  | { readonly kind: "missing-declaration"; readonly route: string }
-  | { readonly kind: "unknown-route"; readonly route: string }
-  | { readonly kind: "duplicate-declaration"; readonly route: string }
-  | { readonly kind: "limiter-not-declared"; readonly route: string }
-  | { readonly kind: "declared-limiter-not-called"; readonly route: string };
-
-/** One minute, the window most of these routes use. */
-const PER_MINUTE = 60_000;
-
-function limited(
-  route: string,
-  requests: number,
-  windowMs: number = PER_MINUTE
-): RouteLimitDeclaration {
-  return { route, limit: { kind: "limited", requests, windowMs } };
-}
-
-function unlimited(route: string): RouteLimitDeclaration {
-  return { route, limit: { kind: "unlimited" } };
+function openWrite(why: string): OpenWrite {
+  return { kind: "open-write", why };
 }
 
 /**
- * Every API route and the limit it declares.
+ * Every API route, and what each of its verbs declares.
  *
- * A new route fails `routeLimitGaps` until it is added here. A limited row
- * names the count and the window the handler passes to `checkRateLimit`.
+ * Sign-in, the deletion of an account, a change of password and a password
+ * given again also slow down per e-mail
+ * (`PASSWORD_SLOWDOWN`, enforced by `lib/auth/password-attempt.ts`).
  */
-export const ROUTE_LIMITS: readonly RouteLimitDeclaration[] = [
-  unlimited("ai/allowance"),
-  limited("ai/build", 5),
-  limited("ai/suggest", 10),
-  unlimited("auth/[...nextauth]"),
-  limited("auth/signup", 5, 15 * PER_MINUTE),
-  limited("cache/cards", 120),
-  limited("cache/search", 60),
-  limited("cards/platform", 6),
-  unlimited("collection"),
-  unlimited("collection/[id]"),
-  unlimited("collection/acquisition-plan"),
-  unlimited("collection/commitments"),
-  limited("collection/import", 10),
-  limited("collection/precon", 10),
-  unlimited("collection/usage"),
-  limited("combos", 30),
-  unlimited("community/card-packages"),
-  unlimited("community/card-packages/[packageId]/apply"),
-  unlimited("community/card-packages/[packageId]/preview"),
-  unlimited("community/commanders/[slug]/decks"),
-  unlimited("community/deck-folders"),
-  unlimited("community/deck-folders/[folderId]"),
-  limited("community/decks/[id]/comments", 10),
-  limited("community/decks/[id]/comments/[commentId]", 10),
-  limited("community/decks/[id]/ratings", 10),
-  limited("community/decks/[id]/reports", 10),
-  unlimited("community/decks/[id]/save"),
-  limited("community/decks/[id]/vote", 30),
-  limited("community/users/[username]/follow", 30),
-  unlimited("deck-folders"),
-  unlimited("deck-folders/[folderId]"),
-  limited("deck/[id]", 60),
-  unlimited("decks"),
-  unlimited("decks/[id]"),
-  unlimited("decks/[id]/acquisition-intent"),
-  unlimited("decks/[id]/cards"),
-  unlimited("decks/[id]/cards/[cardId]"),
-  unlimited("decks/[id]/command-zone"),
-  limited("decks/[id]/completion", 6),
-  unlimited("decks/[id]/duplicate"),
-  unlimited("decks/[id]/folder"),
-  unlimited("decks/[id]/fork"),
-  unlimited("decks/[id]/legality"),
-  unlimited("decks/[id]/playtest-sessions"),
-  unlimited("decks/[id]/rule-zero"),
-  unlimited("decks/[id]/share"),
-  unlimited("decks/[id]/snapshots"),
-  unlimited("decks/[id]/snapshots/[snapshotId]"),
-  unlimited("decks/[id]/snapshots/[snapshotId]/restore"),
-  unlimited("decks/folders"),
-  unlimited("decks/rules-changes"),
-  unlimited("decks/search"),
-  unlimited("health"),
-  limited("import/moxfield-user", 10),
-  limited("import/url", 10),
-  limited("meta/[commanderSlug]", 30),
-  limited("meta/[commanderSlug]/history", 30),
-  unlimited("moderation/deck-reports"),
-  unlimited("moderation/deck-reports/[reportId]"),
-  limited("precons/lines/[line]/comparison", 6),
-  limited("proxy-card-image", 300),
-  unlimited("rules/commander"),
-  limited("search/translate", 10),
-  unlimited("share/[token]"),
-  unlimited("user/api-keys"),
-  unlimited("user/api-keys/[id]"),
-  limited("user/export", 1, 60 * PER_MINUTE),
-  unlimited("user/init"),
-  unlimited("user/notification-preferences"),
-  unlimited("user/onboarding"),
-  // DELETE counts password attempts with sign-in's limits (`auth/password-attempt.ts`).
-  unlimited("user/profile"),
-  limited("user/stats", 30),
-  unlimited("user/username"),
-  unlimited("users/[username]"),
-  unlimited("v1/collection"),
-  unlimited("v1/decks"),
-  unlimited("v1/decks/[id]"),
-  unlimited("v1/openapi"),
-];
-
-function gapRank(kind: RouteLimitGap["kind"]): number {
-  switch (kind) {
-    case "missing-declaration":
-      return 0;
-    case "unknown-route":
-      return 1;
-    case "duplicate-declaration":
-      return 2;
-    case "limiter-not-declared":
-      return 3;
-    case "declared-limiter-not-called":
-      return 4;
-    default: {
-      const unhandled: never = kind;
-      return unhandled;
-    }
-  }
-}
-
-/**
- * Where the registry and the route files disagree.
- *
- * A route file with no row is `missing-declaration`. A row with no file is
- * `unknown-route`. A repeated row is `duplicate-declaration`. A file that
- * calls `checkRateLimit` while its row is `unlimited` is
- * `limiter-not-declared`; the opposite is `declared-limiter-not-called`.
- *
- * @param routes - the route files on disk
- * @param declarations - the registry, usually {@link ROUTE_LIMITS}
- * @returns the gaps, ordered by route then kind
- */
-export function routeLimitGaps(
-  routes: readonly RouteOnDisk[],
-  declarations: readonly RouteLimitDeclaration[]
-): readonly RouteLimitGap[] {
-  const declared = new Map<string, RouteLimit>();
-  const gaps: RouteLimitGap[] = [];
-  for (const declaration of declarations) {
-    if (declared.has(declaration.route)) {
-      gaps.push({ kind: "duplicate-declaration", route: declaration.route });
-      continue;
-    }
-    declared.set(declaration.route, declaration.limit);
-  }
-
-  const onDisk = new Set(routes.map((route) => route.route));
-  for (const route of routes) {
-    const limit = declared.get(route.route);
-    if (limit === undefined) {
-      gaps.push({ kind: "missing-declaration", route: route.route });
-      continue;
-    }
-    if (route.callsLimiter && limit.kind === "unlimited") {
-      gaps.push({ kind: "limiter-not-declared", route: route.route });
-    } else if (!route.callsLimiter && limit.kind === "limited") {
-      gaps.push({ kind: "declared-limiter-not-called", route: route.route });
-    }
-  }
-  for (const route of declared.keys()) {
-    if (!onDisk.has(route)) {
-      gaps.push({ kind: "unknown-route", route });
-    }
-  }
-
-  return gaps.sort(
-    (left, right) =>
-      left.route.localeCompare(right.route) ||
-      gapRank(left.kind) - gapRank(right.kind)
-  );
-}
+export const ROUTE_LIMITS: RouteLimits = {
+  "ai/allowance": { GET: OPEN_READ },
+  "ai/build": { POST: limited("ai-build") },
+  "ai/suggest": { POST: limited("ai-suggest") },
+  "auth/[...nextauth]": {
+    GET: OPEN_READ,
+    POST: limited("sign-in-client", "passkey-sign-in", "second-step-client"),
+  },
+  "auth/passkey/options": { POST: limited("passkey-challenge") },
+  "auth/signup": { POST: limited("signup") },
+  "bug-reports": { POST: limited("bug-report-address", "bug-report-account") },
+  "cache/cards": { GET: limited("cache-fill-cards") },
+  "cache/search": { GET: limited("cache-fill-search") },
+  "cards/platform": { GET: limited("cards-platform") },
+  collection: { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "collection/[id]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "collection/acquisition-plan": { GET: OPEN_READ },
+  "collection/commitments": { GET: OPEN_READ },
+  "collection/import": { POST: limited("collection-import") },
+  "collection/precon": { POST: limited("collection-precon") },
+  "collection/usage": { GET: OPEN_READ },
+  combos: { POST: limited("combos") },
+  "community/card-packages": {
+    GET: OPEN_READ,
+    POST: limited("community-package"),
+  },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "community/card-packages/[packageId]/apply": {
+    POST: limited("deck-printings"),
+  },
+  "community/card-packages/[packageId]/preview": { POST: openWrite(OWN_ROWS) },
+  "community/commanders/[slug]/decks": { GET: OPEN_READ },
+  "community/deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "community/deck-folders/[folderId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "community/decks/[id]/comments": {
+    GET: OPEN_READ,
+    POST: limited("community-comment"),
+  },
+  "community/decks/[id]/comments/[commentId]": {
+    PATCH: limited("community-comment"),
+    DELETE: openWrite(DELETING_A_COMMENT),
+  },
+  "community/decks/[id]/ratings": {
+    GET: OPEN_READ,
+    POST: limited("community-rating"),
+    DELETE: limited("community-rating"),
+  },
+  "community/decks/[id]/save": {
+    POST: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "community/decks/[id]/vote": {
+    GET: OPEN_READ,
+    POST: limited("community-vote"),
+    DELETE: limited("community-vote"),
+  },
+  "community/users/[username]/follow": {
+    POST: limited("community-follow"),
+    DELETE: limited("community-follow"),
+  },
+  "deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "deck-folders/[folderId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "deck/[id]": { GET: limited("deck-read") },
+  decks: { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]": {
+    GET: OPEN_READ,
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/acquisition-intent": { GET: OPEN_READ, PUT: openWrite(OWN_ROWS) },
+  "decks/[id]/build-cards": { GET: OPEN_READ },
+  "decks/[id]/builds": {
+    GET: OPEN_READ,
+    POST: limited("deck-build", "deck-build-list"),
+  },
+  "decks/[id]/builds/[buildId]": {
+    GET: OPEN_READ,
+    PATCH: limited("deck-build"),
+    DELETE: limited("deck-build"),
+  },
+  "decks/[id]/builds/[buildId]/cards": { PATCH: limited("deck-build-cards") },
+  "decks/[id]/builds/[buildId]/make-main": { POST: limited("deck-build") },
+  "decks/[id]/builds/[buildId]/promote": { POST: limited("deck-build") },
+  "decks/[id]/builds/[buildId]/review": { POST: limited("deck-build-cards") },
+  "decks/[id]/cards": {
+    POST: openWrite(OWN_ROWS),
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/cards/[cardId]": {
+    PATCH: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/change-sets": {
+    GET: OPEN_READ,
+    POST: limited("deck-change-set"),
+  },
+  "decks/[id]/change-sets/[changeSetId]/revert": {
+    POST: limited("deck-change-set"),
+  },
+  "decks/[id]/command-zone": { PATCH: openWrite(OWN_ROWS) },
+  "decks/[id]/completion": { GET: limited("deck-completion") },
+  "decks/[id]/completion/substitute": { POST: limited("deck-substitute") },
+  "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },
+  "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "decks/[id]/fork": { POST: limited("deck-printings") },
+  "decks/[id]/legality": { GET: OPEN_READ },
+  "decks/[id]/printing-rule": {
+    GET: OPEN_READ,
+    PUT: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "decks/[id]/printings/apply": { POST: limited("deck-change-set") },
+  "decks/[id]/printings/preview": { POST: limited("deck-printings") },
+  "decks/[id]/playtest-sessions": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]/rule-zero": {
+    GET: OPEN_READ,
+    POST: openWrite(OWN_ROWS),
+    PATCH: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/share": {
+    POST: openWrite(OWN_ROWS),
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/theme": { PUT: openWrite(OWN_ROWS) },
+  "decks/[id]/snapshots": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
+  "decks/[id]/snapshots/[snapshotId]": {
+    GET: OPEN_READ,
+    DELETE: openWrite(OWN_ROWS),
+  },
+  "decks/[id]/snapshots/[snapshotId]/cards": { GET: OPEN_READ },
+  "decks/[id]/snapshots/[snapshotId]/restore": { POST: openWrite(OWN_ROWS) },
+  "decks/folders": { PATCH: openWrite(OWN_ROWS) },
+  "decks/near-duplicates": { GET: limited("deck-near-duplicates") },
+  "decks/rules-changes": { GET: OPEN_READ },
+  "decks/search": { GET: OPEN_READ },
+  health: { GET: OPEN_READ },
+  "import/moxfield-user": { POST: limited("import") },
+  "import/url": { POST: limited("import") },
+  "meta/[commanderSlug]": { GET: limited("meta") },
+  "meta/[commanderSlug]/history": { GET: limited("meta-history") },
+  "moderation/bug-reports": { PATCH: openWrite(MODERATOR) },
+  "moderation/decisions": { GET: OPEN_READ, POST: openWrite(MODERATOR) },
+  "moderation/reports": { GET: OPEN_READ, PATCH: openWrite(MODERATOR) },
+  "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
+  "printings/preview": { POST: limited("printing-preview") },
+  "printings/resolve": { POST: limited("printing-resolve") },
+  projects: {
+    GET: limited("deck-project-read"),
+    POST: limited("deck-project-edit"),
+  },
+  "projects/[id]": {
+    GET: limited("deck-project-read"),
+    PATCH: limited("deck-project-edit"),
+    DELETE: limited("deck-project-edit"),
+  },
+  "projects/[id]/slots/[key]": {
+    PATCH: limited("deck-project-edit", "deck-project-plan"),
+  },
+  "proxy-card-image": { GET: limited("proxy-card-image") },
+  reports: { POST: limited("community-report") },
+  "rules/commander": { GET: OPEN_READ },
+  "search/translate": { GET: OPEN_READ, POST: limited("search-translate") },
+  "share/[token]": { GET: OPEN_READ },
+  "user/api-keys": { GET: OPEN_READ, POST: limited("api-key-create") },
+  "user/api-keys/[id]": { DELETE: openWrite(REVOKING) },
+  "user/export": { GET: limited("account-export") },
+  "user/google/link": { POST: limited("google-link") },
+  "user/help-panels": { GET: OPEN_READ, PUT: openWrite(ONE_OWN_ROW) },
+  "user/init": { GET: OPEN_READ },
+  "user/moderation-decisions": { GET: OPEN_READ },
+  "user/notification-preferences": {
+    GET: OPEN_READ,
+    PATCH: openWrite(ONE_OWN_ROW),
+  },
+  "user/onboarding": {
+    GET: OPEN_READ,
+    POST: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "user/passkeys": { POST: limited("passkey-account") },
+  "user/passkeys/[id]": {
+    PATCH: limited("passkey-account"),
+    DELETE: openWrite(REMOVING_A_PASSKEY),
+  },
+  "user/passkeys/options": { POST: limited("passkey-account") },
+  "user/password": { PUT: limited("sign-in-client", "second-step-client") },
+  "user/printing-pins": { GET: limited("printing-pin") },
+  "user/printing-pins/[scryfallId]": {
+    PUT: limited("printing-pin"),
+    DELETE: limited("printing-pin"),
+  },
+  "user/printing-preference": {
+    GET: OPEN_READ,
+    PUT: openWrite(ONE_OWN_ROW),
+  },
+  "user/profile": {
+    GET: OPEN_READ,
+    PATCH: limited("profile-change"),
+    DELETE: limited("sign-in-client", "second-step-client"),
+  },
+  "user/reauth": { POST: limited("sign-in-client", "second-step-client") },
+  "user/reauth/passkey": { POST: limited("passkey-account") },
+  "user/reauth/passkey/options": { POST: limited("passkey-account") },
+  "user/recovery-codes": { POST: limited("two-step-account") },
+  "user/security": { GET: OPEN_READ },
+  "user/sessions/[id]": { DELETE: openWrite(ENDING_A_SESSION) },
+  "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },
+  "user/stats": { GET: limited("player-stats") },
+  "user/two-step": {
+    POST: limited("two-step-account"),
+    DELETE: limited("two-step-account", "sign-in-client", "second-step-client"),
+  },
+  "user/two-step/confirm": { POST: limited("two-step-account") },
+  "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
+  "user/whats-new-seen": { GET: OPEN_READ, POST: openWrite(ONE_OWN_ROW) },
+  "users/[username]": { GET: OPEN_READ },
+  "v1/collection": { GET: limited("api-key") },
+  "v1/decks": { GET: limited("api-key") },
+  "v1/decks/[id]": { GET: limited("api-key") },
+  "v1/openapi": { GET: OPEN_READ },
+  "wishlist/export": { GET: limited("wanted-list-export") },
+  "wishlist/fill": {
+    GET: limited("wanted-list-cards"),
+    POST: limited("wanted-list-fill"),
+  },
+  "wishlist/items": {
+    GET: limited("wanted-list-cards"),
+    POST: limited("wanted-list-cards"),
+  },
+  "wishlist/items/[id]": {
+    PATCH: limited("wanted-list-cards", "wanted-list-edit"),
+    DELETE: limited("wanted-list-edit"),
+  },
+  "wishlist/items/[id]/place": { PUT: limited("wanted-list-edit") },
+  "wishlist/settings": {
+    GET: limited("gift-link"),
+    PUT: limited("gift-link"),
+  },
+  "wishlist/paste": { POST: limited("wanted-list-paste") },
+};

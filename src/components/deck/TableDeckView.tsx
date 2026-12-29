@@ -9,8 +9,10 @@
  *
  * @module components/deck/TableDeckView
  */
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
+import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { cn } from "@/components/ui/utils";
 import { Link } from "@/i18n/navigation";
 import type { TableDeck } from "@/lib/deck/table-deck";
@@ -40,6 +42,10 @@ function TableTopBar({ deckHref }: { readonly deckHref: string }) {
 
 interface TableDeckViewProps {
   readonly deck: TableDeck;
+  /** The build of the deck the list is, when it is not the main one (I-55 9.2). */
+  readonly buildName?: string;
+  /** Said above the list: the build asked for is not shown. */
+  readonly notice?: ReactNode;
   /** The page this view belongs to, without its locale. */
   readonly deckHref: string;
 }
@@ -49,13 +55,26 @@ interface TableDeckViewProps {
  *
  * @param props - the deck as `tableDeckOf` builds it, and the way back
  */
-export function TableDeckView({ deck, deckHref }: TableDeckViewProps) {
+export function TableDeckView({
+  deck,
+  buildName,
+  notice,
+  deckHref,
+}: TableDeckViewProps) {
+  const t = useTranslations("deck.shownBuilds");
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
       <TableTopBar deckHref={deckHref} />
       <main id="main-content" className={DECK_PAGE_CLASS}>
+        {notice}
+        {buildName ? (
+          <p className="mb-2 text-sm [overflow-wrap:anywhere] text-[var(--text-secondary)]">
+            {t("ofDeck", { deck: deck.name, build: buildName })}
+          </p>
+        ) : null}
         <TableDeckReader deck={deck} />
       </main>
+      <ReportProblemLine className="px-4 pb-8 md:px-6" />
     </div>
   );
 }

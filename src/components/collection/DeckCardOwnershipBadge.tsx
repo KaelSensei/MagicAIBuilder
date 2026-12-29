@@ -7,8 +7,8 @@
  * The decision is `deckCardOwnership`; the counts are live reads of the
  * collection store, which the app loads for a signed-in player.
  * The status is written out, never carried by colour alone (WCAG 1.4.1): a
- * short visible label, and a sentence with the counts for screen readers and
- * the hover title.
+ * short visible label, with the copies to buy when they are several, and a
+ * sentence with the counts for screen readers.
  *
  * @module collection/DeckCardOwnershipBadge
  */
@@ -109,7 +109,6 @@ function OwnedBadge({
         "text-[var(--tone-success)] bg-[var(--tone-success-fill)]",
         className
       )}
-      title={detail}
     >
       <Package className="w-2.5 h-2.5" aria-hidden="true" />
       <span aria-hidden="true">{t("owned")}</span>
@@ -143,10 +142,11 @@ function BuyBadge({
         "text-[var(--tone-warning)] bg-[var(--tone-warning-fill)]",
         className
       )}
-      title={detail}
     >
       <ShoppingCart className="w-2.5 h-2.5" aria-hidden="true" />
-      <span aria-hidden="true">{t("buy")}</span>
+      <span aria-hidden="true">
+        {missingQuantity > 1 ? `${t("buy")} ${missingQuantity}` : t("buy")}
+      </span>
       <CopyAvailabilityNote scryfallId={scryfallId} />
       <span className="sr-only">{detail}</span>
     </span>

@@ -96,7 +96,7 @@ export type PlatformLookup = PlatformFound | ScryfallBlocked;
  * cache does not spare it: it keeps no card over 50 KB (`cache-limits.ts`),
  * and a common token such as Treasure, which lists every card that makes it,
  * is about 96 KB (read 2026-12-20). So the related read usually adds one
- * collection request to the asked printings' four (`PLATFORM_READS_PER_CLIENT`). A Commander deck's tokens and game helpers
+ * collection request to the asked printings' four (`cards-platform` in `lib/rate-limit/limits.ts`). A Commander deck's tokens and game helpers
  * rarely come near it; the ones past it are left out.
  */
 const MAX_RELATED_READS = 75;

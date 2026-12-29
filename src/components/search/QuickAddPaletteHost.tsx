@@ -37,7 +37,7 @@ export function QuickAddButton({ onPress }: { readonly onPress: () => void }) {
       onClick={onPress}
       className={cn(TITLE_ACTION_CLASS, "max-md:hidden")}
       aria-label={t("open")}
-      title={t("shortcut")}
+      aria-keyshortcuts="Control+K Meta+K"
     >
       <Plus className="h-3 w-3" aria-hidden />
       <span className="hidden sm:inline">{t("open")}</span>
@@ -55,6 +55,8 @@ interface QuickAddPaletteHostProps {
   readonly zone?: DeckZone;
   /** The page's part of the builder's commands; left out, none is listed. */
   readonly builder?: BuilderCommandContext;
+  /** The line after an add; "Added … to Main" and the like by default. */
+  readonly addedNotice?: (name: string, zone: DeckZone) => string;
 }
 
 /**
@@ -71,6 +73,7 @@ export function QuickAddPaletteHost({
   onAdd,
   zone,
   builder,
+  addedNotice,
 }: QuickAddPaletteHostProps) {
   const [text, setText] = useState("");
   const [reading, setReading] = useState<QuickAddReading>("name");
@@ -99,6 +102,7 @@ export function QuickAddPaletteHost({
       onAdd={onAdd}
       zone={zone}
       builder={builder}
+      addedNotice={addedNotice}
     />
   );
 }

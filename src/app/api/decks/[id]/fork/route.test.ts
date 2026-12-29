@@ -57,6 +57,7 @@ const CARD_DEFAULTS: Row = {
   isGameChanger: false,
   isBanned: false,
   price: null,
+  priceEur: null,
   imageUri: "",
   artCropUri: "",
   category: "other",
@@ -83,9 +84,11 @@ const DECK_DEFAULTS: Row = {
   shareToken: null,
   shareEnabled: false,
   isPublic: false,
+  moderationState: "visible",
   seekingFeedback: false,
   feedbackQuestion: null,
   isAIGenerated: false,
+  theme: null,
   forkedFromDeckId: null,
   forkedFromDeckName: null,
   forkedFromUserName: null,
@@ -108,6 +111,7 @@ const SOURCE_CARDS: readonly Row[] = [
     toughness: "4",
     colorIdentity: ["W", "U", "B", "G"],
     price: 12.5,
+    priceEur: 10.4,
     category: "commander",
     isCommander: true,
     notes: "Owner's private plan: swap for Tymna after the tournament",
@@ -160,6 +164,11 @@ const SOURCE_DECK: Row = {
   feedbackQuestion: "Too few board wipes?",
   userId: OWNER,
   folderId: "folder-private",
+  theme: {
+    handles: [{ kind: "cardType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   createdAt: new Date("2025-01-05T08:00:00.000Z"),
   updatedAt: new Date("2026-06-30T20:00:00.000Z"),
 };
@@ -306,9 +315,23 @@ describe("POST /api/decks/[id]/fork — who may fork", () => {
     expect((await fork()).status).toBe(404);
     expect(database.has("deck-fork")).toBe(false);
   });
+
+  it("404s a deck a moderator hid without copying it", async () => {
+    storeSource({ moderationState: "hidden" });
+
+    expect((await fork()).status).toBe(404);
+    expect(database.has("deck-fork")).toBe(false);
+  });
 });
 
 describe("POST /api/decks/[id]/fork — what the fork holds", () => {
+  it("starts without the owner's theme, which no reader may see (I-102 7.1)", async () => {
+    const response = await fork();
+
+    expect(storedFork().row.theme).toBeNull();
+    expect(await response.text()).not.toContain("Planeswalker");
+  });
+
   it("gives the forker a private, attributed copy of the deck list and its commander", async () => {
     const res = await fork();
 
@@ -367,6 +390,8 @@ describe("POST /api/decks/[id]/fork — what the fork holds", () => {
       oracleText: "Flying, vigilance, deathtouch, lifelink",
       power: "4",
       toughness: "4",
+      price: 12.5,
+      priceEur: 10.4,
     });
   });
 

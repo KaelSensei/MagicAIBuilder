@@ -75,6 +75,27 @@ afterEach(() => {
 });
 
 describe("PlayerStatsView", () => {
+  // I-113 slice 2.
+  it("leads from the colour identities to the deck projects", () => {
+    renderWithProviders(
+      <PlayerStatsView
+        initialReport={twelveDecksSevenGreen()}
+        initialYear={2026}
+      />
+    );
+
+    const identities = screen
+      .getByRole("table", { name: "Colour identities" })
+      .closest("section");
+    expect(identities).not.toBeNull();
+    expect(
+      screen.getByRole("link", { name: "See what is left, in a deck project" })
+    ).toHaveAttribute("href", "/projects");
+    expect(identities).toContainElement(
+      screen.getByRole("link", { name: "See what is left, in a deck project" })
+    );
+  });
+
   it("the colours table shows 7 of 12 and links the 7 decks", () => {
     renderWithProviders(
       <PlayerStatsView
@@ -249,11 +270,15 @@ describe("PlayerStatsView", () => {
   });
 
   it.each([
-    { locale: "en", all: "All decks", empty: "You have no deck to count yet." },
+    {
+      locale: "en",
+      all: "All decks",
+      empty: /^You have no deck to count yet\./,
+    },
     {
       locale: "fr",
       all: "Tous les decks",
-      empty: "Vous n’avez encore aucun deck à compter.",
+      empty: /^Vous n’avez encore aucun deck à compter\./,
     },
   ] as const)(
     "tells an account with no deck so under all decks ($locale)",

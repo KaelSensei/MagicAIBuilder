@@ -24,6 +24,9 @@ permissions:
 #   test (4 shards) → coverage ─┼─→ ci, "Lint, Typecheck, Test, Build"
 #   build ──────────────────────┘
 #
+# `sonar` follows `coverage` and reads its report. It is advisory: the verdict
+# does not wait for it.
+#
 # In one job, the tests alone took 16 to 25 minutes (2026-12-26).
 # `scripts/ci-required-check.test.ts` pins this graph.
 jobs:
@@ -35,16 +38,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `version:` here on purpose — the action reads packageManager from
       # package.json. Declaring both makes it fail with
       # "Multiple versions of pnpm specified".
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -96,14 +99,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `version:` here on purpose — see the note in the job `checks`.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -122,7 +125,7 @@ jobs:
       # default. A missing report is an error: the merge would accept the other
       # shards' without a word. `overwrite` lets a re-run replace its own.
       - name: Upload the shard's report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vitest-blob-${{ matrix.shard }}
           path: .vitest-reports/
@@ -140,14 +143,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `version:` here on purpose — see the note in the job `checks`.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -156,7 +159,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Download the shards' reports
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: vitest-blob-*
           path: .vitest-reports
@@ -167,6 +170,89 @@ jobs:
       - name: Merge the reports and check the coverage floors
         run: pnpm test:coverage --merge-reports
 
+      # What the job `sonar` sends to SonarCloud.
+      - name: Upload the merged coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  # Advisory: SonarCloud reports on every change and never blocks a merge, so
+  # this job is not in the `needs` of the job `ci`. It runs no test. In a
+  # workflow of its own until 2026-12-26, it ran the whole suite a second time,
+  # which took about 20 minutes. A red test or a coverage floor missed still
+  # means no scan: this job is then skipped.
+  sonar:
+    name: SonarCloud
+    needs: [coverage]
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Expose these at job level so the `if` guards on the steps below can read
+    # them (a step-level env is not visible to that step's own `if` condition).
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # True whenever GitHub withholds repository secrets from the run. That
+      # happens for two unrelated reasons needing the same handling: a fork PR,
+      # and a Dependabot PR, same-repo but still secret-less. Neither is a
+      # misconfiguration, so neither may fail on the guard below.
+      SECRETS_WITHHELD: ${{ github.event.pull_request.head.repo.fork == true || github.actor == 'dependabot[bot]' }}
+
+    steps:
+      # Announced instead of passing quietly.
+      - name: Note skipped scan without secrets
+        if: ${{ env.SECRETS_WITHHELD == 'true' }}
+        run: |
+          echo "::warning::No SonarCloud analysis ran: GitHub withholds repository secrets from fork and Dependabot pull requests."
+
+      # Fail loudly rather than skip. This step used to carry
+      # `if: env.SONAR_TOKEN != ''`, so a missing secret silently skipped the
+      # analysis while the job still reported success. SonarCloud kept serving a
+      # months-old snapshot, and the "open issues = 0" check in the pre-PR
+      # checklist was reading that snapshot rather than the code under review.
+      - name: Require SONAR_TOKEN
+        if: ${{ env.SECRETS_WITHHELD != 'true' }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::SONAR_TOKEN is not set. Add it under Settings > Secrets and variables > Actions."
+            echo "Without it no analysis runs, and SonarCloud keeps reporting the previous revision as if it were current."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Full history required for blame/new code detection
+
+      # No `version:` here on purpose — see the note in the job `checks`.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The scanner's TypeScript rules resolve the types of the dependencies.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the merged coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lcov
+          path: coverage
+
+      - name: SonarCloud Scan
+        if: ${{ env.SECRETS_WITHHELD != 'true' }}
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io
+
   build:
     name: Production build
     runs-on: ubuntu-latest
@@ -175,14 +261,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `version:` here on purpose — see the note in the job `checks`.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -210,7 +296,7 @@ jobs:
   # soon as a job it needs fails or is cancelled, and a skipped required check
   # counts as passing: a red pull request could then merge. So it always runs,
   # and refuses every result but "success": failure, cancelled and skipped.
-  # Add each new job of this file to `needs`.
+  # Add each new job of this file to `needs`, unless it is advisory (`sonar`).
   # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
   # (read on 2026-12-26)
   ci:

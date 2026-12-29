@@ -134,6 +134,7 @@ profile workflows require PostgreSQL to be running and migrated.
 | `pnpm db:studio`                        | Open Prisma Studio (visual DB browser)                                |
 | `pnpm db:reset`                         | Drop + recreate the **local** DB + re-run all migrations              |
 | `pnpm db:production-schema`             | Change a production schema after an on-demand export. Refuses a reset |
+| `pnpm db:rebuild-deck-search`           | Fill or repair the deck search rows; `--dry-run` only counts          |
 | `pnpm prisma generate`                  | Regenerate client only (no migration)                                 |
 | `pnpm prisma migrate dev --name <name>` | Create a named migration                                              |
 | `pnpm prisma migrate deploy`            | Apply migrations in production                                        |
@@ -162,14 +163,14 @@ All CRUD operations go through Next.js App Router API routes:
 
 `Deck.version` is the deck's optimistic lock: it moves by one with every saved
 card write, in the same transaction as the card rows
-(`src/lib/deck/deck-repository.ts`). `GET /api/decks/[id]` returns it with the
-deck.
+(`src/lib/deck/deck-repository.ts`), and with every saved theme.
+`GET /api/decks/[id]` returns it with the deck.
 
 The four single-card routes (`POST` and `DELETE /api/decks/[id]/cards`,
 `PATCH` and `DELETE /api/decks/[id]/cards/[cardId]`), the command-zone route
-(`PATCH /api/decks/[id]/command-zone`) and the bulk edit
-(`PATCH /api/decks/[id]/cards`) accept an optional `expectedVersion`, the
-version the client last read:
+(`PATCH /api/decks/[id]/command-zone`), the bulk edit
+(`PATCH /api/decks/[id]/cards`) and the theme (`PUT /api/decks/[id]/theme`)
+accept an optional `expectedVersion`, the version the client last read:
 
 | Route kind                | Where `expectedVersion` goes         | Success body                                    |
 | ------------------------- | ------------------------------------ | ----------------------------------------------- |
@@ -177,6 +178,7 @@ version the client last read:
 | DELETE                    | Query string, `?expectedVersion=<n>` | `{ "success": true, "version": <n> }`           |
 | PATCH on the command zone | JSON body field, an integer from 0   | `{ "cards": [added rows], "version": <n> }`     |
 | PATCH on the cards (bulk) | JSON body field, an integer from 0   | The deck with every `cards` row, plus `version` |
+| PUT on the theme          | JSON body field, an integer from 0   | `{ "theme": <theme or null>, "version": <n> }`  |
 
 The command-zone route takes the whole change in one body: `removeCardIds`
 (main-deck rows that leave, such as a promoted card's row), `clearCommandSlots`

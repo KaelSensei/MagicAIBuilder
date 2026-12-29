@@ -13,6 +13,7 @@ import { expect, test } from "../fixtures";
 import {
   fixtureCards,
   openDeckInListView,
+  settled,
   waitForBuilder,
   type DeckSeed,
 } from "../helpers";
@@ -162,14 +163,7 @@ async function panelBoxes(page: Page): Promise<readonly string[]> {
               .join(" ")
           )
       );
-  let boxes = await read();
-  await expect(async () => {
-    const before = boxes;
-    await page.waitForTimeout(200);
-    boxes = await read();
-    expect(boxes).toEqual(before);
-  }).toPass();
-  return boxes;
+  return settled(read);
 }
 
 test(

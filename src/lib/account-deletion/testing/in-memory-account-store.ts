@@ -5,7 +5,7 @@
  *
  * @module account-deletion/testing/in-memory-account-store
  */
-import type { AccountCredentials } from "@/lib/account-deletion/account-store";
+import type { AccountCredentials } from "@/lib/auth/reauthentication/credentials-store";
 import type { AccountStoreHarness } from "./account-store-contract";
 
 interface DeckRow {

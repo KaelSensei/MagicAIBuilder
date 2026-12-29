@@ -41,14 +41,14 @@ describe("ColorIdentityBanner", () => {
       />
     );
 
-    fireEvent.click(screen.getByTitle("Remove Atraxa"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Atraxa" }));
     expect(onRemove).toHaveBeenCalledOnce();
   });
 
   it("reveals the remove control when keyboard focus reaches it", () => {
     renderWithIntl(<ColorIdentityBanner name="Atraxa" colorIdentity={["W"]} onRemove={vi.fn()} />);
 
-    expect(screen.getByTitle("Remove Atraxa")).toHaveClass("focus-visible:opacity-100");
+    expect(screen.getByRole("button", { name: "Remove Atraxa" })).toHaveClass("focus-visible:opacity-100");
   });
 
   // I-04 accessibility bundle 5: a touch screen has no hover, so a control
@@ -156,6 +156,6 @@ describe("ColorIdentityBanner", () => {
       <ColorIdentityBanner name="Kozilek" colorIdentity={["C"]} onRemove={vi.fn()} />
     );
 
-    expect(screen.getByTitle("Remove Kozilek")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Remove Kozilek" })).toBeDefined();
   });
 });

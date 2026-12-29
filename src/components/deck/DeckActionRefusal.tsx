@@ -16,7 +16,7 @@ import { cn } from "@/components/ui/utils";
 import { useCallbackToThisPage } from "@/hooks/useCallbackToThisPage";
 import { Link } from "@/i18n/navigation";
 import { authPageHref } from "@/lib/auth/callback-url";
-import type { DeckRequestFailure } from "@/lib/deck/deck-request-failure";
+import type { ForkFailure } from "@/lib/deck/deck-request-failure";
 
 interface DeckActionFailureProps {
   readonly children: ReactNode;
@@ -78,7 +78,7 @@ export function AccountRequired({ message, className }: AccountRequiredProps) {
 }
 
 interface ForkRefusalNoticeProps {
-  readonly reason: DeckRequestFailure;
+  readonly reason: ForkFailure;
   readonly className?: string;
 }
 
@@ -100,6 +100,12 @@ export function ForkRefusalNotice({
       return (
         <DeckActionFailure className={className}>
           {t("notPublic")}
+        </DeckActionFailure>
+      );
+    case "build-not-shown":
+      return (
+        <DeckActionFailure className={className}>
+          {t("buildNotShown")}
         </DeckActionFailure>
       );
     case "failed":

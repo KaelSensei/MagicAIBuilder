@@ -35,8 +35,15 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
 const FORK_ROUTE = "*/api/decks/source/fork";
 const SAVE_ROUTE = "*/api/community/decks/source/save";
 
-/** No handler: a request the visitor's page should not send fails the test. */
-const server = setupMsw();
+/**
+ * A player who saved no printing rule. No other handler: a request the visitor's page should not
+ * send fails the test.
+ */
+const server = setupMsw(
+  http.get("*/api/user/printing-preference", () =>
+    HttpResponse.json({ isSaved: false })
+  )
+);
 
 /** Shows the actions of the public deck "source" to a visitor or a player. */
 function showActions(

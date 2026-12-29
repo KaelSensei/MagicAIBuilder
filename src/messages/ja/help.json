@@ -1,0 +1,67 @@
+{
+  "title": "Help",
+  "intro": "Short answers about MagicAIBuilder and the words of Commander.",
+  "search": {
+    "label": "Search the help",
+    "placeholder": "For example: import, GC, mulligan",
+    "results": "Results",
+    "count": "{count, plural, one {# result} other {# results}}",
+    "none": "No result. Try a single word, or browse the list below.",
+    "through": "Word in this article: {word}"
+  },
+  "areas": {
+    "start": "Getting started",
+    "brackets": "Brackets",
+    "collection": "Collection and printings",
+    "playtest": "Playtesting",
+    "import": "Importing and exporting",
+    "sharing": "Sharing",
+    "account": "Account",
+    "troubleshooting": "Problems"
+  },
+  "reference": {
+    "title": "Words and figures",
+    "glossary": "The words you meet on the site, each in one or two sentences.",
+    "methods": "What each figure counts, and what it does not tell you."
+  },
+  "all": "All the help",
+  "checkedOn": "Compared with the site on {date}",
+  "terms": "Words in this article",
+  "sources": "Sources",
+  "related": "Read next",
+  "stillStuck": "Still stuck? Report a problem",
+  "englishOnly": {
+    "label": "Available in English",
+    "title": "This article is in English only",
+    "text": "We have not written it in your language yet.",
+    "open": "Read it in English"
+  },
+  "link": {
+    "label": "Help: {title}",
+    "to": {
+      "brackets-and-game-changers": "Brackets and Game Changers",
+      "cards-you-own": "The cards you own",
+      "choose-a-printing": "Choose which printing of a card you use",
+      "getting-started": "Build your first deck",
+      "share-a-deck": "Share a deck",
+      "troubleshooting": "When something goes wrong",
+      "your-account": "Your account",
+      "glossary#considering": "Considering",
+      "glossary#package": "Package",
+      "glossary#snapshot": "Snapshot"
+    }
+  },
+  "panel": {
+    "dismiss": "Do not show this help again",
+    "dismissed": "This help is hidden. You can show it again on your <account>account page</account>.",
+    "collection": {
+      "title": "What is the collection for?",
+      "text": "List the cards you own once. Each of your decks then says which ones you have and which are missing, and the acquisition plan adds up what is missing in all of them."
+    },
+    "api-keys": {
+      "title": "What is an API key for?",
+      "text": "A key lets a program read your decks or your collection for you, without your password. Give each program a key of its own, with only the access it needs: you can then revoke one and keep the others. You do not need a key to use this site."
+    }
+  },
+  "myDecks": "Open My Decks"
+}

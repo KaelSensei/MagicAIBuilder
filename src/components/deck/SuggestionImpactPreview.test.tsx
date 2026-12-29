@@ -55,14 +55,7 @@ describe("SuggestionImpactPreview", () => {
     renderWithIntl(
       <SuggestionImpactPreview
         currentCards={[currentCard]}
-        additions={[
-          {
-            name: "Unknown Card",
-            reason: "Possible upgrade",
-            category: "draw",
-            priority: "medium",
-          },
-        ]}
+        additions={[{ name: "Unknown Card" }]}
         removals={["Expensive Spell"]}
       />
     );

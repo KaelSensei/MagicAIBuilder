@@ -8,6 +8,7 @@
  * fetch the page to read its `noindex`.
  */
 import { routing, type SupportedLocale } from "@/i18n/routing";
+import { HELP_ARTICLE_PATHS, HELP_PATH } from "@/lib/help/help-paths";
 
 /**
  * The fixed-text pages offered to search engines, by locale-free path. Each
@@ -18,6 +19,8 @@ import { routing, type SupportedLocale } from "@/i18n/routing";
  * indexed (I-34 slice 2).
  */
 export const INDEXED_FIXED_PAGE_PATHS = [
+  HELP_PATH,
+  ...HELP_ARTICLE_PATHS,
   "/help/glossary",
   "/methods",
   "/rules/game-changers",
@@ -32,7 +35,7 @@ export type IndexedFixedPagePath = (typeof INDEXED_FIXED_PAGE_PATHS)[number];
  * out once its French is reviewed: the French page is then offered as well.
  */
 const FRENCH_AWAITING_REVIEW: ReadonlySet<string> =
-  new Set<IndexedFixedPagePath>(["/methods"]);
+  new Set<IndexedFixedPagePath>([HELP_PATH, ...HELP_ARTICLE_PATHS, "/methods"]);
 
 /**
  * Whether a page is offered to search engines in a language. While it is not,

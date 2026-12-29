@@ -5,7 +5,7 @@
  * A Server Component that reads the session and the decks, then hands plain data to the view. It
  * renders nothing to a signed-out visitor, who can paste a list instead.
  */
-import { auth } from "@/lib/auth/config";
+import { readCurrentSession } from "@/lib/auth/session-registry/current-session";
 import { findBracketShifts } from "@/lib/deck/bracket-shift-read";
 import { findCommanderCardsHeld } from "@/lib/deck/commander-cards-held";
 import { logger } from "@/lib/logger";
@@ -22,18 +22,46 @@ import {
 import { DecksToReviewView } from "@/modules/rules-reference/ui/DecksToReviewView";
 
 export async function YourDecks() {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return null;
+  const review = await readReview();
+  if (review === null) return null;
 
-  const decks = await readDecksToReview(userId);
   return (
     <DecksToReviewView
-      decks={decks}
-      brackets={await readBrackets(userId, decks ?? [])}
+      decks={review.decks}
+      brackets={review.brackets}
       announcedOn={currentCommanderRules().announcedOn}
     />
   );
+}
+
+/** What the viewer's decks have to review; null for a visitor. */
+async function readReview(): Promise<{
+  readonly decks: readonly DeckToReview[] | null;
+  readonly brackets: ReadonlyMap<string, ReviewBracket>;
+} | null> {
+  const viewer = await readCurrentSession();
+  switch (viewer.kind) {
+    case "guest":
+    case "ended":
+    case "password-change-due":
+      return null;
+    case "unknown":
+      // The rest of this public page needs no database: only this part fails.
+      logger.error(
+        viewer.cause instanceof Error ? viewer.cause : String(viewer.cause),
+        "/rules/changes"
+      );
+      return { decks: null, brackets: new Map() };
+    case "signed-in": {
+      const decks = await readDecksToReview(viewer.user.id);
+      const brackets = await readBrackets(viewer.user.id, decks ?? []);
+      return { decks, brackets };
+    }
+    default: {
+      const unhandled: never = viewer;
+      return unhandled;
+    }
+  }
 }
 
 /** The decks to review, or null when they could not be read (logged). */

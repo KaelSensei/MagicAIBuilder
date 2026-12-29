@@ -1,0 +1,162 @@
+{
+  "title": "Report a problem",
+  "intro": "Tell us about a bug, a wrong card or rule, or an idea. You do not need an account.",
+  "noReply": "We cannot write to you. If you are signed in, you can follow your report, and read our answer if there is one, in Account → My reports. Without an account the report is anonymous, so write everything we need to know.",
+  "loading": "Loading the form…",
+  "form": {
+    "kind": "What is it about?",
+    "kinds": {
+      "bug": "A bug",
+      "data": "Wrong card or rules data",
+      "suggestion": "An idea"
+    },
+    "description": "What went wrong?",
+    "idea": "What is your idea?",
+    "descriptionHint": "{max, number} characters at most. Do not write a password or personal details.",
+    "descriptionMissing": "Write a few words here first.",
+    "expected": "What did you expect? (optional)",
+    "attachDeck": "Attach this deck’s number, so that the team can look into it",
+    "send": "Send the report",
+    "sending": "Sending…"
+  },
+  "articles": {
+    "title": "These articles may help",
+    "count": "{count, plural, =0 {} one {# help article may answer} other {# help articles may answer}}"
+  },
+  "refused": {
+    "deckUnavailable": "This deck cannot be attached: it was deleted, or it is private. Untick the box, then send again.",
+    "tooMany": "You have sent several reports in a short time. Your text is still here: try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "The report was not sent. Your text is still here: try again in a moment."
+  },
+  "sent": {
+    "title": "What will be sent",
+    "intro": "This list is everything we store, with the time we receive it. E-mail addresses and secret codes are taken out of your text.",
+    "reference": "Reference",
+    "kind": "About",
+    "description": "Your text",
+    "expected": "Expected",
+    "deckId": "Deck number",
+    "helpArticle": "Help article",
+    "page": "Page",
+    "locale": "Language",
+    "build": "Site version",
+    "browser": "Browser",
+    "browserMajor": "Browser version",
+    "os": "System",
+    "viewport": "Page width",
+    "signedIn": "Account",
+    "errorDigest": "Error reference",
+    "errorEventId": "Error record",
+    "other": "Not recognised",
+    "viewports": {
+      "small": "Under 640 px",
+      "medium": "640 to 1,024 px",
+      "large": "Over 1,024 px"
+    },
+    "account": {
+      "linked": "Linked to your account",
+      "anonymous": "None: the report is anonymous"
+    }
+  },
+  "received": {
+    "title": "Report received",
+    "reference": "Its reference is {reference}.",
+    "another": "Report another problem",
+    "home": "Back to the home page",
+    "follow": "See my reports"
+  },
+  "inbox": {
+    "eyebrow": "For the team",
+    "title": "Problem reports",
+    "description": "What players reported about the site, newest first. A player with an account reads the state and the answer you save, never who wrote them.",
+    "contentReports": "Content reports",
+    "loading": "Loading the problem reports…",
+    "empty": "No problem report here.",
+    "unreadable": "The problem reports cannot be read right now. Try again in a moment.",
+    "receivedAt": "Received",
+    "fromAccount": "Sent from an account",
+    "fromVisitor": "Sent without an account",
+    "older": "Older reports",
+    "newest": "Newest reports",
+    "views": "Which reports",
+    "open": "To handle",
+    "closed": "Closed",
+    "state": "State",
+    "answer": "Answer",
+    "issue": "GitHub issue",
+    "triage": "Change the state or answer",
+    "promote": "Follow on GitHub",
+    "saved": "Report {reference} is saved. Its state: {status}."
+  },
+  "status": {
+    "new": {
+      "name": "Received",
+      "meaning": "We have your report. Nobody has looked into it yet."
+    },
+    "confirmed": {
+      "name": "Accepted",
+      "meaning": "We agree with your report and want to act on it. We cannot give a date."
+    },
+    "fixed": {
+      "name": "Done",
+      "meaning": "We made the change. It may take a few days to reach the site."
+    },
+    "notReproducible": {
+      "name": "Not found",
+      "meaning": "We tried, and did not see the problem. If it comes back, send a new report and tell us each step."
+    },
+    "duplicate": {
+      "name": "Already known",
+      "meaning": "Someone told us about this before you, and we follow it in their report."
+    },
+    "wontFix": {
+      "name": "No change planned",
+      "meaning": "We read your report and chose to leave this as it is."
+    }
+  },
+  "mine": {
+    "title": "My reports",
+    "intro": "The problems and ideas you sent us while signed in, and what became of them.",
+    "open": "See my reports",
+    "loading": "Loading your reports…",
+    "empty": "You have not sent a report from this account. When you do, its progress and our answer show here.",
+    "anonymous": "Reports sent while signed out are anonymous, so they are not listed here.",
+    "report": "Report a problem",
+    "unreadable": "Your reports cannot be read right now. Nothing is lost: try again in a moment.",
+    "sentAt": "Sent",
+    "updatedAt": "Updated",
+    "answer": "Our answer",
+    "issue": "Follow the work on GitHub",
+    "onlyLatest": "Only your latest {count, number} reports are shown. The download of your data has them all."
+  },
+  "triage": {
+    "title": "State of report {reference}",
+    "status": "State",
+    "senderReads": "The sender reads: “{meaning}”",
+    "answer": "Answer to the sender (optional)",
+    "answerHint": "{max, number} characters at most. The sender reads it in Account → My reports, without your name.",
+    "anonymous": "This report was sent without an account: nobody can read its state or an answer.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "refusals": {
+      "missing": "This report no longer exists: its sender deleted their account.",
+      "changed": "Someone changed this report after you opened it. Copy your text, close this window and reload the page.",
+      "failed": "Nothing was saved. Your text is still here: try again in a moment."
+    }
+  },
+  "promote": {
+    "title": "GitHub issue for report {reference}",
+    "public": "This GitHub project is public: anyone can read the issue. It will hold only the title and the summary you write here. Nothing is copied from the report. Do not write the player’s own words, who they are, or the page, browser or reference of the report.",
+    "issueTitle": "Title",
+    "summary": "Summary, in your own words",
+    "incomplete": "Write a title and a summary to get the link to GitHub.",
+    "tooLong": "This text is too long to send to GitHub. Shorten it.",
+    "open": "Open GitHub with this text",
+    "opens": "(new tab)",
+    "next": "Nothing is published until you confirm on GitHub. Then paste the address of the issue here.",
+    "address": "Address of the issue",
+    "addressHint": "If the report came from an account, its sender will see this link. Empty the field to take the link away.",
+    "addressInvalid": "This is not an issue of this project. The address looks like {example}."
+  }
+}

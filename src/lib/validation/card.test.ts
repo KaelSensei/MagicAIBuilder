@@ -28,6 +28,19 @@ describe("addCardSchema", () => {
     if (result.success) expect(result.data.zone).toBe("main");
   });
 
+  // I-57 2.4: a tab older than the column sends no reason.
+  it("defaults the printing source to legacy", () => {
+    expect(addCardSchema.parse(validCard).printingSource).toBe("legacy");
+  });
+
+  it("rejects a printing source the app does not know", () => {
+    const result = addCardSchema.safeParse({
+      ...validCard,
+      printingSource: "guess",
+    });
+    expect(result.success).toBe(false);
+  });
+
   it("defaults category to other", () => {
     const result = addCardSchema.safeParse(validCard);
     if (result.success) expect(result.data.category).toBe("other");
@@ -103,6 +116,23 @@ describe("addCardSchema", () => {
   it("rejects negative price", () => {
     const result = addCardSchema.safeParse({ ...validCard, price: -1 });
     expect(result.success).toBe(false);
+  });
+
+  // I-96 slice 4
+  it("keeps the euro price an added card sends beside its dollars", () => {
+    expect(
+      addCardSchema.parse({ ...validCard, price: 1.25, priceEur: 0.9 })
+    ).toMatchObject({ price: 1.25, priceEur: 0.9 });
+  });
+
+  it("reads a card sent by a tab older than the euro price as one without euros", () => {
+    expect(addCardSchema.parse(validCard).priceEur).toBeNull();
+  });
+
+  it.each([-1, 100_001])("refuses a euro price of %d", (priceEur) => {
+    expect(addCardSchema.safeParse({ ...validCard, priceEur }).success).toBe(
+      false
+    );
   });
 
   it("accepts isCommander flag", () => {

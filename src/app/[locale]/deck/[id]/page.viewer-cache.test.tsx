@@ -37,7 +37,10 @@ const { mockDeckFindUnique, mockDeckFindMany, mockDeckCount, mockAuth } =
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
+    user: { findUnique: anyAccount },
     deck: {
       findUnique: mockDeckFindUnique,
       findMany: mockDeckFindMany,
@@ -170,7 +173,11 @@ it("hands the view the public forks of the deck it shows (I-08, AC-08-193)", asy
   });
   expect(mockDeckFindMany).toHaveBeenCalledWith(
     expect.objectContaining({
-      where: { forkedFromDeckId: DECK_ROW.id, isPublic: true },
+      where: {
+        forkedFromDeckId: DECK_ROW.id,
+        isPublic: true,
+        moderationState: "visible",
+      },
     })
   );
 });

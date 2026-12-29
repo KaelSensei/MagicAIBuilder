@@ -2,7 +2,7 @@
 /**
  * Pins how SonarCloud splits `src/` into production code and test code
  * (`sonar-project.properties`, read by the `SonarCloud` job of
- * `.github/workflows/sonar.yml`). Production rules must not run on the
+ * `.github/workflows/ci.yml`). Production rules must not run on the
  * test-support folders, which are `src/test/` and every `testing/` and
  * `fixtures/` folder. These folders hold fakes, contract suites, helpers and
  * recorded data, and only tests import them. While Sonar treated them as

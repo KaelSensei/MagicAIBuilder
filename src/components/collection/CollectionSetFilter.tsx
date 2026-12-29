@@ -60,7 +60,6 @@ export function CollectionSetFilter({
         <button
           type="button"
           aria-label={t("clear")}
-          title={t("clear")}
           onClick={() => {
             onChoose(null);
             // This button leaves the page with the set.

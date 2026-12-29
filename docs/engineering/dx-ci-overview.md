@@ -49,7 +49,7 @@ The `staging` checkpoint includes QA sign-off for the critical desktop and respo
 
 ## CI / GitHub Actions
 
-Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. It is the only place the full suite runs by default (see [quality-gate.md](quality-gate.md#e2e-gate) and [ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders every Sunday and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules.
+Three workflows run on every push to `main` and every PR targeting `dev`, `staging` or `main`. A fourth, `e2e.yml`, runs the Playwright suite on PRs targeting `staging` or `main`, nightly on `dev` and on demand. It is the only place the full suite runs by default (see [quality-gate.md](quality-gate.md#e2e-gate) and [ADR 0011](../adr/0011-run-the-full-suites-on-github-not-on-the-shared-machine.md)). A fifth, `mutation.yml`, runs StrykerJS on the domain folders every Sunday and on the PRs that change them; it is advisory. A sixth, `rules-freshness.yml`, checks no code: it watches for a new edition of the Comprehensive Rules. Two more look at security: `codeql.yml` analyses the code, and `scorecard.yml` scores the repository's practices; neither blocks a merge.
 
 ### `ci.yml` — Main pipeline (required on `main`)
 
@@ -70,14 +70,16 @@ coverage   Merged coverage, after the four shards
 build      Production build
            → pnpm build
            → node scripts/check-bundle-budget.mjs       (gzip first-load JS per key route against perf-budgets.json)
-ci         Lint, Typecheck, Test, Build, after all of the above
-           → fails unless every job above ended as "success"
+sonar      SonarCloud, after the merged coverage; advisory (continue-on-error), the verdict does not wait for it
+           → SonarCloud scan                            (reads coverage/lcov.info from the job above; runs no test)
+ci         Lint, Typecheck, Test, Build, after checks, test, coverage and build
+           → fails unless each of these four ended as "success"
 ```
 
-- **The required check is the last job.** It has `if: always()`, because GitHub skips a job whose `needs` failed, and [a skipped required check counts as passing](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks). A failed, cancelled or skipped job therefore fails it. When you add a job to `ci.yml`, add it to that job's `needs`; `scripts/ci-required-check.test.ts` fails otherwise. Do not rename it: branch protection and the merge scripts wait for its exact name.
+- **The required check is the last job.** It has `if: always()`, because GitHub skips a job whose `needs` failed, and [a skipped required check counts as passing](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks). A failed, cancelled or skipped job therefore fails it. When you add a job to `ci.yml`, add it to that job's `needs`, unless it is advisory; `scripts/ci-required-check.test.ts` fails otherwise. Do not rename it: branch protection and the merge scripts wait for its exact name.
 - **When it is red**, open the job it names in its log. A failing test is printed by its shard.
 - **Shards.** Vitest splits the test files, not the tests, by a hash of their path. The number of shards is the length of the `shard` list in `ci.yml`. No shard checks a coverage floor; the merge checks them on the whole suite.
-- **Coverage figures.** The suite's totals (`Test Files`, `Tests`) and the `All files` line are in the log of "Merged coverage", step "Merge the reports and check the coverage floors". The same lines are still in the `sonar.yml` run, which runs the suite in one piece.
+- **Coverage figures.** The suite's totals (`Test Files`, `Tests`) and the `All files` line are in the log of "Merged coverage", step "Merge the reports and check the coverage floors".
 
 To reproduce the split on a few folders, with no `.vitest-reports/` left from an earlier run (the merge reads every file in it):
 
@@ -87,31 +89,38 @@ npx vitest run --config vitest.shard.config.ts --shard=2/2 src/modules/combos
 pnpm test:coverage --merge-reports --coverage.include='src/modules/combos/**'
 ```
 
-### `sonar.yml` — Quality analysis (advisory)
+#### The SonarCloud job (advisory)
 
-The job has `continue-on-error: true`: a failed scan never blocks a merge.
-
-```
-pnpm install --frozen-lockfile
-→ pnpm test:coverage   (generates lcov.info)
-→ SonarCloud scan      (uploads coverage + analysis)
-```
+A failed scan never blocks a merge, and the required check does not wait for it. The job reads the coverage that "Merged coverage" uploaded, so a red test or a missed coverage floor means no scan. Until 2026-12-26 it was a workflow of its own, `sonar.yml`, which ran the whole suite a second time.
 
 It fails loudly when `SONAR_TOKEN` is missing, and only warns on fork and Dependabot PRs, which GitHub runs without repository secrets.
 
 ### `lighthouse.yml` — Performance, accessibility and SEO audit
 
 ```
+PostgreSQL 16 (a service container, thrown away with the job)
 pnpm install --frozen-lockfile
+→ prisma migrate deploy
+→ scripts/seed-performance-fixture.ts    (the decks the audit opens)
 → pnpm build
 → bash scripts/lighthouse-ci.sh
     pnpm lighthouse    (lhci autorun; URLs and thresholds in lighthouserc.yml)
     on a failure: a warning, .lighthouseci/ moved to .lighthouseci-first-attempt/,
                   and pnpm lighthouse once more
+→ bash scripts/lighthouse-summary.sh    (every run's scores, in the log and on the summary page)
 → upload .lighthouseci/ and .lighthouseci-first-attempt/ as an artifact
+→ vitest run .prisma.test.ts            (query budgets and database contracts)
 ```
 
 Each URL runs three times and is judged by its median run (`aggregationMethod: median-run`). The URL fails when that run scores below a category threshold, paints its largest content after 2,500 ms, or shifts its layout by more than 0.1 (I-71 spec 2.4). A failed Lighthouse run is re-run once, and only a second failure fails the workflow (I-71 spec 2.5). `src/test/lighthouse-budgets.test.ts` runs `lighthouserc.yml` through LHCI's own assertion code, and `scripts/lighthouse-ci.test.ts` covers the re-run. It is not a required check.
+
+Two of the five URLs read the database: `/deck/audit-deck-1`, a 100-card public deck, and `/commanders/atraxa-praetors-voice/decks`, ten decks led by one commander. `src/test/performance-fixture.ts` makes their rows: invented players, real card names, fixed ids and dates. Their card images are the app's own card back, so the audit does not time Scryfall's image host. On these two pages the LCP and CLS limits fail the job, and the category scores only warn until a first run has given a baseline (I-71 slice 8).
+
+**Query budgets and database contracts.** The same job runs every `*.prisma.test.ts` file on its database, whatever the audit's verdict. No other job runs them: without `CONTRACT_TEST_DATABASE_URL` they are skipped. `src/test/query-budgets.prisma.test.ts` counts the SQL statements of the main reads on a small and on a full fixture, and fails when the count grows with the data or passes the read's budget (I-71 spec 2.3). To run them here, start a throwaway PostgreSQL, apply the migrations and name it:
+
+```sh
+CONTRACT_TEST_DATABASE_URL=postgresql://… pnpm exec vitest run .prisma.test.ts --no-file-parallelism
+```
 
 ### `e2e.yml` — Playwright suite in Docker
 
@@ -130,12 +139,12 @@ On demand, the `spec` input runs chosen files only: `gh workflow run e2e.yml --r
 
 ### `mutation.yml` — Mutation testing (advisory)
 
-Runs every Sunday on `dev` (17:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs` or the workflow itself, and on demand. The job has `continue-on-error: true` and Stryker's `thresholds.break` is `null`: the score never blocks, and the job is not a required check. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
+Runs every Sunday on `dev` (17:41 UTC), on PRs that change `src/modules/*/domain/**`, `stryker.config.mjs`, `vitest.mutation.config.ts` or the workflow itself, and on demand. One job per context with a `domain/` folder. Stryker's `thresholds.break` is `null`, so no score fails a job, and none is a required check. On the weekly run, a context that gives no score turns its job red. Details and the baseline: [quality-gate.md](quality-gate.md#mutation-testing-advisory).
 
 ```
 pnpm install --frozen-lockfile
 → restore reports/mutation/stryker-incremental.json from the Actions cache
-→ pnpm mutation                              (stryker run; stryker.config.mjs; writes reports/mutation/)
+→ pnpm mutation --mutate "<the context's domain files>"  (stryker.config.mjs; writes reports/mutation/)
 → node scripts/mutation-summary.mjs          (the score, appended to the step summary)
 → upload reports/mutation/ as an artifact; save the incremental file to the cache
 ```
@@ -148,6 +157,30 @@ Runs on Mondays (06:23 UTC) against `dev`, and on demand; never on a PR. It comp
 node scripts/rules-freshness.mjs                 (locally: prints what the issue would say)
 node scripts/rules-freshness.mjs --open-issue    (the workflow: gh issue create, or edit the open one)
 ```
+
+No workflow checks the Secret Lair and The List set codes of the printing rules yet (I-57 requirement 1.5). `pnpm printing:set-codes` checks them by hand: one request to Scryfall, and exit 1 with a line per code to review.
+
+### `codeql.yml` — Security analysis (report only)
+
+Runs CodeQL's default queries on the TypeScript code and on the workflows: on every PR targeting `dev`, `staging` or `main`, on every push to `dev` and `main`, and on Mondays (04:11 UTC). A PR shows the alerts it adds; all of them are in the repository's _Security_ tab. It is not a required check.
+
+### `scorecard.yml` — OpenSSF Scorecard (report only)
+
+Runs on `main` only, which is all Scorecard reads: after each release, when the branch's protection changes, and on Mondays (05:37 UTC). It publishes the score that the badge in `README.md` shows; the [public report](https://scorecard.dev/viewer/?uri=github.com/KaelSensei/MagicAIBuilder) says what each check found.
+
+To see the score of a change before it is released, run it on a checkout, without a token. The checks that read GitHub's API (reviews, branch protection, activity) are left out:
+
+```
+docker run --rm -v "$PWD":/src:ro ghcr.io/ossf/scorecard:v5.7.0 --local=/src --show-details
+```
+
+### Workflow security
+
+`scripts/workflow-security.test.ts` holds three rules for every workflow, a new one included:
+
+- **An action is pinned by commit**, with its version in a comment: `uses: actions/checkout@<commit> # v7.0.1`. A tag can be moved to other code, a commit cannot. Dependabot updates both.
+- **The workflow's token only reads.** A job that must write asks for that one permission itself, as `rules-freshness.yml` does to open its issue.
+- **`scorecard.yml` keeps [Scorecard's publishing rules](https://github.com/ossf/scorecard-action#workflow-restrictions).** Breaking one would only show after a release, as a badge that no longer moves.
 
 ---
 
@@ -209,7 +242,7 @@ pnpm git:prune        # owner only: show a plan, ask, then delete merged branche
 
 ### SonarCloud
 
-- Analysis on every PR, **advisory** (`continue-on-error: true` in `sonar.yml`)
+- Analysis on every PR, **advisory** (`continue-on-error: true` on the job `sonar` of `ci.yml`)
 - Coverage uploaded from CI (lcov format); SonarCloud's coverage scope excludes `src/app/**`, `src/components/**` and `src/modules/*/ui/**` ([ADR 0010](../adr/0010-coverage-scope-by-layer.md))
 - Targets: see [quality-gate.md](quality-gate.md#sonarcloud-targets-advisory)
 

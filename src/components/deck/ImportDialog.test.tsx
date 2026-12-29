@@ -97,6 +97,23 @@ it("labels each preview row with its destination zone", async () => {
   expect(addCard).not.toHaveBeenCalled();
 });
 
+// jsdom lays nothing out, so this holds the classes. The end of a long name was
+// in a hover title only (I-64 requirement 4.5).
+it("wraps a long name in the preview instead of cutting it", async () => {
+  const name = "Asmoranomardicadaistinaculdacar";
+  fetchInBatches.mockResolvedValueOnce([]);
+  renderWithIntl(<ImportDialog open onOpenChange={vi.fn()} />);
+
+  fireEvent.change(screen.getByPlaceholderText(/Atraxa, Praetors' Voice/), {
+    target: { value: `1 ${name}` },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Preview decklist" }));
+
+  const row = await screen.findByText(`1 × ${name}`);
+  expect(row).toHaveClass("wrap-anywhere");
+  expect(row).not.toHaveClass("truncate");
+});
+
 it("labels a secondary-zone preview row in French", async () => {
   fetchInBatches.mockResolvedValueOnce([]);
   renderWithIntl(

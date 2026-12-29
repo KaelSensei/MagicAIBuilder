@@ -11,17 +11,13 @@
  *
  * @module ai/suggestion-claims
  */
-import {
-  commanderNameExceptions,
-  isOutsideDeckIdentity,
-  scryfallIdentityCard,
-} from "@/lib/deck/color-identity";
 import { formatReadsGameChangers } from "@/lib/deck/game-changer-mark";
 import { formatStanding } from "@/lib/deck/format-standing";
 import { FORMAT_CONFIG, isDeckFormat } from "@/lib/deck/formats";
 import { priceUsdOf } from "@/lib/scryfall/price";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { ScryfallCard } from "@/lib/scryfall/types";
+import { cardFinder, isInsideIdentity } from "./suggestion-evidence";
 
 /**
  * What verified a checked claim (I-02 requirement 1.2).
@@ -164,7 +160,8 @@ function checkedClaimsFor(
   }
   const legality = legalityClaim(card, context);
   if (legality) claims.push(legality);
-  claims.push(colourClaim(card, context));
+  const colour = colourClaim(card, context);
+  if (colour) claims.push(colour);
   const gameChanger = gameChangerClaim(card, context);
   if (gameChanger) claims.push(gameChanger);
   const singleton = singletonClaim(card, context);
@@ -207,21 +204,17 @@ function legalityClaim(
   }
 }
 
+/** No claim where the identity rule says nothing (`isInsideIdentity`). */
 function colourClaim(
   card: ScryfallCard,
   context: SuggestionClaimContext
-): CheckedClaim {
-  const outside = isOutsideDeckIdentity(
-    {
-      colors: new Set(context.deckColors),
-      exceptions: commanderNameExceptions(context.commandZoneNames),
-    },
-    scryfallIdentityCard(card)
-  );
+): CheckedClaim | undefined {
+  const inside = isInsideIdentity(card, context);
+  if (inside === null) return undefined;
   return checked(
-    outside
-      ? "Outside the commander's colour identity"
-      : "Inside the commander's colour identity",
+    inside
+      ? "Inside the commander's colour identity"
+      : "Outside the commander's colour identity",
     "colour-identity-rule",
     context.observedAt
   );
@@ -268,8 +261,7 @@ function singletonClaim(
 /**
  * Attaches claims to every suggestion and to each of its alternatives.
  *
- * A card is matched by its name without regard to letter case, as the
- * evidence lookup is. An alternative is checked on its own reason. Every
+ * A card is matched as the evidence lookup matches it (`cardFinder`). An alternative is checked on its own reason. Every
  * other field is kept.
  *
  * @param suggestions - suggestions that already carry their evidence
@@ -291,10 +283,7 @@ export function withSuggestionClaims<
   readonly claims: readonly CopilotClaim[];
   readonly alternatives?: (A & { readonly claims: readonly CopilotClaim[] })[];
 })[] {
-  const cardsByName = new Map(
-    cards.map((card) => [card.name.toLowerCase(), card])
-  );
-  const cardNamed = (name: string) => cardsByName.get(name.toLowerCase());
+  const cardNamed = cardFinder(cards);
 
   return suggestions.map((suggestion) => ({
     ...suggestion,

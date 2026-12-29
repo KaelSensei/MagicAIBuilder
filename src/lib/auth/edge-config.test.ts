@@ -112,7 +112,10 @@ describe("when a session says its owner signed in", () => {
     // Auth.js leaves the user out when it only issues the token again.
     const reissued = { token, user: undefined } as unknown as JwtParams;
 
-    expect(jwt(reissued)).toEqual({ id: "user-1", signedInAt: NOW - 60_000 });
+    expect(jwt(reissued)).toMatchObject({
+      id: "user-1",
+      signedInAt: NOW - 60_000,
+    });
   });
 
   it("tells the server's code the date, and nothing for a token without one", () => {
@@ -183,6 +186,10 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
 
   it("allows /share paths", () => {
     expect(authorizedCallback(makeArgs("/share/abc123", false))).toBe(true);
+    expect(authorizedCallback(makeArgs("/wishlist/abc123", false))).toBe(true);
+    expect(authorizedCallback(makeArgs("/fr/wishlist/abc123", false))).toBe(
+      true
+    );
   });
 
   it("allows public deck pages", () => {

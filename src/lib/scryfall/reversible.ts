@@ -11,6 +11,27 @@
 import type { ScryfallCard } from "./types";
 
 /**
+ * A card's own name: a reversible printing carries it twice.
+ *
+ * @param name - Scryfall's name of a printing
+ * @returns `Sol Ring` for `Sol Ring // Sol Ring`; any other name unchanged
+ */
+export function wholeNameOf(name: string): string {
+  const [front, back] = name.split(" // ");
+  return front !== undefined && front === back ? front : name;
+}
+
+/**
+ * Scryfall's id of the card itself, the same for all its printings. A reversible printing gives it
+ * on its sides only (https://scryfall.com/docs/api/cards, "oracle_id", read 2026-12-27).
+ */
+export const oracleIdOf = ({
+  oracle_id,
+  card_faces,
+}: Pick<ScryfallCard, "oracle_id" | "card_faces">): string | undefined =>
+  oracle_id ?? card_faces?.[0]?.oracle_id;
+
+/**
  * A reversible card as its front side prints it, so that a deck takes it as the card it is: under
  * the name the copy limit counts by (CR 100.2a, CR 903.5b), with its type line.
  *

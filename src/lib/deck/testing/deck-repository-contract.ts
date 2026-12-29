@@ -42,6 +42,8 @@ export interface StoredDeckState {
   readonly companionId: string | null;
   /** Stored as a plain string; `PAIRING_TYPES` lists the values. */
   readonly pairingType: string;
+  /** The theme as stored, `null` for none; PostgreSQL orders its keys its own way. */
+  readonly theme: unknown;
 }
 
 /** One adapter under test, with the seeding and inspection the suite needs. */
@@ -49,7 +51,7 @@ export interface DeckRepositoryHarness {
   readonly repository: DeckRepository;
   /**
    * Stores a new deck at version 0 with `updatedAt` = {@link SEEDED_AT},
-   * an empty command zone (`pairingType` "none") and these cards.
+   * an empty command zone (`pairingType` "none"), no theme and these cards.
    */
   readonly seedDeck: (cards: readonly NewDeckCard[]) => Promise<SeededDeck>;
   /** @returns the stored deck, or `undefined` when no deck has this id. */
@@ -80,6 +82,7 @@ export function newDeckCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",
@@ -87,6 +90,7 @@ export function newDeckCard(
     isCommander: false,
     isPartner: false,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }
@@ -97,6 +101,8 @@ const OTHER_PRINTING = {
   imageUri: "https://img.test/other.webp",
   artCropUri: "https://img.test/other-art.webp",
   price: 4.5,
+  priceEur: 3.75,
+  printingSource: "explicit",
 } as const;
 
 /** A bulk edit that changes nothing. */
@@ -117,7 +123,10 @@ function namesOf(cards: readonly StoredDeckCard[]): readonly string[] {
   return cards.map((card) => card.name).toSorted(compareCodeUnits);
 }
 
-const SIGNET = newDeckCard("Arcane Signet", { category: "ramp" });
+const SIGNET = newDeckCard("Arcane Signet", {
+  category: "ramp",
+  printingSource: "source",
+});
 const ATRAXA_IN_DECK = newDeckCard("Atraxa, Praetors' Voice", {
   category: "creature",
 });
@@ -136,7 +145,10 @@ const KENRITH_FIELDS = {
   pairingType: "none",
 } as const;
 const FOREST = newDeckCard("Forest", { quantity: 10, category: "land" });
-const SOL_RING = newDeckCard("Sol Ring", { category: "ramp" });
+const SOL_RING = newDeckCard("Sol Ring", {
+  category: "ramp",
+  printingSource: "owned",
+});
 const ISLAND = newDeckCard("Island", { category: "land" });
 
 /**
@@ -311,6 +323,29 @@ export function describeDeckRepositoryContract(
         ...FOREST,
         quantity: 12,
         notes: "Cut for duals",
+      });
+    });
+
+    it("records the new printing of a command-zone row on the deck", async () => {
+      const deck = await harness.seedDeck([ATRAXA_COMMANDER, SIGNET]);
+      const [atraxaId, signetId] = deck.cardIds;
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        signetId,
+        OTHER_PRINTING
+      );
+      expect((await stored(deck.deckId)).commanderId).toBeNull();
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        atraxaId,
+        OTHER_PRINTING
+      );
+      expect(await stored(deck.deckId)).toMatchObject({
+        commanderId: OTHER_PRINTING.scryfallId,
+        partnerId: null,
+        companionId: null,
       });
     });
 
@@ -678,6 +713,58 @@ export function describeDeckRepositoryContract(
         expect(after.updatedAt).toEqual(SEEDED_AT);
       }
     );
+  });
+
+  describe("writeTheme", () => {
+    const DRAGONS = {
+      handles: [{ kind: "creatureType", value: "Dragon" }],
+      match: "any",
+      countBasics: false,
+    } as const;
+
+    it("stores the theme, keeps the cards and moves the version by one", async () => {
+      const deck = await harness.seedDeck([SIGNET]);
+
+      const result = await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        DRAGONS
+      );
+
+      expect(result).toEqual({ kind: "saved", value: DRAGONS, version: 1 });
+      const after = await stored(deck.deckId);
+      expect(after).toMatchObject({ theme: DRAGONS, version: 1 });
+      expect(namesOf(after.cards)).toEqual(["Arcane Signet"]);
+      expect(after.updatedAt.getTime()).toBeGreaterThan(SEEDED_AT.getTime());
+    });
+
+    it("removes the theme with null", async () => {
+      const { deckId } = await harness.seedDeck([]);
+      await harness.repository.writeTheme({ deckId }, DRAGONS);
+
+      const result = await harness.repository.writeTheme({ deckId }, null);
+
+      expect(result).toEqual({ kind: "saved", value: null, version: 2 });
+      expect((await stored(deckId)).theme).toBeNull();
+    });
+
+    it("stores nothing and answers stale when the expected version is outdated", async () => {
+      const deck = await harness.seedDeck([]);
+      await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        DRAGONS
+      );
+
+      const result = await harness.repository.writeTheme(
+        { deckId: deck.deckId, expectedVersion: deck.version },
+        null
+      );
+
+      expect(result).toEqual({ kind: "stale" });
+      expect(await stored(deck.deckId)).toMatchObject({
+        theme: DRAGONS,
+        version: 1,
+      });
+    });
   });
 
   it("answers not-found for a deck that does not exist and stores nothing", async () => {

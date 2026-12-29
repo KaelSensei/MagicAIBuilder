@@ -14,7 +14,9 @@
 import {
   findSnapshotOfVersion,
   snapshotContent,
+  type CapturableCard,
 } from "@/lib/deck/deck-version";
+import { cardsPlayedAs, type PlayedBuild } from "@/lib/deck/played-build";
 import type { DeckVersionStore } from "@/lib/deck/snapshot-store-port";
 
 /**
@@ -37,11 +39,19 @@ export interface PlayedDeck {
  * "Playtest" label and a UTC timestamp that reads the same in every locale.
  *
  * @param recordedAt - When the run was recorded.
- * @returns e.g. "Playtest · 2026-11-09 14:32 UTC".
+ * @param buildName - The build played, left out for the main build.
+ * @returns e.g. "Playtest · 2026-11-09 14:32 UTC", or
+ *   "Playtest · Table B2 · 2026-11-09 14:32 UTC" for a build.
  */
-export function playtestSnapshotName(recordedAt: Date): string {
+export function playtestSnapshotName(
+  recordedAt: Date,
+  buildName?: string
+): string {
   const iso = recordedAt.toISOString();
-  return `Playtest · ${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+  const minute = `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+  return ["Playtest", buildName, minute]
+    .filter((part) => part !== undefined)
+    .join(" · ");
 }
 
 /**
@@ -71,4 +81,44 @@ export async function snapshotOfSavedDeck(
     name: playtestSnapshotName(recordedAt),
     ...snapshotContent({ commanderId: deck.commanderId, cards }),
   });
+}
+
+/** A build as it was played: its list resolved against the main build (I-55 7.6). */
+export interface PlayedBuildList {
+  readonly deckId: string;
+  readonly build: PlayedBuild;
+  readonly cards: readonly CapturableCard[];
+}
+
+/**
+ * Finds the snapshot this build was played as with these cards, or creates one.
+ * A version of the main build, or of another build, is never used for it, even
+ * one with the same cards: the runs of each list are read apart.
+ *
+ * @param store - The version store, bound to the recording transaction.
+ * @param played - The build and every card it holds, sideboard included.
+ * @param recordedAt - When the run is being recorded, for a new snapshot's name.
+ * @returns The id of the snapshot to file the run under.
+ */
+export async function snapshotOfBuild(
+  store: Omit<DeckVersionStore, "listCards">,
+  { deckId, build, cards }: PlayedBuildList,
+  recordedAt: Date
+): Promise<string> {
+  const recent = await store.listRecentSnapshots(
+    deckId,
+    VERSION_MATCH_WINDOW,
+    build.id
+  );
+  return (
+    findSnapshotOfVersion(deckId, cards, recent) ??
+    store.createSnapshot({
+      deckId,
+      name: playtestSnapshotName(recordedAt, build.name),
+      ...snapshotContent({
+        commanderId: null,
+        cards: cardsPlayedAs(build, cards),
+      }),
+    })
+  );
 }

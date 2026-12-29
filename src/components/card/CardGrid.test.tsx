@@ -107,10 +107,11 @@ describe("CardGrid — a double-faced card", () => {
   it("marks a transform card as double-faced and a modal card with a land back as a flexible land", () => {
     renderGrid([DELVER, VALAKUT]);
 
-    expect(screen.getByTitle("Double-faced card")).toHaveTextContent(/^△▽$/);
-    expect(screen.getByTitle("Flexible land (MDFC)")).toHaveTextContent(
-      /^△▽ LAND$/
-    );
+    // The marks are drawn for the eye; their words are for a screen reader.
+    expect(screen.getByText("△▽")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Double-faced card")).toBeInTheDocument();
+    expect(screen.getByText("△▽ LAND")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Flexible land (MDFC)")).toBeInTheDocument();
   });
 
   it("marks a modal card whose back is a spell as plain double-faced", () => {
@@ -124,8 +125,8 @@ describe("CardGrid — a double-faced card", () => {
 
     renderGrid([spellBothSides]);
 
-    expect(screen.getByTitle("Double-faced card")).toBeInTheDocument();
-    expect(screen.queryByTitle("Flexible land (MDFC)")).toBeNull();
+    expect(screen.getByText("Double-faced card")).toBeInTheDocument();
+    expect(screen.queryByText("Flexible land (MDFC)")).toBeNull();
   });
 
   it("builds each face's image from the card id and its side when a face lists no images", () => {
@@ -155,7 +156,7 @@ describe("CardGrid — a double-faced card", () => {
       FIRE_ICE_GRID
     );
     expect(screen.queryByRole("button", { name: /^Turn over:/ })).toBeNull();
-    expect(screen.queryByTitle("Double-faced card")).toBeNull();
+    expect(screen.queryByText("Double-faced card")).toBeNull();
   });
 });
 

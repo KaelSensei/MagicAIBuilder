@@ -8,12 +8,15 @@ import { deckCardIdSchema, pairingTypeSchema } from "./deck";
 import { scryfallIdSchema } from "./scryfall-id";
 import { CARD_CATEGORIES } from "@/lib/deck/types";
 import { COLOR_SYMBOLS } from "@/lib/mana/colors";
+import { PRINTING_SOURCES } from "@/lib/printing/printing-source";
 
 export const VALID_ZONES = ["main", "sideboard", "maybeboard"] as const;
 
 /**
- * A deck row's USD price, as an added card and a printing swap send it:
- * dollars from 0 to 100,000, or `null` when the printing has no USD price.
+ * A deck row's price in one currency, as an added card and a printing swap send
+ * it: dollars (`price`) or euros (`priceEur`) from 0 to 100,000, or `null` when
+ * the printing has no price in it. A browser tab older than the euro price
+ * (I-96) sends no `priceEur`: the row then has no euros.
  */
 const cardPriceSchema = z.number().min(0).max(100000).nullable();
 
@@ -22,6 +25,12 @@ const cardPriceSchema = z.number().min(0).max(100000).nullable();
  * default), so a row read back can be added again, as an undo does.
  */
 const addedCardImageSchema = z.url().max(500).or(z.literal(""));
+
+/**
+ * Why a row holds its printing (I-57 requirement 2.4). A browser tab older than
+ * the column sends none: the row then records that the reason is unknown.
+ */
+const printingSourceSchema = z.enum(PRINTING_SOURCES);
 
 // Schema for POST /api/decks/[id]/cards
 export const addCardSchema = z.object({
@@ -54,6 +63,7 @@ export const addCardSchema = z.object({
   isGameChanger: z.boolean().optional().default(false),
   isBanned: z.boolean().optional().default(false),
   price: cardPriceSchema.optional().default(null),
+  priceEur: cardPriceSchema.optional().default(null),
   imageUri: addedCardImageSchema.optional().default(""),
   artCropUri: addedCardImageSchema.optional().default(""),
   category: z.enum(CARD_CATEGORIES).optional().default("other"),
@@ -61,6 +71,7 @@ export const addCardSchema = z.object({
   isCommander: z.boolean().optional().default(false),
   isPartner: z.boolean().optional().default(false),
   zone: z.enum(VALID_ZONES).optional().default("main"),
+  printingSource: printingSourceSchema.optional().default("legacy"),
 });
 
 export type AddCardInput = z.infer<typeof addCardSchema>;
@@ -128,8 +139,8 @@ export const cardDeleteQuerySchema = z.object({
  * route writes exactly the keys present. Zod drops unlisted keys without an
  * error, so a field the client sends must be listed here or it is silently
  * lost. `notes: null` clears the note. A printing swap sends the new
- * printing's `price` beside its `scryfallId` and images, `null` when the
- * printing has no USD price (I-57 requirement 6.1).
+ * printing's `price` and `priceEur` beside its `scryfallId` and images, each
+ * `null` when the printing has none (I-57 requirement 6.1, I-96).
  */
 export const patchCardSchema = z.object({
   category: z.enum(CARD_CATEGORIES).optional(),
@@ -139,20 +150,31 @@ export const patchCardSchema = z.object({
   imageUri: z.url().max(500).optional(),
   artCropUri: z.url().max(500).optional(),
   price: cardPriceSchema.optional(),
+  priceEur: cardPriceSchema.optional(),
+  printingSource: printingSourceSchema.optional(),
   notes: cardNotesSchema.optional(),
 });
 
 export type PatchCardInput = z.infer<typeof patchCardSchema>;
 
-/** Body of PATCH /api/decks/[id]/cards/[cardId]: the columns, and the version the writer read. */
-export const patchCardRequestSchema =
-  patchCardSchema.extend(expectedVersionField);
+/**
+ * Body of PATCH /api/decks/[id]/cards/[cardId]: the columns, and the version the writer read. A
+ * new printing sent without its reason is stored as `legacy`, and without euros as having none: the
+ * row's reason and euros were those of the printing it leaves.
+ */
+export const patchCardRequestSchema = patchCardSchema
+  .extend(expectedVersionField)
+  .transform((patch) =>
+    patch.scryfallId === undefined
+      ? patch
+      : { priceEur: null, printingSource: "legacy" as const, ...patch }
+  );
 
 /** Most rows one bulk edit may touch: the text parser reads at most 500 lines. */
 export const MAX_BULK_CARD_CHANGES = 500;
 
 /** A deck row id as the database generates it. */
-const deckCardRowIdSchema = z.string().min(1).max(64);
+export const deckCardRowIdSchema = z.string().min(1).max(64);
 
 /** The three command-zone slots, as the routes name them. */
 export const commandSlotSchema = z.enum(["commander", "partner", "companion"]);
@@ -183,6 +205,8 @@ export const deckCardChangesSchema = z.object({
         imageUri: addedCardImageSchema,
         artCropUri: addedCardImageSchema,
         price: cardPriceSchema,
+        priceEur: cardPriceSchema.optional().default(null),
+        printingSource: printingSourceSchema.optional().default("legacy"),
       })
     )
     .max(MAX_BULK_CARD_CHANGES)

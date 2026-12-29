@@ -8,6 +8,7 @@ const BASE_ROW: DeckRatingRow = {
   rating: 4,
   title: null,
   body: null,
+  moderationState: "visible",
   helpfulCount: 0,
   createdAt: new Date("2026-08-14T00:00:00Z"),
 };

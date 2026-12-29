@@ -35,6 +35,7 @@ function row(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: picture(id),
     artCropUri: "",
     category: "other",

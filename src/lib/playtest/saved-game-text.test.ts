@@ -160,6 +160,7 @@ describe("the written form of a saved game", () => {
     const card = aDeckCard({
       scryfallId: "s-1",
       price: 1.5,
+      priceEur: 1.2,
       power: "1",
       toughness: "2",
       isMaybeboard: false,
@@ -193,12 +194,21 @@ describe("the written form of a saved game", () => {
     expect(writtenAndRead(saved)).toEqual(saved);
   });
 
-  it("names every property of the types it writes down, but the private note", () => {
+  // I-96 slice 4: a game saved before the euro price, or by a guest deck without it, still opens.
+  it("opens a game whose cards say no euro price", () => {
+    const { engine, ...game } = aSavedGame();
+    const { priceEur: _priceEur, ...older } = aDeckCard({ price: 1.5 });
+    const saved = { ...game, engine: { ...engine, graveyard: [older] } };
+
+    expect(writtenAndRead(saved)).toEqual(saved);
+  });
+
+  it("names every property of the types it writes down, but the private note and the printing's reason", () => {
     expectTypeOf<keyof z.infer<typeof savedCardSchema>>().toEqualTypeOf<
-      Exclude<keyof DeckCard, "notes">
+      Exclude<keyof DeckCard, "notes" | "printingSource">
     >();
     expectTypeOf<keyof z.infer<typeof savedPermanentSchema>>().toEqualTypeOf<
-      Exclude<keyof BattlefieldCard, "notes">
+      Exclude<keyof BattlefieldCard, "notes" | "printingSource">
     >();
     expectTypeOf<keyof z.infer<typeof savedLogEntrySchema>>().toEqualTypeOf<
       keyof PlaytestActionLogEntry

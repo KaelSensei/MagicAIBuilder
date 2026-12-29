@@ -124,7 +124,7 @@ function GridCardControls({
           onOpenPrintings(card);
         }}
         className="flex items-center gap-1 text-xs px-2 py-1 rounded bg-white/15 hover:bg-white/25 [@media(pointer:coarse)]:border [@media(pointer:coarse)]:border-[var(--line)] [@media(pointer:coarse)]:bg-[var(--surface)]"
-        title={t("actions.changeArt")}
+        aria-label={t("actions.changeArtFor", { name: card.name })}
       >
         <ImageIcon className="w-3.5 h-3.5" />
         {t("actions.art")}

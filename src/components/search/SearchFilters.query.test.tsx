@@ -20,7 +20,7 @@
  * Tests named "currently … (pinned)" record odd behaviour on purpose; a `fix/` pull request that
  * changes it flips the test with its own Red.
  */
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
@@ -134,15 +134,24 @@ const click =
   (name: string): Step =>
   (user) =>
     user.click(screen.getByRole("button", { name }));
-/** A colour match tab; only those carry a title, which tells them from the CMC "Exact". */
+/** A colour match tab: its group tells its "Exact" from the CMC one. */
 const match =
   (name: "Any" | "All" | "Exact"): Step =>
   (user) =>
-    user.click(screen.getByRole("button", { name, description: /\(.+…\)$/ }));
+    user.click(
+      within(screen.getByRole("group", { name: "Match:" })).getByRole(
+        "button",
+        { name }
+      )
+    );
+/** A CMC mode tab, below the colour match. */
 const cmcMode =
   (name: "Range" | "Exact" | "Min" | "Max"): Step =>
-  (user) =>
-    user.click(screen.getByRole("button", { name, description: "" }));
+  async (user) => {
+    const mode = screen.getAllByRole("button", { name }).at(-1);
+    if (!mode) throw new Error(`no ${name} mode`);
+    await user.click(mode);
+  };
 const fill =
   (placeholder: string, text: string): Step =>
   (user) =>

@@ -3,10 +3,10 @@
  * request shape the routes expect, the contract check on a 2xx body, and the
  * refusal built from a non-2xx answer.
  *
- * Community context (client side). `community-client.ts` maps each route to
- * one of these calls; nothing else imports this module. Not responsible for:
- * the routes' URLs and contracts, which the client and
- * `community-contracts.ts` own.
+ * Community context (client side). `community-client.ts`,
+ * `reports/report-client.ts` and `moderation/decision-client.ts` map each route
+ * to one of these calls; nothing else imports this module. Not responsible for:
+ * the routes' URLs and contracts, which the clients and their contracts own.
  *
  * @module community/community-request
  */

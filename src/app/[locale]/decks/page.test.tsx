@@ -179,6 +179,18 @@ describe("DecksPage states (characterization)", () => {
     vi.useRealTimers();
   });
 
+  it("offers to find similar decks once there are two to compare", async () => {
+    signedInWith([ATRAXA]);
+    const { unmount } = render(<DecksPage />);
+    await screen.findByText("Atraxa Superfriends");
+    expect(screen.queryByRole("button", { name: "open" })).toBeNull();
+    unmount();
+
+    signedInWith([ATRAXA, KRENKO]);
+    render(<DecksPage />);
+    expect(await screen.findByRole("button", { name: "open" })).toBeVisible();
+  });
+
   it("shows the loading state while a signed-in player's decks load", () => {
     session.status = "authenticated";
     loadDecks.mockImplementation(() => new Promise<undefined>(() => {}));

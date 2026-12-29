@@ -1,11 +1,15 @@
 "use client";
-// Displays the total deck price with a missing-price warning
+// Displays the deck's saved total in dollars and in euros
+import type { ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { DollarSign } from "lucide-react";
-import { StatusIcon } from "@/components/ui/StatusIcon";
 import { cn } from "@/components/ui/utils";
 import { useDeckPrice } from "@/hooks/useDeckPrice";
 import { formatUsdPrice } from "@/i18n/number-format";
+import { CurrencyTotal } from "./PriceTotals";
+import { DeckPrintingRuleSlot } from "./DeckPrintingRuleSlot";
+import { FigureTitle } from "@/components/help/FigureTitle";
+import { PrintingRuleDialogSlot } from "./PrintingRuleDialogSlot";
 import { ScryfallTotalsSlot } from "./ScryfallTotalsSlot";
 
 interface DeckPriceDisplayProps {
@@ -13,18 +17,19 @@ interface DeckPriceDisplayProps {
 }
 
 /**
- * Shows the total USD value of the active deck computed by `useDeckPrice`,
- * then, when the deck holds basic lands, the total without them (I-32): the
- * price of what a player who owns a box of basics would really buy.
- * Says the price is unknown, rather than $0.00, when no played card has a
- * known price (I-01). A closed section under it reads Scryfall's dollar and
- * euro totals on demand (I-96). Renders nothing when the deck has no cards yet.
+ * Shows the total of the active deck computed by `useDeckPrice`, in dollars and
+ * in euros (I-96), then, when the deck holds basic lands, the dollars without
+ * them (I-32): the price of what a player who owns a box of basics would really
+ * buy. Under each total, the copies it leaves out; says no amount is saved,
+ * rather than 0.00, when no played card has one (I-01). Then where the prices
+ * come from and, when euros are missing, why. A closed section under it reads Scryfall's dollar and
+ * euro totals on demand (I-96), then come the printing rule the deck
+ * follows and the button that applies it, which changes these prices (I-57). Renders nothing when the deck has no cards yet.
  */
 export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
   const t = useTranslations("deck");
   const locale = useLocale();
-  const { totalPrice, missingPriceCount, hasCards, totalWithoutBasics } =
-    useDeckPrice();
+  const { hasCards, stored, totalWithoutBasics } = useDeckPrice();
 
   if (!hasCards) return null;
 
@@ -35,26 +40,23 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
         className
       )}
     >
-      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-        {t("stats.deckPrice")}
-      </h3>
+      <FigureTitle
+        className="mb-2"
+        stat="deck-price"
+        title={t("stats.deckPrice")}
+      />
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
           <DollarSign className="w-3.5 h-3.5 text-[var(--tone-success)]" />
           <span className="text-xs text-[var(--text-secondary)]">
             {t("stats.totalValue")}
           </span>
         </div>
-        {totalPrice === null ? (
-          <span className="text-sm font-medium text-[var(--text-secondary)]">
-            {t("stats.priceUnknown")}
-          </span>
-        ) : (
-          <span className="text-sm font-semibold text-[var(--tone-success)]">
-            {formatUsdPrice(locale, totalPrice)}
-          </span>
-        )}
+        <div className="space-y-1 text-right text-xs text-[var(--text-secondary)]">
+          <StoredTotal currency="USD" total={stored.usd} />
+          <StoredTotal currency="EUR" total={stored.eur} />
+        </div>
       </div>
 
       {totalWithoutBasics !== null && (
@@ -70,18 +72,30 @@ export function DeckPriceDisplay({ className }: DeckPriceDisplayProps) {
         </div>
       )}
 
-      {missingPriceCount > 0 && (
-        <div className="flex items-center gap-1.5 mt-2">
-          <StatusIcon status="warn" className="h-3 w-3" />
-          <span className="text-[0.6875rem] text-[var(--text-secondary)]">
-            {t("stats.missingPrices", { count: missingPriceCount })}
-          </span>
-        </div>
-      )}
-
-      <div className="mt-3 border-t border-[var(--line)] pt-3">
-        <ScryfallTotalsSlot />
+      <div className="mt-2 space-y-1 text-[0.6875rem] text-[var(--text-secondary)]">
+        <p>{t("storedTotals.source")}</p>
+        {stored.eur.kind !== "priced" && <p>{t("storedTotals.missingEur")}</p>}
       </div>
+
+      <div className="mt-3 space-y-3 border-t border-[var(--line)] pt-3">
+        <ScryfallTotalsSlot />
+        <DeckPrintingRuleSlot />
+        <PrintingRuleDialogSlot />
+      </div>
+    </div>
+  );
+}
+
+function StoredTotal(
+  total: Pick<ComponentProps<typeof CurrencyTotal>, "currency" | "total">
+) {
+  return (
+    <div>
+      <CurrencyTotal
+        {...total}
+        messages="deck.storedTotals"
+        amountClassName="text-sm font-semibold text-[var(--tone-success)]"
+      />
     </div>
   );
 }

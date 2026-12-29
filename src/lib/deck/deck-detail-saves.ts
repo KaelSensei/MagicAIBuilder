@@ -1,6 +1,7 @@
 /**
  * The bookkeeping behind the deck details a whole-deck save writes (the name,
- * the description, the target bracket, the manual bracket and the budget):
+ * the description, the target bracket, the manual bracket, the budget and the
+ * theme, which has a route of its own):
  * for each deck and detail, its last saved value and the saves still running
  * (I-01 slice 5, #1738).
  *
@@ -18,9 +19,14 @@
  */
 import type { Deck } from "./types";
 
-/** A deck detail saved through the whole-deck PATCH, which rolls back on its own. */
+/** A deck detail saved whole, through the deck PATCH or the theme's PUT, which rolls back on its own. */
 export type DeckDetailField =
-  "name" | "description" | "targetBracket" | "manualBracket" | "budget";
+  | "name"
+  | "description"
+  | "targetBracket"
+  | "manualBracket"
+  | "budget"
+  | "theme";
 
 /**
  * What a failed save leaves on screen: nothing to change, when a newer save
@@ -100,6 +106,7 @@ export function createDeckDetailSaves(): DeckDetailSaves {
     targetBracket: new Map(),
     manualBracket: new Map(),
     budget: new Map(),
+    theme: new Map(),
   };
 
   function begin<Field extends DeckDetailField>({

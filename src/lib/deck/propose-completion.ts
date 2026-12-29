@@ -184,7 +184,7 @@ export function proposeCompletion({
  * (https://scryfall.com/docs/api/layouts, read 2026-12-14), which the deck's rules need: it is
  * skipped.
  */
-function rankable(
+export function rankable(
   pool: readonly CompletionCandidate[],
   deck: Deck
 ): readonly RankedCandidate[] {
@@ -213,7 +213,10 @@ function widestGap(
 }
 
 /** What a card is judged against: the deck, its bracket and the combo pieces held back. */
-interface RefusalContext extends Pick<RankingContext, "deck" | "bracket"> {
+export interface RefusalContext extends Pick<
+  RankingContext,
+  "deck" | "bracket"
+> {
   readonly heldBack: readonly HeldBackCard[];
 }
 
@@ -313,7 +316,7 @@ function comboPiecesIn(
 }
 
 /** The first rule that keeps the card out: the deck's and the bracket's, then a known combo. */
-function refusalOf(
+export function refusalOf(
   card: ScryfallCard,
   { deck, bracket, heldBack }: RefusalContext
 ): CompletionRefusal | null {

@@ -117,18 +117,97 @@ SlotFill      slotKey, deckId?, alsoFits[], state: built | planned | empty | ski
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                         | Depends on                              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 1   | Templates as data and a pure `fillProject` with fit, pins and skips, over fixtures, reading I-60's identity rule; no schema, no route Done (#1653).           | None (I-60 slice 1 done)                |
-| 2   | `DeckProject` and `ProjectSlot`, owner routes, the project page in `en` and `fr` with identities in words as well as symbols (I-49); deletion changes no deck | 1                                       |
-| 3   | A printable and CSV checklist, blank or filled                                                                                                                | 2                                       |
-| 4   | "Find a commander for this slot": I-54's finder with exact identity and "not like my decks"                                                                   | 2; I-54 slices 3 and 7                  |
-| 5   | Overlap between the project's decks: shared non-basic cards and shared main play style, named                                                                 | 2; I-60's counting module; I-54 slice 2 |
-| 6   | Slot rules from I-53's rule types and I-102's handles, worded "slot rule"                                                                                     | 2; I-53 slice 1; I-102 slice 1 (done)   |
-| 7   | A seeded draw among built slots, and the revocable `noindex` share link                                                                                       | 2; I-21 slice 1; I-08's share token     |
-| 8   | Later: a slot condition from I-35's confirmed games ("logged a game with it"), labelled "self-reported casual games"; stages from I-114                       | 2; I-35 slice 6; I-114 slice 2          |
+| #   | Slice                                                                                                                                                                                       | Depends on                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 1   | Templates as data and a pure `fillProject` with fit, pins and skips, over fixtures, reading I-60's identity rule; no schema, no route Done (#1653).                                         | None (I-60 slice 1 done)                |
+| 2   | `DeckProject` and `ProjectSlot`, owner routes, the project page in `en` and `fr` with identities in words as well as symbols (I-49); deletion changes no deck. Built 2026-12-29, see below. | 1                                       |
+| 3   | A printable and CSV checklist, blank or filled. Built 2026-12-29, see below.                                                                                                                | 2                                       |
+| 4   | "Find a commander for this slot": I-54's finder with exact identity and "not like my decks"                                                                                                 | 2; I-54 slices 3 and 7                  |
+| 5   | Overlap between the project's decks: shared non-basic cards and shared main play style, named                                                                                               | 2; I-60's counting module; I-54 slice 2 |
+| 6   | Slot rules from I-53's rule types and I-102's handles, worded "slot rule"                                                                                                                   | 2; I-53 slice 1; I-102 slice 1 (done)   |
+| 7   | A seeded draw among built slots, and the revocable `noindex` share link                                                                                                                     | 2; I-21 slice 1; I-08's share token     |
+| 8   | Later: a slot condition from I-35's confirmed games ("logged a game with it"), labelled "self-reported casual games"; stages from I-114                                                     | 2; I-35 slice 6; I-114 slice 2          |
 
 Slice 1 can start now: it is pure and reads a shipped module.
+
+## Scenarios (slice 2)
+
+Ana is signed in. Each scenario names the requirement it comes from; the tests cite the slice.
+
+**Projects**
+
+1. **Given** no project, **when** Ana opens `/projects`, **then** the page says in words what a project is and offers "New project". (2.1)
+2. **Given** the list, **when** she chooses "The 32 colour identities" and a name, **then** the project is created and its page opens. A blank name, or one over 80 characters, creates nothing. (2.1)
+3. **Given** 50 projects, **when** she creates another, **then** it is refused, and the sentence says that this is the most the site keeps for one player. (technical bound)
+4. **Given** a project, **when** she renames it, **then** the page and the list show the new name.
+5. **Given** a project, **when** she asks to delete it, **then** the question says that no deck is changed, moved or deleted; once she confirms, the project is gone and every deck is as it was. (1.3)
+
+**What a slot holds**
+
+6. **Given** two white-blue Commander decks, **when** she opens the project, **then** the white-blue slot is built with the deck created first, and the other is listed under "Also fits". (2.3)
+7. **Given** a deck of three colours, **then** it fills no slot of two of them: the identity is exact (CR 903.4). (3.1)
+8. **Given** a Modern deck, or a Commander deck without a card in its main deck or command zone, **then** it fills no slot.
+9. **Given** any project, **then** its count is computed at that read, with its denominator: "19 of 32 built, 6 planned, 7 empty". (1.1)
+10. **Given** a slot, **then** its identity is in words as well as symbols and its state is in words. (I-49)
+11. **Given** every slot built, **then** the page shows the count and nothing else. (1.2)
+
+**What Ana decides**
+
+12. **Given** the other white-blue deck under "Also fits", **when** she presses "Use this deck", **then** it takes the slot and the first goes under "Also fits". "Back to the default deck" undoes it. (2.3)
+13. **Given** a deck she put in a slot, **when** its identity changes or its format has no commander any more, **then** the slot still shows it and says why it no longer fits. (3.1)
+14. **Given** a deck of another identity, **when** a request puts it in a slot, **then** it is refused and nothing changes. (3.1)
+15. **Given** an empty slot, **when** she plans a commander found by search, with or without a note of at most 200 characters, **then** the slot is planned. She can change the plan or remove it. (2.2)
+16. **Given** a card that cannot be a commander (CR 903.3), or whose identity is not the slot's, **when** she plans it, **then** a sentence says so, the note she typed stays, and nothing is stored. (2.2)
+17. **Given** Scryfall does not answer, **when** she plans a commander, **then** nothing is stored and the sentence says to try again.
+18. **Given** a planned slot, **when** a deck of its identity exists, **then** the slot is built. The plan is kept, and shows again if the deck goes. (2.2)
+19. **Given** a slot, **when** she skips it, **then** it leaves the denominator; taking it back returns it with what it held. (2.2)
+20. **Given** a refused or failed write, **then** the slot stays as the server last confirmed it, and a sentence says why.
+
+**Decks and other people**
+
+21. **Given** a deck in a slot, **when** Ana deletes the deck, **then** the slot falls back to the next matching deck, to its plan or to empty, and nothing else in the project changes. (1.3)
+22. **Given** Bo's session, **when** he opens, renames, decides in or deletes Ana's project, **then** he learns only that there is no such project, and it is unchanged.
+23. **Given** no session, **then** the pages lead to sign in and the routes answer 401.
+24. **Given** Ana exports her account, **then** her projects are in the archive with what she decided; **when** she deletes it, **then** they go with it.
+25. **Given** the migration has not run, **then** the pages say that projects are not open yet (503), and the export and the account deletion still work.
+
+### As built (slice 2, 2026-12-29)
+
+- Pages `/projects` and `/projects/[id]`, private and `noindex`, linked from the identity table of `/stats` and from the links of My Decks. Routes: `GET POST /api/projects`, `GET PATCH DELETE /api/projects/[id]`, `PATCH /api/projects/[id]/slots/[key]`, which answers the whole project since a pin may also free another slot.
+- Code in `src/lib/deck/projects/`; the fill is slice 1's `fillProject`. `ProjectSlot` has a row only for a slot the player decided something for, keyed by project and slot. It has no `position`, which the template gives, and no `rules` or `shareToken` until their slices.
+- "Commander decks" are I-60's: any format with a commander.
+- `/stats` counts a deck without any card as colourless; a project does not let it fill the colourless slot, or each new deck would.
+- One deck stands in one slot of a project, so putting it in another slot moves it. A chosen deck that no longer fits does not also fill the slot of its new identity until it is taken out.
+- A plan is one card. Two partners (CR 702.124) cannot be planned together; a deck they lead fills its slot.
+- Identities are written as `/stats` writes them ("White, Blue"). The site uses no guild or shard name, so the French row of the UX table has nothing to translate.
+- No owner-written slots (`custom`): their fit needs the rules of slice 6.
+- The feature has no `decks.projects` switch: the site has no switch mechanism (I-69) yet. Before its migration it answers "not open yet".
+
+## Scenarios (slice 3)
+
+Ana has a project of the 32 identities. Requirement 4.3 and US-113-101 are the source of each.
+
+26. **Given** the project's page, **when** she presses "Checklist", **then** a dialog offers "Filled" or "Blank", "Print" and "Download as CSV", and says in words what each checklist has.
+27. **Given** any project, **when** she prints it blank, **then** a black and white page lists every slot of its template, the skipped ones too, with the identity in words and letters, an empty box and room to write.
+28. **Given** decks, plans, notes and skips, **when** she takes the blank checklist, on paper or as a CSV, **then** none of them is on it.
+29. **Given** a built slot, **when** she prints the checklist filled, **then** its line says "Built", the deck and its commander, or both partners (CR 702.124). A chosen deck that no longer fits says why.
+30. **Given** a planned slot, **then** its line says "Planned", the commander and her note. An empty slot says "Empty" and a skipped one "Skipped".
+31. **Given** the filled checklist on paper, **then** it has the project's count with its denominator, and the day.
+32. **Given** a checklist longer than a page, **then** no slot is cut between two pages, and the headings are on each page.
+33. **Given** either checklist, **when** she downloads it, **then** the CSV has one row per slot. A name or a note that starts like a formula stays text.
+34. **Given** the site in French, **then** the dialog and the paper are in French. The CSV is in English, like the site's other CSV files.
+35. **Given** the dialog, **when** she closes it with Escape, **then** the focus is back on its button.
+
+### As built (slice 3, 2026-12-29)
+
+- Made in the browser from the project the page already has: no route, no table, and nothing is sent.
+- The dialog, the paper and the CSV are in a chunk loaded on demand (`ChecklistButton`). Code: `project-checklist.ts` (CSV) and `checklist-paper.ts` in `src/lib/deck/projects/`.
+- It prints as the swap sheets of I-55 do, on the same paper (`src/lib/paper-html.ts`, `printHtmlDocument`), as a table whose head the browser repeats. The 32 blank lines are sized for one A4 or Letter page.
+- The CSV is English whatever the page's language, starts with the mark Excel needs and writes each cell with `csvText`. Filled: `Colour identity, Letters, State, Deck, Commander, Note, No longer fits`. Blank: `Colour identity, Letters, Done, Deck, Commander, Note`.
+- "Symbols" are the letters of the identity ("WU", "C" for colourless): they need no picture to load before printing.
+- The blank paper has the project's name, which the player chose, but no date and no count.
+- The decks under "Also fits" are not on the checklist, and a skipped slot says only "Skipped", as on the page.
+- `project_checklist_printed` is not sent: it is reserved for I-39's store, which does not exist yet.
 
 ## Open questions
 
@@ -355,7 +434,7 @@ This file is the record from the start; the roadmap row for I-113 is a link here
 
 ### Scope
 
-- [ ] Templates and the pure `fillProject` (slice 1); the project page (slice 2); the checklist (slice 3).
+- [ ] Templates and the pure `fillProject` (slice 1, done); the project page (slice 2, done); the checklist (slice 3, done).
 - [ ] Later: the finder handoff (slice 4); overlap (slice 5); slot rules (slice 6); draw and share (slice 7); game conditions and stages (slice 8).
 
 ### Engineering enablers

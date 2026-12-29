@@ -24,6 +24,7 @@ import {
   canViewDeck,
   DECK_ACCESS_BY_ID,
 } from "@/lib/community/deck-visibility-policy";
+import { isHidden } from "@/lib/community/moderation/public-content";
 import { toDeckRating, toDeckReview } from "@/lib/ratings/mappers";
 import {
   buildRatingHistogram,
@@ -44,6 +45,8 @@ export interface RatingUseCasePorts {
 /** A written review with the author fields the page displays. */
 export interface AuthoredReview extends DeckReview {
   readonly author: RatingAuthor;
+  /** A moderator hid it; true for its author alone, who still reads it. */
+  readonly isHidden: boolean;
 }
 
 /** What `GET .../ratings` answers: the aggregate, the written reviews, the viewer's stars. */
@@ -111,7 +114,9 @@ function summarize(
   const ratings = rows.map(toDeckRating);
   const reviews = rows.flatMap((row) => {
     const review = toDeckReview(row);
-    return review ? [{ ...review, author: row.user }] : [];
+    const hidden = isHidden(row);
+    if (!review || (hidden && row.userId !== viewerId)) return [];
+    return [{ ...review, author: row.user, isHidden: hidden }];
   });
   return {
     average: calculateAverageRating(ratings),
@@ -126,7 +131,9 @@ function summarize(
 
 /**
  * The ratings of a deck the viewer may see: aggregate, written reviews
- * newest first, and the viewer's own stars.
+ * newest first, and the viewer's own stars. A review a moderator hid is shown
+ * to its author alone and becomes a bare star for everyone else: the decision
+ * is about the text, so the average does not move.
  *
  * A deck the viewer may not see is not read at all, so nothing about a
  * private deck leaks through a count.

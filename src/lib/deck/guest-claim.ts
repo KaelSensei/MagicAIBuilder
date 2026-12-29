@@ -101,6 +101,8 @@ function toClaimCard(card: DeckCard, slot: CommandSlot): AddCardPayload {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    priceEur: card.priceEur,
     // The server accepts a URL or nothing; an empty string is neither.
     imageUri: card.imageUri || undefined,
     artCropUri: card.artCropUri || undefined,
@@ -110,6 +112,8 @@ function toClaimCard(card: DeckCard, slot: CommandSlot): AddCardPayload {
     isCommander: slot === "commander" || slot === "partner",
     isPartner: slot === "partner",
     zone: card.zone,
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    printingSource: card.printingSource,
   };
 }
 
@@ -150,6 +154,8 @@ export function createDeckBodyOf(deck: Deck): CreateDeckWithCardsBody {
     companionId: deck.companion ? scryfallIdOf(deck.companion) : null,
     pairingType: deck.pairingType,
     cards: claimCards(deck),
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    theme: deck.theme ?? undefined,
   };
 }
 

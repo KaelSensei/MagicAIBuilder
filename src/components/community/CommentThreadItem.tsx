@@ -2,11 +2,15 @@
 // One comment with its nested replies — recursive.
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useLinkedItem } from "@/hooks/useLinkedItem";
 import { useTimeAgo } from "@/hooks/useTimeAgo";
 import type { DeckCommentThread } from "@/lib/community/comments";
+import { commentAnchorOf } from "@/lib/community/reports/item-anchor";
 import type { WriteFailure } from "@/lib/community/write-failure";
 import { CommentForm } from "./CommentForm";
+import { HiddenNotice } from "./HiddenNotice";
 import { DeleteCommentButton } from "./DeleteCommentButton";
+import { ReportButton } from "./ReportButton";
 import { UserChip } from "./UserChip";
 
 /** The writes of a thread item; each resolves to why it failed, null once it stuck. */
@@ -41,6 +45,7 @@ export function CommentThreadItem({
 }: CommentThreadItemProps) {
   const t = useTranslations("deck.comments");
   const { timeAgo } = useTimeAgo();
+  const linked = useLinkedItem<HTMLLIElement>(commentAnchorOf(comment.id));
   const [mode, setMode] = useState<"read" | "reply" | "edit">("read");
   const [saving, setSaving] = useState(false);
 
@@ -62,7 +67,7 @@ export function CommentThreadItem({
   }
 
   return (
-    <li className="flex flex-col gap-1.5">
+    <li {...linked} className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
         <UserChip {...comment.author} />
         {comment.isDeckOwner && (
@@ -75,6 +80,10 @@ export function CommentThreadItem({
           {wasEdited && ` · ${t("edited")}`}
         </span>
       </div>
+
+      {comment.isHidden && (
+        <HiddenNotice target={{ type: "comment", id: comment.id }} />
+      )}
 
       {mode === "edit" ? (
         <CommentForm
@@ -92,7 +101,7 @@ export function CommentThreadItem({
 
       {mode === "read" && (
         <div className="flex flex-wrap items-center gap-3">
-          {isSignedIn && (
+          {isSignedIn && !comment.isHidden && (
             <button
               type="button"
               onClick={() => setMode("reply")}
@@ -117,6 +126,9 @@ export function CommentThreadItem({
               onDelete={() => actions.onDelete(comment.id)}
               returnFocusFallback={focusAfterDelete}
             />
+          )}
+          {!comment.isAuthor && (
+            <ReportButton target={{ type: "comment", id: comment.id }} />
           )}
         </div>
       )}

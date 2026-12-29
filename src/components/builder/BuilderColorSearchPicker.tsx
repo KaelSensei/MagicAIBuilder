@@ -46,7 +46,6 @@ export function BuilderColorSearchPicker({
                 ? "border-[var(--accent)] scale-110"
                 : "border-transparent opacity-50 hover:opacity-100"
             )}
-            title={label}
           >
             {/* Official Scryfall mana symbol SVGs — SVG external URL, next/image not applicable */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

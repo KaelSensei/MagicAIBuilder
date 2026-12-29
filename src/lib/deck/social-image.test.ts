@@ -126,7 +126,7 @@ describe("loadPublicDeckImage", () => {
     await loadPublicDeckImage("deck-1");
 
     expect(mockDeckFindFirst).toHaveBeenCalledWith({
-      where: { id: "deck-1", isPublic: true },
+      where: { id: "deck-1", isPublic: true, moderationState: "visible" },
       select: DECK_IMAGE_SELECT,
     });
   });
@@ -259,8 +259,17 @@ describe("the credit of a forked deck", () => {
     await loadPublicDeckImage("fork-1");
 
     expect(mockDeckFindFirst).toHaveBeenLastCalledWith({
-      where: { id: "original-1", isPublic: true },
-      select: { name: true, user: { select: { name: true, username: true } } },
+      where: {
+        id: "original-1",
+        isPublic: true,
+        moderationState: "visible",
+      },
+      select: {
+        name: true,
+        user: {
+          select: { name: true, username: true, moderationState: true },
+        },
+      },
     });
   });
 
@@ -289,7 +298,9 @@ describe("DECK_IMAGE_SELECT", () => {
       format: true,
       targetBracket: true,
       forkedFromDeckId: true,
-      user: { select: { name: true, username: true } },
+      user: {
+        select: { name: true, username: true, moderationState: true },
+      },
       cards: {
         where: { zone: "main" },
         select: {

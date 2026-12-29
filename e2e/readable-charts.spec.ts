@@ -180,19 +180,24 @@ test.describe("Deck charts everyone can read", () => {
     const bar = page.getByRole("button", { name: /^Mana value 2:/ });
     await expect(bar).toBeVisible();
     const heightOf = async () => (await bar.boundingBox())?.height ?? 0;
-    // A chart's panel: the innermost box that holds its title and its button.
+    // A chart's panel: the innermost box that holds its title and the button that swaps its view.
     const cutOff = (title: string) =>
       page
         .locator("div")
         .filter({ has: page.getByRole("heading", { name: title }) })
         .filter({
-          has: page.getByRole("button", { name: new RegExp(` ${title}$`) }),
+          has: page.getByRole("button", {
+            name: new RegExp(`^Show as .* ${title}$`),
+          }),
         })
         .last()
         .evaluate((panel) => panel.scrollWidth - panel.clientWidth);
     const height = await heightOf();
 
-    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    // Not `addStyleTag`: it rejects when the page's policy blocks any script meanwhile.
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
 
     await expect.poll(heightOf).toBeCloseTo(height * 2, 0);
     expect(await cutOff("Mana Curve")).toBe(0);

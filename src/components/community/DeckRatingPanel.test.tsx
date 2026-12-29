@@ -259,6 +259,7 @@ describe("DeckRatingPanel", () => {
       helpfulCount: 0,
       createdAt: "2026-08-01T00:00:00.000Z",
       author: { name: "Voter", username: "voter", image: null },
+      isHidden: false,
     };
     mockFetch(aggregate({ average: 5, count: 1, reviews: [review] }));
     renderWithIntl(<DeckRatingPanel {...defaultProps} />);

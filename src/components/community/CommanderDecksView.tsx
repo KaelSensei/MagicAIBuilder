@@ -16,11 +16,14 @@ import {
 import { VoteButtons } from "./VoteButtons";
 import type { CommanderDeckSummary } from "@/lib/community/discovery-types";
 import { filterDiscoveryDecks } from "@/lib/community/discovery-filter";
+import { EmptyState } from "@/components/help/EmptyState";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cardSurfaceClassName } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { PublicDeckComparison } from "./PublicDeckComparison";
+import { SignInToVoteLink } from "./SignInToVoteLink";
 
 interface CommanderDecksViewProps {
   readonly commanderName: string;
@@ -124,6 +127,27 @@ function DeckRow({
   );
 }
 
+/** Nobody shares a deck of this commander yet: the reader's own can be the first. */
+function NoPublicDecks({ isSignedIn }: { readonly isSignedIn: boolean }) {
+  const t = useTranslations();
+  return (
+    <EmptyState
+      className={cn(cardSurfaceClassName, "items-center p-6 text-center")}
+      action={
+        <ButtonLink
+          href={isSignedIn ? "/decks" : "/builder/guest"}
+          variant="secondary"
+        >
+          {isSignedIn ? t("help.myDecks") : t("landing.start.loggedOut")}
+        </ButtonLink>
+      }
+      help="share-a-deck"
+    >
+      {t("deck.community.noDecks")}
+    </EmptyState>
+  );
+}
+
 /**
  * Public deck discovery for a single commander, ranked by community votes.
  */
@@ -152,16 +176,14 @@ export function CommanderDecksView({
           {t("commanderDecksSubtitle")}
         </p>
         {decks.length > 0 && (
-          <p className="mt-1 text-xs text-[var(--text-secondary)] opacity-70">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {t("deckCount", { count: decks.length })}
           </p>
         )}
       </header>
 
       {decks.length === 0 ? (
-        <p className={cn(cardSurfaceClassName, "p-6 text-center text-sm text-[var(--text-secondary)]")}>
-          {t("noDecks")}
-        </p>
+        <NoPublicDecks isSignedIn={canVote} />
       ) : (
         <>
           <div className="relative mb-4">
@@ -181,16 +203,19 @@ export function CommanderDecksView({
               {t("filterEmpty")}
             </p>
           ) : (
-            <ul className="space-y-2">
-              {visibleDecks.map((deck, index) => (
-                <DeckRow
-                  key={deck.id}
-                  deck={deck}
-                  canVote={canVote}
-                  loadsFirst={index < ROWS_ON_OPENING}
-                />
-              ))}
-            </ul>
+            <>
+              {!canVote && <SignInToVoteLink />}
+              <ul className="space-y-2">
+                {visibleDecks.map((deck, index) => (
+                  <DeckRow
+                    key={deck.id}
+                    deck={deck}
+                    canVote={canVote}
+                    loadsFirst={index < ROWS_ON_OPENING}
+                  />
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}

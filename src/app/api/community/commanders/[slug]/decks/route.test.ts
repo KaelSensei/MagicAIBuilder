@@ -10,7 +10,9 @@ const { mockDeckFindMany, mockQueryRaw, mockGroupBy } = vi.hoisted(() => ({
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
+    user: { findUnique: anyAccount },
     deck: { findMany: mockDeckFindMany },
     deckCard: { groupBy: mockGroupBy },
     $queryRaw: mockQueryRaw,
@@ -109,7 +111,13 @@ describe("GET /api/community/commanders/[slug]/decks", () => {
     const body = await get("atraxa-praetors-voice");
 
     expect(mockDeckFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: { in: ["a"] } } })
+      expect.objectContaining({
+        where: {
+          id: { in: ["a"] },
+          isPublic: true,
+          moderationState: "visible",
+        },
+      })
     );
     expect(body.decks).toHaveLength(1);
     expect(body.decks[0].id).toBe("a");

@@ -85,8 +85,9 @@ describe("the landing page, signed out", () => {
       ["Start a guest deck", "/builder/guest"],
       ["Import a list", "/builder/guest?start=import"],
       ["What’s new", "/whats-new"],
-      ["Glossary", "/help/glossary"],
+      ["Help", "/help"],
       ["Our methods", "/methods"],
+      ["Report a problem", "/report-problem?page=%2F"],
       ["Install the app", "/install"],
       ["Scryfall", "https://scryfall.com"],
     ]);

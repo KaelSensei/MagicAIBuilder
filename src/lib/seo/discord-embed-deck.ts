@@ -8,6 +8,10 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import {
+  PUBLIC_DECK,
+  publicNameOf,
+} from "@/lib/community/moderation/public-content";
+import {
   DISCORD_EMBED_DECK_SELECT,
   type DiscordEmbedDeckRow,
 } from "./discord-embed-response";
@@ -18,12 +22,13 @@ import {
  * @param client - the Prisma client to run on
  * @throws whatever the database throws, for the route to answer 500
  */
-export function findDiscordEmbedDeck(
+export async function findDiscordEmbedDeck(
   client: PrismaClient,
   id: string
 ): Promise<DiscordEmbedDeckRow | null> {
-  return client.deck.findUnique({
-    where: { id, isPublic: true },
+  const deck = await client.deck.findUnique({
+    where: { id, ...PUBLIC_DECK },
     select: DISCORD_EMBED_DECK_SELECT,
   });
+  return deck && { ...deck, user: deck.user && publicNameOf(deck.user) };
 }

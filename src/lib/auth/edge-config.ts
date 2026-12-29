@@ -16,11 +16,22 @@
 import "server-only";
 import type { Account, NextAuthConfig, Profile, User } from "next-auth";
 import Google from "next-auth/providers/google";
+import { verifiedAddressIn } from "./google-link/google-claim";
 import { isPublicPagePath, stripLocalePrefix } from "./public-paths";
+import {
+  leakedHashMarkOf,
+  markPasswordChangeDue,
+} from "./leaked-passwords/password-change-due";
+import { INACTIVITY_LIMIT_MS } from "./session-registry/session-lifetime";
+import {
+  keepSessionName,
+  nameNewSession,
+  sessionEnd,
+} from "./session-registry/session-token";
 
 /** What Auth.js knows of a sign-in when it issues the token. */
 interface SignIn {
-  readonly user: Pick<User, "email">;
+  readonly user: Pick<User, "email" | "leakedHashMark">;
   readonly account?: Account | null;
   readonly profile?: Profile;
 }
@@ -28,33 +39,31 @@ interface SignIn {
 /**
  * Whether this sign-in shows that the account's owner is there.
  *
- * Auth.js links a new Google identity to the account that is already signed in
- * (`handleLoginOrRegister` in @auth/core 0.41.3, read 2026-12-26). Whoever
- * holds the session could therefore sign in with a Google account of their
- * own, so only the address the account was opened with counts, once Google has
- * verified it.
+ * An account can have a Google identity with another address. Before 2026-12-28
+ * Auth.js linked any to the session that was open, without a proof, and nothing
+ * tells those rows from the ones their owner linked since
+ * (`google-link/link-google.ts`). So only the address the account was opened
+ * with counts, once Google has verified it.
  */
 function provesOwnership({ user, account, profile }: SignIn): boolean {
   if (account?.provider !== "google") return true;
-  return (
-    profile?.email_verified === true &&
-    typeof profile.email === "string" &&
-    profile.email.toLowerCase() === user.email?.toLowerCase()
-  );
+  const address = verifiedAddressIn(profile);
+  return address !== null && address === user.email?.toLowerCase();
 }
 
 /**
  * Edge-compatible auth config, run by the middleware and extended by config.ts.
- * Does NOT import Prisma or bcryptjs (both are Node.js-only).
+ * Does NOT import Prisma or the password hashing (both are Node.js-only).
  * Credentials provider is omitted here; it runs server-side in config.ts.
  */
 export const edgeAuthConfig = {
-  // Explicit expiry rather than the library default: a session lives 7 days
-  // and is re-issued on use once a day, so an active user stays signed in
-  // while an abandoned token dies within the week.
+  // Explicit expiry rather than the library default: a token lives 7 days and
+  // is issued again on use, so an abandoned one dies within the week. The
+  // session itself lives in the registry, which the Edge runtime cannot read:
+  // here a token only opens the page, never a player's data.
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: INACTIVITY_LIMIT_MS / 1000,
     updateAge: 24 * 60 * 60,
   },
   pages: {
@@ -76,6 +85,12 @@ export const edgeAuthConfig = {
         if (provesOwnership({ user, account, profile })) {
           token.signedInAt = Date.now();
         }
+        nameNewSession(token, Date.now());
+        if (user.leakedHashMark !== undefined) {
+          markPasswordChangeDue(token, user.leakedHashMark);
+        }
+      } else {
+        keepSessionName(token);
       }
       return token;
     },
@@ -86,7 +101,10 @@ export const edgeAuthConfig = {
       if (typeof token?.signedInAt === "number") {
         session.signedInAt = token.signedInAt;
       }
-      return session;
+      if (leakedHashMarkOf(token) !== undefined) {
+        session.passwordChangeDue = true;
+      }
+      return { ...session, expires: sessionEnd(token, session.expires) };
     },
     authorized({ auth: session, request: { nextUrl } }) {
       if (

@@ -98,6 +98,7 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    priceEur: card.priceEur,
     imageUri: card.imageUri,
     artCropUri: card.artCropUri,
     category: card.category,
@@ -106,6 +107,7 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     quantity: card.quantity,
     notes: card.notes ?? null,
     zone,
+    printingSource: card.printingSource,
     isMaybeboard: zone === "maybeboard",
     cardFaces,
     isFlexibleLand: isFlexibleLand || undefined,
@@ -177,11 +179,13 @@ export function apiDeckToStoreDeck(d: deckApi.ApiDeck): Deck {
     cards: deckCards.map(apiCardToDeckCard),
     cardRowCount: d._count?.cards ?? 0,
     cardCopyCount: d.cardCopyCount,
+    builds: d.builds,
     maybeboard: deckCards
       .filter((card) => (card.zone ?? "main") === "maybeboard")
       .map(apiCardToDeckCard),
     createdAt: new Date(d.createdAt),
     updatedAt: new Date(d.updatedAt),
+    theme: d.theme,
   };
   const held = d._count ? deck : withLoadedCardCount(deck);
   // A whole deck just read is current: its version is the one to write with.
@@ -244,6 +248,7 @@ export function addCardPayload(card: DeckCard): deckApi.AddCardPayload {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    priceEur: card.priceEur,
     imageUri: card.imageUri,
     artCropUri: card.artCropUri,
     category: card.category,
@@ -251,6 +256,7 @@ export function addCardPayload(card: DeckCard): deckApi.AddCardPayload {
     isCommander: false,
     isPartner: false,
     zone: card.zone,
+    printingSource: card.printingSource,
   };
 }
 
@@ -272,7 +278,7 @@ export function restoredCardPayload(card: DeckCard): deckApi.AddCardPayload {
  * @param slot - the slot it fills
  * @returns the row to create
  */
-export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload {
+export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload & CommandSlotFlags {
   return {
     ...addCardPayload({ ...card, quantity: 1, zone: "main" }),
     category: slot === "companion" ? "companion" : "commander",

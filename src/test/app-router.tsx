@@ -6,29 +6,38 @@
  * @module test/app-router
  */
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import {
+  PathnameContext,
+  SearchParamsContext,
+} from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import type { ReactElement, ReactNode } from "react";
 import { vi } from "vitest";
 
 /**
  * @param props.push - receives each address the component asks to go to
+ * @param props.refresh - called when the component asks for the page again
  * @param props.path - the page's address with its locale, for a component that
- *   reads it; none by default
+ *   reads it; the home page by default, as in `render.tsx`
+ * @param props.search - the page's query string, for a component that reads it
  */
 export function AppRouter({
   push = vi.fn(),
-  path = null,
+  refresh = vi.fn(),
+  path = "/",
+  search = "",
   children,
 }: {
   readonly push?: (href: string) => void;
-  readonly path?: string | null;
+  readonly refresh?: () => void;
+  readonly path?: string;
+  readonly search?: string;
   readonly children: ReactNode;
 }): ReactElement {
   const router = {
     bfcacheId: "test",
     back: vi.fn(),
     forward: vi.fn(),
-    refresh: vi.fn(),
+    refresh,
     push,
     replace: vi.fn(),
     prefetch: vi.fn(),
@@ -36,7 +45,9 @@ export function AppRouter({
   return (
     <AppRouterContext.Provider value={router}>
       <PathnameContext.Provider value={path}>
-        {children}
+        <SearchParamsContext.Provider value={new URLSearchParams(search)}>
+          {children}
+        </SearchParamsContext.Provider>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>
   );

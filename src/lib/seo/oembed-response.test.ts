@@ -146,8 +146,16 @@ describe("GET /oembed for a deck", () => {
     expect(findDeck.mock.calls).toEqual([
       [
         {
-          where: { id: "public-deck", isPublic: true },
-          select: { user: { select: { name: true, username: true } } },
+          where: {
+            id: "public-deck",
+            isPublic: true,
+            moderationState: "visible",
+          },
+          select: {
+            user: {
+              select: { name: true, username: true, moderationState: true },
+            },
+          },
         },
       ],
     ]);
@@ -167,8 +175,11 @@ describe("GET /oembed for a profile", () => {
     expect(findUser.mock.calls).toEqual([
       [
         {
-          where: { username: { equals: "KAEL", mode: "insensitive" } },
-          select: { name: true, username: true },
+          where: {
+            username: { equals: "KAEL", mode: "insensitive" },
+            moderationState: "visible",
+          },
+          select: { name: true, username: true, moderationState: true },
         },
       ],
     ]);

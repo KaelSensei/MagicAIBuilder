@@ -32,7 +32,7 @@ export function KeyboardShortcutsTrigger({
     <button
       type="button"
       onClick={() => setShowKeyboardModal(true)}
-      title={t("shortcuts.open")}
+      aria-label={t("shortcuts.triggerLabel")}
       className={cn(
         "flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors",
         className

@@ -29,6 +29,7 @@ function savedRow(card: PlayableSnapshotCard, index: number): ApiDeckCard {
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     artCropUri: "",
     notes: null,
     zone: "main",

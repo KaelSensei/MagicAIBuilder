@@ -5,7 +5,7 @@
  *
  * @module deck/SortGroupToolbar
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowUpAZ, Layers } from "lucide-react";
 import { cn } from "@/components/ui/utils";
@@ -66,17 +66,13 @@ function shownSortOptions(sortField: SortField): readonly SortOption[] {
 export function SortButtons() {
   const t = useTranslations("builder");
   const { sortField, sortDirection, sortBy } = useDeckSort();
+  const directionId = useId();
 
   return (
     <div className={ROW_CLASS}>
       {shownSortOptions(sortField).map(({ field, labelKey }) => {
         const label = t(`sort.fields.${labelKey}`);
         const isActive = sortField === field;
-        let activeSortHint = "";
-        if (isActive) {
-          activeSortHint =
-            sortDirection === "asc" ? t("sort.ascending") : t("sort.descending");
-        }
         return (
           <button
             type="button"
@@ -89,7 +85,7 @@ export function SortButtons() {
                 ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
             )}
-            title={t("actions.sortByField", { label, hint: activeSortHint }).trim()}
+            aria-describedby={isActive ? directionId : undefined}
           >
             {label}
             {isActive && sortDirection === "asc" && (
@@ -101,6 +97,10 @@ export function SortButtons() {
           </button>
         );
       })}
+      {/* The chosen button's arrow, in words. */}
+      <span id={directionId} hidden>
+        {t(sortDirection === "asc" ? "sort.ascending" : "sort.descending")}
+      </span>
     </div>
   );
 }
@@ -124,7 +124,6 @@ export function GroupButtons() {
               ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
           )}
-          title={t("actions.groupByField", { label: t(`sort.groups.${labelKey}`) })}
         >
           {t(`sort.groups.${labelKey}`)}
         </button>
@@ -138,19 +137,25 @@ export function GroupButtons() {
  * the List and Grid views.
  */
 export function SortGroupToolbar({ children }: SortGroupToolbarProps) {
+  const t = useTranslations("builder.sort");
   // Under 30rem, a 1024 px screen between both side panels, the closer spacing
   // holds the French buttons on two lines instead of three (I-37).
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--line)] flex-wrap @max-[30rem]:gap-x-0 @max-[30rem]:px-2">
-      <SortButtons />
+      <fieldset aria-label={t("sortBy")} className="m-0 min-w-0 border-0 p-0">
+        <SortButtons />
+      </fieldset>
 
       {/* Divider */}
       <div className="mx-1 h-4 w-px bg-[var(--line)]" />
 
-      <div className="flex items-center gap-0.5">
+      <fieldset
+        aria-label={t("groupBy")}
+        className="m-0 flex min-w-0 items-center gap-0.5 border-0 p-0"
+      >
         <Layers className="w-3 h-3 text-[var(--text-secondary)]" />
         <GroupButtons />
-      </div>
+      </fieldset>
       {children}
 
       {/* Both the List view's rows and the Grid view's cards carry the Owned

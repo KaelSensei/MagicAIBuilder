@@ -8,8 +8,7 @@
  * so its name names the card ("Ignore Sol Ring"), as the Add button beside it
  * does (`SuggestionPickButton`). One shared name on every row ("Ignore
  * suggestion") told a screen reader nothing about which card each button
- * ignores (I-04, AC-04-08; WCAG 2.2 SC 2.4.6 and 4.1.2). The name doubles as
- * its hover tooltip.
+ * ignores (I-04, AC-04-08; WCAG 2.2 SC 2.4.6 and 4.1.2).
  *
  * @module deck/SuggestionIgnoreButton
  */
@@ -42,7 +41,6 @@ export function SuggestionIgnoreButton({
       type="button"
       onClick={onIgnore}
       aria-label={label}
-      title={label}
       className={className}
     >
       <X aria-hidden="true" className="w-2.5 h-2.5" />

@@ -164,10 +164,8 @@ export function ColorIdentityBanner({
         type="button"
         onClick={onRemove}
         className="absolute inset-y-0 right-2 z-20 my-auto opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-red-600/80 hover:bg-red-600 text-white rounded-full h-6 w-6 [@media(hover:none)]:h-8 [@media(hover:none)]:w-8 flex items-center justify-center text-xs shadow-lg max-sm:h-11 max-sm:w-11 max-sm:[@media(hover:none)]:h-11 max-sm:[@media(hover:none)]:w-11 max-sm:right-0 max-sm:bg-clip-content max-sm:p-2.5 max-sm:shadow-none max-sm:outline-offset-[-2px]"
-        // The "×" content would be the button's name; the title alone is only a
-        // description, so the label repeats it as the name.
+        // Without it, the "×" would be the button's name.
         aria-label={t("actions.removeNamed", { name })}
-        title={t("actions.removeNamed", { name })}
       >
         ×
       </button>

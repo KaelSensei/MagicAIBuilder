@@ -222,7 +222,7 @@ function stateOf(entry: BuildLine | undefined): LineState | null {
  * @param right - another line state
  * @returns whether both hold the same copies and printing, or both no line
  */
-function sameLineState(
+export function sameLineState(
   left: LineState | null,
   right: LineState | null
 ): boolean {
@@ -235,7 +235,7 @@ function sameLineState(
  * @param right - another slot's card name, or null
  * @returns whether both name the same card as bulk edit matches names
  */
-function sameCard(left: string | null, right: string | null): boolean {
+export function sameCard(left: string | null, right: string | null): boolean {
   if (left === null || right === null) return left === right;
   return normalizeImportedName(left) === normalizeImportedName(right);
 }

@@ -20,9 +20,55 @@
   "printingsAvailable": "{count, plural, one {# printing available} other {# printings available}}",
   "ownedPrintingsOnly": "Owned only",
   "noOwnedPrintings": "No owned printings for this card.",
+  "printing": {
+    "named": "{set}, no. {number}",
+    "code": "{code} no. {number}",
+    "noPrice": "No known price",
+    "foilPrice": "Foil: {price}",
+    "etchedPrice": "Etched foil: {price}",
+    "rulePick": "Your rule’s pick",
+    "rulePicks": "Your printing rule picks {printing}.",
+    "rulePicksFallback": "Your printing rule leaves out every printing of this card. The best one left is {printing}.",
+    "showRulePick": "Show it",
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinNamed": "Pin {printing}",
+    "unpinNamed": "Unpin {printing}",
+    "pinHelp": "Press a picture to use that printing here. Press “Pin” to get a printing each time you add this card to a deck: the cards already in your decks do not change.",
+    "youPinned": "You pinned {printing}: you get it each time you add this card to a deck.",
+    "pinSaving": "Saving…",
+    "noLongerPinned": "{printing} is no longer pinned. The cards already in your decks do not change.",
+    "pinLost": "The printing you pinned is no longer available on paper, so it is not used. Pin another one, or remove the pin in Settings.",
+    "pinRefused": {
+      "signedOut": "You are no longer signed in here. Your pin did not change.",
+      "full": "You have reached the maximum number of pinned printings. Remove some in Settings, under Printings.",
+      "gone": "Scryfall has no paper copy of this printing, so it cannot be pinned.",
+      "tooMany": "That was a lot of changes. Wait a minute, then try again.",
+      "failed": "Your pin did not change. Try again in a moment."
+    },
+    "want": {
+      "action": "I want it",
+      "named": "I want it: {printing}",
+      "saving": "Adding to your wanted list…",
+      "added": "{printing} is on your wanted list: this exact printing, one copy. Change that in your collection, under Wanted list.",
+      "listed": "{printing} was already on your wanted list.",
+      "refused": {
+        "signedOut": "You are no longer signed in here. Your wanted list did not change.",
+        "tooMany": "That was a lot of changes. Wait a minute, then try again.",
+        "gone": "Scryfall has no paper copy of this printing, so it cannot go on your wanted list.",
+        "notReady": "Wanted lists are not open yet. Come back in a little while.",
+        "failed": "Your wanted list did not change. Try again in a moment."
+      }
+    }
+  },
   "scryfallPrices": {
     "label": "Scryfall prices",
     "missing": "No {currency} from Scryfall"
+  },
+  "storedPrices": {
+    "label": "Saved Scryfall prices",
+    "none": "No {currency}"
   },
   "rulings": {
     "show": "Show rulings",
@@ -58,7 +104,6 @@
   "zoneMain": "메인",
   "zoneSideboard": "사이드보드",
   "zoneConsidering": "고려 중",
-  "priceLabel": "Price: ${price}",
   "previewOf": "Preview of {name}",
   "roleExplanation": {
     "label": "Why {name} is in the deck",

@@ -15,13 +15,16 @@ import {
   type VersionedAnswer,
 } from "@/lib/db/deck-api-answer";
 import { withRequestDeadline } from "@/lib/async/request-deadline";
+import type { CopiedPrintingsChoice } from "@/lib/deck/copied-printings";
 import type { DeckWriteTarget } from "@/lib/deck/deck-repository-port";
+import type { PrintingSource } from "@/lib/printing/printing-source";
 import type {
   Deck,
   DeckCard,
   DeckZone,
   CardCategory,
   CommanderPairingType,
+  ListedBuilds,
 } from "@/lib/deck/types";
 import {
   rowFillsCommandSlot,
@@ -65,6 +68,8 @@ export interface ApiDeck extends Omit<
   cards: ApiDeckCard[];
   /** Prisma _count — present on listing responses: card rows, not copies */
   _count?: { cards: number };
+  /** Present on listing responses, for a deck with a build besides its main one. */
+  builds?: ListedBuilds;
 }
 
 export interface ApiDeckCard extends Omit<DeckCard, "id" | "zone"> {
@@ -137,6 +142,7 @@ function getGuestApiCard(cardId: string): ApiDeckCard {
       isGameChanger: false,
       isBanned: false,
       price: null,
+      priceEur: null,
       imageUri: "",
       artCropUri: "",
       category: "other",
@@ -284,6 +290,8 @@ export interface CreateDeckWithCardsBody {
   readonly companionId: string | null;
   readonly pairingType: CommanderPairingType;
   readonly cards: readonly AddCardPayload[];
+  /** The theme as this browser holds it; one the server cannot read is left out of the deck. */
+  readonly theme?: unknown;
 }
 
 /**
@@ -351,6 +359,31 @@ export async function updateDeck(
   return res.json();
 }
 
+/**
+ * Stores a deck's theme, or removes it with `null`, through
+ * `PUT /api/decks/[id]/theme` (I-102 slice 2).
+ *
+ * @param target - the deck, and the version this browser read when it can
+ *   vouch for one; a guest deck answers locally and writes nothing
+ * @param theme - a `DeckTheme`, which the server reads again
+ * @returns the deck's new version
+ * @throws DeckApiError when the server refuses (409 for a stale version) or fails the write
+ */
+export async function updateDeckTheme(
+  { deckId, expectedVersion }: DeckWriteTarget,
+  theme: unknown
+): Promise<VersionedAnswer> {
+  if (isGuestDeckId(deckId)) return {};
+  const res = await fetch(`/api/decks/${deckId}/theme`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ theme, expectedVersion }),
+    signal: AbortSignal.timeout(DECK_WRITE_TIMEOUT_MS),
+  });
+  if (!res.ok) await handleApiError(res, "updateDeckTheme");
+  return readAnsweredVersion(res);
+}
+
 export async function deleteDeck(id: string): Promise<void> {
   if (isGuestDeckId(id)) return;
   const res = await fetch(`/api/decks/${id}`, { method: "DELETE" });
@@ -380,10 +413,25 @@ export async function duplicateDeck(
   return res.json();
 }
 
-export async function forkPublicDeck(id: string): Promise<ApiDeck> {
+/**
+ * Copies a public deck into the player's own decks.
+ *
+ * @param id - the deck to copy
+ * @param printings - its own printings, or those of the player's saved rule
+ * @param build - the address of the shown build to copy; left out for the main build (I-55 9.5)
+ * @returns the copy; under a rule `copiedPrintingsOf` reads how its printings were chosen
+ * @throws DeckApiError when the server refuses, 424 when Scryfall did not give the printings,
+ *   409 when the build is not shown
+ */
+export async function forkPublicDeck(
+  id: string,
+  printings: CopiedPrintingsChoice = "source",
+  build?: string
+): Promise<ApiDeck> {
   const res = await fetch(`/api/decks/${id}/fork`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ printings, build }),
   });
   if (!res.ok) await handleApiError(res, "forkPublicDeck");
   return res.json();
@@ -404,6 +452,8 @@ export interface AddCardPayload {
   isGameChanger?: boolean;
   isBanned?: boolean;
   price?: number | null;
+  /** Scryfall's euros for the same printing (I-96); absent is stored as none. */
+  priceEur?: number | null;
   imageUri?: string;
   artCropUri?: string;
   category?: string;
@@ -411,6 +461,8 @@ export interface AddCardPayload {
   isCommander?: boolean;
   isPartner?: boolean;
   zone?: "main" | "sideboard" | "maybeboard"; // Target zone (defaults to "main")
+  /** Why the row holds its printing; absent is stored as `legacy`. */
+  printingSource?: PrintingSource;
   /** The private note of a removed card that comes back; a card added anew has none. */
   notes?: string | null;
 }
@@ -439,6 +491,7 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
     isGameChanger: payload.isGameChanger ?? false,
     isBanned: payload.isBanned ?? false,
     price: payload.price ?? null,
+    priceEur: payload.priceEur,
     imageUri: payload.imageUri ?? "",
     artCropUri: payload.artCropUri ?? "",
     category: normalizeCardCategory(payload.category),
@@ -447,6 +500,7 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
     isCommander: payload.isCommander ?? false,
     isPartner: payload.isPartner ?? false,
     zone: payload.zone ?? "main",
+    printingSource: payload.printingSource,
   };
 }
 
@@ -576,6 +630,10 @@ export interface CardPrinting {
   readonly imageUri?: string;
   readonly artCropUri?: string;
   readonly price?: number | null;
+  /** The new printing's EUR price, `null` when Scryfall has none; absent is stored as none (I-96). */
+  readonly priceEur?: number | null;
+  /** Why the row takes this printing; absent is stored as `legacy`. */
+  readonly printingSource?: PrintingSource;
 }
 
 /** Swaps a row's printing. See {@link patchCard}. */

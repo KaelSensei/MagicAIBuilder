@@ -159,7 +159,7 @@ describe("SignUpForm — JSON error answers", () => {
     [
       "a refused field",
       refusal(400, "Invalid input"),
-      "Vérifiez vos informations\u00a0: un nom de 100 caractères au plus, un e-mail comme vous@exemple.com et un mot de passe de 8 à 128 caractères.",
+      "Vérifiez vos informations\u00a0: un nom de 100 caractères au plus, un e-mail comme vous@exemple.com et un mot de passe de 12 à 128 caractères.",
     ],
     [
       "too many tries, with the wait",
@@ -191,13 +191,58 @@ describe("SignUpForm — JSON error answers", () => {
     }
   );
 
+  // I-61 requirement 5.3.
+  it("says under the field that the password is known from a leak, until it is changed", async () => {
+    server.use(refusal(422, "This password is known from a public leak"));
+    renderWithProviders(<SignUpForm />);
+
+    await submitValidAccount();
+
+    const reason = await screen.findByRole("alert");
+    expect(reason).toHaveTextContent(
+      /^This password is on public lists of passwords leaked from other sites/
+    );
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveFocus();
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription(
+      expect.stringContaining("Choose one you do not use anywhere else.")
+    );
+    expect(password).toHaveValue("correct horse battery");
+    expect(signIn).not.toHaveBeenCalled();
+
+    server.resetHandlers();
+    signIn.mockResolvedValue({ error: "stay on this page" });
+    await userEvent.type(password, " staple");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(password).toBeValid();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create Account" })
+    );
+    expect(signIn).toHaveBeenCalledWith(
+      "credentials",
+      expect.objectContaining({ password: "correct horse battery staple" })
+    );
+  });
+
+  it("says it in French", async () => {
+    server.use(refusal(422, "This password is known from a public leak"));
+    renderWithProviders(<SignUpForm />, { locale: "fr" });
+
+    await submitValidFrenchAccount();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^Ce mot de passe figure dans des listes publiques/
+    );
+  });
+
   it("shows only the summary of a validation refusal, not its details", async () => {
     server.use(
       http.post(ENDPOINT, () =>
         HttpResponse.json(
           {
             error: "Invalid input",
-            details: ["Too small: expected string to have >=8 characters"],
+            details: ["Too small: expected string to have >=12 characters"],
           },
           { status: 400 }
         )
@@ -208,7 +253,7 @@ describe("SignUpForm — JSON error answers", () => {
     await submitValidAccount();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Check your details: a name of at most 100 characters, an email like you@example.com and a password of 8 to 128 characters."
+      "Check your details: a name of at most 100 characters, an email like you@example.com and a password of 12 to 128 characters."
     );
     expect(screen.queryByText(/expected string/)).not.toBeInTheDocument();
   });

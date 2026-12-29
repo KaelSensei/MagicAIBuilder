@@ -17,14 +17,14 @@ import { z } from "zod";
 import { accountStore } from "@/lib/account-deletion/prisma-account-store";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/helpers";
-import {
-  admitPasswordAttempt,
-  passwordMatches,
-} from "@/lib/auth/password-attempt";
+import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
+import { passwordHasher } from "@/lib/auth/password-hash";
+import { secondStepRefusal } from "@/lib/auth/two-step/two-step-ports";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
-import { withRequestLog } from "@/lib/api/route-kit";
+import { rateLimitResponse, withRequestLog } from "@/lib/api/route-kit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { deleteAccountHandler } from "./delete-account-handler";
 
 const COMPLETED = "Profile request completed";
@@ -82,6 +82,14 @@ async function updateProfile(request: Request): Promise<NextResponse> {
     const result = await requireAuth();
     if (result.error) return result.error;
 
+    const budget = await checkRateLimit(
+      "profile-change",
+      result.session.user.id
+    );
+    if (!budget.allowed) {
+      return rateLimitResponse(budget, "Too many profile changes");
+    }
+
     const jsonBody = await readJsonBody(request);
 
     if (!jsonBody.ok) return jsonBody.response;
@@ -119,16 +127,18 @@ const deleteAccount = deleteAccountHandler({
   requireAuth,
   store: accountStore,
   admitAttempt: admitPasswordAttempt,
-  passwordMatches,
+  codeRefusal: secondStepRefusal,
+  passwordMatches: passwordHasher.matches,
   closeShareLink: (token) => revalidateTag(shareLinkCacheTag(token)),
   now: Date.now,
 });
 
 /**
  * DELETE /api/user/profile — Delete the signed-in account. The body carries the
- * current password (`{ "password": "…" }`), or `{}` for an account without one,
- * whose session must come from a sign-in of the last ten minutes. A refused or
- * failed deletion keeps the account and the session.
+ * current password (`{ "password": "…" }`), with the `code` of an account whose
+ * two-step sign-in is on, or `{}` for an account without a password, whose
+ * session must come from a sign-in of the last ten minutes. A refused or failed
+ * deletion keeps the account and the session.
  */
 export async function DELETE(request: NextRequest) {
   return withRequestLog(

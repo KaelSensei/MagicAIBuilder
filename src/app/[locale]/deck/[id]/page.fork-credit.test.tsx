@@ -22,6 +22,7 @@ const { mockAuth, mockFindUnique, mockFindFirst } = vi.hoisted(() => ({
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: {
       findUnique: mockFindUnique,
       findFirst: mockFindFirst,
@@ -124,6 +125,15 @@ describe("the original a copied deck's page credits", () => {
       });
     }
   );
+
+  // I-38 slice 9: a copy must not go on naming what a moderator hid.
+  it("is nobody once a moderator hid it", async () => {
+    mockFindFirst.mockImplementation(({ where }: DeckQuery) =>
+      Promise.resolve("isPublic" in where ? null : { id: ORIGINAL.id })
+    );
+
+    expect(await creditShown()).toBeNull();
+  });
 
   it("keeps its stored names without a link, and the page still opens, when it cannot be read", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => undefined);

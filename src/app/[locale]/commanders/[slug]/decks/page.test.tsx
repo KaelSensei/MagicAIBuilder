@@ -31,7 +31,9 @@ vi.stubGlobal("fetch", () =>
 vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
+    user: { findUnique: anyAccount },
     deck: { findMany: mockDeckFindMany },
     deckCard: { groupBy: mockGroupBy },
     $queryRaw: mockQueryRaw,
@@ -63,6 +65,7 @@ vi.mock(
   () => import("@/test/i18n-navigation-stub")
 );
 
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import { ANONYMOUS_READ_REVALIDATE_SECONDS } from "@/lib/community/anonymous-read-cache";
 import { logger } from "@/lib/logger";
 import { linkPreviewTags } from "@/test/link-preview-tags";
@@ -166,7 +169,7 @@ it("renders the empty state for a commander nobody has published a deck for", as
     screen.getByRole("heading", { name: "Nobody Has This Commander decks" })
   ).toBeInTheDocument();
   expect(
-    screen.getByText("No public decks for this commander yet.")
+    screen.getByText(/^No public decks for this commander yet\./)
   ).toBeInTheDocument();
 });
 
@@ -205,7 +208,10 @@ it("serves a signed-out visitor from the data cache for a minute", async () => {
   expect(mockUnstableCache).toHaveBeenCalledWith(
     expect.any(Function),
     ["commander-decks"],
-    { revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS }
+    {
+      revalidate: ANONYMOUS_READ_REVALIDATE_SECONDS,
+      tags: [PUBLIC_CONTENT_TAG],
+    }
   );
 });
 

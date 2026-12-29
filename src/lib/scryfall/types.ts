@@ -23,6 +23,8 @@ export interface ScryfallImageUris {
 export interface ScryfallCardFace {
   name: string; mana_cost?: string; type_line?: string; oracle_text?: string;
   power?: string; toughness?: string;
+  /** The card's identity, given per side on a reversible card only */
+  oracle_id?: string;
   /** Mana value of one side of a reversible card, the only layout that gives it per face */
   cmc?: number;
   image_uris?: ScryfallImageUris; colors?: string[]; color_indicator?: string[];
@@ -39,7 +41,7 @@ export interface ScryfallCard {
   image_uris?: ScryfallImageUris; card_faces?: ScryfallCardFace[];
   /** `missing`, `placeholder`, `lowres` or `highres_scan` (https://scryfall.com/docs/api/images, read 2026-11-10) */
   image_status?: string;
-  prices?: { usd?: string|null; usd_foil?: string|null; eur?: string|null };
+  prices?: { usd?: string|null; usd_foil?: string|null; usd_etched?: string|null; eur?: string|null };
   legalities?: { commander?: string; brawl?: string; [key: string]: string|undefined };
   set?: string; set_name?: string; rarity?: string; artist?: string; flavor_text?: string; keywords?: string[];
   /**
@@ -72,6 +74,30 @@ export interface ScryfallCard {
    * may lack it.
    */
   game_changer?: boolean;
+  /**
+   * What sets this printing apart from the card's others: the facts a printing rule ranks and
+   * excludes by (I-57). All from https://scryfall.com/docs/api/cards, "Print Fields", read
+   * 2026-12-27. Optional because card JSON cached before that date, or built by hand, lacks them:
+   * a reader takes an absent fact as "not known", never as an error.
+   */
+  /** The type of set this printing is in, such as `expansion`, `commander` or `memorabilia`. */
+  set_type?: string;
+  /** The frame layout: `1993`, `1997`, `2003`, `2015` or `future` (https://scryfall.com/docs/api/frames). */
+  frame?: string;
+  /** Effects on the frame, such as `showcase` or `extendedart` (same page as `frame`). */
+  frame_effects?: string[] | null;
+  /** `black`, `white`, `borderless`, `yellow`, `silver` or `gold`. */
+  border_color?: string;
+  /** True when the artwork is larger than normal. */
+  full_art?: boolean;
+  /** True when this printing is a promotional one. */
+  promo?: boolean;
+  /** Labels such as `boosterfun`; `universesbeyond` marks what the search calls `is:universesbeyond`. */
+  promo_types?: string[] | null;
+  /** The finishes this printing comes in: `nonfoil`, `foil`, `etched`. */
+  finishes?: string[];
+  /** True when this printing exists only in a video game. */
+  digital?: boolean;
 }
 /** Who revealed a preview card, and when ("YYYY-MM-DD"), as Scryfall records it */
 export interface ScryfallPreview { previewed_at?: string; source?: string; source_uri?: string; }
@@ -80,7 +106,7 @@ export interface ScryfallSearchResponse { object: "list"; total_cards: number; h
 export const EMPTY_SEARCH_RESPONSE: ScryfallSearchResponse = { object: "list", total_cards: 0, has_more: false, data: [] };
 export interface ScryfallError { object: "error"; code: string; status: number; details: string; }
 export interface ScryfallAutocompleteResponse { object: "catalog"; total_values: number; data: string[]; }
-export interface ScryfallCollectionIdentifier { id?: string; name?: string; set?: string; collector_number?: string; }
+export interface ScryfallCollectionIdentifier { id?: string; oracle_id?: string; name?: string; set?: string; collector_number?: string; }
 export interface ScryfallCollectionResponse { object: "list"; not_found: ScryfallCollectionIdentifier[]; data: ScryfallCard[]; }
 /** A set from Scryfall's `/sets` list, with the fields the app reads (https://scryfall.com/docs/api/sets) */
 export interface ScryfallSet {

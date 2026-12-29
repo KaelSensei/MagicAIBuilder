@@ -15,6 +15,11 @@
  */
 import { snapshotContent } from "@/lib/deck/deck-version";
 import { sanitizeDisplayName } from "@/lib/deck/display-name";
+import {
+  isEmptiedVersion,
+  playedBuildOf,
+  versionKeptForRuns,
+} from "@/lib/deck/played-build";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
 import {
   playedSnapshotCards,
@@ -98,6 +103,11 @@ export interface SnapshotUseCases {
    */
   readPlayedCards(ref: SnapshotRef): Promise<ReadPlayedCardsResult>;
   saveSnapshot(command: SaveSnapshotCommand): Promise<SaveSnapshotResult>;
+  /**
+   * Deletes a version with its cards. One a build was played as leaves that
+   * build's name behind, out of the player's sight, so that its runs are never
+   * counted with the main build's (I-55 7.6).
+   */
   deleteSnapshot(ref: SnapshotRef): Promise<DeleteSnapshotResult>;
   /**
    * Replaces the deck's card rows with the snapshot's, and its commander and
@@ -132,6 +142,15 @@ function summaryOf(deckId: string, snapshot: ListedSnapshot): SnapshotSummary {
   };
 }
 
+/** The snapshot, or null when the deck has none such or the player deleted it. */
+async function findVersion(
+  store: SnapshotStore,
+  { deckId, snapshotId }: SnapshotRef
+): Promise<StoredSnapshot | null> {
+  const snapshot = await store.findInDeck(deckId, snapshotId);
+  return snapshot && !isEmptiedVersion(snapshot.cardList) ? snapshot : null;
+}
+
 /**
  * Binds the snapshot use cases to a store.
  *
@@ -142,11 +161,13 @@ export function makeSnapshotUseCases(store: SnapshotStore): SnapshotUseCases {
   return {
     async listSnapshots(deckId) {
       const listed = await store.listSummaries(deckId);
-      return listed.map((snapshot) => summaryOf(deckId, snapshot));
+      return listed
+        .filter(({ cardList }) => !isEmptiedVersion(cardList))
+        .map((snapshot) => summaryOf(deckId, snapshot));
     },
 
     async readPlayedCards({ deckId, snapshotId }) {
-      const snapshot = await store.findInDeck(deckId, snapshotId);
+      const snapshot = await findVersion(store, { deckId, snapshotId });
       if (!snapshot) return { kind: "snapshot-not-found" };
 
       return {
@@ -172,15 +193,17 @@ export function makeSnapshotUseCases(store: SnapshotStore): SnapshotUseCases {
     },
 
     async deleteSnapshot({ deckId, snapshotId }) {
-      const snapshot = await store.findInDeck(deckId, snapshotId);
+      const snapshot = await findVersion(store, { deckId, snapshotId });
       if (!snapshot) return { kind: "snapshot-not-found" };
 
-      await store.remove(snapshotId);
+      const build = playedBuildOf(snapshot.cardList);
+      if (build) await store.empty(snapshotId, versionKeptForRuns(build));
+      else await store.remove(snapshotId);
       return { kind: "deleted" };
     },
 
     async restoreSnapshot({ deckId, snapshotId, expectedVersion }) {
-      const snapshot = await store.findInDeck(deckId, snapshotId);
+      const snapshot = await findVersion(store, { deckId, snapshotId });
       if (!snapshot) return { kind: "snapshot-not-found" };
 
       // Parse before deleting: a malformed list must not wipe the live deck.

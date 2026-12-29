@@ -14,13 +14,18 @@ vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mockRequireAuth }));
 vi.mock(import("@/lib/scryfall/client"), () => ({ getCardCollection: mockGetCardCollection }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
-    deck: { findFirst: mockDeckFindFirst, update: mockDeckUpdate },
+    deck: { findFirst: mockDeckFindFirst },
     cardPackage: { findFirst: mockPackageFindFirst },
-    deckCard: { createMany: mockCreateMany },
-    $transaction: vi.fn((operations: readonly Promise<unknown>[]) =>
-      Promise.all(operations)
-    ),
+    // A player who saved no printing rule.
+    printingPin: { findMany: async () => [] },
+    printingPreference: { findUnique: async () => null },
+    deckPrintingRule: { findFirst: async () => null },
+    $transaction: privateDeckTransaction({
+      deck: { update: mockDeckUpdate },
+      deckCard: { createMany: mockCreateMany },
+    }),
   });
 });
 
@@ -42,7 +47,7 @@ const CYCLONIC_RIFT: ScryfallCard = {
     "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
   color_identity: ["U"],
   game_changer: true,
-  prices: { usd: "38.81" },
+  prices: { usd: "38.81", eur: "33.10" },
   legalities: { commander: "legal" },
   image_uris: {
     grid: `https://cards.scryfall.io/grid/front/d/f/${RIFT_ID}.webp?1783913339`,
@@ -64,7 +69,7 @@ const PRIMEVAL_TITAN: ScryfallCard = {
   power: "6",
   toughness: "6",
   game_changer: false,
-  prices: { usd: "11.87" },
+  prices: { usd: "11.87", eur: "9.95" },
   legalities: { commander: "banned", modern: "legal" },
   image_uris: {
     grid: "https://cards.scryfall.io/grid/front/6/d/6d5537da-112e-4679-a113-b5d7ce32a66b.webp?1783935516",
@@ -223,7 +228,7 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         body: JSON.stringify({ deckId: "deck-1", acceptedScryfallIds: [id] }),
       });
 
-    it("keeps its cost, text, price, art and category, and its Game Changer mark", async () => {
+    it("keeps its cost, text, prices, art and category, and its Game Changer mark", async () => {
       mockPackageFindFirst.mockResolvedValue(packageOf(CYCLONIC_RIFT));
       mockGetCardCollection.mockResolvedValue({ data: [CYCLONIC_RIFT], not_found: [] });
 
@@ -233,6 +238,7 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         manaCost: "{1}{U}",
         oracleText: expect.stringContaining("Overload {6}{U}"),
         price: 38.81,
+        priceEur: 33.1,
         artCropUri: `https://cards.scryfall.io/art/front/d/f/${RIFT_ID}.webp?1783913339`,
         category: "removal",
         isGameChanger: true,
@@ -263,6 +269,7 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         isGameChanger: false,
         isBanned: false,
         price: 11.87,
+        priceEur: 9.95,
         imageUri: PRIMEVAL_TITAN.image_uris?.grid,
         artCropUri: PRIMEVAL_TITAN.image_uris?.art,
         category: "creature",
@@ -270,6 +277,7 @@ describe("POST /api/community/card-packages/[packageId]/apply", () => {
         isCommander: false,
         isPartner: false,
         zone: "main",
+        printingSource: "source",
       }] });
     });
 

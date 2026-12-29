@@ -44,7 +44,7 @@ Three findings:
 
 Verified on `dev` at `72fbfc1` on 2026-11-10.
 
-- **Two sign-in paths.** `src/lib/auth/config.ts` configures Google and a Credentials provider with `PrismaAdapter`. Since #1321 the Google provider no longer sets `allowDangerousEmailAccountLinking` (lines 17–25), so a Google sign-in for an email that already has a password account returns `OAuthAccountNotLinked`; `src/app/api/auth/[...nextauth]/route.test.ts` asserts it. The message says "Linking Google to an existing account is not available yet" (`src/messages/en/auth.json`).
+- **Two sign-in paths.** `src/lib/auth/config.ts` configures Google and a Credentials provider with `PrismaAdapter`. Since #1321 the Google provider no longer sets `allowDangerousEmailAccountLinking` (lines 17–25), so a Google sign-in for an email that already has a password account returns `OAuthAccountNotLinked`; `src/app/api/auth/[...nextauth]/route.test.ts` asserts it. The message said "Linking Google to an existing account is not available yet" (`src/messages/en/auth.json`) until slice 10.
 - **Sessions are self-contained JWTs.** `src/lib/auth/edge-config.ts` (lines 33–37) sets `strategy: "jwt"`, a 7-day `maxAge` and a daily `updateAge`, so an active session rolls forever and no absolute lifetime exists. The `Session` model (`prisma/schema.prisma` line 95) is never written. In installed `@auth/core` 0.41.3, a Credentials sign-in always encodes a JWT cookie, whatever the strategy (`lib/actions/callback/index.js` lines 227–276), so switching to database sessions would break password sign-in.
 - **Revocation is partial.** `requireAuth` (`src/lib/auth/helpers.ts` lines 113–157) looks the user up on every request since #1319, so a deleted account gets 401. Sign-out only clears the cookie (`src/components/auth/UserMenu.tsx` line 127); a copied token stays valid up to 7 days. Ten call sites read `auth()` without that lookup: four pages (`commanders/[slug]/decks`, `deck/[id]`, `moderation/reports`, `u/[username]`) and six API routes (community commander decks, comments, ratings, votes, `deck/[id]`, `users/[username]`).
 - **Passwords.** Signup (`src/app/api/auth/signup/route.ts`) accepts 8 to 128 characters (line 15) and hashes with `bcryptjs` cost 12 (line 55). bcryptjs 3.0.3 reads at most 72 bytes and "is not implicitly checked" [23], so two passwords sharing their first 72 bytes both work. No common or breached password is refused. The password fields carry no `autocomplete` attribute (`SignInForm.tsx`, `SignUpForm.tsx`).
@@ -70,18 +70,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 
 **Overlap with I-38 and I-05**, by line in the docs as of 2026-11-10:
 
-| Where                                                    | What it says                                                                                   | Resolution                                                                                                                                                              |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [I-38 spec](i38-trust-safety-and-user-rights.md) line 5  | I-38 does not own "the API rate limit (I-05)"                                                  | Login, signup, reset and second-step limits are I-61's rules (group 8); the store is I-05's M2                                                                          |
-| I-38 lines 95–96 (6.1, 6.2) and roadmap line 2198        | Deletion after re-authentication; deletion ends the session, with a 7-day email tombstone      | I-61 supplies re-authentication (group 2) and server-side revocation (1.7); I-38 keeps the deletion flow. Once slice 2 ships, this spec proposes dropping the tombstone |
-| I-38 line 129 (8.1)                                      | Expired verification tokens are deleted daily                                                  | `AuthToken` follows that row; 10.3 adds rows for sessions and security events                                                                                           |
-| I-38 line 161                                            | `User` gains `lastSignInAt`                                                                    | Derived from `UserSession`; I-38 reads it for the inactive-account rule                                                                                                 |
-| I-38 lines 201 and 205 (slice 13)                        | The email sender, not to be picked before counsel answers                                      | Slices 11 to 14 depend on it; [open question 2](#open-questions) asks whether security mail may go first                                                                |
-| I-38 line 144 (10.1)                                     | Rights and safety controls are free on every plan                                              | Extended to every control here (11.1)                                                                                                                                   |
-| [Roadmap](i05-production-safety.md) line 824 | End the session when an account is deleted                                                     | Closed by slice 2 for every device                                                                                                                                      |
-| Roadmap line 826 (H1)                                    | Same-origin `callbackUrl` at sign-in                                                           | Stays with I-39 slice 2; re-authentication limits its damage (2.3)                                                                                                      |
-| Roadmap line 827 (H2)                                    | "The 409, email verification and linking Google from settings wait for an email sender (I-38)" | All three move here: 6.3, 6.2 and 10.1                                                                                                                                  |
-| Roadmap line 830 (M2)                                    | Shared store and a per-IP login limit                                                          | The store stays in I-05; the per-IP login rule is slice 1 here                                                                                                          |
+| Where                                                   | What it says                                                                                   | Resolution                                                                                                                                                              |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [I-38 spec](i38-trust-safety-and-user-rights.md) line 5 | I-38 does not own "the API rate limit (I-05)"                                                  | Login, signup, reset and second-step limits are I-61's rules (group 8); the store is I-05's M2                                                                          |
+| I-38 lines 95–96 (6.1, 6.2) and roadmap line 2198       | Deletion after re-authentication; deletion ends the session, with a 7-day email tombstone      | I-61 supplies re-authentication (group 2) and server-side revocation (1.7); I-38 keeps the deletion flow. Once slice 2 ships, this spec proposes dropping the tombstone |
+| I-38 line 129 (8.1)                                     | Expired verification tokens are deleted daily                                                  | `AuthToken` follows that row; 10.3 adds rows for sessions and security events                                                                                           |
+| I-38 line 161                                           | `User` gains `lastSignInAt`                                                                    | Derived from `UserSession`; I-38 reads it for the inactive-account rule                                                                                                 |
+| I-38 lines 201 and 205 (slice 13)                       | The email sender, not to be picked before counsel answers                                      | Slices 11 to 14 depend on it; [open question 2](#open-questions) asks whether security mail may go first                                                                |
+| I-38 line 144 (10.1)                                    | Rights and safety controls are free on every plan                                              | Extended to every control here (11.1)                                                                                                                                   |
+| [Roadmap](i05-production-safety.md) line 824            | End the session when an account is deleted                                                     | Closed by slice 2 for every device                                                                                                                                      |
+| Roadmap line 826 (H1)                                   | Same-origin `callbackUrl` at sign-in                                                           | Stays with I-39 slice 2; re-authentication limits its damage (2.3)                                                                                                      |
+| Roadmap line 827 (H2)                                   | "The 409, email verification and linking Google from settings wait for an email sender (I-38)" | All three move here: 6.3, 6.2 and 10.1                                                                                                                                  |
+| Roadmap line 830 (M2)                                   | Shared store and a per-IP login limit                                                          | The store stays in I-05; the per-IP login rule is slice 1 here                                                                                                          |
 
 ## Functional requirements
 
@@ -97,11 +97,17 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 1.8 After a password change, a passkey removal or a two-step change, the player is offered to end every other session, preselected (ASVS 7.4.3). A password reset always ends every session.
 1.9 The owner can end all sessions of one account with a script, for an incident (ASVS 7.4.5). Since 2026-11-10 the script becomes [I-69](i69-operator-console-support-moderation-and-kill-switches.md#6-account-lookup-and-support-actions)'s support action 6.2.
 
+**Built with slice 2 (2026-12-27):** 1.1 to 1.4, 1.7, and 10.3 for session rows ([ADR 0015](../../adr/0015-session-registry.md)). The browser and the system are two columns, `browser` and `os`, instead of `deviceLabel`, so that slice 4 can name them in the player's language. There is no `DeviceCookie` table: the cookie is random, not signed, and the server keeps it as an HMAC. By then there were 15 direct `auth()` call sites, not ten. `reauthenticatedAt` is written at the sign-in; slice 3 moves it. Slice 9 adds `secondFactor`.
+
+**Built with slice 4 (2026-12-27):** 1.5, 1.6, and 9.1 for the two events the product has today: sign-ins, and sessions ended from the page. 10.3 for events: 90 days. `SecurityEvent` has `method`, `browser` and `os` instead of `deviceLabel`, and no `sessionId`, which nothing reads. A sign-in ends the session it replaces in the same browser, so a Google round trip does not leave a second line. The list and the log come from `GET /api/user/security`.
+
 ### 2. Re-authentication before sensitive actions
 
 2.1 These actions need a re-authentication within the last 10 minutes on the current session: changing the password, adding or removing a passkey, turning two-step on or off, creating recovery codes, changing the email, linking or unlinking Google, ending sessions, creating an API key, deleting the account ([I-38 6.1](i38-trust-safety-and-user-rights.md#6-account-deletion)), and later billing changes (I-30).
 2.2 Re-authentication uses a passkey, the password (with the second step when it is on), or a fresh Google sign-in for an account without either. It sets `reauthenticatedAt` on the session row.
 2.3 This also limits the H1 class of attack: a script injected through a sign-in link cannot delete the account or mint an API key without the factor.
+
+**Built with slice 3 (2026-12-27):** 2.1 for API keys, the deletion of the account and, with slice 4, ending sessions; 2.2 with the password or a Google round trip. The deletion keeps the stricter rule it had: an account with a password gives it each time, however recent the last proof.
 
 ### 3. Passkeys
 
@@ -113,6 +119,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 3.6 The player sees each passkey with an editable name, its creation and last use, and whether it is synced, and can rename or remove it. A non-zero signature counter that goes backwards refuses the sign-in and records a security event.
 3.7 Adding or removing a passkey sends a notice (group 9) [10].
 
+**Built with slice 8 (2026-12-27):** 3.1 to 3.6, 2.2 with a passkey, 1.8 for a removal, 7.5 for passkeys, 8.4, and 9.1 for `passkey-added`, `passkey-removed` and `passkey-refused` ([ADR 0016](../../adr/0016-passkeys-behind-our-own-routes.md)).
+
+- `@simplewebauthn/server` and `/browser` 14.2. The browser part is loaded when a passkey is asked for, on the sign-in page and in the settings only.
+- `AuthChallenge` has no `attempts` and no `consumedAt`: the statement that reads a challenge deletes it, so it serves once. It also holds the session that asked. Slice 9 adds what its second step needs.
+- **The proof is asked before the challenge of a new passkey is sent**, not again with the answer. The challenge belongs to that session and lasts five minutes.
+- **Passkeys are off on Vercel previews**, staging included: their address is not the one passkeys are made for.
+- The counter also refuses an equal value, as the standard does, unless both are 0.
+- 20 passkeys at most per account. A new one takes the name of the browser and the system.
+- The specification's "last passkey" of 7.5 cannot be met through the site yet: a password cannot be removed nor Google unlinked. The rule is in place for slices 10 and 12.
+- Changing the password and deleting an account with a password still ask for the password itself: 5.6 "by passkey" is left open.
+- Not built: the notice by e-mail of 3.7 (slice 13), and telling the device to forget a removed passkey (WebAuthn's Signal API).
+
 ### 4. Two-step sign-in and recovery codes
 
 4.1 Optional, for any account. Enrolment, after re-authentication, shows a QR code and the key in text, and turns on only after one valid code.
@@ -121,6 +139,18 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 4.4 When two-step is on, every path that starts a session asks for it: password and Google. Only a user-verified passkey skips it (3.4). Each pending second step expires after 5 minutes and allows five attempts.
 4.5 Turning two-step off needs a code or a passkey, then sends a notice.
 4.6 No SMS codes: they cost money per message and depend on the phone network.
+
+**Built with slice 9 (2026-12-28):** 4.1 to 4.4, 4.6, 4.5 without the e-mail (the log on the page is the notice until slice 14), 1.8 for two-step, 2.1 and 2.2 with the second step, 3.4, 8.1 and 8.2 for the codes, and 9.1 for `two-step-on`, `two-step-off`, `recovery-codes-renewed`, `recovery-code-used` and `second-step-failed` ([ADR 0017](../../adr/0017-second-step-before-any-session.md)). How it holds is in [the security page](../../security/security.md#two-step-sign-in).
+
+- **`PendingSignIn` instead of `AuthChallenge`** with an `attempts` column: a challenge is deleted by its first answer, a pending sign-in allows five. The table is new, so nothing that exists changes.
+- **The provider is named `second-step`**, and there is no ticket in an address: the browser holds the token in a cookie.
+- `TotpFactor` has `keyId`, the start of the key's SHA-256, instead of `keyVersion`: nobody has to number the keys. Its primary key is `userId`.
+- **No `UserSession.secondFactor`**: nothing reads it yet, and a column of a table read at every request would tie the code to the migration.
+- **Turning it off asks for a code each time**, however recent the last proof, or for a passkey. The password is asked too when the last proof is old.
+- **A change of password and a deletion** ask for a code as well, unless this session gave a proof in the last 10 minutes. The specification asks only for the re-authentication.
+- **A recovery code is not limited per account**: it cannot be guessed, and the owner must be able to use one while a stranger keeps the other counter full (8.1).
+- **After Google too** (open question 4 follows this specification), and on every sign-in: no trusted device (open question 7).
+- **Not built:** a way back for a player who lost everything (open question 1). The page warns of it before two-step is turned on.
 
 ### 5. Passwords
 
@@ -131,6 +161,12 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 5.5 New hashes use Argon2id with at least OWASP's minimum (19 MiB, 2 iterations, parallelism 1), tuned to the function's measured time [15]. A bcrypt hash is replaced at the next successful sign-in [15]. The column stores a self-describing hash string.
 5.6 Changing the password needs the current one (ASVS 6.2.3), or re-authentication by passkey, and offers to end other sessions (1.8).
 5.7 No password hints or security questions (ASVS 6.4.2).
+
+**Built with slice 5 (2026-12-27):** 5.1 and 5.5, and 5.2 on the sign-in and sign-up forms. A bcrypt hash is not replaced when the password typed has 72 bytes or more: bcrypt never checked what comes after them, and no reset exists to repair a slip ([ADR 0014](../../adr/0014-argon2id-password-hashes.md)). **Still open:** the suggestion of a longer password in Settings (5.1); D-09, 12 or 15 characters.
+
+**Built with slice 6 (2026-12-27):** 5.6 with the current password, 1.8 for a change of password (the box is ticked at first), the event `password-changed` of 9.1, and 5.2 on this form. The current password is asked each time, a stricter rule than 2.1. API keys stay valid, since nothing here asks to end them, and the form says so. A new password equal to the current one is not refused: no requirement asks for it.
+
+**Built with slice 7 (2026-12-27):** 5.3 at sign-up and at a change, and 5.4. No column and no migration: the limit of 5.4 is a mark of the leaked hash in the session's cookie, and ends when the account has another hash. The list holds 40,990 passwords, since only 118 of the 10,000 most common have the 12 characters of 5.1: those of at least 12 characters among the million most common were added. A sign-in with Google and the sessions already open are not limited: 5.4 speaks of the session that a password opens. Where the change could not be stored, before the migration of slice 4, no session is limited, so nobody is locked out. **Still open:** the check at the reset (slice 12); 10.4, the privacy policy.
 
 ### 6. Email verification
 
@@ -162,6 +198,8 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 8.7 No third-party CAPTCHA. Logs record the decision with a hashed address and no password.
 8.8 `docs/security/` documents every limit, its key and how it avoids malicious lockout (ASVS 6.1.1).
 
+**Built with I-05 slice 4 (2026-12-26):** 8.1, 8.2 for password attempts and sign-ups, the growing wait of 8.3, 8.4 for Google, and 8.8. **Still open in slice 1:** the stop at 100 failures, which needs the reset of slice 12 first; a throttled answer that names the wait (8.6). 8.5 came with slice 2: the browser of a past sign-in counts apart, and so does its network.
+
 ### 9. Security notices
 
 9.1 Settings → Security shows the last 90 days of events: sign-ins with method, device label and country; failed second steps; factor, email and password changes; sessions ended; recovery codes used.
@@ -175,6 +213,16 @@ L6, the unbounded commander discovery query, does not touch accounts and stays w
 10.3 Personal data added here (device labels, countries, security events) gets retention rows in I-38's table: events 90 days, session rows until expiry plus 30 days, tokens deleted daily as [I-38 8.1](i38-trust-safety-and-user-rights.md#8-retention) already plans for verification tokens.
 10.4 I-38's privacy policy (1.4) lists the Pwned Passwords API as a recipient of a five-character hash prefix and Google's Cross-Account Protection once slice 15 ships.
 10.5 Every route added here appears in the L2 route inventory with its access class.
+
+**Built with slice 10 (2026-12-28):** 6.4, 10.1 for linking, 10.2, 10.5, and 9.1 for `google-linked` and `email-verified`. How it holds is in [the security page](../../security/security.md#google-signing-in-and-linking).
+
+- **Auth.js linked by itself.** A sign-in with Google in a browser with an open session joined the new identity to that account, without a proof. It is now refused, and the sign-in page points to the settings. A sign-in with the account's own Google, as a proof, still works.
+- `AuthChallenge` has a kind more, `google-link`. It holds the digest of the round trip's `state`; no column and no table is added.
+- `emailVerified` is noted for the account's own address only: a linked Google account may have another one, and says nothing of the mailbox the account uses.
+- The migration `20261228030000_clear_google_tokens` empties `access_token`, `refresh_token` and `id_token` of Google's rows. The columns stay: Auth.js's adapter names them.
+- One Google account per account. The specification does not say; two would make "Google is linked" unclear.
+- **Not built: unlinking.** The row and the routes name linking only. 10.1's "Unlinking follows 7.5" waits, with the warning of 7.5 "You can only sign in with Google".
+- The account archive holds `linkedAccounts`: the provider and its id of the player.
 
 ### 11. Free on every plan
 
@@ -219,23 +267,23 @@ The unused Auth.js `Session` and `VerificationToken` models stay until a cleanup
 
 ## Delivery slices
 
-| #   | Slice                                                                                                                                                               | Depends on      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| 1   | Login throttling of group 8 on the shared store: per-IP bucket, per-address backoff, 100-failure disable, same answers, dummy hash, `docs/security` page            | I-05 M2; 2      |
-| 2   | Session registry: `UserSession`, `sid` in the JWT, one resolver for `requireAuth` and the ten `auth()` sites, sign-out and deletion revoke, timeouts, device cookie | —               |
-| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion                                                                | 2               |
-| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log                                                                             | 2, 3            |
-| 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                         | —               |
-| 6   | Change password with the current one, and the offer to end other sessions                                                                                           | 3, 5            |
-| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list                                                           | 5, 6            |
-| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication                                                   | 3, 4            |
-| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider                                                             | 3, 4            |
-| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens                                                                          | 3               |
-| 11  | Email verification at signup and the neutral signup answer                                                                                                          | I-63 slice 7    |
-| 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                      | 7, 11           |
-| 13  | Security notice emails, including new device and "This wasn't me"                                                                                                   | 4, I-63 slice 7 |
-| 14  | Change email with re-authentication, notice and revert link                                                                                                         | 3, 11           |
-| 15  | Google Cross-Account Protection receiver                                                                                                                            | 2               |
+| #   | Slice                                                                                                                                                                                          | Depends on      |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| 1   | Login throttling of group 8 on the shared store: per-IP bucket, per-address backoff, 100-failure disable, same answers, dummy hash, `docs/security` page                                       | I-05 M2; 2      |
+| 2   | Session registry: `UserSession`, `sid` in the JWT, one resolver for `requireAuth` and the ten `auth()` sites, sign-out and deletion revoke, timeouts, device cookie _(done 2026-12-27, #2405)_ | —               |
+| 3   | Re-authentication by password or Google round trip; applied to API key creation and account deletion _(done 2026-12-27, #2410; the deletion asks for the password each time)_                  | 2               |
+| 4   | Settings → Security: sessions list, end one, sign out everywhere else, in-app event log _(done 2026-12-27, #2410)_                                                                             | 2, 3            |
+| 5   | Argon2id with upgrade on sign-in, full-length verification, 12–128 rule for new passwords, `autocomplete` and show-password                                                                    | —               |
+| 6   | Change password with the current one, and the offer to end other sessions _(done 2026-12-27, #2419)_                                                                                           | 3, 5            |
+| 7   | Breached-password check at signup, change and sign-in, with the forced change and the local fallback list _(done 2026-12-27, #2425)_                                                           | 5, 6            |
+| 8   | Passkeys: register, sign in with autofill, list, rename, remove, last-way-in rule; passkey as a re-authentication _(done 2026-12-28, #2436)_                                                   | 3, 4            |
+| 9   | Two-step with recovery codes; second step after password and Google sign-in through the ticket provider _(done 2026-12-28)_                                                                    | 3, 4            |
+| 10  | `emailVerified` from Google's claim; link Google from Settings; clear unused Google tokens _(done 2026-12-28, #2442)_                                                                          | 3               |
+| 11  | Email verification at signup and the neutral signup answer                                                                                                                                     | I-63 slice 7    |
+| 12  | Password reset with the provisional-factor rule, and "set a password" for Google-only accounts                                                                                                 | 7, 11           |
+| 13  | Security notice emails, including new device and "This wasn't me"                                                                                                                              | 4, I-63 slice 7 |
+| 14  | Change email with re-authentication, notice and revert link                                                                                                                                    | 3, 11           |
+| 15  | Google Cross-Account Protection receiver                                                                                                                                                       | 2               |
 
 Slice 5 should go first: it fixes the truncation and needs nothing. Slices 2 to 10 and 15 ship without an email sender and without counsel. Slice 1 waits only for I-05's store, which I-05 already needs for the AI quota. Scheduled agents must not pick slices 11 to 14 before I-63 slice 7 is merged, which itself waits for the owner's provider choice (I-63 slice 0).
 
@@ -637,22 +685,22 @@ Then the player sees an empty state that names what is missing, and the page doe
 
 The player-visible outcome is: a player sees where their account is signed in and ends any session, signs in with a passkey, turns on two-step sign-in with recovery codes, changes or resets a password, and gets a notice when something changes. A forgotten password no longer means a lost account, and the throttle that slows an attacker never locks out the owner.
 
-| State | What the player sees |
-| --- | --- |
-| Empty | A sentence that names what is missing and the next action. No invented row, author, price or score. |
-| Loading | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready. |
-| Error | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there. |
-| Partial | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished. |
-| Stale | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed. |
-| Guest | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401. |
-| Signed-in | Writes go to that account only. Another player's notes, budget and collection are not in the response. |
-| English | New controls use the `en` catalogue. |
-| French | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control. |
+| State            | What the player sees                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | A sentence that names what is missing and the next action. No invented row, author, price or score.                                                   |
+| Loading          | A busy state that keeps the layout still. The previous confirmed content stays until the new content is ready.                                        |
+| Error            | The catalogue message, what was not saved, and a retry. The last confirmed edit is still there.                                                       |
+| Partial          | Known rows are shown. Unknown rows are labelled unknown. A short list is not padded to look finished.                                                 |
+| Stale            | If this feature shows a date, the date is the one that was stored. A missing date is absent, not guessed.                                             |
+| Guest            | A signed-out player sees only what the rollout allows. A control that needs an account explains that, and does not fail with a raw 401.               |
+| Signed-in        | Writes go to that account only. Another player's notes, budget and collection are not in the response.                                                |
+| English          | New controls use the `en` catalogue.                                                                                                                  |
+| French           | New controls use the `fr` catalogue. A French URL does not show a hard-coded English control.                                                         |
 | Dormant catalogs | `de`, `it`, `es`, `ja`, `zh`, `ko`, `ru` and `pt` keep every new key and may reuse the English text until a person reviews them. They are not routed. |
-| Keyboard | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes. |
-| Screen reader | Each new control has an accessible name. A status change is announced in words, not only by colour. |
-| Colour | A warning and an error differ by text or icon as well as hue, in both themes. |
-| Success | The completed action is confirmed in words. A second identical action does not duplicate the write. |
+| Keyboard         | The primary action and every new control can be reached without a pointer. Focus is visible and returns when a dialog closes.                         |
+| Screen reader    | Each new control has an accessible name. A status change is announced in words, not only by colour.                                                   |
+| Colour           | A warning and an error differ by text or icon as well as hue, in both themes.                                                                         |
+| Success          | The completed action is confirmed in words. A second identical action does not duplicate the write.                                                   |
 
 ### Alternate paths
 
@@ -706,6 +754,7 @@ An account will soon hold more than decks: trade proposals (I-44), loans (I-51),
 **User story.** As a player, I want to see my sessions and end one, and I want a long password to be stored in full, so that losing a laptop is not losing the account.
 
 **Acceptance.**
+
 - A password longer than 72 bytes is not silently truncated.
 - The sessions page lists devices and can revoke one.
 - Sign-out revokes the token that was used, not only the cookie on that browser.
@@ -727,4 +776,3 @@ An account will soon hold more than decks: trade proposals (I-44), loans (I-51),
 A player signs in on two devices, ends one session from Settings and sees its copied token refused everywhere; adds a passkey and signs in with it; turns on two-step sign-in and recovers with a code; a password longer than 72 bytes is checked in full; guesses from another network never lock the owner out; and, once the email sender ships, a forgotten password is reset by a link that ends every session.
 
 ---
-

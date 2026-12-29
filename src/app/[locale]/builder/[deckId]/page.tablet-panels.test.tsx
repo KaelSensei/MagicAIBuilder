@@ -28,6 +28,7 @@ import { useBuilderPanelsPreferencesStore } from "@/lib/ui/builder-panels-prefer
 import { useUIStore } from "@/lib/ui/store";
 import { aDeckCard } from "@/test/builders/card";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -38,6 +39,7 @@ vi.mock(
 );
 
 setupMsw(
+  noSearchHelp,
   http.get("/api/cache/search", () =>
     HttpResponse.json({ hit: true, data: EMPTY_SEARCH_RESPONSE })
   ),
@@ -186,7 +188,10 @@ describe("the builder's two panels on a tablet (I-117 requirement 3.4)", () => {
     async (tab) => {
       const user = await openBuilder();
       await user.click(
-        screen.getByRole("button", { name: tab, description: "" })
+        within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+          "button",
+          { name: tab }
+        )
       );
       await user.click(pair("Deck and stats"));
       await user.click(screen.getByRole("button", { name: "Deck" }));

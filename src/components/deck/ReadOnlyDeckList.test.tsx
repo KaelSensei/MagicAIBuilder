@@ -131,13 +131,24 @@ describe("ReadOnlyDeckList, the text view", () => {
     expect(rowOf("Counterspell").textContent).toBe("Counterspell");
   });
 
-  it("marks a Game Changer with its name in full, and no other card", () => {
+  it("marks a Game Changer, its name in full for a screen reader, and no other card", () => {
     renderList();
 
-    const mark = screen.getByTitle("Game Changer");
+    const mark = screen.getByText("Game Changer");
 
-    expect(mark.tagName).toBe("ABBR");
     expect(rowOf("Mana Vault")).toContainElement(mark);
+    expect(rowOf("Mana Vault")).toHaveTextContent("GC");
+  });
+
+  // I-64 requirement 4.5: a finger and a keyboard never see a hover title.
+  it("says under the list what GC means, once", () => {
+    renderList();
+
+    expect(
+      screen.getByText(
+        "GC: Game Changer, a card of the official list that counts toward the deck’s bracket."
+      )
+    ).toBeVisible();
   });
 
   it("draws a card's cost as mana symbols, and nothing for a land", () => {

@@ -47,6 +47,45 @@ async function save(username: string) {
 }
 
 describe("UsernameSection", () => {
+  it.each([
+    [
+      "fr",
+      "840",
+      "Trop de tentatives. Réessayez dans 14 minutes. Votre nom d’utilisateur n’a pas changé.",
+    ],
+    [
+      "fr",
+      null,
+      "Trop de tentatives. Réessayez plus tard. Votre nom d’utilisateur n’a pas changé.",
+    ],
+    [
+      "en",
+      "20",
+      "Too many attempts. Try again in 1 minute. Your username has not changed.",
+    ],
+  ] as const)(
+    "says when to try again after too many changes (%s, %s seconds)",
+    async (locale, retryAfter, message) => {
+      server.use(
+        http.patch(ENDPOINT, () =>
+          HttpResponse.json(
+            { error: "Too many username changes" },
+            {
+              status: 429,
+              headers: retryAfter === null ? {} : { "Retry-After": retryAfter },
+            }
+          )
+        )
+      );
+      show("kael", locale);
+
+      await userEvent.type(screen.getByRole("textbox"), "33{Enter}");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(message);
+      expect(screen.getByRole("textbox")).toHaveValue("kael33");
+    }
+  );
+
   it("lets a player without a username choose one, then links to their page", async () => {
     show(null);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();

@@ -8,6 +8,7 @@ import type { unstable_cache } from "next/cache";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 
 const { mockDeckFindUnique, mockUnstableCache } = vi.hoisted(() => ({
@@ -24,6 +25,7 @@ vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: { findUnique: mockDeckFindUnique },
   });
 });
@@ -40,7 +42,8 @@ vi.mock(import("next/cache"), () => ({
     return read;
   },
 }));
-vi.mock(import("next/navigation"), () => ({
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
@@ -159,7 +162,7 @@ it("reads the deck under its token's cache tag, so revoking the link purges the 
     expect.any(Array),
     {
       revalidate: SHARE_LINK_REVALIDATE_SECONDS,
-      tags: [shareLinkCacheTag("tagged-token")],
+      tags: [shareLinkCacheTag("tagged-token"), PUBLIC_CONTENT_TAG],
     }
   );
 });

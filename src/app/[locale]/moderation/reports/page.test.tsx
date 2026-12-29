@@ -71,7 +71,7 @@ it("answers 404 to a signed-out visitor without reading the database", async () 
 
 it("answers 404 to a signed-in user without moderation access", async () => {
   mockAuth.mockResolvedValue({ user: { id: "user-1" } });
-  mockUserFindUnique.mockResolvedValue({ isModerator: false });
+  mockUserFindUnique.mockResolvedValue({ id: "user-1", isModerator: false });
 
   await expect(ModerationReportsPage()).rejects.toThrow(NOT_FOUND_DIGEST);
 });
@@ -85,7 +85,10 @@ it("answers 404 to a session whose user row is gone", async () => {
 
 it("shows the report queue to a moderator after reading their own flag", async () => {
   mockAuth.mockResolvedValue({ user: { id: "moderator-1" } });
-  mockUserFindUnique.mockResolvedValue({ isModerator: true });
+  mockUserFindUnique.mockResolvedValue({
+    id: "moderator-1",
+    isModerator: true,
+  });
 
   renderWithProviders(await ModerationReportsPage(), {
     session: {
@@ -95,8 +98,12 @@ it("shows the report queue to a moderator after reading their own flag", async (
   });
 
   expect(
-    screen.getByRole("heading", { level: 1, name: "Deck report queue" })
+    screen.getByRole("heading", { level: 1, name: "Report queue" })
   ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Problem reports" })).toHaveAttribute(
+    "href",
+    "/moderation/bug-reports"
+  );
   // The queue loads itself from the API; with no server here it settles on its
   // error state. Waiting for it keeps React's act() warning out of the run.
   await screen.findByText("The report queue could not be updated.");

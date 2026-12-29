@@ -5,12 +5,15 @@
  * (`lib/scryfall/faces.ts`); this module derives the rest of the deck card from
  * them, and rebuilds the faces of a stored row from its `Front // Back` fields.
  */
-import type { DeckCard, CardFace } from "./types";
+import type { DeckCard, CardFace, PrintingColumns } from "./types";
 import { categorizeDfcCard } from "./categories";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildCardFaces } from "@/lib/scryfall/faces";
 import { getCardImageUri, buildScryfallImageUrl } from "@/lib/scryfall/images";
-import { priceUsdOf } from "@/lib/scryfall/price";
+import { priceEurOf, priceUsdOf } from "@/lib/scryfall/price";
+import type { PrintingSource } from "@/lib/printing/printing-source";
+
+export type { PrintingColumns };
 
 /**
  * Keeps a printed power or toughness, treating an empty string as absent.
@@ -27,30 +30,54 @@ function printedStat(
 }
 
 /**
- * The columns of a deck row that its printing decides: which printing, its
- * grid and art images, and its USD price. A printing swap writes the four in
- * one write, so no total read from the row keeps the previous printing's
- * price (I-57 requirement 6.1).
- */
-export type PrintingColumns = Readonly<
-  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & { scryfallId: string }
->;
-
-/**
- * The printing columns of a row swapped to `printing`. The price follows the
- * rule an added card follows (`makeDeckCard`): Scryfall's USD price read
- * through `priceUsdOf`, or `null` when Scryfall has none or sends a string
- * that is not a price, never 0, `NaN` or the previous price.
+ * The printing columns of a row swapped to `printing`. Its two prices follow the
+ * rule an added card follows (`makeDeckCard`): Scryfall's USD and EUR prices
+ * read through `priceUsdOf` and `priceEurOf`, each `null` when Scryfall has none
+ * or sends a string that is not a price, never 0, `NaN`, the previous price or
+ * the other currency converted (I-96).
  *
- * @param printing - the printing the player picked
+ * @param printing - the printing the row changes to
+ * @param printingSource - why it does
  * @returns the row's new printing columns
  */
-export function printingColumns(printing: ScryfallCard): PrintingColumns {
+export function printingColumns(
+  printing: ScryfallCard,
+  printingSource: PrintingSource
+): PrintingColumns {
   return {
     scryfallId: printing.id,
     imageUri: getCardImageUri(printing, "grid"),
     artCropUri: getCardImageUri(printing, "art"),
     price: priceUsdOf(printing),
+    priceEur: priceEurOf(printing),
+    printingSource,
+  };
+}
+
+/**
+ * A row in another printing. The faces of a double-faced card carry images of
+ * their own, which the screen shows in place of the row's: they change too.
+ *
+ * @param card - the row
+ * @param columns - the printing it changes to
+ * @returns the row, everything but its printing kept
+ */
+export function inPrinting(card: DeckCard, columns: PrintingColumns): DeckCard {
+  const { cardFaces, ...row } = card;
+  if (!cardFaces) return { ...row, ...columns };
+  const [front, back] = cardFaces;
+  const { scryfallId, imageUri, artCropUri } = columns;
+  return {
+    ...row,
+    ...columns,
+    cardFaces: [
+      { ...front, imageUri, artCropUri },
+      {
+        ...back,
+        imageUri: buildScryfallImageUrl(scryfallId, "grid", "back"),
+        artCropUri: buildScryfallImageUrl(scryfallId, "art", "back"),
+      },
+    ],
   };
 }
 
@@ -124,6 +151,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     isGameChanger: scryfallCard.game_changer === true,
     isBanned: scryfallCard.legalities?.commander === "banned",
     price: priceUsdOf(scryfallCard),
+    priceEur: priceEurOf(scryfallCard),
     imageUri: cardFaces?.[0].imageUri ?? getCardImageUri(scryfallCard, "grid"),
     artCropUri:
       cardFaces?.[0].artCropUri ?? getCardImageUri(scryfallCard, "art"),

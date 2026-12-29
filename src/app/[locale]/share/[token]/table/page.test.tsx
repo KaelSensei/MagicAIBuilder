@@ -8,6 +8,7 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TableDeckView } from "@/components/deck/TableDeckView";
+import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import type { ApiSharedDeck } from "@/lib/deck/share-types";
 import {
   SHARE_LINK_REVALIDATE_SECONDS,
@@ -25,6 +26,7 @@ const { mockDeckFindUnique, mockGetTranslations } = vi.hoisted(() => ({
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: { findUnique: mockDeckFindUnique },
   });
 });
@@ -89,7 +91,7 @@ it("reads the deck under its token's cache tag, so revoking the link closes this
   expect(dataCache.wraps.map((wrap) => wrap.options)).toEqual([
     {
       revalidate: SHARE_LINK_REVALIDATE_SECONDS,
-      tags: [shareLinkCacheTag(TOKEN)],
+      tags: [shareLinkCacheTag(TOKEN), PUBLIC_CONTENT_TAG],
     },
   ]);
 });

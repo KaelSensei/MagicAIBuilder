@@ -5,7 +5,7 @@
     "loading": "Chargement de votre compte…",
     "data": {
       "heading": "Télécharger mes données",
-      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), les signalements que vous avez envoyés et votre usage de l’IA.",
+      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, éditions épinglées, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés, la dernière version vue dans les nouveautés et votre usage de l’IA.",
       "free": "C’est gratuit et immédiat, sans demande à qui que ce soit. Vous pouvez le télécharger une fois par heure.",
       "button": "Télécharger mes données",
       "busy": "Préparation de votre archive…",
@@ -50,7 +50,10 @@
         "signInAgain": "Votre connexion date de plus de 10 minutes. Fermez cette fenêtre et reconnectez-vous avec Google. Votre compte existe toujours.",
         "kept": "La suppression a échoué. Votre compte existe toujours. Réessayez dans un instant.",
         "signedOut": "Vous n’êtes plus connecté ici : impossible de dire si votre compte existe encore. Reconnectez-vous pour le savoir.",
-        "unknown": "Le site n’a pas répondu : impossible de dire si votre compte existe encore. Vérifiez votre connexion, puis réessayez."
+        "unknown": "Le site n’a pas répondu : impossible de dire si votre compte existe encore. Vérifiez votre connexion, puis réessayez.",
+        "codeRequired": "La connexion en deux étapes est activée. Entrez aussi le code affiché par votre application, ou un code de secours. Votre compte existe toujours.",
+        "wrongCode": "Ce code n’est pas le bon, ou il a déjà servi. Attendez le suivant dans votre application. Votre compte existe toujours.",
+        "codesUnavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Utilisez un code de secours. Votre compte existe toujours."
       }
     },
     "deleted": {
@@ -69,6 +72,8 @@
       "saving": "Enregistrement…",
       "saved": "Votre nom d’utilisateur est {username}.",
       "viewPage": "Voir ma page publique",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}. Votre nom d’utilisateur n’a pas changé.",
+      "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard. Votre nom d’utilisateur n’a pas changé.",
       "refused": {
         "length": "Il faut de {min} à {max} caractères.",
         "characters": "Seulement des lettres sans accent, des chiffres, des tirets et des tirets bas.",
@@ -77,6 +82,13 @@
         "signed-out": "Vous n’êtes plus connecté. Reconnectez-vous, puis réessayez.",
         "failed": "Votre nom d’utilisateur n’a pas pu être enregistré. Réessayez dans un instant."
       }
+    },
+    "helpPanels": {
+      "heading": "Aides en haut des pages",
+      "explain": "Certaines pages commencent par une ligne qui dit à quoi elles servent. Vous pouvez masquer chacune d’elles. Ce bouton les affiche toutes de nouveau.",
+      "button": "Afficher de nouveau les aides",
+      "done": "Les aides s’affichent de nouveau.",
+      "failed": "Les aides n’ont pas pu être rétablies. Réessayez."
     }
   },
   "notifications": {
@@ -114,7 +126,7 @@
     "create": "Créer la clé",
     "existing": "Vos clés",
     "loading": "Chargement de vos clés…",
-    "empty": "Aucune clé pour l'instant. Créez-en une ci-dessus pour utiliser l'API.",
+    "empty": "Aucune clé pour l’instant. Une clé permet à un programme de lire vos decks ou votre collection. Créez-en une ci-dessus.",
     "revoke": "Révoquer",
     "revokeNamed": "Révoquer la clé {name}",
     "confirmRevoke": "Révoquer définitivement",
@@ -129,6 +141,372 @@
       "copy": "Copier",
       "copied": "Copié",
       "dismiss": "Je l'ai enregistrée"
+    }
+  },
+  "printings": {
+    "title": "Éditions des cartes",
+    "intro": "Une même carte existe en plusieurs éditions. Choisissez celle que vous voulez quand personne n’en a précisé une.",
+    "open": "Choisir ma règle d’édition",
+    "loading": "Chargement de votre règle d’édition…",
+    "reach": {
+      "title": "Les cartes que vous ajoutez suivent cette règle",
+      "follows": "Une fois votre règle enregistrée, elle choisit l’édition de chaque carte ajoutée par son seul nom : une carte à la fois (recherche, ajout rapide, glisser-déposer, suggestion, « À considérer »), un commandant, un partenaire ou un compagnon, une liste collée ou importée par un lien, « Modifier en texte », un deck construit par l’assistant IA et les terrains de base qui complètent un deck. Elle choisit aussi pour une carte ajoutée à un autre deck, si personne n’a choisi son édition.",
+      "ownRule": "Un deck peut avoir sa propre règle, qu’il suit alors à la place de celle-ci : ouvrez le deck, puis appuyez sur « Règle d’édition de ce deck » sous son prix. Une copie de votre propre deck la garde.",
+      "notYet": "Elle ne choisit pas pour les cartes de votre collection qui complètent un deck ou en remplacent une : elles gardent l’édition que vous possédez. Un deck que vous copiez garde ses éditions et un paquet de cartes suit votre règle, sauf si vous choisissez autrement au moment de copier le deck ou d’ajouter le paquet. Les préconstruits et les copies de vos propres decks gardent leurs éditions.",
+      "kept": "Une édition que vous ou une liste précisez n’est pas remplacée à l’ajout d’une carte, sauf si vous demandez à l’import de suivre votre règle pour chaque carte. Les cartes déjà dans un deck ne changent que si vous le demandez : ouvrez le deck, puis appuyez sur « Appliquer ma règle d’édition » sous son prix. Vous voyez d’abord chaque changement."
+    },
+    "heading": "Ma règle",
+    "says": {
+      "sentence": "{order}{count, plural, =0 {} other {, sans {groups}}}{ownedFirst, select, true {, mes exemplaires d’abord} other {}}.",
+      "order": {
+        "newest": "L’édition la plus récente",
+        "oldest": "L’édition d’origine",
+        "cheapest": "L’édition la moins chère en dollars américains",
+        "bling": "Une version spéciale s’il en existe une, sinon l’édition la plus récente"
+      },
+      "frame": {
+        "default": "L’édition la plus récente au cadre ordinaire",
+        "classic": "Un ancien cadre s’il en existe un, sinon l’édition la plus récente",
+        "borderless": "Une édition sans bordure s’il en existe une, sinon la plus récente",
+        "fullArt": "Une édition pleine illustration s’il en existe une, sinon la plus récente"
+      },
+      "fallback": "Une carte qui n’existe que dans ce que vous écartez reçoit quand même une édition."
+    },
+    "checkOnScryfall": "Vérifier cette règle sur Scryfall",
+    "isDefault": "Vous n’avez pas enregistré de règle : voici celle du site par défaut. Vos decks ne la suivront qu’une fois enregistrée.",
+    "groups": {
+      "universesBeyond": "Universes Beyond",
+      "secretLair": "Secret Lair",
+      "theList": "The List",
+      "promo": "cartes promotionnelles"
+    },
+    "fields": {
+      "order": "Quelle édition d’abord ?",
+      "orders": {
+        "newest": "La plus récente",
+        "oldest": "Celle d’origine",
+        "cheapest": "La moins chère, en dollars américains",
+        "bling": "Une version spéciale : sans bordure, pleine illustration, showcase…",
+        "frame": "Un cadre que je préfère"
+      },
+      "frame": "Quel cadre ?",
+      "frames": {
+        "default": "Ordinaire",
+        "classic": "Ancien (1993 et 1997)",
+        "borderless": "Sans bordure",
+        "fullArt": "Pleine illustration"
+      },
+      "exclusions": "Ce qu’il faut écarter",
+      "collection": "Ma collection",
+      "ownedFirst": "Si je possède une édition de la carte, la prendre d’abord"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Votre règle est enregistrée.",
+    "notSaved": {
+      "failed": "Votre règle n’a pas été enregistrée. Réessayez dans un instant.",
+      "signedOut": "Vous n’êtes plus connecté ici. Votre règle n’a pas été enregistrée."
+    },
+    "preview": {
+      "heading": "Aperçu",
+      "explain": "Ce que cette règle choisit pour trois cartes, sans tenir compte de votre collection.",
+      "loading": "Chargement…",
+      "unavailable": "Scryfall n’a pas répondu pour cette carte.",
+      "none": "Cette carte n’a pas d’édition papier.",
+      "set": "{set} ({code}) n° {number}",
+      "alt": "{name}, {set}, {treatments}",
+      "ordinary": "Version ordinaire",
+      "noPrice": "Prix inconnu",
+      "fallback": "N’existe que dans ce que vous écartez : {groups}.",
+      "treatments": {
+        "borderless": "Sans bordure",
+        "fullArt": "Pleine illustration",
+        "showcase": "Showcase",
+        "extendedArt": "Illustration étendue",
+        "classicFrame": "Ancien cadre",
+        "universesBeyond": "Universes Beyond",
+        "secretLair": "Secret Lair",
+        "theList": "The List",
+        "promo": "Promotionnelle"
+      },
+      "failed": "L’aperçu n’est pas complet. Vous pouvez quand même enregistrer votre règle.",
+      "tooMany": "Cela fait beaucoup d’aperçus. Attendez une minute, puis réessayez. Vous pouvez quand même enregistrer votre règle.",
+      "retry": "Réessayer"
+    },
+    "pins": {
+      "heading": "Mes éditions épinglées",
+      "explain": "Une édition épinglée passe avant votre règle et avant les exemplaires que vous possédez, dans tous vos decks, même si vous n’avez pas enregistré de règle. Pour en épingler une, ouvrez un deck, choisissez « Changer d'édition » sur une carte, puis appuyez sur « Épingler ».",
+      "kept": "Épingler une édition ou la désépingler ne change aucune carte déjà dans un deck.",
+      "loading": "Chargement de vos éditions épinglées…",
+      "count": "{count, plural, =0 {Vous n’avez pas encore épinglé d’édition.} one {# édition épinglée, sur {max} au maximum.} other {# éditions épinglées, sur {max} au maximum.}}",
+      "set": "{set} ({code}) n° {number}",
+      "code": "{code} n° {number}",
+      "state": {
+        "gone": "Cette édition n’existe plus en version papier : la carte reçoit l’édition qu’elle aurait sans épingle.",
+        "unknown": "Scryfall n’a pas répondu pour cette édition. Votre épingle est conservée."
+      },
+      "remove": "Désépingler",
+      "removeNamed": "Désépingler {name}",
+      "removed": "{name} n’est plus épinglée. Les cartes déjà dans vos decks ne changent pas.",
+      "notRemoved": {
+        "failed": "L’édition n’a pas été désépinglée. Réessayez dans un instant.",
+        "signedOut": "Vous n’êtes plus connecté ici. L’édition n’a pas été désépinglée."
+      },
+      "failed": "Vos éditions épinglées n’ont pas pu être chargées.",
+      "retry": "Réessayer"
+    }
+  },
+  "reauth": {
+    "title": "Confirmez que c’est bien vous",
+    "password": {
+      "body": "Entrez votre mot de passe pour continuer. Il ne vous sera pas redemandé pendant 10 minutes.",
+      "label": "Mot de passe actuel",
+      "confirm": "Confirmer",
+      "confirming": "Vérification…"
+    },
+    "google": {
+      "body": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à vous demander. Reconnectez-vous avec {email}. Vous reviendrez ensuite sur cette page, avec 10 minutes pour recommencer.",
+      "sameAddress": "l’adresse de ce compte",
+      "confirm": "Continuer avec Google",
+      "leaving": "Ouverture de Google…",
+      "failed": "La connexion Google n’a pas pu démarrer. Réessayez."
+    },
+    "passkey": {
+      "use": "Utiliser plutôt une clé d’accès",
+      "asking": "En attente de votre clé d’accès…",
+      "givenUp": "Aucune clé d’accès n’a été donnée. Réessayez, ou utilisez l’autre moyen.",
+      "notRecorded": "Votre clé d’accès est la bonne, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
+      "failed": "Votre clé d’accès n’a pas pu être vérifiée. Réessayez dans un instant."
+    },
+    "code": {
+      "label": "Code de votre application, ou code de secours"
+    },
+    "failure": {
+      "wrongPassword": "Ce n’est pas votre mot de passe actuel.",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "tooManyAttemptsLater": "Trop de tentatives. Réessayez plus tard.",
+      "signInAgain": "Ce compte n’a pas de mot de passe. Déconnectez-vous, reconnectez-vous avec Google, puis revenez ici dans les 10 minutes.",
+      "notRecorded": "Votre mot de passe est le bon, mais nous n’avons pas pu le retenir pour cette session. Déconnectez-vous, reconnectez-vous, puis revenez ici dans les 10 minutes.",
+      "signedOut": "Vous n’êtes plus connecté. Reconnectez-vous, puis recommencez.",
+      "failed": "Votre mot de passe n’a pas pu être vérifié. Réessayez dans un instant.",
+      "codeRequired": "La connexion en deux étapes est activée. Entrez aussi le code affiché par votre application, ou un code de secours.",
+      "wrongCode": "Ce code n’est pas le bon, ou il a déjà servi. Attendez le suivant dans votre application.",
+      "codesUnavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Utilisez un code de secours."
+    }
+  },
+  "security": {
+    "title": "Sécurité",
+    "intro": "Changez votre mot de passe, ajoutez une clé d’accès, liez Google, activez la connexion en deux étapes, voyez où votre compte est connecté, et déconnectez un appareil que vous n’utilisez plus ou ne connaissez pas.",
+    "open": "Ouvrir les réglages de sécurité",
+    "loading": "Chargement de vos sessions…",
+    "failed": "Vos sessions n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "signedOut": "Cet appareil n’est plus connecté.",
+    "signIn": "Se connecter",
+    "place": {
+      "device": "{browser} sur {system}",
+      "unknownBrowser": "Navigateur inconnu",
+      "unknownSystem": "système inconnu",
+      "unknownCountry": "Pays inconnu"
+    },
+    "password": {
+      "heading": "Mot de passe",
+      "explain": "Pour changer de mot de passe, il vous faut l’actuel.",
+      "none": "Vous vous connectez avec Google : ce compte n’a pas de mot de passe à changer. Il n’est pas encore possible d’en ajouter un.",
+      "change": "Changer mon mot de passe",
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "endOthers": "Déconnecter tous mes autres appareils",
+      "apiKeys": "Vos clés d’API continuent de fonctionner après le changement. Si vous ne reconnaissez pas l’une d’elles, révoquez-la dans <link>Clés d’API</link>.",
+      "save": "Enregistrer le nouveau mot de passe",
+      "saving": "Enregistrement…",
+      "changed": "Votre mot de passe a été changé. Vos autres appareils restent connectés.",
+      "changedAndEnded": "Votre mot de passe a été changé. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "failure": {
+        "changedMeanwhile": "Votre compte a changé pendant la vérification : votre nouveau mot de passe n’a pas été enregistré. Réessayez. Si votre mot de passe actuel est refusé, c’est qu’il a été changé depuis un autre appareil.",
+        "failed": "Le site n’a pas confirmé le changement. Réessayez. Si votre mot de passe actuel est refusé, c’est que le nouveau est déjà enregistré."
+      }
+    },
+    "passkeys": {
+      "heading": "Clés d’accès",
+      "explain": "Une clé d’accès (« passkey ») ouvre votre compte avec votre empreinte, votre visage ou le code de votre appareil, sans mot de passe. Elle ne fonctionne que sur ce site : un faux site ne peut pas s’en servir.",
+      "onlyGoogle": "Google est pour l’instant le seul moyen d’ouvrir votre compte. Avec une clé d’accès, vous pourriez encore vous connecter si vous perdiez votre compte Google.",
+      "unsupported": "Ce navigateur ne peut pas ajouter de clé d’accès. Essayez un navigateur récent, sur un téléphone ou un ordinateur protégé par un verrouillage d’écran.",
+      "add": "Ajouter une clé d’accès",
+      "added": "ajoutée : {date}",
+      "lastUsed": "dernière utilisation : {date}",
+      "neverUsed": "jamais utilisée pour se connecter",
+      "synced": "synchronisée entre vos appareils",
+      "oneDevice": "sur un seul appareil",
+      "renameButton": "Renommer",
+      "renameNamed": "Renommer {name}",
+      "removeButton": "Supprimer",
+      "removeNamed": "Supprimer {name}",
+      "addedNamed": "La clé d’accès « {name} » est prête. Vous pouvez vous connecter avec elle.",
+      "renamed": "La clé d’accès s’appelle maintenant « {name} ».",
+      "removed": "La clé d’accès « {name} » n’ouvre plus votre compte. Vos autres appareils restent connectés.",
+      "removedAndEnded": "La clé d’accès « {name} » n’ouvre plus votre compte. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "rename": {
+        "title": "Renommer « {name} »",
+        "label": "Nom de la clé d’accès",
+        "save": "Enregistrer"
+      },
+      "remove": {
+        "title": "Supprimer « {name} » ?",
+        "body": "Cette clé d’accès n’ouvrira plus votre compte. Votre appareil peut encore la proposer : supprimez-la aussi là-bas.",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Supprimer"
+      },
+      "failure": {
+        "last-way-in": "Cette clé d’accès est le seul moyen d’ouvrir votre compte : elle ne peut pas être supprimée. Ajoutez-en d’abord une autre.",
+        "too-many": "Votre compte a toutes les clés d’accès qu’il peut contenir. Supprimez d’abord celle que vous n’utilisez plus.",
+        "already-registered": "Cet appareil a déjà une clé d’accès pour votre compte.",
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "gone": "Cette clé d’accès n’est plus dans votre compte. Rechargez la page pour voir la liste à jour.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour gérer vos clés d’accès.",
+        "failed": "Le site n’a pas confirmé le changement. Regardez la liste, puis réessayez."
+      }
+    },
+    "google": {
+      "heading": "Google",
+      "explain": "Liez votre compte Google pour vous connecter aussi avec lui. Son adresse peut être différente de celle de votre compte ici. Le site n’a pas accès à ce que contient votre compte Google.",
+      "linked": "Un compte Google est lié. Vous pouvez vous connecter avec lui.",
+      "link": "Lier un compte Google",
+      "leaving": "Ouverture de Google…",
+      "outcome": {
+        "linked": "Votre compte Google est lié. Vous pouvez maintenant vous connecter avec lui.",
+        "already-linked": "Un compte Google est déjà lié à votre compte. Rien n’a changé.",
+        "refused": "Ce compte Google ne peut pas être lié à votre compte. Choisissez-en un autre.",
+        "expired": "Le retour de Google a pris trop de temps, ou vous vous êtes reconnecté entre-temps. Rien n’a changé. Réessayez.",
+        "cancelled": "Vous vous êtes arrêté sur la page de Google. Rien n’a changé.",
+        "failed": "Le compte Google n’a pas pu être lié. Réessayez dans un instant."
+      },
+      "failure": {
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour lier Google.",
+        "failed": "La page de Google n’a pas pu s’ouvrir. Réessayez dans un instant."
+      }
+    },
+    "twoStep": {
+      "heading": "Connexion en deux étapes",
+      "explain": "Après votre mot de passe ou Google, le site demande aussi un code à 6 chiffres, donné par une application d’authentification sur votre téléphone. Un mot de passe volé ne suffit alors plus à ouvrir votre compte. Une clé d’accès se passe de cette étape.",
+      "off": "La connexion en deux étapes est désactivée.",
+      "on": "La connexion en deux étapes est activée.",
+      "codesLeft": "{count, plural, =0 {Il ne vous reste aucun code de secours. Créez-en de nouveaux maintenant : sans votre application, rien d’autre n’ouvrirait votre compte.} one {Il vous reste # code de secours. Créez-en bientôt de nouveaux.} other {Il vous reste # codes de secours.}}",
+      "unavailable": "Le site ne peut pas vérifier les codes de votre application pour l’instant. Se connecter par mot de passe ou avec Google demande alors un code de secours. Une clé d’accès fonctionne toujours. Vous pouvez aussi désactiver ici la connexion en deux étapes, avec une clé d’accès ou un code de secours.",
+      "turnOn": "Activer la connexion en deux étapes",
+      "renew": "Créer de nouveaux codes de secours",
+      "turnOff": "Désactiver",
+      "setup": {
+        "heading": "Ajoutez votre application",
+        "warning": "Si vous perdez à la fois votre téléphone, vos codes de secours et vos clés d’accès, personne ne pourra plus ouvrir votre compte, pas même nous. Gardez vos codes de secours en lieu sûr, ailleurs que sur votre téléphone.",
+        "scan": "Dans votre application d’authentification, ajoutez un compte et scannez ce code. Toute application qui affiche des codes à 6 chiffres convient, comme Aegis, 2FAS, Google Authenticator ou votre gestionnaire de mots de passe.",
+        "qr": "Code QR à scanner avec votre application d’authentification",
+        "typeKey": "Sur ce téléphone, ou si vous ne pouvez pas scanner, entrez plutôt cette clé dans l’application :",
+        "copyKey": "Copier la clé",
+        "keyCopied": "Clé copiée",
+        "codeLabel": "Code à 6 chiffres de votre application",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Activer",
+        "confirming": "Vérification…",
+        "cancel": "Annuler"
+      },
+      "codes": {
+        "heading": "Vos codes de secours",
+        "explain": "Chaque code ouvre votre compte une fois si vous n’avez pas votre application. Nous ne les affichons que cette fois-ci. Enregistrez-les maintenant, ailleurs que sur votre téléphone.",
+        "voided": "Vos anciens codes ne fonctionnent plus.",
+        "list": "Codes de secours",
+        "download": "Télécharger en texte",
+        "copy": "Copier les codes",
+        "copied": "Codes copiés",
+        "done": "J’ai enregistré mes codes",
+        "fileName": "magicaibuilder-codes-de-secours",
+        "fileTitle": "Codes de secours de votre compte MagicAIBuilder",
+        "fileNote": "Chaque code sert une seule fois, après votre mot de passe ou Google. Gardez ce fichier ailleurs que sur votre téléphone."
+      },
+      "turnedOn": "La connexion en deux étapes est activée. Vos autres appareils restent connectés.",
+      "turnedOnAndEnded": "La connexion en deux étapes est activée. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "turnedOff": "La connexion en deux étapes est désactivée. Vos autres appareils restent connectés.",
+      "turnedOffAndEnded": "La connexion en deux étapes est désactivée. {count, plural, =0 {Aucune autre session n’était ouverte.} one {# autre session a été déconnectée.} other {# autres sessions ont été déconnectées.}} Vous restez connecté ici.",
+      "renewDialog": {
+        "title": "Créer de nouveaux codes de secours ?",
+        "body": "{count, plural, =0 {Vos anciens codes cesseront} one {Votre code restant cessera} other {Vos # codes restants cesseront}} de fonctionner dès que les nouveaux seront créés.",
+        "confirm": "Créer les codes"
+      },
+      "offDialog": {
+        "title": "Désactiver la connexion en deux étapes ?",
+        "body": "Votre mot de passe ou Google suffira de nouveau à ouvrir votre compte. Entrez un code pour confirmer que c’est bien vous. Vos codes de secours cesseront aussi de fonctionner.",
+        "passwordLabel": "Mot de passe actuel",
+        "endOthers": "Déconnecter tous mes autres appareils",
+        "confirm": "Désactiver",
+        "working": "Vérification…",
+        "passkey": "Utiliser plutôt une clé d’accès",
+        "passwordRequired": "Votre dernière confirmation date de plus de 10 minutes. Entrez aussi votre mot de passe."
+      },
+      "failure": {
+        "wrong-code": "Ce code n’est pas le bon. Attendez le suivant dans votre application. Si tous les codes sont refusés, vérifiez que votre téléphone règle son heure tout seul.",
+        "start-again": "Cette clé n’est plus valable. Supprimez-la de votre application, puis recommencez.",
+        "already-on": "La connexion en deux étapes est déjà activée. Rechargez la page.",
+        "not-on": "La connexion en deux étapes est déjà désactivée. Rechargez la page.",
+        "not-offered": "La connexion en deux étapes n’est pas disponible pour l’instant. Rien n’a changé.",
+        "wait": "Trop de demandes. Réessayez dans quelques minutes.",
+        "signed-out": "Cet appareil n’est plus connecté. Reconnectez-vous pour continuer.",
+        "failed": "Le site n’a pas confirmé le changement. Rechargez la page pour voir où il en est, puis réessayez."
+      }
+    },
+    "sessions": {
+      "heading": "Où vous êtes connecté",
+      "explain": "Chaque ligne est un navigateur où vous vous êtes connecté. Nous gardons son nom, le système et le pays, jamais votre adresse IP. L’heure de la dernière utilisation est donnée à une heure près.",
+      "unavailable": "La liste de vos sessions n’est pas encore disponible. Revenez plus tard.",
+      "current": "Cet appareil",
+      "inUse": "en cours d’utilisation",
+      "lastUsed": "dernière utilisation : {date}",
+      "signedIn": {
+        "password": "connexion par mot de passe : {date}",
+        "google": "connexion avec Google : {date}",
+        "passkey": "connexion avec une clé d’accès : {date}",
+        "unknown": "connexion avant : {date}"
+      },
+      "nowhereElse": "Vous n’êtes connecté nulle part ailleurs.",
+      "end": "Déconnecter",
+      "endNamed": "Déconnecter {device}",
+      "endedOne": "{device} : session déconnectée.",
+      "alreadyEnded": "Cette session était déjà terminée.",
+      "endOthers": "Déconnecter tous les autres appareils",
+      "endedOthers": "{count, plural, =0 {Aucune autre session n’était ouverte.} one {# session a été déconnectée. Vous restez connecté ici.} other {# sessions ont été déconnectées. Vous restez connecté ici.}}",
+      "failed": "Le site n’a pas confirmé la déconnexion. Regardez la liste, puis réessayez.",
+      "signedOut": "Cet appareil n’est plus connecté. Reconnectez-vous pour gérer vos sessions.",
+      "confirm": {
+        "title": "Déconnecter tous les autres appareils ?",
+        "body": "{count, plural, one {L’autre appareil devra} other {Les # autres appareils devront}} se reconnecter. Une page ouverte là-bas reste à l’écran, mais ne peut plus rien charger ni enregistrer. Vous restez connecté ici.",
+        "button": "Tout déconnecter ailleurs"
+      }
+    },
+    "events": {
+      "heading": "Activité récente",
+      "explain": "Vos connexions, les changements de ce qui ouvre votre compte, et les sessions déconnectées depuis cette page. Nous supprimons chaque ligne après 90 jours.",
+      "unavailable": "L’activité de votre compte n’est pas encore enregistrée.",
+      "empty": "Rien ces 90 derniers jours.",
+      "signIn": {
+        "password": "Connexion par mot de passe",
+        "google": "Connexion avec Google",
+        "passkey": "Connexion avec une clé d’accès",
+        "unknown": "Connexion"
+      },
+      "sessionEnded": "Session déconnectée depuis cette page",
+      "passwordChanged": "Mot de passe changé",
+      "passkeyAdded": "Clé d’accès ajoutée",
+      "passkeyRemoved": "Clé d’accès supprimée",
+      "googleLinked": "Compte Google lié",
+      "emailVerified": "Adresse e-mail confirmée par Google",
+      "passkeyRefused": "Connexion refusée : une clé d’accès a peut-être été copiée. Si vous ne savez pas pourquoi, supprimez-la et ajoutez-en une nouvelle.",
+      "showAll": "Afficher les {count} lignes",
+      "onlyLatest": "Seules les {count} dernières lignes sont affichées. Le téléchargement de vos données les contient toutes.",
+      "twoStepOn": "Connexion en deux étapes activée",
+      "twoStepOff": "Connexion en deux étapes désactivée",
+      "recoveryCodesRenewed": "Nouveaux codes de secours créés",
+      "recoveryCodeUsed": "Code de secours utilisé",
+      "secondStepFailed": "Code faux à la deuxième étape. Si ce n’était pas vous, changez votre mot de passe : quelqu’un le connaît, ou peut ouvrir votre compte Google."
     }
   }
 }

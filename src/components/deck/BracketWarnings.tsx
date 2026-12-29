@@ -82,7 +82,6 @@ export function BracketWarnings({ warnings, mismatch }: BracketWarningsProps) {
           onClick={() => setDismissed(true)}
           className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
           aria-label={t("banlist.dismissWarnings")}
-          title={t("banlist.dismissWarnings")}
         >
           <X className="w-3.5 h-3.5" />
         </button>

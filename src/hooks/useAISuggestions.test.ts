@@ -1,10 +1,23 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook, act, waitFor } from "@testing-library/react";
+import { buildSuggestPayload } from "@/lib/ai/suggest-payload";
+import { processStream } from "@/lib/ai/suggestion-stream";
+import {
+  aChunkLoadError,
+  controlledImport,
+} from "@/lib/async/testing/controlled-import";
 import { useAISuggestions } from "./useAISuggestions";
 import type { Deck } from "@/lib/deck/types";
 import type { DeckStats, BracketScore } from "@/lib/deck/analysis-types";
+import { aDeckStats } from "@/lib/deck/testing/bracket-decks";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+
+/** What the hook loads on a press. */
+interface AnalysisCode {
+  readonly buildSuggestPayload: typeof buildSuggestPayload;
+  readonly processStream: typeof processStream;
+}
 
 function makeDeck(): Deck {
   return aDeck({
@@ -169,7 +182,9 @@ describe("useAISuggestions", () => {
     });
 
     const request = vi.mocked(global.fetch).mock.calls[0]?.[1];
-    expect(JSON.parse(String(request?.body))).toMatchObject({ deckId: "deck-1" });
+    expect(JSON.parse(String(request?.body))).toMatchObject({
+      deckId: "deck-1",
+    });
     vi.unstubAllGlobals();
   });
 
@@ -237,7 +252,9 @@ describe("useAISuggestions", () => {
     });
 
     // invalidate and call again — should fetch again
-    act(() => { result.current.invalidateCache(); });
+    act(() => {
+      result.current.invalidateCache();
+    });
 
     vi.mocked(global.fetch).mockResolvedValueOnce({
       ok: true,
@@ -249,6 +266,94 @@ describe("useAISuggestions", () => {
     });
 
     expect(vi.mocked(global.fetch)).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
+  describe("characterization: one analysis after another", () => {
+    /** An assistant that answers every request with one line, and the bodies it was sent. */
+    function stubAssistant(): () => readonly unknown[] {
+      const fetchMock = vi.fn(
+        async (_input: RequestInfo | URL, _init?: RequestInit) =>
+          new Response(
+            '{"type":"analysis","content":"More ramp.","provider":"mock"}\n{"type":"done"}\n'
+          )
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      return () =>
+        fetchMock.mock.calls.map(([, init]): unknown =>
+          JSON.parse(String(init?.body))
+        );
+    }
+
+    /** A deck whose cards read as a Tokens deck. */
+    const TOKENS_DECK = aDeck({
+      commander: aDeckCard({ id: "c1", name: "Atraxa" }),
+      cards: ["Anointed Procession", "Doubling Season"].map((name) =>
+        aDeckCard({ id: name, name })
+      ),
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("keeps the answer of an unchanged deck without asking again", async () => {
+      const sent = stubAssistant();
+      const { result } = renderHook(() => useAISuggestions());
+      await act(() => result.current.analyze(TOKENS_DECK, aDeckStats(), null));
+
+      await act(() => result.current.analyze(TOKENS_DECK, aDeckStats(), null));
+
+      expect(sent()).toHaveLength(1);
+      expect(result.current.result?.analysis).toBe("More ramp.");
+    });
+
+    it("shows the archetype it sends: the one it finds, then the one the player picks", async () => {
+      const sent = stubAssistant();
+      const { result } = renderHook(() => useAISuggestions());
+      await act(() => result.current.analyze(TOKENS_DECK, aDeckStats(), null));
+      expect(result.current.detectedArchetype).toBe("Tokens");
+
+      await act(() =>
+        result.current.analyze(TOKENS_DECK, aDeckStats(), null, {
+          archetypeOverride: "Aristocrats",
+        })
+      );
+
+      expect(result.current.detectedArchetype).toBe("Aristocrats");
+      expect(sent()).toEqual([
+        expect.objectContaining({ archetype: "Tokens" }),
+        expect.objectContaining({ archetype: "Aristocrats" }),
+      ]);
+    });
+  });
+
+  it("sends nothing while the analysis code cannot load, and analyses on the next press", async () => {
+    const fetchMock = vi.fn(async () => new Response('{"type":"done"}\n'));
+    vi.stubGlobal("fetch", fetchMock);
+    const code = controlledImport<AnalysisCode>();
+    const { result } = renderHook(() => useAISuggestions(code.importCode));
+
+    act(() => {
+      void result.current.analyze(makeDeck(), makeStats(), null);
+    });
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => code.calls[0].reject(aChunkLoadError()));
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.error).toBe("Loading chunk 4414 failed.");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => {
+      void result.current.analyze(makeDeck(), makeStats(), null);
+    });
+    await act(async () =>
+      code.calls[1].resolve({ buildSuggestPayload, processStream })
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.error).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });
 });

@@ -12,6 +12,7 @@ const { mockFindUnique, mockUpdate, mockDelete, mockUserFindUnique, mockUserUpse
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
     deck: {
       findUnique: mockFindUnique,
@@ -19,6 +20,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
       delete: mockDelete,
     },
     user: { findUnique: mockUserFindUnique, upsert: mockUserUpsert },
+    $transaction: privateDeckTransaction({ deck: { update: mockUpdate } }),
   });
 });
 

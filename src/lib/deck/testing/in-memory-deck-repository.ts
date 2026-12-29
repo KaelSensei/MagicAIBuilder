@@ -41,7 +41,8 @@ export interface InMemoryDeckRepository extends DeckRepository {
  */
 type DeckChange<Value> = (deck: StoredDeckState) => {
   readonly cards: readonly StoredDeckCard[];
-  readonly fields?: CommandZoneWrite["fields"];
+  readonly fields?: CommandZoneWrite["fields"] &
+    Partial<Pick<StoredDeckState, "theme">>;
   readonly value: Value;
 };
 
@@ -82,7 +83,7 @@ function cardOf(
  *
  * @throws MissingRowError for a removed, resized or reprinted row the deck does not hold
  */
-function bulkEditedRows(
+export function bulkEditedRows(
   cards: readonly StoredDeckCard[],
   edit: BulkEditWrite,
   added: readonly StoredDeckCard[]
@@ -165,6 +166,7 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         ...EMPTY_COMMAND_ZONE,
         version: 0,
         updatedAt: SEEDED_AT,
+        theme: null,
         cards: rows,
       });
       return { deckId, version: 0, cardIds: rows.map((row) => row.id) };
@@ -181,6 +183,7 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         const row: StoredDeckCard = { ...current, ...edit };
         return {
           cards: cards.map((card) => (card === current ? row : card)),
+          fields: edit.scryfallId ? commandSlotIdsOf([row]) : {},
           value: row,
         };
       }),
@@ -242,5 +245,11 @@ export function inMemoryDeckRepository(): InMemoryDeckRepository {
         throw error;
       }
     },
+    writeTheme: async (target, theme) =>
+      versionedWrite(target, ({ cards }) => ({
+        cards,
+        fields: { theme },
+        value: theme,
+      })),
   };
 }

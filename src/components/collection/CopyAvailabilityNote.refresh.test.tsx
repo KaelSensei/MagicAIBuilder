@@ -29,6 +29,7 @@ import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders } from "@/test/render";
 
 const COMMITMENTS_ROUTE = "/api/collection/commitments";
@@ -221,6 +222,7 @@ function deckImportActions(): DeckImportActions {
     setPartner,
     setCompanion,
     openDeck: () => useDeckStore.getState().decks["deck-1"],
+    printingsByRule: async () => ({ hasRule: false, byName: new Map() }),
   };
 }
 
@@ -275,6 +277,7 @@ const ADDING_TO_OPEN_DECK: EditCase = {
 
 describe("CopyAvailabilityNote after an edit", () => {
   const server = setupMsw(
+    noPrintingRule,
     http.get(COMMITMENTS_ROUTE, () => {
       commitmentReads += 1;
       return HttpResponse.json({ printings: [mindStoneIndex(held)] });
@@ -576,6 +579,10 @@ describe("CopyAvailabilityNote after an edit", () => {
             })),
             {
               addDeckCard: useDeckStore.getState().addDeckCard,
+              printingsByRule: async () => ({
+                hasRule: false,
+                byName: new Map(),
+              }),
               onProgress: () => undefined,
               mayWrite: () => true,
             }

@@ -104,9 +104,12 @@ describe("DeckListTable mana symbols", () => {
   });
 });
 
-// I-77 11.2: the row shows the deck's declared target, so it is titled
-// "Target", never "Auto bracket"; a bracket set by hand keeps its own title (1.6).
+// I-77 11.2: the row shows the deck's declared target, so it is called
+// "Target", never "Auto bracket"; a bracket set by hand keeps its own words (1.6).
 describe("DeckListTable bracket tag", () => {
+  /** The row's "B3" tag, with the words a screen reader hears before it. */
+  const bracketTag = (): HTMLElement => screen.getByText(/^B\d( ⚙)?$/);
+
   function renderRow(deck: Deck, locale: TestLocale = "en"): void {
     renderWithProviders(
       <DeckListTable
@@ -120,29 +123,26 @@ describe("DeckListTable bracket tag", () => {
     );
   }
 
-  it("titles the target bracket \"Target\"", () => {
+  it("says \"Target\" of the target bracket to a screen reader", () => {
     renderRow({ ...makeDeck(["U"]), targetBracket: 3, manualBracket: null });
 
-    expect(screen.getByTitle("Target")).toHaveTextContent("B3");
-    expect(screen.queryByTitle("Auto bracket")).toBeNull();
+    expect(bracketTag()).toHaveTextContent(/^Target B3$/);
+    expect(screen.queryByText(/Auto bracket/)).toBeNull();
   });
 
-  it("titles the target bracket \"Cible\" in French", () => {
+  it("says \"Cible\" of the target bracket in French", () => {
     renderRow(
       { ...makeDeck(["U"]), targetBracket: 2, manualBracket: null },
       "fr"
     );
 
-    expect(screen.getByTitle("Cible")).toHaveTextContent("B2");
+    expect(bracketTag()).toHaveTextContent(/^Cible B2$/);
   });
 
-  it("keeps a bracket set by hand under its own title", () => {
+  it("keeps its own words for a bracket set by hand", () => {
     renderRow({ ...makeDeck(["U"]), targetBracket: 2, manualBracket: 4 });
 
-    expect(screen.getByTitle("Manual bracket override")).toHaveTextContent(
-      "B4 ⚙"
-    );
-    expect(screen.queryByTitle("Target")).toBeNull();
+    expect(bracketTag()).toHaveTextContent(/^Manual bracket override B4 ⚙$/);
   });
 });
 

@@ -127,10 +127,9 @@ describe("siteUrl", () => {
 
 describe("a page whose French is not reviewed yet (I-34 5.3)", () => {
   it("is offered in English alone, and every other page in both languages", () => {
-    expect(hreflangPaths("/methods")).toEqual({
-      en: "/methods",
-      "x-default": "/methods",
-    });
+    for (const path of ["/methods", "/help", "/help/import-a-deck"]) {
+      expect(hreflangPaths(path)).toEqual({ en: path, "x-default": path });
+    }
     expect(Object.keys(hreflangPaths("/help/glossary"))).toEqual([
       "en",
       "fr",

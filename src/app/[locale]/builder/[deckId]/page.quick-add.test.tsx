@@ -22,6 +22,7 @@ import { useDeckStore } from "@/lib/deck/store";
 import { EMPTY_SEARCH_RESPONSE } from "@/lib/scryfall/types";
 import { useUIStore } from "@/lib/ui/store";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders } from "@/test/render";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import BuilderPage from "./page";
@@ -45,6 +46,7 @@ const SOL_RING = aScryfallCard({
 });
 
 setupMsw(
+  noSearchHelp,
   http.get("/api/cache/search", ({ request }) => {
     const query = new URL(request.url).searchParams.get("query") ?? "";
     const data =
@@ -85,7 +87,11 @@ async function openGuestDeck() {
 
 /** The title bar's button; the phone's toolbar has one of its own (`page.phone-toolbar.test.tsx`). */
 function titleBarButton(): HTMLElement {
-  return screen.getByTitle("Ctrl+K or ⌘K");
+  const button = screen
+    .getAllByRole("button", { name: "Quick add" })
+    .find((candidate) => !candidate.closest("[data-phone-toolbar]"));
+  if (!button) throw new Error("the title bar has no Quick add button");
+  return button;
 }
 
 /** Types "Sol Ring" in the open palette, waits for its row, and adds it with Enter. */

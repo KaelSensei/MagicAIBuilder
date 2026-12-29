@@ -13,6 +13,7 @@ const { mockDeckFindUnique, mockLoggerError } = vi.hoisted(() => ({
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: {
       findUnique: mockDeckFindUnique,
     },
@@ -69,6 +70,7 @@ function cardRow(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: `https://img.test/${overrides.id}.jpg`,
     artCropUri: `https://img.test/${overrides.id}-art.jpg`,
     category: "other",
@@ -77,6 +79,7 @@ function cardRow(
     isPartner: false,
     notes: null,
     zone: "main",
+    printingSource: "legacy",
     ...overrides,
   };
 }
@@ -93,6 +96,7 @@ const COMMANDER = cardRow({
   colorIdentity: ["W", "U", "B", "G"],
   isGameChanger: true,
   price: 8.5,
+  priceEur: 7.2,
   category: "commander",
   isCommander: true,
   notes: "Owner's private plan: swap for Tymna after the tournament",
@@ -105,6 +109,7 @@ const SOL_RING = cardRow({
   cmc: 1,
   typeLine: "Artifact",
   price: 1.25,
+  priceEur: 1.05,
   category: "ramp",
   quantity: 1,
   isGameChanger: true,
@@ -118,6 +123,7 @@ const CONSIDERING = cardRow({
   cmc: 5,
   colorIdentity: ["G"],
   price: 45,
+  priceEur: 38,
   category: "winCondition",
   zone: "maybeboard",
 });
@@ -145,6 +151,8 @@ const SHARED_PRIVATE_DECK: Deck = {
   shareToken: TOKEN,
   shareEnabled: true,
   isPublic: false,
+  listedInSearch: true,
+  moderationState: "visible",
   seekingFeedback: true,
   feedbackQuestion: "Too few board wipes?",
   isAIGenerated: false,
@@ -155,6 +163,12 @@ const SHARED_PRIVATE_DECK: Deck = {
   folderId: "folder-private",
   // Set, so the allowlist tests also prove the guest import key stays private.
   idempotencyKey: "guest-import-key",
+  // Set, so the allowlist tests also prove the theme stays private (I-102 7.1).
+  theme: {
+    handles: [{ kind: "creatureType", value: "Planeswalker" }],
+    match: "any",
+    countBasics: false,
+  },
   // Non-zero, so the allowlist tests also prove the optimistic-lock counter stays private.
   version: 12,
   createdAt: new Date("2026-03-21T00:00:00Z"),

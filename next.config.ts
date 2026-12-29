@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 import { buildSecurityHeaderRules } from "./src/lib/security-headers";
 
 /**
@@ -41,6 +42,17 @@ const nextConfig: NextConfig = {
   // linting from `next build` altogether.
   eslint: { ignoreDuringBuilds: true },
   serverExternalPackages: ["@prisma/client"],
+  // Next.js streams a dynamic page's metadata after its content, in the body,
+  // and waits for it only for the crawlers of its own list, which leaves out
+  // Googlebot because it runs scripts. But the tags stay in the body, and
+  // Google reads a canonical in the head only
+  // (https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
+  // The live commander pages showed it on 2026-12-27. This option replaces the
+  // list, so it repeats it. Browsers still get the stream.
+  htmlLimitedBots: new RegExp(
+    `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`,
+    "i"
+  ),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cards.scryfall.io" },
@@ -59,7 +71,10 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(withNextIntl(withAnalyzer(nextConfig)), {
-  org: "kaelsensei",
+  // Where the source maps go: the project that receives the site's errors,
+  // https://france-oh.sentry.io (read 2026-12-27). A `SENTRY_AUTH_TOKEN` made
+  // for an organization carries its own, which sentry-cli uses instead.
+  org: "france-oh",
   project: "magic-ai-builder",
   silent: !process.env.CI,
   widenClientFileUpload: true,

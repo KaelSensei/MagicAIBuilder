@@ -2,12 +2,13 @@
  * The elements of a parsed primer: a heading, a paragraph or a list, with its text runs, links
  * and card mentions.
  *
- * Community context, mounted by `PublicDeckPrimer` and the editor's `DeckPrimerPreview`. The tree
+ * Community context, mounted by `PrimerBody` and by the offline copy. The tree
  * comes from `lib/community/primer-markdown`, where every link already carries
  * `classifyUserLink`'s verdict, so this file only chooses elements and attributes: a link to
  * another site is an `OutboundLink` with {@link USER_LINK_REL}, a site link opens in the same
  * tab, and a refused link is its label in a `span`. A card mention the deck holds is a
  * `PrimerCardLink`, opened like a link to another site; any other mention is its name as text.
+ * A video is a link to its page here; `PrimerBody` puts a player in its place.
  * Not responsible for: parsing, resolving a mention (`lib/community/primer-card-links`), the
  * contents bar, or the copy and download actions.
  *
@@ -25,11 +26,13 @@ import {
   resolvePrimerCard,
   type PrimerCardIndex,
 } from "@/lib/community/primer-card-links";
+import { primerVideoPageHref } from "@/lib/community/primer-video";
 import type { UserLink } from "@/lib/community/user-link";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { PrimerCardLink } from "./PrimerCardLink";
 
-const PRIMER_LINK_CLASS =
+/** The look of every link in a primer. */
+export const PRIMER_LINK_CLASS =
   "font-medium text-[var(--accent-text)] underline underline-offset-2";
 
 /**
@@ -41,7 +44,7 @@ const PRIMER_LINK_CLASS =
  * Source: https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links
  * (read 2026-11-11).
  */
-const USER_LINK_REL = "nofollow ugc";
+export const USER_LINK_REL = "nofollow ugc";
 
 /**
  * An author's line breaks anywhere when nothing else fits: a web address has no
@@ -50,6 +53,8 @@ const USER_LINK_REL = "nofollow ugc";
 const WRITTEN_TEXT_CLASS = "wrap-anywhere";
 
 const HEADING_CLASS = `${WRITTEN_TEXT_CLASS} mb-2 mt-5 first:mt-0 font-semibold text-[var(--text-primary)] scroll-mt-20`;
+
+const PARAGRAPH_CLASS = `${WRITTEN_TEXT_CLASS} my-2 text-sm leading-6 text-[var(--text-secondary)]`;
 
 /** An author's link, rendered as far as its classification allows it to lead. */
 function PrimerLink({
@@ -148,7 +153,8 @@ function inlineContent(node: PrimerInline): string {
 }
 
 /**
- * One block of the primer as its element: `h2`/`h3`, `ol`/`ul` with its items, or `p`.
+ * One block of the primer as its element: `h2`/`h3`, `ol`/`ul` with its items, or `p`. A video
+ * is a paragraph that links to its page, all a page with no connection or no script can offer.
  *
  * @param block - a block of the parsed primer
  * @param cards - the deck's cards, which its `[[Card Name]]` mentions resolve against
@@ -187,11 +193,20 @@ export function PrimerBlockView({
         </List>
       );
     }
+    case "video": {
+      const href = primerVideoPageHref(block.video);
+      return (
+        <p className={PARAGRAPH_CLASS}>
+          <PrimerLink
+            label={block.caption ?? href}
+            link={{ kind: "external", href }}
+          />
+        </p>
+      );
+    }
     case "paragraph":
       return (
-        <p
-          className={`${WRITTEN_TEXT_CLASS} my-2 text-sm leading-6 text-[var(--text-secondary)]`}
-        >
+        <p className={PARAGRAPH_CLASS}>
           <PrimerInlines content={block.content} cards={cards} />
         </p>
       );

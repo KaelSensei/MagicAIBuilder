@@ -56,6 +56,9 @@ import { useUIStore } from "@/lib/ui/store";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { setupMsw } from "@/test/msw";
+import { noDeckPrintingRule } from "@/test/no-printing-rule";
+import { noPrintingRule } from "@/test/no-printing-rule";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -326,10 +329,13 @@ function hiddenOnPhone(element: HTMLElement): boolean {
 
 /**
  * A search mode button. "Name" and "By Color" also name the deck's sort and grouping buttons
- * (pinned below); only those carry a title, so an empty description picks the search mode.
+ * (pinned below), so the search modes are looked for in their own group.
  */
 function searchMode(name: string): HTMLElement {
-  return screen.getByRole("button", { name, description: "" });
+  return within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+    "button",
+    { name }
+  );
 }
 
 /**
@@ -371,6 +377,8 @@ afterEach(() => {
 
 describe("characterization: builder page shell", () => {
   const server = setupMsw(
+    noSearchHelp,
+    noDeckPrintingRule,
     http.get("/api/decks/:id/legality", () =>
       HttpResponse.json(aLegalityVerdict())
     ),
@@ -526,7 +534,7 @@ describe("characterization: builder page shell", () => {
       expect(screen.getAllByText("14/100")).toHaveLength(3);
       expect(
         screen.getByRole("button", { name: "Talrand Spells" })
-      ).toHaveAttribute("title", "Click to rename");
+      ).toHaveAccessibleDescription("Click to rename");
     });
 
     it("mounts the deck summary bar under the three panels, with the count, the format and bracket, and the price", async () => {
@@ -549,7 +557,7 @@ describe("characterization: builder page shell", () => {
       // The player clicks the deck name, the title bar's heading. Finding the rename button by
       // role and name computed the name of every button on the page (122, about 300 ms), which
       // helped this test past Vitest's 5 s under a loaded full run. "names the deck in the title
-      // bar…" above pins that button, named "Talrand Spells" and titled "Click to rename".
+      // bar…" above pins that button, named "Talrand Spells" and described "Click to rename".
       await userEvent.click(renameButton(await openSavedDeck()));
       const name = screen.getByRole("textbox", { name: "Click to rename" });
       await userEvent.clear(name);
@@ -1130,7 +1138,7 @@ describe("characterization: builder page shell", () => {
       expect(
         screen.getByRole("button", { name: "Hide filters" })
       ).toBeInTheDocument();
-      expect(screen.getByText("Colors")).toBeInTheDocument();
+      expect(await screen.findByText("Colors")).toBeInTheDocument();
 
       await userEvent.click(
         screen.getByRole("button", { name: "Hide filters" })
@@ -1167,10 +1175,14 @@ describe("characterization: builder page shell", () => {
 
       const named = screen.getAllByRole("button", { name: "Name" });
       expect(named).toHaveLength(2);
-      expect(named[1]).toHaveAccessibleDescription(/^Sort by Name/);
+      expect(screen.getByRole("group", { name: "Sort by" })).toContainElement(
+        named[1] ?? null
+      );
       const byColor = screen.getAllByRole("button", { name: "By Color" });
       expect(byColor).toHaveLength(2);
-      expect(byColor[1]).toHaveAccessibleDescription("Group By Color");
+      expect(screen.getByRole("group", { name: "Group by" })).toContainElement(
+        byColor[1] ?? null
+      );
     });
 
     // I-117 requirement 3.2 and owner decision 2026-12-21: on a tablet
@@ -1245,6 +1257,7 @@ describe("characterization: builder page shell", () => {
 
       expect(headings).toEqual([
         "H1 Talrand Spells",
+        "H2 What the marks and icons mean",
         // Its count follows the legality check, which answers in its own time.
         expect.stringMatching(/^H2 Your first deck /),
         "H2 Deck details",
@@ -1639,6 +1652,7 @@ describe("characterization: builder page shell", () => {
           },
         ]);
         server.use(
+          noPrintingRule,
           http.get("/api/cache/search", async ({ request }) => {
             await record(request);
             const query = new URL(request.url).searchParams.get("query") ?? "";

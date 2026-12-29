@@ -37,6 +37,7 @@ import { HIDES_FOCUS_OUTLINE } from "@/test/focus-outline";
 import { createInMemoryDeckApi, emptyApiDeck } from "@/test/in-memory-deck-api";
 import { aLegalityVerdict } from "@/test/builders/legality";
 import { setupMsw } from "@/test/msw";
+import { noSearchHelp } from "@/test/no-search-help";
 import { renderWithProviders } from "@/test/render";
 import BuilderPage from "./page";
 
@@ -59,6 +60,7 @@ const PLAYER: Session = {
 const api = createInMemoryDeckApi();
 
 setupMsw(
+  noSearchHelp,
   ...deckApiHandlers(api),
   http.get("/api/decks/:id/legality", () =>
     HttpResponse.json(aLegalityVerdict())
@@ -485,16 +487,28 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
 
   describe("the deck-name button", () => {
     // The name is the visible deck name, so speech input can say what it sees (WCAG 2.2
-    // SC 2.5.3), and the title tells a screen reader what pressing it does.
+    // SC 2.5.3), and the description tells a screen reader what pressing it does.
     it("characterization: is named after the deck and described as renaming it", async () => {
+      expect(await openAtraxa()).toHaveAccessibleDescription("Click to rename");
+    });
+
+    // I-64 requirement 4.5: a hover title held the end of a long name, which a finger never saw.
+    it("gives a long name a second line under a finger, where the bar is 44 px high anyway", async () => {
       await openAtraxa();
 
-      expect(
-        screen.getByRole("button", {
-          name: DECK_NAME,
-          description: "Click to rename",
-        })
-      ).toBeInTheDocument();
+      expect(screen.getByText(DECK_NAME)).toHaveClass(
+        "[@media(pointer:coarse)]:line-clamp-2",
+        "[@media(pointer:coarse)]:leading-tight",
+        "[@media(pointer:coarse)]:whitespace-normal"
+      );
+    });
+
+    it("shows its pencil at once on a screen that cannot hover", async () => {
+      const deckName = await openAtraxa();
+
+      expect(deckName.querySelector("svg")).toHaveClass(
+        "[@media(hover:none)]:opacity-100"
+      );
     });
 
     // A button's content is one label for a screen reader, so a heading inside it is not in the
@@ -520,6 +534,21 @@ describe("builder page: the title bar for keyboard and screen-reader players", (
       expect(pencil).toHaveAttribute("aria-hidden", "true");
     });
   });
+
+  // Below `sm` the bar shows their icons alone: `hidden` would take the word from a screen reader too.
+  it.each(["Playtest", "Export"])(
+    "keeps the name of %s for a screen reader on a phone",
+    async (name) => {
+      await openAtraxa();
+
+      const label = within(screen.getByRole("button", { name })).getByText(
+        name
+      );
+
+      expect(label).toHaveClass("max-sm:sr-only");
+      expect(label).not.toHaveClass("hidden");
+    }
+  );
 
   describe("the deck-name field", () => {
     // The field shows only while it has focus, so its underline is a focus style. `--accent`

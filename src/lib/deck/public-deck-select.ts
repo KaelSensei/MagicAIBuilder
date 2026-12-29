@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { PUBLIC_AUTHOR_SELECT } from "@/lib/community/moderation/public-content";
 
 /**
  * The columns of a deck that anyone may read once its owner makes it public.
@@ -18,12 +19,13 @@ import type { Prisma } from "@prisma/client";
  * {@link FORK_SOURCE_SELECT}, by a fork.
  */
 
-/** The author byline on a public deck: never the email or any account field. */
+/**
+ * The author byline on a public deck: never the email or any account field. A
+ * reader masks a hidden profile with it (`publicAuthorOf`).
+ */
 export const PUBLIC_DECK_AUTHOR_SELECT = {
   id: true,
-  name: true,
-  username: true,
-  image: true,
+  ...PUBLIC_AUTHOR_SELECT,
 } as const satisfies Prisma.UserSelect;
 
 /**
@@ -85,8 +87,11 @@ export type PublicDeckRecord = Prisma.DeckGetPayload<{
 
 /**
  * Card columns a fork copies: the public ones, plus what the copy needs to
- * work as a deck of its own — the Scryfall card text the builder reads. None
- * of it belongs to the owner. The owner's notes stay out.
+ * work as a deck of its own: the Scryfall card text the builder reads, and the
+ * euro price beside the dollar one, which no public surface shows (I-96). None
+ * of it belongs to the owner. The owner's notes stay out. `printingSource` can
+ * tell what the owner owns, so the fork reads it to translate it
+ * (`forkedPrintingSource`) and no public surface selects it.
  */
 const FORK_SOURCE_CARD_SELECT = {
   ...PUBLIC_DECK_CARD_SELECT,
@@ -95,6 +100,8 @@ const FORK_SOURCE_CARD_SELECT = {
   power: true,
   toughness: true,
   isBanned: true,
+  priceEur: true,
+  printingSource: true,
 } as const satisfies Prisma.DeckCardSelect;
 
 /**

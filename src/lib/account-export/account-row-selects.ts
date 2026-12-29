@@ -12,6 +12,17 @@
  * @module account-export/account-row-selects
  */
 import type { Prisma } from "@prisma/client";
+import type { PrintingPinRow } from "@/lib/printing/printing-pin-row";
+import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
+import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import type { DeckBuildChangeRow, DeckBuildRow } from "./archive-builds";
+import type { LinkedAccountRow } from "./archive-linked-accounts";
+import type { PasskeyRow } from "./archive-passkeys";
+import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
+import type { TwoStepRow } from "./archive-two-step";
+import type { ArchivedDeckProjectRow } from "./archive-deck-projects";
+import type { ArchivedWantedItemRow } from "./archive-wanted-items";
+import type { ArchivedWishlistSettingsRow } from "./archive-wishlist-settings";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -26,52 +37,6 @@ export const PROFILE = {
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.UserSelect;
-
-/** A deck's own columns; its share token is a credential and stays out. */
-export const DECK = {
-  id: true,
-  name: true,
-  description: true,
-  tags: true,
-  format: true,
-  targetBracket: true,
-  manualBracket: true,
-  budget: true,
-  pairingType: true,
-  isPublic: true,
-  shareEnabled: true,
-  seekingFeedback: true,
-  feedbackQuestion: true,
-  isAIGenerated: true,
-  forkedFromDeckId: true,
-  forkedFromDeckName: true,
-  forkedFromUserName: true,
-  folderId: true,
-  createdAt: true,
-  updatedAt: true,
-} as const satisfies Prisma.DeckSelect;
-
-export const DECK_CARD = {
-  deckId: true,
-  scryfallId: true,
-  name: true,
-  quantity: true,
-  zone: true,
-  category: true,
-  isCommander: true,
-  isPartner: true,
-  notes: true,
-} as const satisfies Prisma.DeckCardSelect;
-
-export const SNAPSHOT = {
-  id: true,
-  deckId: true,
-  name: true,
-  commander: true,
-  cardCount: true,
-  cardList: true,
-  createdAt: true,
-} as const satisfies Prisma.DeckSnapshotSelect;
 
 /** A deck folder or a public deck folder: both have the same columns. */
 export const FOLDER = {
@@ -211,13 +176,65 @@ export const API_KEY = {
 
 /** A report the account filed; the reviewing moderator's id stays out. */
 export const REPORT = {
-  deckId: true,
+  id: true,
+  targetType: true,
+  targetId: true,
   reason: true,
+  explanation: true,
+  goodFaith: true,
   status: true,
   reviewedAt: true,
   createdAt: true,
   updatedAt: true,
-} as const satisfies Prisma.DeckReportSelect;
+} as const satisfies Prisma.ReportSelect;
+
+/**
+ * A moderator's decision about the account's own content. Its moderator stays
+ * out; who reported the item is not stored with it.
+ */
+export const DECISION = {
+  targetType: true,
+  targetId: true,
+  action: true,
+  origin: true,
+  ground: true,
+  facts: true,
+  decidedAt: true,
+} as const satisfies Prisma.DecisionSelect;
+
+/** A problem report the account sent to the team (I-52), whole. */
+export const BUG_REPORT = {
+  id: true,
+  kind: true,
+  description: true,
+  expected: true,
+  deckId: true,
+  page: true,
+  locale: true,
+  build: true,
+  browser: true,
+  browserMajor: true,
+  os: true,
+  viewport: true,
+  errorDigest: true,
+  errorEventId: true,
+  createdAt: true,
+  status: true,
+  answer: true,
+  githubIssueNumber: true,
+  triagedAt: true,
+  closedAt: true,
+} as const satisfies Prisma.BugReportSelect;
+
+/** The newest release notes the account was shown (I-52 slice 7). */
+export const RELEASE_NOTES_SEEN = {
+  version: true,
+} as const satisfies Prisma.ReleaseNotesSeenSelect;
+
+/** A "What's this" panel the account dismissed (I-64 slice 8). */
+export const HELP_PANEL_DISMISSAL = {
+  panel: true,
+} as const satisfies Prisma.HelpPanelDismissalSelect;
 
 export const USAGE_COUNTER = {
   key: true,
@@ -253,6 +270,14 @@ export interface AccountRows {
   readonly snapshots: readonly Prisma.DeckSnapshotGetPayload<{
     select: typeof SNAPSHOT;
   }>[];
+  readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
+    select: typeof CHANGE_SET;
+  }>[];
+  readonly deckPrintingRules: readonly (PrintingPreferenceRow & {
+    readonly deckId: string;
+  })[];
+  readonly deckBuilds: readonly DeckBuildRow[];
+  readonly deckBuildChanges: readonly DeckBuildChangeRow[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{
     select: typeof FOLDER;
   }>[];
@@ -293,11 +318,37 @@ export interface AccountRows {
   readonly notificationPreferences: Prisma.NotificationPreferenceGetPayload<{
     select: typeof NOTIFICATION_PREFERENCES;
   }> | null;
+  readonly printingPreference: PrintingPreferenceRow | null;
+  readonly printingPins: readonly PrintingPinRow[];
+  /** In the player's own order. */
+  readonly wantedItems: readonly ArchivedWantedItemRow[];
+  /** The first created first. */
+  readonly deckProjects: readonly ArchivedDeckProjectRow[];
+  /** One row at most. */
+  readonly wishlistSettings: readonly ArchivedWishlistSettingsRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];
-  readonly reportsFiled: readonly Prisma.DeckReportGetPayload<{
+  readonly reportsFiled: readonly Prisma.ReportGetPayload<{
     select: typeof REPORT;
+  }>[];
+  readonly moderationDecisions: readonly Prisma.DecisionGetPayload<{
+    select: typeof DECISION;
+  }>[];
+  readonly bugReports: readonly Prisma.BugReportGetPayload<{
+    select: typeof BUG_REPORT;
+  }>[];
+  readonly userSessions: readonly UserSessionRow[];
+  readonly securityEvents: readonly SecurityEventRow[];
+  readonly passkeys: readonly PasskeyRow[];
+  readonly twoStep: TwoStepRow | null;
+  readonly linkedAccounts: readonly LinkedAccountRow[];
+  /** One row at most: none before the first visit to the page. */
+  readonly releaseNotesSeen: readonly Prisma.ReleaseNotesSeenGetPayload<{
+    select: typeof RELEASE_NOTES_SEEN;
+  }>[];
+  readonly helpPanelDismissals: readonly Prisma.HelpPanelDismissalGetPayload<{
+    select: typeof HELP_PANEL_DISMISSAL;
   }>[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;
