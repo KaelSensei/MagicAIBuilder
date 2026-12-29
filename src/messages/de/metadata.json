@@ -157,5 +157,15 @@
   "whatsNew": {
     "title": "What’s new",
     "description": "What each version of MagicAIBuilder brought to players, in plain words: what is new, better and fixed."
+  },
+  "projects": {
+    "list": {
+      "title": "Deck projects",
+      "description": "The sets of decks you want to have, for you alone"
+    },
+    "project": {
+      "title": "Deck project",
+      "description": "What your decks fill of one of your projects, for you alone"
+    }
   }
 }

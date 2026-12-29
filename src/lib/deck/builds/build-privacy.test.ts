@@ -19,7 +19,7 @@ const READS_BUILDS =
 
 const ALLOWED = [
   // The owner's own archive (I-38 requirement 7).
-  "lib/account-export/prisma-account-rows.ts",
+  "lib/account-export/prisma-build-rows.ts",
   "lib/deck/builds/prisma-build-rows.ts",
   // The count of the copies the owner needs (8.1), for their own collection.
   "lib/deck/builds/prisma-counted-builds.ts",

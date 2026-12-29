@@ -78,6 +78,18 @@ describe("middleware for a signed-out visitor", () => {
     expect(sanitizeCallbackUrl(callbackUrl)).toBe("/fr/collection?view=list");
   });
 
+  // I-113 slice 2: nobody but its owner sees a project.
+  it.each(["/projects", "/fr/projects/project-1"])(
+    "sends a visitor of %s to sign in",
+    async (path) => {
+      const response = await visitSignedOut(path);
+      const location = new URL(response?.headers.get("location") ?? "");
+
+      expect(location.pathname).toMatch(/\/auth\/signin$/);
+      expect(location.searchParams.get("callbackUrl")).toBe(path);
+    }
+  );
+
   // I-56 slice 1: nobody but its owner sees a wanted list.
   it("sends a visitor of the wanted list to sign in", async () => {
     const response = await visitSignedOut("/en/collection/wanted");

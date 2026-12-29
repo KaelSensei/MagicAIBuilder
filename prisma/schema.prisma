@@ -59,6 +59,7 @@ model User {
   releaseNotesSeen  ReleaseNotesSeen?
   helpPanelDismissals HelpPanelDismissal[]
   wantedItems       WantedItem[]
+  deckProjects      DeckProject[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -406,6 +407,7 @@ model Deck {
   ruleZeroSheet      RuleZeroSheet?
   printingRule       DeckPrintingRule?
   bugReports         BugReport[]
+  projectPins        ProjectSlot[]
   /// Client-chosen key that makes POST /api/decks safe to repeat: a retry with
   /// the same key returns this deck instead of writing a second one.
   idempotencyKey     String?
@@ -422,6 +424,37 @@ model Deck {
   @@unique([userId, idempotencyKey])
   @@index([userId])
   @@index([folderId])
+}
+
+/// A player's project over their own decks: a grid of slots, one per colour identity (I-113 slice 2).
+/// Private. What a slot holds is computed at each read (`lib/deck/project-fill.ts`), never stored.
+model DeckProject {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  template  String // One of `PROJECT_TEMPLATES` (`lib/deck/project-templates.ts`), which gives the slots
+  slots     ProjectSlot[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+/// What the player decided for one slot of a project. A slot without a decision has no row.
+model ProjectSlot {
+  projectId       String
+  project         DeckProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key             String // The slot's identity in WUBRG order, "C" for colourless
+  pinnedDeckId    String? // The deck the player put here; emptied when that deck is deleted
+  pinnedDeck      Deck?       @relation(fields: [pinnedDeckId], references: [id], onDelete: SetNull)
+  plannedOracleId String? // The commander planned here, by Scryfall's id of the card
+  plannedCardName String? // Its whole English name, from Scryfall
+  planNote        String?
+  skipped         Boolean     @default(false)
+
+  @@id([projectId, key])
+  @@index([pinnedDeckId])
 }
 
 /// A private organizational container for decks owned by one user.

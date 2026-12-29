@@ -1,0 +1,90 @@
+{
+  "title": "Projets de decks",
+  "intro": "Un projet est un ensemble de decks que vous voulez avoir, par exemple un par identité de couleur. Vos decks Commander remplissent ses emplacements d’eux-mêmes, et un projet ne change jamais un deck. Personne d’autre ne voit vos projets.",
+  "empty": "Vous n’avez encore aucun projet. Choisissez un ensemble d’emplacements : vous verrez quelles identités de couleur vos decks Commander couvrent et lesquelles restent.",
+  "new": "Nouveau projet",
+  "loading": "Chargement de vos projets…",
+  "loadingOne": "Chargement du projet…",
+  "retry": "Réessayer",
+  "backToList": "Tous les projets",
+  "backToDecks": "Mes decks",
+  "gone": "Ce projet n’existe pas, ou il appartient à un autre joueur.",
+  "progress": "{built} sur {counted} {built, plural, one {construit} other {construits}}, {planned, plural, one {# prévu} other {# prévus}}, {empty, plural, one {# vide} other {# vides}}{skipped, plural, =0 {} one {, # écarté} other {, # écartés}}",
+  "template": {
+    "label": "Emplacements",
+    "identities32": "Les 32 identités de couleur",
+    "pairs10": "Les 10 paires de couleurs",
+    "shards5": "Les 5 trios d’une couleur et de ses deux alliées",
+    "wedges5": "Les 5 trios d’une couleur et de ses deux ennemies",
+    "fourColour5": "Les 5 identités à quatre couleurs"
+  },
+  "form": {
+    "name": "Nom du projet",
+    "create": "Créer le projet",
+    "creating": "Création…",
+    "max": "Vous pouvez garder jusqu’à {max} projets.",
+    "saving": "Enregistrement…"
+  },
+  "rename": "Renommer",
+  "delete": "Supprimer le projet",
+  "deleteConfirm": "Supprimer",
+  "deleting": "Suppression…",
+  "deleteExplained": "Le projet disparaît, avec les decks que vous y avez choisis, les commandants prévus et les emplacements écartés. Vos decks restent tels quels : aucun n’est modifié, déplacé ni supprimé.",
+  "slots": "Emplacements du projet",
+  "state": {
+    "built": "Construit",
+    "planned": "Prévu",
+    "empty": "Vide",
+    "skipped": "Écarté"
+  },
+  "slot": {
+    "named": "{action} : {slot}",
+    "chosen": "Vous avez choisi ce deck.",
+    "otherIdentity": "Ne convient plus : son identité de couleur est maintenant {identity}. Le deck reste ici jusqu’à ce que vous reveniez au deck par défaut.",
+    "otherFormat": "Ne convient plus : ce n’est plus un deck Commander. Le deck reste ici jusqu’à ce que vous reveniez au deck par défaut.",
+    "alsoFits": "Conviennent aussi :",
+    "pin": "Choisir ce deck",
+    "unpin": "Revenir au deck par défaut",
+    "plan": "Prévoir un commandant",
+    "changePlan": "Changer ce qui est prévu",
+    "dropPlan": "Retirer le commandant prévu",
+    "skip": "Écarter cet emplacement",
+    "unskip": "Reprendre cet emplacement"
+  },
+  "said": {
+    "pin": "{deck} est maintenant le deck de cet emplacement : {slot}.",
+    "unpin": "Retour au deck par défaut : {slot}.",
+    "plan": "Commandant prévu enregistré : {slot}.",
+    "dropPlan": "Commandant prévu retiré : {slot}.",
+    "skip": "Emplacement écarté : {slot}.",
+    "unskip": "Emplacement repris : {slot}."
+  },
+  "planForm": {
+    "title": "Prévoir un commandant : {slot}",
+    "hint": "Choisissez une carte qui peut être commandant et dont l’identité de couleur est exactement celle-ci.",
+    "chosen": "Commandant : {name}",
+    "note": "Note (facultative)",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler"
+  },
+  "refused": {
+    "signedOut": "Votre session a pris fin. Connectez-vous, puis réessayez.",
+    "tooMany": "Trop de demandes. Patientez une minute, puis réessayez.",
+    "failed": "Rien n’a été enregistré. Vérifiez votre connexion, puis réessayez.",
+    "notReady": "Les projets ne sont pas encore ouverts. Revenez dans un petit moment.",
+    "notFound": "Ce projet ou cet emplacement n’existe plus.",
+    "full": "Vous avez déjà {max} projets, le maximum que le site garde pour un joueur. Supprimez-en un pour en créer un autre.",
+    "deckGone": "Ce deck n’existe plus.",
+    "deckDoesNotFit": "Ce deck n’a plus l’identité de couleur de l’emplacement.",
+    "cardGone": "Scryfall n’a plus cette carte.",
+    "cardUnknown": "Scryfall ne répond pas pour le moment. Réessayez dans un petit moment.",
+    "notACommander": "Cette carte ne peut pas être commandant.",
+    "commanderDoesNotFit": "Ce commandant ne convient pas à l’emplacement : son identité de couleur est {identity}, et l’emplacement demande {slot}."
+  },
+  "unread": {
+    "signedOut": "Votre session a pris fin. Connectez-vous pour voir vos projets.",
+    "tooMany": "Trop de demandes. Patientez une minute, puis réessayez.",
+    "failed": "Vos projets n’ont pas pu être chargés."
+  }
+}

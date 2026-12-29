@@ -147,6 +147,12 @@ export const RATE_LIMITS = {
   "wanted-list-fill": shared(12, MINUTE),
   /** The whole wanted list as text: a list has no maximum, so this read is the longest of them. */
   "wanted-list-export": shared(12, MINUTE),
+  /** Lists the player's deck projects or opens one: each computes them from all their decks. */
+  "deck-project-read": shared(60, MINUTE),
+  /** Creates, renames or deletes a deck project, puts a deck in a slot or skips one: one press each. */
+  "deck-project-edit": shared(60, MINUTE),
+  /** Plans a commander, which costs Scryfall one request: thirty hold the queue 15 s a minute. */
+  "deck-project-plan": shared(30, MINUTE),
   /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.

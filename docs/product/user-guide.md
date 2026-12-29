@@ -690,6 +690,22 @@ With an account, your reports and the answers are in your data export, and delet
 
 ---
 
+## Deck Projects
+
+A project is a set of decks you want to have, such as one deck for each of the 32 colour identities. Open **Deck projects** from the links on **My Decks**, or from the colour identities of your statistics. You need to be signed in, and **nobody else can see your projects**.
+
+**Creating one:** press **New project**, choose its slots and give it a name. The slots are the 32 colour identities, the 10 colour pairs, the 5 shards, the 5 wedges or the 5 four-colour identities. You can keep up to 50 projects.
+
+**What fills a slot:** your Commander decks fill the slots by themselves, each time you open the project. A deck fills the slot that has exactly its colour identity, the deck you created first by default; the others are listed under **Also fits**. A deck without a card yet fills none. Each slot is **Built**, **Planned**, **Empty** or **Skipped**, and the project shows its count, such as "19 of 32 built, 6 planned, 7 empty".
+
+**What you can decide for a slot:**
+
+- **Use this deck** puts another matching deck there, and **Back to the default deck** undoes it. If the deck you chose changes and no longer fits, it stays there and the slot says why.
+- **Plan a commander** names the commander you mean to build there, with a short note. The site checks that the card can be a commander and that its colour identity is exactly the slot's.
+- **Skip this slot** takes it out of the count, and **Take this slot back** returns it.
+
+**Your decks never change:** a project never edits, moves or deletes a deck, and deleting a project deletes no deck. Deleting a deck empties its slot and nothing else.
+
 ## Community Decks
 
 ### Browsing decks for a commander

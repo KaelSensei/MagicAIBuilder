@@ -1,0 +1,90 @@
+{
+  "title": "Deck projects",
+  "intro": "A project is a set of decks you want to have, such as one for each colour identity. Your Commander decks fill its slots by themselves, and a project never changes a deck. Only you can see your projects.",
+  "empty": "You have no project yet. Choose a set of slots, and you will see which colour identities your Commander decks cover and which are left.",
+  "new": "New project",
+  "loading": "Loading your projects…",
+  "loadingOne": "Loading the project…",
+  "retry": "Try again",
+  "backToList": "All projects",
+  "backToDecks": "My decks",
+  "gone": "This project does not exist, or it belongs to another player.",
+  "progress": "{built} of {counted} built, {planned} planned, {empty} empty{skipped, plural, =0 {} other {, # skipped}}",
+  "template": {
+    "label": "Slots",
+    "identities32": "The 32 colour identities",
+    "pairs10": "The 10 colour pairs",
+    "shards5": "The 5 shards: a colour and its two allies",
+    "wedges5": "The 5 wedges: a colour and its two enemies",
+    "fourColour5": "The 5 four-colour identities"
+  },
+  "form": {
+    "name": "Project name",
+    "create": "Create the project",
+    "creating": "Creating…",
+    "max": "You can keep up to {max} projects.",
+    "saving": "Saving…"
+  },
+  "rename": "Rename",
+  "delete": "Delete the project",
+  "deleteConfirm": "Delete",
+  "deleting": "Deleting…",
+  "deleteExplained": "The project goes, with the decks you chose, the commanders you planned and the slots you skipped in it. Your decks stay as they are: none is changed, moved or deleted.",
+  "slots": "Slots of the project",
+  "state": {
+    "built": "Built",
+    "planned": "Planned",
+    "empty": "Empty",
+    "skipped": "Skipped"
+  },
+  "slot": {
+    "named": "{action}: {slot}",
+    "chosen": "You chose this deck.",
+    "otherIdentity": "No longer fits: its colour identity is now {identity}. The deck stays here until you go back to the default deck.",
+    "otherFormat": "No longer fits: it is not a Commander deck any more. The deck stays here until you go back to the default deck.",
+    "alsoFits": "Also fits:",
+    "pin": "Use this deck",
+    "unpin": "Back to the default deck",
+    "plan": "Plan a commander",
+    "changePlan": "Change the plan",
+    "dropPlan": "Remove the plan",
+    "skip": "Skip this slot",
+    "unskip": "Take this slot back"
+  },
+  "said": {
+    "pin": "{deck} is now the deck of this slot: {slot}.",
+    "unpin": "Back to the default deck: {slot}.",
+    "plan": "Plan saved: {slot}.",
+    "dropPlan": "Plan removed: {slot}.",
+    "skip": "Slot skipped: {slot}.",
+    "unskip": "Slot taken back: {slot}."
+  },
+  "planForm": {
+    "title": "Plan a commander: {slot}",
+    "hint": "Choose a card that can be a commander and whose colour identity is exactly this one.",
+    "chosen": "Commander: {name}",
+    "note": "Note (optional)",
+    "save": "Save the plan",
+    "saving": "Saving…",
+    "cancel": "Cancel"
+  },
+  "refused": {
+    "signedOut": "Your session has ended. Sign in, then try again.",
+    "tooMany": "Too many requests. Wait a minute, then try again.",
+    "failed": "This was not saved. Check your connection, then try again.",
+    "notReady": "Projects are not open yet. Come back in a little while.",
+    "notFound": "This project or this slot no longer exists.",
+    "full": "You already have {max} projects, the most the site keeps for one player. Delete one to create another.",
+    "deckGone": "This deck no longer exists.",
+    "deckDoesNotFit": "This deck no longer has the colour identity of the slot.",
+    "cardGone": "Scryfall no longer has this card.",
+    "cardUnknown": "Scryfall does not answer at the moment. Try again in a little while.",
+    "notACommander": "This card cannot be a commander.",
+    "commanderDoesNotFit": "This commander does not fit the slot: its colour identity is {identity}, and the slot asks for {slot}."
+  },
+  "unread": {
+    "signedOut": "Your session has ended. Sign in to see your projects.",
+    "tooMany": "Too many requests. Wait a minute, then try again.",
+    "failed": "Your projects could not be loaded."
+  }
+}

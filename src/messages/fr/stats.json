@@ -35,6 +35,7 @@
     "colorless": "Incolore"
   },
   "identities": {
+    "projects": "Voir ce qu’il reste, dans un projet de decks",
     "caption": "Identités de couleur",
     "header": "Identité de couleur"
   },

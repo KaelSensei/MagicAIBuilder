@@ -215,6 +215,31 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     ).toEqual([{ userId: other }]);
   });
 
+  it("deletes the player's deck projects with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    for (const owner of [userId, other]) {
+      await client.deckProject.create({
+        data: {
+          userId: owner,
+          name: "One of each",
+          template: "identities32",
+          slots: { create: { key: "WU", skipped: true } },
+        },
+      });
+    }
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.projectSlot.findMany({
+        where: { project: { userId: { in: [userId, other] } } },
+        select: { project: { select: { userId: true } } },
+      })
+    ).toEqual([{ project: { userId: other } }]);
+  });
+
   it("deletes the player's wanted cards with the account, and nobody else's", async () => {
     const harness = prismaHarness(client, seededUsers);
     const userId = await harness.seedAccount();

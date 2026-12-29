@@ -23,6 +23,7 @@ import { archivedPasskey } from "./archive-passkeys";
 import { archivedPrintingRule } from "./archive-printing-rule";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 import { archivedTwoStep } from "./archive-two-step";
+import { archivedDeckProject } from "./archive-deck-projects";
 import { archivedWantedItem } from "./archive-wanted-items";
 
 /** The version of the archive this code writes. */
@@ -345,6 +346,7 @@ export const accountArchiveSchema = z.strictObject({
   printingPreference: archivedPrintingRule.nullable(),
   printingPins: z.array(printingPin),
   wantedItems: z.array(archivedWantedItem),
+  deckProjects: z.array(archivedDeckProject),
   apiKeys: z.array(archivedApiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),
