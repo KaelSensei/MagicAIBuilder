@@ -131,6 +131,11 @@ export const CARDS_YOU_OWN: HelpArticle = {
       en: "Copy or download",
       fr: "Copier ou télécharger",
     },
+    "collection.wanted.giftLink.open": {
+      file: `${WANTED}gifts/GiftLinkButton.tsx`,
+      en: "Share for gifts",
+      fr: "Partager pour des cadeaux",
+    },
     "collection.wanted.undo": {
       file: `${WANTED}RemovedCard.tsx`,
       en: "Undo",
@@ -160,6 +165,11 @@ export const CARDS_YOU_OWN: HelpArticle = {
     {
       kind: "code",
       file: "src/lib/collection/wanted/pasted-list.ts",
+      initiative: "I-56",
+    },
+    {
+      kind: "code",
+      file: "src/lib/collection/wanted/gifts/gift-page.ts",
       initiative: "I-56",
     },
   ],

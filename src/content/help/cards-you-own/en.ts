@@ -111,7 +111,7 @@ export const en: ArticleText = {
             text`${ui("collection.wanted.fill.open")} looks for the cards your decks need and you do not own. You choose the decks and the cards before anything is saved. Do it again later to bring those cards up to date: a card you added or edited yourself is never changed.`,
             text`${ui("collection.wanted.export.open")} gives the whole list as text. The text keeps the cards, the copies, the exact printings, and foil or etched foil, but not the language, the condition or the other choices.`,
             text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, until you remove another one or leave the page.`,
-            text`Nobody else can see this list. You can already say which cards are open to gifts or to trades, but nothing is shared yet.`,
+            text`Nobody else can see this list, unless you press ${ui("collection.wanted.giftLink.open")} and turn on a link. Whoever has the link sees the cards open to gifts, never your name. You can replace the link or turn it off: the old one stops working at once.`,
           ],
         },
       ],

@@ -111,7 +111,7 @@ export const fr: ArticleText = {
             text`${ui("collection.wanted.fill.open")} cherche les cartes qu’il faut à vos decks et que vous n’avez pas. Vous choisissez les decks et les cartes avant tout enregistrement. Recommencez plus tard pour mettre ces cartes à jour : une carte que vous avez ajoutée ou modifiée vous-même ne change jamais.`,
             text`${ui("collection.wanted.export.open")} donne toute la liste en texte. Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé, mais pas la langue, l’état ni les autres choix.`,
             text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
-            text`Personne d’autre ne voit cette liste. Vous pouvez déjà dire quelles cartes sont ouvertes aux cadeaux ou aux échanges, mais rien n’est encore partagé.`,
+            text`Personne d’autre ne voit cette liste, sauf si vous appuyez sur ${ui("collection.wanted.giftLink.open")} et activez un lien. Ceux qui ont ce lien voient les cartes ouvertes aux cadeaux, jamais votre nom. Vous pouvez remplacer le lien ou le désactiver : l’ancien cesse aussitôt de fonctionner.`,
           ],
         },
       ],
