@@ -82,6 +82,11 @@ export const RATE_LIMITS = {
    * read that day. A family shares an address; a script that tries links learns nothing (72 bits).
    */
   "gift-page": perInstance(60, MINUTE),
+  /**
+   * Reads of what is reserved on a gift page, and of one's own reservations: a few queries each. The
+   * page asks again after each change.
+   */
+  "gift-marks": perInstance(60, MINUTE),
   meta: perInstance(30, MINUTE),
   "meta-history": perInstance(30, MINUTE),
   /**
@@ -160,6 +165,13 @@ export const RATE_LIMITS = {
   "deck-project-plan": shared(30, MINUTE),
   /** Reads or changes the player's gift link: one row of their own. */
   "gift-link": shared(30, MINUTE),
+  /**
+   * New gift reservations, by guests too: ten active ones a list and a browser, and a family behind
+   * one address. It slows a script that would reserve everything with new keys; it cannot stop one.
+   */
+  "gift-reserve": shared(30, QUARTER_HOUR),
+  /** Gift reservations marked bought, renewed or given up. */
+  "gift-reservation": shared(60, QUARTER_HOUR),
   /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.
