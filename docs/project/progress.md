@@ -35,6 +35,12 @@
 
 ### Latest delivery
 
+- 2026-12-29, #2466 to #2471, on `dev`:
+  - #2467: "Fill from my decks" on the wanted list (I-56 slice 2), with the migration `add_wanted_item_source`. Borrowed flags wait for I-51.
+  - #2468: deck projects (I-113 slice 2), with the migration `add_deck_project`.
+  - #2470: the gift link (I-56 slice 3), with the migration `add_wishlist_settings`. Not built: the filter by type and price band, and a QR code.
+  - #2471: the checklist of a deck project (I-113 slice 3), without a migration.
+  - #2466 and #2469: tests only, the wanted list in the phone gate and an unsteady two-step test.
 - 2026-12-29, #2460, #2463 and #2464, on `dev`, without a migration:
   - #2460: paste and text export of the wanted list (I-56 slice 1, second part). Slice 1 is done but its sealed items, which are slices 11 and 12.
   - #2464: the copied collection can be pasted back, foil included.
