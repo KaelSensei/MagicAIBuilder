@@ -704,6 +704,8 @@ A project is a set of decks you want to have, such as one deck for each of the 3
 - **Plan a commander** names the commander you mean to build there, with a short note. The site checks that the card can be a commander and that its colour identity is exactly the slot's.
 - **Skip this slot** takes it out of the count, and **Take this slot back** returns it.
 
+**A checklist to take along:** press **Checklist** on a project, then choose **Filled** or **Blank**. The filled one says what each slot holds: its state, its deck and commander, or the commander you plan and your note. The blank one lists every slot with a box to tick and room to write, and nothing of your decks, so you can plan with friends. **Print** gives it in black and white, and **Download as CSV** gives a file for a spreadsheet, in English.
+
 **Your decks never change:** a project never edits, moves or deletes a deck, and deleting a project deletes no deck. Deleting a deck empties its slot and nothing else.
 
 ## Community Decks

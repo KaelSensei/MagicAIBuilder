@@ -17,6 +17,7 @@ import {
 } from "./helpers";
 import { newPlayer } from "./new-player";
 import { expectNoHorizontalScroll } from "./phone/phone-gate";
+import { keepPrints, openPrinted } from "./printed-paper";
 import { setTouchScreen } from "./touch-screen";
 
 const RELIC = "Swamp Relic";
@@ -37,24 +38,6 @@ async function bodyOf(answer: APIResponse): Promise<Record<string, unknown>> {
   if (typeof body !== "object" || body === null) throw new Error("No body");
   return { ...body };
 }
-
-/** Keeps what the page prints on its `body`: a headless browser has no print dialog. */
-const keepPrints = (page: Page) =>
-  page.evaluate(() => {
-    const append = document.body.append.bind(document.body);
-    document.body.append = (...nodes) => {
-      append(...nodes);
-      for (const node of nodes) {
-        if (!(node instanceof HTMLIFrameElement) || !node.contentWindow) {
-          continue;
-        }
-        node.contentWindow.print = () => {
-          document.body.dataset.printed =
-            node.contentDocument?.documentElement.outerHTML;
-        };
-      }
-    };
-  });
 
 test("a player reads and prints what to carry and to swap to play two builds", async ({
   browser,
@@ -88,11 +71,7 @@ test("a player reads and prints what to carry and to swap to play two builds", a
   };
   /** What the last press printed, laid out as on paper. */
   const paperPictures = async (name: string) => {
-    const html = await page.evaluate(() => document.body.dataset.printed);
-    if (!html) throw new Error("Nothing was printed");
-    const paper = await page.context().newPage();
-    await paper.setContent(html);
-    await paper.emulateMedia({ media: "print" });
+    const paper = await openPrinted(page);
     await pictures(paper, name);
     return paper;
   };

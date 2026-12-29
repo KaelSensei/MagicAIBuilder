@@ -121,7 +121,7 @@ SlotFill      slotKey, deckId?, alsoFits[], state: built | planned | empty | ski
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | 1   | Templates as data and a pure `fillProject` with fit, pins and skips, over fixtures, reading I-60's identity rule; no schema, no route Done (#1653).                                         | None (I-60 slice 1 done)                |
 | 2   | `DeckProject` and `ProjectSlot`, owner routes, the project page in `en` and `fr` with identities in words as well as symbols (I-49); deletion changes no deck. Built 2026-12-29, see below. | 1                                       |
-| 3   | A printable and CSV checklist, blank or filled                                                                                                                                              | 2                                       |
+| 3   | A printable and CSV checklist, blank or filled. Built 2026-12-29, see below.                                                                                                                | 2                                       |
 | 4   | "Find a commander for this slot": I-54's finder with exact identity and "not like my decks"                                                                                                 | 2; I-54 slices 3 and 7                  |
 | 5   | Overlap between the project's decks: shared non-basic cards and shared main play style, named                                                                                               | 2; I-60's counting module; I-54 slice 2 |
 | 6   | Slot rules from I-53's rule types and I-102's handles, worded "slot rule"                                                                                                                   | 2; I-53 slice 1; I-102 slice 1 (done)   |
@@ -182,6 +182,32 @@ Ana is signed in. Each scenario names the requirement it comes from; the tests c
 - Identities are written as `/stats` writes them ("White, Blue"). The site uses no guild or shard name, so the French row of the UX table has nothing to translate.
 - No owner-written slots (`custom`): their fit needs the rules of slice 6.
 - The feature has no `decks.projects` switch: the site has no switch mechanism (I-69) yet. Before its migration it answers "not open yet".
+
+## Scenarios (slice 3)
+
+Ana has a project of the 32 identities. Requirement 4.3 and US-113-101 are the source of each.
+
+26. **Given** the project's page, **when** she presses "Checklist", **then** a dialog offers "Filled" or "Blank", "Print" and "Download as CSV", and says in words what each checklist has.
+27. **Given** any project, **when** she prints it blank, **then** a black and white page lists every slot of its template, the skipped ones too, with the identity in words and letters, an empty box and room to write.
+28. **Given** decks, plans, notes and skips, **when** she takes the blank checklist, on paper or as a CSV, **then** none of them is on it.
+29. **Given** a built slot, **when** she prints the checklist filled, **then** its line says "Built", the deck and its commander, or both partners (CR 702.124). A chosen deck that no longer fits says why.
+30. **Given** a planned slot, **then** its line says "Planned", the commander and her note. An empty slot says "Empty" and a skipped one "Skipped".
+31. **Given** the filled checklist on paper, **then** it has the project's count with its denominator, and the day.
+32. **Given** a checklist longer than a page, **then** no slot is cut between two pages, and the headings are on each page.
+33. **Given** either checklist, **when** she downloads it, **then** the CSV has one row per slot. A name or a note that starts like a formula stays text.
+34. **Given** the site in French, **then** the dialog and the paper are in French. The CSV is in English, like the site's other CSV files.
+35. **Given** the dialog, **when** she closes it with Escape, **then** the focus is back on its button.
+
+### As built (slice 3, 2026-12-29)
+
+- Made in the browser from the project the page already has: no route, no table, and nothing is sent.
+- The dialog, the paper and the CSV are in a chunk loaded on demand (`ChecklistButton`). Code: `project-checklist.ts` (CSV) and `checklist-paper.ts` in `src/lib/deck/projects/`.
+- It prints as the swap sheets of I-55 do, on the same paper (`src/lib/paper-html.ts`, `printHtmlDocument`), as a table whose head the browser repeats. The 32 blank lines are sized for one A4 or Letter page.
+- The CSV is English whatever the page's language, starts with the mark Excel needs and writes each cell with `csvText`. Filled: `Colour identity, Letters, State, Deck, Commander, Note, No longer fits`. Blank: `Colour identity, Letters, Done, Deck, Commander, Note`.
+- "Symbols" are the letters of the identity ("WU", "C" for colourless): they need no picture to load before printing.
+- The blank paper has the project's name, which the player chose, but no date and no count.
+- The decks under "Also fits" are not on the checklist, and a skipped slot says only "Skipped", as on the page.
+- `project_checklist_printed` is not sent: it is reserved for I-39's store, which does not exist yet.
 
 ## Open questions
 
@@ -408,7 +434,7 @@ This file is the record from the start; the roadmap row for I-113 is a link here
 
 ### Scope
 
-- [ ] Templates and the pure `fillProject` (slice 1, done); the project page (slice 2, done); the checklist (slice 3).
+- [ ] Templates and the pure `fillProject` (slice 1, done); the project page (slice 2, done); the checklist (slice 3, done).
 - [ ] Later: the finder handoff (slice 4); overlap (slice 5); slot rules (slice 6); draw and share (slice 7); game conditions and stages (slice 8).
 
 ### Engineering enablers

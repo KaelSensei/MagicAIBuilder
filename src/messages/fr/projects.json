@@ -68,6 +68,30 @@
     "saving": "Enregistrement…",
     "cancel": "Annuler"
   },
+  "checklist": {
+    "open": "Liste à cocher",
+    "title": "Liste à cocher du projet",
+    "kind": "Ce que dit la liste",
+    "filled": "Remplie",
+    "filledHint": "Ce que contient chaque emplacement : son état, son deck et son commandant, ou le commandant prévu et votre note.",
+    "blank": "Vierge",
+    "blankHint": "Tous les emplacements, avec une case à cocher et la place d’écrire. Rien de vos decks ni de ce que vous prévoyez n’y figure.",
+    "print": "Imprimer",
+    "download": "Télécharger en CSV",
+    "file": {
+      "filled": "{name} liste à cocher",
+      "blank": "{name} liste vierge"
+    },
+    "columns": {
+      "state": "État",
+      "done": "Fait",
+      "identity": "Identité de couleur",
+      "letters": "Lettres",
+      "deck": "Deck et commandant"
+    },
+    "otherIdentity": "Ne convient plus : son identité de couleur est maintenant {identity}.",
+    "otherFormat": "Ne convient plus : ce n’est plus un deck Commander."
+  },
   "refused": {
     "signedOut": "Votre session a pris fin. Connectez-vous, puis réessayez.",
     "tooMany": "Trop de demandes. Patientez une minute, puis réessayez.",
