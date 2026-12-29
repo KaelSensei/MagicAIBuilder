@@ -1,6 +1,7 @@
 "use client";
 /**
- * Renames or deletes the project of the page, each through its own question.
+ * What the player does with the project of the page: its checklist, and its new name or its deletion,
+ * each through its own question.
  *
  * Deck building context (ui). The question before a deletion says that no deck changes.
  *
@@ -18,11 +19,12 @@ import {
   type ProjectRefusal,
 } from "@/lib/deck/projects/project-requests";
 import type { ProjectView } from "@/lib/deck/projects/project-view";
+import { ChecklistButton } from "./ChecklistButton";
 import { ProjectNameField } from "./ProjectNameField";
 import { useRefusalWords } from "./use-project-words";
 
 interface ProjectActionsProps {
-  readonly project: Pick<ProjectView, "id" | "name">;
+  readonly project: ProjectView;
   /** @returns why the name was refused, or null once the page shows it */
   readonly onRename: (name: string) => Promise<ProjectRefusal | null>;
 }
@@ -108,6 +110,7 @@ function DeleteButton({ id }: Pick<ProjectView, "id">) {
 export function ProjectActions(props: ProjectActionsProps) {
   return (
     <div className="flex flex-wrap gap-2">
+      <ChecklistButton project={props.project} />
       <RenameButton {...props} />
       <DeleteButton id={props.project.id} />
     </div>

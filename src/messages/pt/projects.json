@@ -68,6 +68,30 @@
     "saving": "Saving…",
     "cancel": "Cancel"
   },
+  "checklist": {
+    "open": "Checklist",
+    "title": "Checklist of the project",
+    "kind": "What the checklist says",
+    "filled": "Filled",
+    "filledHint": "What each slot holds now: its state, its deck and commander, or the commander you plan and your note.",
+    "blank": "Blank",
+    "blankHint": "Every slot, with a box to tick and room to write. Nothing of your decks or your plans is on it.",
+    "print": "Print",
+    "download": "Download as CSV",
+    "file": {
+      "filled": "{name} checklist",
+      "blank": "{name} blank checklist"
+    },
+    "columns": {
+      "state": "State",
+      "done": "Done",
+      "identity": "Colour identity",
+      "letters": "Letters",
+      "deck": "Deck and commander"
+    },
+    "otherIdentity": "No longer fits: its colour identity is now {identity}.",
+    "otherFormat": "No longer fits: it is not a Commander deck any more."
+  },
   "refused": {
     "signedOut": "Your session has ended. Sign in, then try again.",
     "tooMany": "Too many requests. Wait a minute, then try again.",
