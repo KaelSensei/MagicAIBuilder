@@ -1,10 +1,10 @@
 "use client";
 /**
- * The wanted list page: the cards a player would like to have, which nobody else sees (I-56 slices 1
- * and 2).
+ * The wanted list page: the cards a player would like to have, which nobody else sees unless the
+ * player turns on a gift link (I-56 slices 1 to 3).
  *
- * Collection context, page UI. Not built yet: sharing, gifts and trades, which the two choices of
- * each card wait for.
+ * Collection context, page UI. Not built yet: trades, which one of the two choices of each card waits
+ * for.
  *
  * @module components/collection/wanted/WantedListPageClient
  */
@@ -18,6 +18,7 @@ import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useWantedList } from "@/hooks/useWantedList";
 import { AddWantedCardDialog } from "./AddWantedCardDialog";
 import { FillFromDecksButton } from "./fill/FillFromDecksButton";
+import { GiftLinkButton } from "./gifts/GiftLinkButton";
 import { UnreadNotice } from "./UnreadNotice";
 import { WantedCards } from "./WantedCards";
 import { WantedTextButtons } from "./WantedTextButtons";
@@ -70,6 +71,7 @@ export function WantedListPageClient() {
                   isEmpty={view.total === 0}
                   onPaste={writes.paste}
                 />
+                <GiftLinkButton />
               </div>
             </div>
           )}

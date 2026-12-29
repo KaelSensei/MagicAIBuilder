@@ -74,7 +74,7 @@ export interface WantedFields {
   readonly language: WantedLanguage;
   readonly minCondition: MinCondition;
   readonly priority: Priority;
-  /** Whether a gift page may show it, once one exists. */
+  /** Whether the gift page shows it, while the player's gift link is on (`gifts/`). */
   readonly forGifts: boolean;
   /** Whether trade matching may read it, once it exists. */
   readonly forTrade: boolean;
