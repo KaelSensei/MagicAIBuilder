@@ -24,7 +24,7 @@ const GIFT_LINK_KEY = ["gift-link"] as const;
 
 /** What a change did, as the sentence it has. */
 export type GiftLinkDone =
-  "open" | "replace" | "close" | "pricesOn" | "pricesOff";
+  Exclude<GiftLinkAction["action"], "showPrices"> | "pricesOn" | "pricesOff";
 
 /** What became of the last change. */
 export type GiftLinkOutcome =

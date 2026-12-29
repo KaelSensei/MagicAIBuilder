@@ -171,5 +171,9 @@
   "giftPage": {
     "title": "La liste d’envies d’un joueur de Commander",
     "description": "Les cartes Magic que quelqu’un aimerait recevoir, avec ce qu’il faut demander en boutique."
+  },
+  "giftReservations": {
+    "title": "Ce que vous avez réservé",
+    "description": "Les cartes que vous avez dit acheter dans la liste de quelqu’un."
   }
 }

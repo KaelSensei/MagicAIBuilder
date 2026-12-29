@@ -171,5 +171,9 @@
   "giftPage": {
     "title": "A Commander player’s wishlist",
     "description": "The Magic cards somebody would like to receive, with what to ask for in a shop."
+  },
+  "giftReservations": {
+    "title": "What you have reserved",
+    "description": "The cards you said you are buying from somebody’s wishlist."
   }
 }

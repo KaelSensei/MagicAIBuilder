@@ -570,18 +570,24 @@
       "replace": "Replace the link",
       "replaceNote": "Makes a new link. The old one stops working at once.",
       "replaceTitle": "Replace the gift link?",
-      "replaceEffect": "The old link stops working at once, for everybody who has it. You will have to send the new one. The old link cannot be brought back.",
+      "replaceEffect": "The old link stops working at once, for everybody who has it. You will have to send the new one. The old link cannot be brought back. What people have reserved, if anything, stays reserved.",
       "turnOff": "Turn off the link",
       "turnOffNote": "Your list becomes private again.",
       "turnOffTitle": "Turn off the gift link?",
-      "turnOffEffect": "The link stops working at once, for everybody who has it, and your list is private again. If you turn it on later, the link will be a new one.",
+      "turnOffEffect": "The link stops working at once, for everybody who has it, and your list is private again. If you turn it on later, the link will be a new one. What people have reserved, if anything, stays reserved.",
+      "surprise": "People who have the link can reserve a card, so that you do not get it twice. While you are signed in, we never tell you what is reserved, or whether anything is.",
+      "clear": "Clear the reservations",
+      "clearNote": "For when the link reached the wrong people.",
+      "clearTitle": "Clear the reservations?",
+      "clearEffect": "Every card becomes free again, and people who had reserved one read that reservations were reset today. Somebody may have bought a card already, so do this only if the link was misused. We do not tell you whether there was anything to clear. Replace the link too, or the same people can reserve again.",
       "cancel": "Cancel",
       "said": {
         "open": "Done. You can copy the link now.",
         "replace": "You have a new gift link. The old one no longer works.",
         "close": "The link no longer works. Your list is private.",
         "pricesOn": "The page shows price estimates.",
-        "pricesOff": "The page no longer shows prices."
+        "pricesOff": "The page no longer shows prices.",
+        "clearReservations": "Done. If there were reservations, they are cleared."
       },
       "refused": {
         "notReady": "Nothing was changed: gift links are not open yet. Come back in a little while.",
@@ -596,7 +602,6 @@
     "title": "A Commander player’s wishlist",
     "intro": "Somebody would like to receive these cards. They are from Magic: The Gathering, a card game, and Commander is one way to play it. You do not need to know the game: under each card, we say what to ask for.",
     "howToBuy": "To buy one, give a game shop or an online card shop the name of the card and the lines under it.",
-    "notReserved": "This page does not know what was already bought. If several of you are giving, talk to each other first.",
     "estimates": "Prices are estimates in US dollars, read from Scryfall, a card database, on the date shown. A shop may ask more or less.",
     "count": "{count, plural, one {# card} other {# cards}}, the most wanted first",
     "empty": "Nothing on this list is open to gifts at the moment.",
@@ -650,6 +655,78 @@
     "previous": "Previous page",
     "next": "Next page",
     "busyTitle": "Too many visits at once",
-    "busy": "Many pages were opened from your connection. Wait a minute, then reload this page."
+    "busy": "Many pages were opened from your connection. Wait a minute, then reload this page.",
+    "shopping": {
+      "title": "Are you buying one of these?",
+      "intro": "Somebody else may be buying a card already. Say that you are shopping to see what is taken, and to reserve what you buy, so that nobody gives the same card twice.",
+      "ownerWarning": "If this is your own wishlist, stop here: you would see what people are buying for you. We can only ask. Nothing on this page can stop you.",
+      "start": "I’m shopping for this person",
+      "loading": "Reading what is already being bought…",
+      "started": "You now see what is already being bought.",
+      "howTo": "Under a card, press “I’m buying this”. We keep it for you for {days, plural, one {# day} other {# days}}, then others can take it again. We do not tell the person who made this list, and nobody sees who you are.",
+      "reset": "Reservations were reset on {date}. If you reserved something before then, reserve it again.",
+      "mine": "See what you have reserved",
+      "own": "This is your own wishlist. While you are signed in, we do not tell you whether anything is reserved.",
+      "closed": "This link no longer opens the wishlist. Ask for the new one.",
+      "notReady": "Reservations are not open yet. Until they are, talk to the other people who are giving.",
+      "tooMany": "That was a lot of requests. Wait a minute, then try again.",
+      "failed": "We could not read what is already being bought. Try again, or talk to the other people who are giving.",
+      "retry": "Try again"
+    },
+    "reservation": {
+      "about": "{action}: {card}",
+      "buy": "I’m buying this",
+      "howMany": "How many are you buying?",
+      "open": "{count, plural, one {# copy is} other {# copies are}} still free. Somebody is buying the rest.",
+      "taken": "Somebody is already buying this.",
+      "bought": "I have bought it",
+      "renew": "Keep it {days, plural, one {# more day} other {# more days}}",
+      "release": "I’m not buying it any more",
+      "undo": "I have not bought it after all",
+      "forget": "Remove it from here",
+      "standing": {
+        "active": "You are buying {copies, plural, one {# copy} other {# copies}}. We keep it for you until {date}.",
+        "bought": "You have bought {copies, plural, one {# copy} other {# copies}}.",
+        "lapsed": "The time we kept it for you is over, and somebody else may be buying it. If you still want to buy it, reserve it again.",
+        "void": "This card is no longer on the wishlist. If you have not bought it yet, choose another one.",
+        "reset": "Reservations were reset on {date}. If you still want to buy it, reserve it again.",
+        "released": "You are no longer buying this."
+      },
+      "refused": {
+        "taken": "Someone just took this.",
+        "takenSome": "Someone just took some of them. {open, plural, one {# copy is} other {# copies are}} still free.",
+        "limit": "You are already buying {max, plural, one {# card} other {# cards}} from this wishlist. Say that you have bought one, or give one up, before you reserve another.",
+        "gone": "This card has just left the wishlist.",
+        "over": "Too late: we no longer keep this one for you.",
+        "own": "This is your own wishlist: you cannot reserve from it.",
+        "closed": "This link no longer opens the wishlist. Nothing was reserved.",
+        "notReady": "Nothing was changed: reservations are not open yet.",
+        "tooMany": "Nothing was changed: that was a lot of requests. Wait a minute, then try again.",
+        "failed": "We got no confirmation. Reload this page to see where things stand."
+      }
+    },
+    "keepLink": {
+      "title": "Keep this private link",
+      "intro": "With it, you can say later that you have bought a card, or give it up, on this device or another. We show it only once.",
+      "kept": "This browser remembers it too.",
+      "notKept": "This browser does not let us remember it. Copy it now: without it, you will not be able to change what you reserved.",
+      "warning": "Whoever has this link can change what you reserved. Do not share it.",
+      "address": "Private link",
+      "copy": "Copy the private link",
+      "copied": "Private link copied"
+    },
+    "manage": {
+      "status": "Reservations",
+      "title": "What you have reserved",
+      "intro": "The cards you said you are buying from somebody’s wishlist.",
+      "loading": "Reading what you have reserved…",
+      "none": "Nothing is reserved here. If you reserved on another device, open your private link here. If you were signed in, sign in again.",
+      "failed": "We could not read what you have reserved. Nothing has changed.",
+      "list": "Wishlist {number, number}",
+      "since": "Reserved on {date}",
+      "same": "Open this wishlist",
+      "replaced": "This wishlist has a new address. What you reserved still counts. Ask the person who sent you the link for the new one.",
+      "off": "This wishlist is closed at the moment. What you reserved is not lost."
+    }
   }
 }

@@ -37,6 +37,7 @@ const handlers = () =>
     giftLink: makeGiftLink({
       settings: store,
       newToken: () => `token-${(minted += 1)}`,
+      now: () => new Date("2026-12-29T10:00:00.000Z"),
     }),
     spend: async () => ({ allowed: true }),
   });
@@ -244,6 +245,47 @@ describe("the owner's gift link", () => {
     const { dialog } = await open("fr");
     expect(
       await dialog.findByRole("button", { name: "Activer le lien" })
+    ).toBeVisible();
+  });
+
+  it("clears the reservations after saying what it does, and never whether there were any (slice 4)", async () => {
+    await store.open("ana", "token-9");
+    const { dialog, press } = await open();
+    expect(
+      await dialog.findByText(/^People who have the link can reserve a card/)
+    ).toHaveTextContent("we never tell you what is reserved");
+
+    await press("Clear the reservations");
+    const step = dialog.getByRole("heading", {
+      name: "Clear the reservations?",
+    });
+    expect(step).toHaveFocus();
+    expect(
+      dialog.getByText(/We do not tell you whether there was anything/)
+    ).toBeVisible();
+    expect(writes).toEqual([]);
+
+    await press("Clear the reservations");
+    expect(
+      await dialog.findByText(
+        "Done. If there were reservations, they are cleared."
+      )
+    ).toBeVisible();
+    expect(writes).toEqual([{ action: "clearReservations" }]);
+    expect(await address(dialog)).toBe("/wishlist/token-9");
+  });
+
+  it("says that what is reserved outlives the link, as if anything were (slice 4)", async () => {
+    await store.open("ana", "token-9");
+    const { dialog, press } = await open();
+    await press("Turn off the link");
+    expect(
+      dialog.getByText(/What people have reserved, if anything/)
+    ).toBeVisible();
+    await press("Cancel");
+    await press("Replace the link");
+    expect(
+      dialog.getByText(/What people have reserved, if anything/)
     ).toBeVisible();
   });
 });

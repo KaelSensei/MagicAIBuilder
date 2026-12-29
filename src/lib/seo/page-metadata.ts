@@ -26,6 +26,7 @@ export const FIXED_PAGE_NAMESPACES = [
   "collection",
   "collection.wanted",
   "giftPage",
+  "giftReservations",
   "glossary",
   "help",
   "rules.changes",

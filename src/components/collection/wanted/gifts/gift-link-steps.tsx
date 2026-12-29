@@ -1,7 +1,7 @@
 "use client";
 /**
- * The steps of the gift link's dialog: the link off, the link on, and what replacing it or turning it
- * off does, asked before it is done.
+ * The steps of the gift link's dialog: the link off, the link on, and what replacing it,
+ * turning it off or clearing its reservations does, asked before it is done.
  *
  * Collection context (ui). Presentational: `GiftLinkPanel` says which step it is and sends the changes.
  *
@@ -20,8 +20,8 @@ import type { GiftSettingsView } from "@/lib/collection/wanted/gifts/gift-link-r
 const BUSY = "aria-disabled:opacity-50";
 
 type Link = NonNullable<GiftSettingsView["link"]>;
-/** The changes that take the link away from those who have it. */
-export type Asked = "replace" | "close";
+/** The changes that others feel and that cannot be undone. */
+export type Asked = "replace" | "close" | "clearReservations";
 
 const ASKED = {
   replace: {
@@ -30,6 +30,11 @@ const ASKED = {
     confirm: "replace",
   },
   close: { title: "turnOffTitle", effect: "turnOffEffect", confirm: "turnOff" },
+  clearReservations: {
+    title: "clearTitle",
+    effect: "clearEffect",
+    confirm: "clear",
+  },
 } as const;
 
 /** The address, with the ways to copy it and to see what it opens. */
@@ -75,7 +80,7 @@ function LinkAddress({
   );
 }
 
-/** What replacing or turning off does, before it is done. */
+/** What a change does, before it is done. */
 export function AskFirst({
   asked,
   isBusy,
@@ -105,7 +110,10 @@ export function AskFirst({
   );
 }
 
-/** The link while it is on: its address, and what takes it away. */
+/**
+ * The link while it is on: its address, what takes it away, and the way to clear the reservations,
+ * which looks the same whether there are any or not.
+ */
 export function LinkOn({
   link,
   copied,
@@ -142,6 +150,17 @@ export function LinkOn({
           </Button>
           <p id={`${id}-off`}>{t("turnOffNote")}</p>
         </div>
+      </div>
+      <div className="space-y-2 border-t border-[var(--line)] pt-4">
+        <p>{t("surprise")}</p>
+        <Button
+          variant="secondary"
+          aria-describedby={`${id}-clear`}
+          onClick={() => onAsk("clearReservations")}
+        >
+          {t("clear")}
+        </Button>
+        <p id={`${id}-clear`}>{t("clearNote")}</p>
       </div>
     </>
   );
