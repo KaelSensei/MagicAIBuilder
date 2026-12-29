@@ -23,8 +23,9 @@ import {
 } from "./project-handlers";
 import type { ProjectRoutePorts } from "./project-route-kit";
 
+/** An Oracle id with letters in it, since one may be sent in capitals. */
 const id = (nth: number) =>
-  `00000000-0000-4000-8000-${String(nth).padStart(12, "0")}`;
+  `abcdef00-0000-4000-8000-${String(nth).padStart(12, "0")}`;
 const TALRAND = aScryfallCard({
   oracle_id: id(1),
   name: "Talrand, Sky Summoner",
@@ -228,6 +229,7 @@ describe("deck projects over HTTP", () => {
     { kind: "build", deckId: "deck-1" },
     { kind: "pin" },
     { kind: "pin", deckId: "../deck" },
+    { kind: "pin", deckId: "deck-1/.." },
     { kind: "pin", deckId: "deck-1", skipped: true },
     { kind: "skip", skipped: "yes" },
     { kind: "plan", plan: { commanderOracleId: "talrand" } },
