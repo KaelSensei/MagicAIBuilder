@@ -262,6 +262,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "when a row of the deck list moves",
   },
   {
+    // It brings the panel's sections, the hook that reads its two sources and their answers' checks.
+    file: "src/modules/meta-insights/ui/MetaPanelContent.tsx",
+    loadedBy: "src/modules/meta-insights/ui/MetaPanel.tsx",
+    shown: "after a press on Meta Analysis, in the Stats panel",
+  },
+  {
     file: "src/modules/combos/client/combo-lookup-response.ts",
     loadedBy: "src/modules/combos/client/api.ts",
     shown: "with the answer of the deck's combo lookup, which it reads",
@@ -295,6 +301,11 @@ const READ_BY_PARTS_ONLY: readonly string[] = [
   "src/lib/deck-lab/classify-card.ts",
   "src/lib/ai/archetypes.ts",
   "src/lib/ai/english-deck-warning.ts",
+  "src/modules/meta-insights/client/useMetaPanel.ts",
+  "src/modules/meta-insights/client/useMetaAnalysis.ts",
+  "src/modules/meta-insights/ui/EdhrecCardsSection.tsx",
+  "src/modules/meta-insights/ui/MetaShiftsSection.tsx",
+  "src/modules/meta-insights/ui/TournamentDecksSection.tsx",
 ];
 
 /** A static import of Zod that the build keeps, so not an `import type`. */

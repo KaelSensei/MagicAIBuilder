@@ -12,12 +12,20 @@
  * shared typed stub (`src/test/i18n-navigation-stub.tsx`). Inlining next-intl in the Vitest config
  * would remove this seam.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/test/render-with-intl";
 import React from "react";
-import { MetaPanel } from "./MetaPanel";
+import { MetaPanel, metaPanelContentCode } from "./MetaPanel";
 import type { MetaShift } from "@/modules/meta-insights/domain/history";
 
 // eslint-disable-next-line no-restricted-syntax -- the one seam left; the header says why and what removes it
@@ -177,6 +185,9 @@ function rowAround(text: string): HTMLElement {
   if (!parent) throw new Error(`No element around "${text}"`);
   return parent;
 }
+
+// The content loads on demand (I-71 slice 7): with its code here, each press opens it at once.
+beforeAll(() => metaPanelContentCode.load());
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn());
