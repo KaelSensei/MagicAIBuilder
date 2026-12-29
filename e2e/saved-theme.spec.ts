@@ -2,8 +2,9 @@
  * A deck's theme is saved with the deck (I-102 slice 2): the player names a
  * handle, saves it, and finds it again after a reload, on a computer and on a
  * phone's width. The deck's Rule 0 sheet then shows it with the same count
- * (slice 5), under the calculated bracket where the sheet is wide enough for
- * two halves, as on a tablet.
+ * (slice 5), under the calculated bracket. The sheet has two halves only where
+ * one panel fills a window of about 480 to 767 px, such as a small phone held
+ * sideways: from 768 px up the panel is 300 px wide.
  *
  * @module e2e/saved-theme.spec
  */
@@ -32,7 +33,7 @@ async function openThemePanel(
 
 for (const { width, height, isPhone, isTwoHalves } of [
   { width: 1280, height: 900, isPhone: false, isTwoHalves: false },
-  { width: 820, height: 1180, isPhone: false, isTwoHalves: true },
+  { width: 700, height: 900, isPhone: true, isTwoHalves: true },
   { width: 390, height: 844, isPhone: true, isTwoHalves: false },
 ]) {
   test(`a player saves a theme and finds it after a reload, ${width} px wide`, async ({

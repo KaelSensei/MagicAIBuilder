@@ -281,8 +281,8 @@ describe("RuleZeroSheetEditor", () => {
   });
 
   // jsdom computes no layout, so the Tailwind classes are the rule here too:
-  // without them the grid puts the theme under the declared fields on a
-  // tablet, where the sheet is wide enough for two halves.
+  // without them the grid puts the theme under the declared fields where the
+  // sheet has two halves (`e2e/saved-theme.spec.ts` measures it at 700 px).
   it("puts the owner's theme under the calculated bracket, beside the declared fields, on a wide sheet", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
