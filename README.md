@@ -1,6 +1,9 @@
 # MagicAIBuilder
 
-![A Commander deck taking shape around legendary multicolor cards](assets/readme-commander-hero.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme-hero-light.png">
+  <img alt="MagicAIBuilder: ninety-nine cards, each for a reason. A deck's mana curve, colour split, legality and bracket." src="assets/readme-hero-dark.png">
+</picture>
 
 > Build the deck you mean. Understand why it works. Test it before game night.
 

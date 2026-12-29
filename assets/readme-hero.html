@@ -1,0 +1,259 @@
+<!doctype html>
+<!-- The drawing readme-hero-dark.png and readme-hero-light.png are rendered from. After an edit, render both at 1280 by 400, device scale 2: open this file with #dark, then with #light. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url(../src/styles/fonts/geist/geist-variable-latin.woff2)
+          format("woff2");
+        font-weight: 100 900;
+      }
+      :root {
+        --background: #0e0f10;
+        --surface: #151618;
+        --line: #2a2c30;
+        --border: #6d7179;
+        --text-primary: #eceded;
+        --text-secondary: #a1a4aa;
+        --accent-soft: #26282c;
+        --ok: #5cc489;
+        --warn: #e0ac4a;
+        --w: #f9faf4;
+        --u: #487fcc;
+        --b: #150b00;
+        --r: #cf2122;
+        --g: #14774a;
+        --c: #ccc2c0;
+      }
+      .light {
+        --background: #f7f7f5;
+        --surface: #ffffff;
+        --line: #e2e2de;
+        --border: #85878c;
+        --text-primary: #17181a;
+        --text-secondary: #56585e;
+        --accent-soft: #eeeeeb;
+        --ok: #1c7243;
+        --warn: #8a5a00;
+        --u: #0077b7;
+        --r: #c6061e;
+        --g: #1e6c44;
+        --c: #998684;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 1280px;
+        height: 400px;
+        background: var(--background);
+        color: var(--text-primary);
+        font-family: Geist, sans-serif;
+        display: flex;
+        align-items: center;
+        padding: 0 64px;
+        gap: 56px;
+        overflow: hidden;
+      }
+      .left {
+        flex: 1;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        margin-bottom: 56px;
+      }
+      .mark {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .mark i {
+        display: block;
+        background: var(--text-primary);
+        border-radius: 4px;
+      }
+      h1 {
+        font-size: 52px;
+        font-weight: 600;
+        letter-spacing: -2px;
+        line-height: 1.05;
+      }
+      p.sub {
+        margin-top: 20px;
+        font-size: 18px;
+        color: var(--text-secondary);
+        letter-spacing: -0.2px;
+      }
+      .panel {
+        width: 500px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 24px 26px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .muted {
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .curve {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 118px;
+        margin: 18px 0 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        gap: 5px;
+      }
+      .bar b {
+        display: block;
+        width: 100%;
+        background: var(--text-secondary);
+        border-radius: 3px 3px 0 0;
+        opacity: 0.85;
+      }
+      .bar span {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+      .axis {
+        display: flex;
+        gap: 10px;
+      }
+      .axis span {
+        flex: 1;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+      .pips {
+        display: flex;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 20px 0 8px;
+        border: 1px solid var(--line);
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .chip {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="left">
+      <div class="brand">
+        <div class="mark">
+          <i style="width: 15px; height: 21px"></i
+          ><i style="width: 21px; height: 15px"></i>
+        </div>
+        MagicAIBuilder
+      </div>
+      <h1>Ninety-nine cards,<br />each for a reason.</h1>
+      <p class="sub">
+        Commander deckbuilding: a legal list, clear analysis, a playtest before
+        game night.
+      </p>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <span class="title">Mana curve</span
+        ><span class="muted">99 cards · avg. 3.0</span>
+      </div>
+      <div class="curve" id="curve"></div>
+      <div class="axis" id="axis"></div>
+      <div class="pips">
+        <b style="flex: 34; background: var(--w)"></b
+        ><b style="flex: 28; background: var(--u)"></b
+        ><b style="flex: 38; background: var(--g)"></b>
+      </div>
+      <div class="legend">
+        <span><i style="background: var(--w)"></i>White 34%</span
+        ><span><i style="background: var(--u)"></i>Blue 28%</span
+        ><span><i style="background: var(--g)"></i>Green 38%</span>
+      </div>
+      <div class="chips">
+        <span class="chip"
+          ><span class="dot" style="background: var(--ok)"></span>Legal in
+          Commander</span
+        ><span class="chip"
+          ><span class="dot" style="background: var(--warn)"></span>Bracket
+          3</span
+        ><span class="chip">36 lands · 10 ramp · 8 draw</span>
+      </div>
+    </div>
+    <script>
+      if (location.hash === "#light")
+        document.documentElement.className = "light";
+      const n = [2, 11, 14, 13, 9, 6, 4, 3],
+        m = Math.max(...n);
+      curve.innerHTML = n
+        .map(
+          (v) =>
+            `<div class="bar"><span>${v}</span><b style="height:${(v / m) * 88}px"></b></div>`
+        )
+        .join("");
+      axis.innerHTML = ["0", "1", "2", "3", "4", "5", "6", "7+"]
+        .map((v) => `<span>${v}</span>`)
+        .join("");
+    </script>
+  </body>
+</html>
