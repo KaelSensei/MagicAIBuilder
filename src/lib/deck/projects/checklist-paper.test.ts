@@ -108,5 +108,6 @@ it("cuts no slot in two, repeats the headings on each page and breaks long names
   expect(style).toContain("color: #000; background: #fff;");
   expect(style).toContain("tr { break-inside: avoid; }");
   expect(style).toContain("thead { display: table-header-group; }");
+  expect(style).toContain("h1, h2 { overflow-wrap: anywhere; }");
   expect(style).toMatch(/td:last-child \{[^}]*overflow-wrap: anywhere;/);
 });

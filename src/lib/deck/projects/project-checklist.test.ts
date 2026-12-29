@@ -103,3 +103,23 @@ it.each([
     );
   }
 );
+
+it.each([
+  [
+    "a commander without a note",
+    { commanderName: "Krenko, Mob Boss" },
+    '"Krenko, Mob Boss",""',
+  ],
+  ["a note alone", { note: "goblins" }, '"","goblins"'],
+])(
+  "filled, leaves empty what a plan does not say: %s",
+  (_what, plan, cells) => {
+    const [slot] = slotsOf();
+
+    expect(
+      linesOf(
+        projectChecklistCsv([{ ...slot, state: "planned", plan }], "filled")
+      )[1]
+    ).toBe(`"White, Blue","WU","Planned","",${cells},""`);
+  }
+);
