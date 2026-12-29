@@ -496,7 +496,7 @@ Domain jargon is deliberately **not** extracted. Archetype names (`Tokens`, `Ari
 
 ### Money
 
-Card prices come from Scryfall's **`prices.usd`** on every ingest path — `PrintingSelectorModal`, `AddToCollectionDialog`, `QuickAddCollectionButton`, `CollectionPageClient`. The currency is USD and nothing converts it.
+Card prices come from Scryfall's **`prices.usd`** on every ingest path — `PrintingSelectorModal`, `AddToCollectionDialog`, `QuickAddCollectionButton`, `CollectionPageClient`. The currency is USD and nothing converts it. A deck row also keeps Scryfall's `prices.eur` for the same printing (`DeckCard.priceEur`, I-96), read by `priceEurOf` in `lib/scryfall/price.ts`; the two are never added or converted.
 
 Two unmounted modals (`BudgetOptimizationModal` and `PricingShoppingListModal`, both deleted in P1-31) and the shopping-list CSV nonetheless printed a **euro sign**, so the same figure read as `$12.50` in the stats panel and `€12.50` in the budget modal, and an exported file named a currency its numbers were never in. A user setting a "€50" budget was setting $50.
 
@@ -830,7 +830,7 @@ The earlier 3D spellbook scene (Three.js, React Three Fiber, gsap) was removed f
 ### Edition Picker in Deck List (`feat/import-fix-and-edition-picker`)
 
 - Layers icon on hover in list view → `PrintingSelectorModal` (same modal as search results)
-- `swapCardPrinting(cardId, ScryfallCard)` — updates `scryfallId`, `imageUri`, `artCropUri` and `price` (the printing's USD price, `null` when Scryfall has none; `printingColumns` in `lib/deck/store-card-faces.ts`) optimistically and persists them in one PATCH; a failed save restores all four (I-57 defect 2)
+- `swapCardPrinting(cardId, ScryfallCard)` — updates `scryfallId`, `imageUri`, `artCropUri`, `price` and `priceEur` (the printing's USD and EUR prices, each `null` when Scryfall has none; `printingColumns` in `lib/deck/store-card-faces.ts`) optimistically and persists them in one PATCH; a failed save restores them all (I-57 defect 2, I-96)
 
 ### Commander in Grid View (`feat/commander-card-in-grid-view`)
 
