@@ -242,7 +242,9 @@ test.describe("on a phone, in French", () => {
 
     // The panel scrolls, not the results alone, so the card fits whole.
     await result.evaluate((card) => card.scrollIntoView({ block: "end" }));
-    await expect(result).toBeInViewport({ ratio: 1 });
+    // Whole but for a fraction of a pixel: a panel scrolls by whole pixels, and the card's top
+    // may stand between two.
+    await expect(result).toBeInViewport({ ratio: 0.999 });
   });
 
   test("the Moxfield form shows the whole username", async ({ page }) => {

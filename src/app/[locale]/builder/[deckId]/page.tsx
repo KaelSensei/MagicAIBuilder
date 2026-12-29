@@ -1099,7 +1099,7 @@ function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
                 </span>
                 {/* Shown on keyboard focus too: on hover alone, a keyboard
                     player never saw the cue (design audit S10), nor a finger. */}
-                <Pencil className="w-3 h-3 shrink-0 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity" />
+                <Pencil className="w-3 h-3 [@media(hover:none)]:shrink-0 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity" />
               </button>
             </h1>
           )}
