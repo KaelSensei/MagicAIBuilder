@@ -309,7 +309,23 @@ Routes: `/help`, `/help/[slug]`, `/help/glossary`; `GET /api/help/search?q=&loca
 - **The count (4.5).** Per file, on the HTML elements only: 88 titles in 59 files. The `title` prop of a dialog or a section is not one, and a frame needs its own. One more fails, and one fewer fails until the record is lowered, as the lint ratchet does.
 - **What it does not see.** A title inside a spread (`{...props}`). A title that a component forwards counts once, on the element that receives it.
 - **The meta panel, migrated.** Why a figure reads "≥" or "≤" is written under the list of shifts, once per sign shown. The level of a tournament shows as stars on the deck's row, with words for a screen reader. Both were on hover only, and `src/modules/` has no native title left.
-- **Still open.** The 88 others: those that carry information (a card's note, what a bracket tag means, an archetype's confidence) become a `HelpTip` or visible text, and those that repeat a visible label are removed.
+- **Left at the time.** 88 titles, in 59 files.
+
+**As built, slice 11, second part (2026-12-29).** Code: `src/components/deck/DeckLibraryNotes.tsx`, `src/components/deck/GameChangerMark.tsx`, `src/components/community/SignInToVoteLink.tsx`, `src/components/search/ColorFilterNote.tsx`. 35 titles went: 53 are left, in 32 files.
+
+- **My Decks.** One line per mark, under the decks and only for the marks on screen: what "B3" is, what "⚙" is, and how the builds' brackets are estimated. A screen reader hears "Target" or "Manual bracket override" in the tag itself.
+- **Public and shared decks.** "GC" is explained once under the list when a card has it. The decks of a commander give a visitor one link, "Sign in to vote", above the rows whose arrows are disabled.
+- **The search filters.** The chosen colour match (Any, All, Exact) and Colorless each say in a line what they find. The three match buttons are a named group.
+- **Names.** The collection grid's "Art" button is named "Change art for {card}". The shortcuts button keeps its name on a phone, where its label is hidden.
+- **Cut text.** A long name wraps in the import preview.
+- **Removed.** 24 titles that repeated a visible label or the accessible name, and the colour names of the filters. A mouse no longer shows the name of the icon-only buttons among them (a cross, a copy, a globe).
+- **Still open: the 53 others**, by what each needs. Most load with the builder, whose first load has almost no room left, so a text or an info button there must load on demand.
+  - _Words that show nowhere else_ (17): the shape of a double-faced card (`CardFlip`, `CardListItem`); a card's note (`CardListItem`, `CardNoteInline`); what a warning icon means (`CardWarning`); the copies owned or missing (`DeckCardOwnershipBadge` 2, `CollectionBadge`); that "Own" adds to the collection (`QuickAddCollectionButton`); what a press on a search row does (`CardSearchListItem`); the search modes and why Companion is disabled (`BuilderNameSearchModeBar` 3); what the collection toggle shows (`CollectionBadgesToggle`); an archetype's confidence (`ThemeDetector`); the full date and time (`DeckDatesLine`); a colour's count in the bar (`ColorDistribution`; the rows under the bar give it too, so it can go).
+  - _The only name of a button_ (8): the builder's Duplicate, Playtest and Export on a phone (`page.tsx` 3), Bulk edit (`BulkEditButton`), back to the estimate (`BracketIndicator`), and restore, playtest and delete of a snapshot (`SnapshotRow` 3) need an `aria-label` first. Several Playwright specs select them by title.
+  - _The end of a cut text_ (4): the deck's name in the builder (`page.tsx`), a card's name in the table and the stacks (`DeckTableNameCell`, `StackParts`), its type line (`DeckTableRow`).
+  - _A bracket's name behind its number_ (2): `BracketIndicator`, `DeckTargetBracketPicker`.
+  - _Icon buttons whose name a screen reader already has_ (12): the moves between zones (`CardListItem` 2, `DeckTableRow` 2, `GridZoneCard` 2, `StackCardActions` 2), set as commander and change printing (`CardRowActions` 2), the card panel (`CardPanelToggle`), the toolbar's icons (`ToolbarToggle`). Their icons do not speak for themselves to a mouse, so decide on a visible label before removing the title.
+  - _A hint beside a visible label or a name_ (10): rename and resize (`page.tsx` 2), the description (`DeckDescriptionEditor`), the zone buttons (`SecondaryZoneContent` 2), Save (`SnapshotsPanel`), sort and group (`SortGroupToolbar` 2), and the keys of the playtest and of Quick add (`PlaytestKeys`, `QuickAddPaletteHost`).
 
 Slices 1 and 3 can start today and need no decision. Slice 2 can start with the terms that do not depend on bracket names. Slice 13 must ship in the same release as I-30's billing, so that cancellation and withdrawal are explained the day a player can pay. Scheduled agents must not pick slice 15.
 

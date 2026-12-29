@@ -216,7 +216,7 @@ DeckSnapshot     + buildId?   -- null: the main build
 - A build has no target until the player gives it one, and is flagged only against a target of its own (4.7). A bracket set by hand shows beside the estimate, not in its place.
 - The list of builds gives the main build and each build its estimate, its target or the warning, and its legality in words with an icon. `GET /api/decks/[id]/build-cards` answers the main list once and each build's changes. The combos of eight different lists at most are looked up at each opening; the others say "combos not checked".
 - The Compare dialog shows bracket, legality and price of the two lists, and what the price gains or loses. It is the difference 3.6 asks for.
-- My Decks says "3 builds, estimated brackets 2 to 4". The main build is counted. Nothing is stored: one query finds which decks of the page have a build, and only those have their cards read, five decks at a time. These estimates are made without combos, which would take one call to Commander Spellbook per list; a tooltip says so. When the builds cannot be read, the decks are listed without them.
+- My Decks says "3 builds, estimated brackets 2 to 4". The main build is counted. Nothing is stored: one query finds which decks of the page have a build, and only those have their cards read, five decks at a time. These estimates are made without combos, which would take one call to Commander Spellbook per list; a line under the decks says so. When the builds cannot be read, the decks are listed without them.
 
 **As built (slice 6, 2026-12-28).**
 
