@@ -191,7 +191,7 @@ test.describe("on a phone, in French", () => {
   test("the playtest keeps everything inside its margins", async ({ page }) => {
     await suppressOnboarding(page);
     await page.goto("/fr/builder/guest");
-    await page.getByTitle("Tester ce deck").click();
+    await page.getByRole("button", { name: "Tester", exact: true }).click();
     const playtest = page.getByRole("dialog");
     await playtest
       .getByRole("button", { name: "Piocher la main de départ" })

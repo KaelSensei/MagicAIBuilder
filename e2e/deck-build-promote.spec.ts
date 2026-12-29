@@ -248,7 +248,10 @@ test("a player promotes a change of a build, takes it back, and makes the build 
 
   await test.step("a restore shows the builds first, and writes nothing when refused", async () => {
     await page.getByRole("button", { name: "Snapshot list" }).click();
-    await page.getByTitle("Restore to this snapshot").first().click();
+    await page
+      .getByRole("button", { name: "Restore to this snapshot" })
+      .first()
+      .click();
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     const restore = page.getByRole("dialog", {
       name: /^Restore “Main build ·/,
