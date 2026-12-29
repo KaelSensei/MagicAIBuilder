@@ -34,6 +34,7 @@ import {
   shownBuildsOf,
   type DeckOnBuild,
 } from "@/lib/deck/deck-on-build";
+import { isShareToken } from "@/lib/share-link";
 
 /**
  * The outcome of looking a share token up.
@@ -51,13 +52,6 @@ export type SharedDeckLookup =
 
 const INVALID_TOKEN: SharedDeckLookup = { status: "invalid-token" };
 const NOT_FOUND: SharedDeckLookup = { status: "not-found" };
-
-/**
- * Minted tokens are 12 base64url characters. The limit of 64 leaves room for
- * a longer scheme without a schema change, and it keeps a URL's worth of junk
- * out of the query and the cache.
- */
-const SHARE_TOKEN_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
 /**
  * The deck behind an enabled link, or null for an unknown or revoked token or a hidden deck. It carries the choice of the builds its owner shows (I-55 9.3).
@@ -106,7 +100,7 @@ async function lookUp(
   token: string,
   read: (token: string) => Promise<ApiSharedDeck | null>
 ): Promise<SharedDeckLookup> {
-  if (!SHARE_TOKEN_PATTERN.test(token)) return INVALID_TOKEN;
+  if (!isShareToken(token)) return INVALID_TOKEN;
   const deck = await read(token);
   return deck ? { status: "found", deck } : NOT_FOUND;
 }

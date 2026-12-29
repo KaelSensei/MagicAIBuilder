@@ -15,7 +15,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { ReportButton } from "@/components/community/ReportButton";
-import { BrandMark } from "@/components/layout/BrandMark";
+import { ShareTopBar } from "@/components/layout/ShareTopBar";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
@@ -23,7 +23,6 @@ import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { useExportedDeck } from "@/hooks/useExportedDeck";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
-import { Link } from "@/i18n/navigation";
 import {
   commandSlotOf,
   commandZoneRowsOf,
@@ -51,25 +50,6 @@ import { ViewerExportButton } from "./ViewerExportButton";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
-
-/** The way home and the page's status, above the deck. */
-function ShareTopBar() {
-  const t = useTranslations("deck.share");
-  return (
-    <div className="flex h-16 items-center justify-between border-b border-[var(--line)] px-4 md:px-6">
-      <Link
-        href="/"
-        className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-[var(--text-primary)]"
-      >
-        <BrandMark />
-        MagicAIBuilder
-      </Link>
-      <span className="text-[0.8125rem] text-[var(--text-secondary)]">
-        {t("readOnly")}
-      </span>
-    </div>
-  );
-}
 
 /** The deck's name, its commanders and its facts. */
 function ShareHeader({
@@ -274,6 +254,7 @@ interface ShareDeckViewProps {
  * @param props - the deck as the share link serves it, and the link's token
  */
 export function ShareDeckView({ deck, token, builds }: ShareDeckViewProps) {
+  const t = useTranslations("deck.share");
   const buildSlug = deck.shownBuild?.slug;
   const exported = useExportedDeck(deck);
   const commandZone = useMemo(
@@ -298,7 +279,7 @@ export function ShareDeckView({ deck, token, builds }: ShareDeckViewProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
-      <ShareTopBar />
+      <ShareTopBar status={t("readOnly")} />
       <main id="main-content" className={DECK_PAGE_CLASS}>
         <DeckShowcase
           deck={deck}

@@ -28,7 +28,7 @@ const MAPPED_IPV4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i;
  * so a count per address would never fill (RFC 6177 section 2,
  * https://www.rfc-editor.org/rfc/rfc6177, read 2026-12-26).
  */
-export function getClientIp(request: Request): string {
+export function getClientIp(request: Pick<Request, "headers">): string {
   const address =
     request.headers.get("x-real-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??

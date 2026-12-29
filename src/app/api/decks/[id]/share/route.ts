@@ -1,27 +1,11 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { requireDeckOwner } from "@/lib/auth/helpers";
 import { logger } from "@/lib/logger";
-import { requestOrigin } from "@/lib/api/request-origin";
 import type { RouteParams } from "@/lib/api/route-kit";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
-
-/** Generate a URL-safe random token of ~12 chars (base64url, trimmed) */
-function generateToken(): string {
-  return randomBytes(9).toString("base64url"); // 9 bytes -> 12 base64url chars
-}
-
-/**
- * The whole link to copy: on the configured public address, or on the site the
- * owner is using when none is configured, since a path alone opens nothing
- * once pasted in a chat.
- */
-function shareLink(request: Request, token: string): string {
-  const origin = process.env.NEXT_PUBLIC_APP_URL || requestOrigin(request);
-  return new URL(`/share/${token}`, origin).href;
-}
+import { newShareToken, shareAddress } from "@/lib/share-link";
 
 /**
  * POST /api/decks/[id]/share — switches sharing on and answers the link.
@@ -42,7 +26,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     }
 
     // Reuse existing token if already set; otherwise generate a new one
-    const token = existing.shareToken ?? generateToken();
+    const token = existing.shareToken ?? newShareToken();
 
     const deck = await prisma.deck.update({
       where: { id },
@@ -50,7 +34,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     });
 
     return NextResponse.json({
-      shareUrl: shareLink(request, token),
+      shareUrl: shareAddress(request, `/share/${token}`),
       shareToken: deck.shareToken,
     });
   } catch (error) {
