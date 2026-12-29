@@ -53,12 +53,13 @@ describe("a visit to a gift link", () => {
     [undefined, 1],
     ["1", 1],
     ["12", 12],
+    ["9999", 9999],
     ["0", 1],
     ["-3", 1],
     ["2.5", 1],
     ["two", 1],
     ["99999", 1],
-    [["2", "3"], 1],
+    [["2"], 1],
   ])("reads ?page=%j as part %i (4)", async (page, part) => {
     const asked: number[] = [];
     await visit(
@@ -98,6 +99,14 @@ describe("a visit to a gift link", () => {
       kind: "none",
     });
     expect(said).toEqual([]);
+  });
+
+  it("logs a failure that is no error either", async () => {
+    const said = heard();
+    await visit({ read: () => Promise.reject(TOKEN) });
+    expect(said).toEqual([
+      ["A gift page was not read: unknown", "/wishlist/[token]"],
+    ]);
   });
 
   it("logs another failure without the token, and answers the same (2)", async () => {

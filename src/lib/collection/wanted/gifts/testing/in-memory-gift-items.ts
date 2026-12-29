@@ -1,5 +1,6 @@
 /**
- * The items open to gifts, over wanted items in memory: the fake of `GiftItems`.
+ * The items open to gifts, over wanted items in memory: the fake of `GiftItems`. It refuses a slice of
+ * nothing, which would cost the database a query, and one that starts before the first item.
  *
  * @module collection/wanted/gifts/testing/in-memory-gift-items
  */
@@ -21,7 +22,9 @@ export function inMemoryGiftItems(
       normal: (await of(ownerId, "normal")).length,
       low: (await of(ownerId, "low")).length,
     }),
-    read: async (ownerId, { priority, skip, take }) =>
-      (await of(ownerId, priority)).slice(skip, skip + take),
+    read: async (ownerId, { priority, skip, take }) => {
+      if (!(skip >= 0 && take >= 1)) throw new RangeError("No such slice");
+      return (await of(ownerId, priority)).slice(skip, skip + take);
+    },
   };
 }

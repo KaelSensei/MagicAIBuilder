@@ -155,6 +155,18 @@ describe("the gift page", () => {
     });
   });
 
+  it("gives no more than a part of one priority that fills several (4)", async () => {
+    await store.addAll(
+      "ana",
+      Array.from({ length: 2 * GIFTS_PER_PAGE + 20 }, (_, nth) =>
+        named(`N${nth + 1}`)
+      )
+    );
+    const second = await namesOn(2);
+    expect(second).toHaveLength(GIFTS_PER_PAGE);
+    expect([second?.at(0), second?.at(-1)]).toEqual(["N51", "N100"]);
+  });
+
   it("answers the last part for one past the end: the list may have got shorter (4)", async () => {
     await store.addAll("ana", [named("Only")]);
     expect(await gifts()(TOKEN, 7)).toMatchObject({

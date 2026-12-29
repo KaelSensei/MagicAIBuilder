@@ -150,6 +150,20 @@ describe("the gift link over HTTP", () => {
     expect((await get()).body.link).toEqual(linkOf("token-1"));
   });
 
+  it("refuses a body that is not JSON", async () => {
+    const { PUT } = giftSettingsHandlers({
+      requireAuth: async () => ({
+        session: {
+          user: { id: "ana", createdAt: new Date(0), onboardingDone: true },
+        },
+      }),
+      giftLink: makeGiftLink({ settings: store, newToken: () => "token" }),
+      spend: async () => ({ allowed: true }),
+    });
+    const sent = new Request(SITE, { method: "PUT", body: "{" });
+    expect((await PUT(sent)).status).toBe(400);
+  });
+
   it("refuses a guest, and one who asks too often (7)", async () => {
     const guest = route({
       requireAuth: async () => ({
@@ -174,7 +188,10 @@ describe("the gift link over HTTP", () => {
   });
 
   it("says that it is not open yet before its table exists, and 500 for another failure (8)", async () => {
-    vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const waits: unknown[] = [];
+    vi.spyOn(logger, "warn").mockImplementation((...said) => {
+      waits.push(said.at(-1));
+    });
     vi.spyOn(logger, "error").mockImplementation(() => {});
     const failing = (failure: Error) => {
       const fail = () => Promise.reject(failure);
@@ -186,6 +203,10 @@ describe("the gift link over HTTP", () => {
     const notReady = { status: 503, body: { reason: "notReady" } };
     expect(await missing.get()).toMatchObject(notReady);
     expect(await missing.put({ action: "open" })).toMatchObject(notReady);
+    expect(waits).toEqual([
+      "GET /api/wishlist/settings",
+      "PUT /api/wishlist/settings",
+    ]);
     expect(await failing(new Error("down")).get()).toMatchObject({
       status: 500,
     });
