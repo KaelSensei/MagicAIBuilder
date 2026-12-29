@@ -318,5 +318,9 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: limited("wanted-list-edit"),
   },
   "wishlist/items/[id]/place": { PUT: limited("wanted-list-edit") },
+  "wishlist/settings": {
+    GET: limited("gift-link"),
+    PUT: limited("gift-link"),
+  },
   "wishlist/paste": { POST: limited("wanted-list-paste") },
 };

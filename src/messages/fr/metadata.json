@@ -167,5 +167,9 @@
       "title": "Projet de decks",
       "description": "Ce que vos decks remplissent d’un de vos projets, pour vous seul"
     }
+  },
+  "giftPage": {
+    "title": "La liste d’envies d’un joueur de Commander",
+    "description": "Les cartes Magic que quelqu’un aimerait recevoir, avec ce qu’il faut demander en boutique."
   }
 }

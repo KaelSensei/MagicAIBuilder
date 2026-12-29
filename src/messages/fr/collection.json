@@ -309,7 +309,7 @@
   "wanted": {
     "title": "Cartes recherchées",
     "back": "Retour à ma collection",
-    "intro": "Les cartes que vous aimeriez avoir, dans l’ordre que vous voulez. Vous seul voyez cette liste : rien n’en est partagé.",
+    "intro": "Les cartes que vous aimeriez avoir, dans l’ordre que vous voulez. Vous seul voyez cette liste, sauf si vous activez un lien cadeau : ceux qui ont ce lien voient alors toutes les cartes que vous n’avez pas fermées aux cadeaux.",
     "add": "Ajouter une carte recherchée",
     "count": "{count, plural, one {# carte dans votre liste} other {# cartes dans votre liste}}",
     "loading": "Chargement de vos cartes recherchées…",
@@ -404,7 +404,7 @@
       "minCondition": "Pire état accepté",
       "priority": "Envie de l’avoir",
       "switches": "Cadeaux et échanges",
-      "switchesNote": "Nous gardons seulement ces deux choix. Personne d’autre ne voit cette liste : personne ne peut donc encore vous offrir ni vous échanger une carte à partir d’elle.",
+      "switchesNote": "Votre lien cadeau, si vous en activez un, montre les cartes ouvertes aux cadeaux. Personne d’autre ne voit votre choix pour les échanges : nous le gardons seulement, pour l’instant.",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "cancel": "Annuler",
@@ -546,6 +546,111 @@
       "copied": "Copié",
       "download": "Télécharger",
       "note": "Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé. Il ne peut pas dire la langue, l’état, votre envie d’avoir la carte, les cadeaux et échanges, « n’importe quelle édition d’une extension » ni « non foil » : ces choix restent seulement dans votre liste."
+    },
+    "giftLink": {
+      "open": "Partager pour des cadeaux",
+      "title": "Partager pour des cadeaux",
+      "loading": "Lecture de votre lien cadeau…",
+      "notReady": "Les liens cadeaux ne sont pas encore ouverts. Revenez dans un petit moment. Vos cartes recherchées n’ont pas changé.",
+      "signedOut": "Vous n’êtes plus connecté ici. Reconnectez-vous pour voir votre lien cadeau.",
+      "tooMany": "Cela fait beaucoup de demandes. Attendez une minute, puis réessayez.",
+      "failed": "Votre lien cadeau n’a pas pu être lu. Il n’a pas changé.",
+      "retry": "Réessayer",
+      "offTitle": "Votre lien cadeau est désactivé",
+      "onTitle": "Votre lien cadeau est actif",
+      "offIntro": "Votre liste est privée. Activez un lien pour la montrer à vos proches. Ils n’ont pas besoin de compte. Toutes les cartes sont sur la page, sauf celles où vous avez décoché « Ouverte aux cadeaux ».",
+      "shows": "La page montre les cartes, le nombre d’exemplaires voulus et les versions qui conviennent. Elle ne montre ni votre nom, ni vos decks, ni les cartes que vous avez fermées aux cadeaux.",
+      "turnOn": "Activer le lien",
+      "onIntro": "Toute personne qui l’a peut voir toutes les cartes de votre liste, sauf celles où vous avez décoché « Ouverte aux cadeaux ». Donnez-le seulement à des gens de confiance.",
+      "address": "Lien cadeau",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "see": "Voir la page",
+      "prices": "Montrer une estimation des prix",
+      "pricesNote": "En dollars américains, d’après Scryfall, avec leur date.",
+      "replace": "Remplacer le lien",
+      "replaceNote": "Un nouveau lien est créé. L’ancien cesse aussitôt de fonctionner.",
+      "replaceTitle": "Remplacer le lien cadeau ?",
+      "replaceEffect": "L’ancien lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont. Vous devrez envoyer le nouveau. L’ancien lien ne peut pas être rétabli.",
+      "turnOff": "Désactiver le lien",
+      "turnOffNote": "Votre liste redevient privée.",
+      "turnOffTitle": "Désactiver le lien cadeau ?",
+      "turnOffEffect": "Le lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont, et votre liste redevient privée. Si vous le réactivez plus tard, ce sera un nouveau lien.",
+      "cancel": "Annuler",
+      "said": {
+        "open": "C’est fait. Vous pouvez copier le lien.",
+        "replace": "Vous avez un nouveau lien cadeau. L’ancien ne fonctionne plus.",
+        "close": "Le lien ne fonctionne plus. Votre liste est privée.",
+        "pricesOn": "La page montre une estimation des prix.",
+        "pricesOff": "La page ne montre plus de prix."
+      },
+      "refused": {
+        "notReady": "Rien n’a changé : les liens cadeaux ne sont pas encore ouverts. Revenez dans un petit moment.",
+        "signedOut": "Rien n’a changé : vous n’êtes plus connecté ici. Reconnectez-vous, puis réessayez.",
+        "tooMany": "Rien n’a changé : cela fait beaucoup de demandes. Attendez une minute, puis réessayez.",
+        "failed": "Nous n’avons pas reçu de confirmation. Fermez cette fenêtre et rouvrez-la pour savoir où en est votre lien."
+      }
     }
+  },
+  "giftPage": {
+    "status": "Liste d’envies",
+    "title": "La liste d’envies d’un joueur de Commander",
+    "intro": "Quelqu’un aimerait recevoir ces cartes. Elles viennent de Magic: The Gathering, un jeu de cartes, et Commander est une façon d’y jouer. Pas besoin de connaître le jeu : sous chaque carte, nous disons quoi demander.",
+    "howToBuy": "Pour en acheter une, donnez à une boutique de jeux ou à un site de vente de cartes le nom de la carte et les lignes en dessous.",
+    "notReserved": "Cette page ne sait pas ce qui a déjà été acheté. Si vous êtes plusieurs à offrir, parlez-vous d’abord.",
+    "estimates": "Les prix sont des estimations en dollars américains, lues sur Scryfall, une base de données de cartes, à la date indiquée. Une boutique peut demander plus ou moins.",
+    "count": "{count, plural, one {# carte} other {# cartes}}, les plus attendues d’abord",
+    "empty": "Rien dans cette liste n’est ouvert aux cadeaux en ce moment.",
+    "copies": "{count, plural, one {# exemplaire souhaité} other {# exemplaires souhaités}}",
+    "priority": {
+      "high": "Très recherchée",
+      "normal": "Souhaitée",
+      "low": "Si l’occasion se présente"
+    },
+    "version": {
+      "anyPrinting": "N’importe quelle version de cette carte convient.",
+      "set": "N’importe quelle version de l’extension {set} convient.",
+      "exact": "Seulement cette version : extension {set}, numéro {number}."
+    },
+    "pictured": "L’image en montre une : extension {set}, numéro {number}.",
+    "finish": {
+      "any": "Brillante ou non, les deux conviennent.",
+      "nonfoil": "La finition ordinaire, pas une carte brillante.",
+      "foil": "Brillante : demandez une carte « foil ».",
+      "etched": "D’aspect métallique : demandez une « foil gravée » (« etched foil »)."
+    },
+    "language": {
+      "any": "Dans n’importe quelle langue.",
+      "en": "En anglais.",
+      "fr": "En français.",
+      "de": "En allemand.",
+      "it": "En italien.",
+      "es": "En espagnol.",
+      "pt": "En portugais.",
+      "ja": "En japonais.",
+      "ko": "En coréen.",
+      "ru": "En russe.",
+      "zhs": "En chinois simplifié.",
+      "zht": "En chinois traditionnel."
+    },
+    "condition": {
+      "any": "N’importe quel état, même usée.",
+      "NM": "Comme neuve : « Near Mint » (NM).",
+      "LP": "Légèrement usée au plus : « Lightly Played » (LP) ou mieux.",
+      "MP": "Visiblement usée au plus : « Moderately Played » (MP) ou mieux.",
+      "HP": "Très usée, cela convient : « Heavily Played » (HP) ou mieux."
+    },
+    "price": {
+      "nonfoil": "Environ {price} l’exemplaire de la version en image, non brillante (estimation du {date})",
+      "foil": "Environ {price} l’exemplaire de la version en image, en foil (estimation du {date})",
+      "etched": "Environ {price} l’exemplaire de la version en image, en foil gravée (estimation du {date})",
+      "none": "Prix inconnu pour la version en image"
+    },
+    "pages": "Pages de la liste",
+    "pageOf": "Page {page, number} sur {count, number}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "busyTitle": "Trop de visites à la fois",
+    "busy": "Beaucoup de pages ont été ouvertes depuis votre connexion. Attendez une minute, puis rechargez cette page."
   }
 }

@@ -23,7 +23,12 @@ import type {
 /** The tables the items are in. */
 type ItemTables = Pick<
   PrismaClient,
-  "deck" | "deckComment" | "deckRating" | "user" | "cardPackage"
+  | "deck"
+  | "deckComment"
+  | "deckRating"
+  | "user"
+  | "cardPackage"
+  | "wishlistSettings"
 >;
 
 /** How much of a long text the queue shows; a primer can fill pages. */
@@ -60,9 +65,25 @@ function byId<Row extends { readonly id: string }>(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+/**
+ * The gift settings of the reported wishlists. Not asked without one: the queue has to open while
+ * their table waits for its migration (I-56 slice 3).
+ */
+async function readWishlists(
+  tables: ItemTables,
+  targets: readonly ReportTarget[]
+) {
+  const ids = idsOf(targets, "wishlist");
+  if (ids.length === 0) return [];
+  return tables.wishlistSettings.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, userId: true, shareToken: true },
+  });
+}
+
 /** Reads every row the targets need, one query a table. */
 async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
-  const [comments, reviews, packages] = await Promise.all([
+  const [comments, reviews, packages, wishlists] = await Promise.all([
     tables.deckComment.findMany({
       where: { id: { in: idsOf(targets, "comment") } },
       select: {
@@ -95,6 +116,7 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
         moderationState: true,
       },
     }),
+    readWishlists(tables, targets),
   ]);
   const deckIds = [
     ...idsOf(targets, "deck"),
@@ -112,6 +134,7 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
     ...reviews.map(({ userId }) => userId),
     ...packages.map(({ authorId }) => authorId),
     ...decks.flatMap(({ userId }) => userId ?? []),
+    ...wishlists.map(({ userId }) => userId),
   ];
   const users = await tables.user.findMany({
     where: { id: { in: userIds } },
@@ -121,6 +144,7 @@ async function readRows(tables: ItemTables, targets: readonly ReportTarget[]) {
     comments: byId(comments),
     reviews: byId(reviews),
     packages: byId(packages),
+    wishlists: byId(wishlists),
     decks: byId(decks),
     users: byId(users),
   };
@@ -202,6 +226,22 @@ const DESCRIBE: Readonly<
         path: isPublic ? `/share/${deck.shareToken}` : null,
         isPublic,
         isHidden: hidden,
+      },
+    };
+  },
+  wishlist(rows, id) {
+    const list = rows.wishlists.get(id);
+    if (!list) return null;
+    const isPublic = list.shareToken !== null;
+    return {
+      authorId: list.userId,
+      item: {
+        name: "",
+        text: null,
+        ...authorOf(rows, list.userId),
+        path: isPublic ? `/wishlist/${list.shareToken}` : null,
+        isPublic,
+        isHidden: false,
       },
     };
   },

@@ -273,6 +273,28 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     ).toEqual([{ userId: other }]);
   });
 
+  it("deletes the player's gift settings with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.wishlistSettings.createMany({
+      data: [userId, other].map((owner) => ({
+        userId: owner,
+        giftAudience: "link",
+        shareToken: `gift-${owner}`,
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.wishlistSettings.findMany({
+        where: { userId: { in: [userId, other] } },
+        select: { userId: true },
+      })
+    ).toEqual([{ userId: other }]);
+  });
+
   it("keeps a reply that was being written when the deletion began", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();

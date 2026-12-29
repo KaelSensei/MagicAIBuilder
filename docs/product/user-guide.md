@@ -809,7 +809,7 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 ### Your Wanted List
 
-**Wanted list**, at the top of the collection page, opens the cards you would like to have (`/collection/wanted`). You need to be signed in. **Nobody else can see this list**, and there is no link to it to give away yet.
+**Wanted list**, at the top of the collection page, opens the cards you would like to have (`/collection/wanted`). You need to be signed in. **Nobody else can see this list** unless you turn on a gift link, below.
 
 **Adding a card:** press **Add a wanted card**, search for it, choose it, set your choices and press **Add to wanted list**. The dialog stays open for the next card. Or, wherever you choose the printing of a card, press **I want it** under a printing: one copy of that exact printing goes on the list.
 
@@ -821,13 +821,17 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **Taking the list out:** **Copy or download** gives the whole list as text, in your order, which pastes back in here or into a deck. The text cannot say the language, the condition, how much you want a card, gifts and trades, "any printing from a set" or "not foil": pasted back, those choices take their first values.
 
+**Sharing it for gifts:** press **Share for gifts**, then **Turn on the link**, and copy the address. Whoever has it sees the cards you left **Open to gifts**, the most wanted first, without an account: the image, the set and number, how many copies, and in plain words which version, finish, language and condition will do. The page never says whose list it is: your name, your decks and your other cards are not on it. Every card starts open to gifts, so look through your list before you send the link.
+
+**Taking the link back:** **Replace the link** gives a new address, and **Turn off the link** makes the list private again. Either way the old address stops working at once, for everybody, and cannot be brought back. Untick **Show price estimates** to leave prices off the page. The page does not know what was already bought: tell people who may give the same card to talk to each other.
+
 **What you can say about a card:**
 
 - **Copies**, from 1 to 99
 - **How much you want it**: Most wanted, Would like it or Nice to have
 - **Which printing will do**: any printing, any from one set, or only that one. **Choose another printing** changes the one pictured
 - **Finish**, **Language** and **Worst condition you accept**, each of which can be "any"
-- **Open to gifts** (on at first) and **Open to trades** (off at first). The app only keeps these two choices for now: nothing is shared
+- **Open to gifts** (on at first) and **Open to trades** (off at first). Your gift link shows the cards open to gifts; the choice about trades is only kept for now
 
 **The same card twice:** a card asked for again with the same printing choice, finish, language and condition is already on the list, so nothing is added and the dialog says so. With any of these different, it is a line of its own.
 

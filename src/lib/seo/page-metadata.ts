@@ -25,6 +25,7 @@ export interface LocaleMetadataProps {
 export const FIXED_PAGE_NAMESPACES = [
   "collection",
   "collection.wanted",
+  "giftPage",
   "glossary",
   "help",
   "rules.changes",

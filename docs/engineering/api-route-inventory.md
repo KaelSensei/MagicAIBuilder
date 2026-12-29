@@ -168,6 +168,7 @@ Each finding is a scope item in the roadmap initiative named here, with its file
 | wishlist/items/[id]                         | PATCH DELETE      | O                     | userId in WHERE                                              | z (strict), id shape                             | wanted-list-edit; a printing: -cards   | PATCH: Scryfall        | 404 alike; a version guards two tabs (I-56)        |
 | wishlist/items/[id]/place                   | PUT               | O                     | userId in WHERE                                              | z (strict), id shape                             | wanted-list-edit, per account          | —                      | 404 alike, for either item; nothing moves (I-56)   |
 | wishlist/paste                              | POST              | S                     | userId                                                       | z (strict, 200 cards)                            | wanted-list-paste, per account         | Scryfall collection    | all or nothing; the text is not sent (I-56)        |
+| wishlist/settings                           | GET PUT           | S                     | userId                                                       | z (strict, by action)                            | gift-link, per account                 | —                      | `no-store`; its owner reads the token (I-56)       |
 
 ## Cross-cutting posture
 

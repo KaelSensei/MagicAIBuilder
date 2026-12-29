@@ -34,8 +34,8 @@ const BEARER =
 /** A JSON web token: base64url parts joined by dots, the first one a JSON object. */
 const JSON_WEB_TOKEN = /\bey[\w-]{8,}\.[\w-]+(?:\.[\w-]*)?/g;
 
-/** The secret of a share link, whatever its length. */
-const SHARE_TOKEN = /(\/share\/)[\w-]+/g;
+/** The secret of a shared deck's or a wishlist's link, whatever its length. */
+const SHARE_TOKEN = /(\/(?:share|wishlist)\/)[\w-]+/g;
 
 const LONG_HEX = /(?<![a-z\d])[a-f\d]{24,}(?![a-z\d])/gi;
 

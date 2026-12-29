@@ -49,6 +49,7 @@ const isCrawlable = (path: string): boolean =>
 const PRIVATE_PAGES = [
   "/share/some-token",
   "/share/some-token/table",
+  "/wishlist/some-token",
   "/builder/deck-1",
   "/collection",
   "/stats",

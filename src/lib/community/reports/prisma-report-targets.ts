@@ -13,6 +13,7 @@ import {
   publicVisibilityOf,
   SHARED_DECK,
 } from "@/lib/community/moderation/public-content";
+import { SHARED_BY_LINK } from "@/lib/collection/wanted/gifts/prisma-gift-settings-store";
 import type { ReportTarget } from "./report-contract";
 import {
   targetKey,
@@ -26,7 +27,12 @@ import type { ReportTargetFacts } from "./report-rules";
 /** The tables the items are in. */
 type TargetTables = Pick<
   PrismaClient,
-  "deck" | "deckComment" | "deckRating" | "user" | "cardPackage"
+  | "deck"
+  | "deckComment"
+  | "deckRating"
+  | "user"
+  | "cardPackage"
+  | "wishlistSettings"
 >;
 
 const DECK_FACTS = {
@@ -60,6 +66,8 @@ async function findFacts(
     }
     case "shareLink":
       return findSharedDeckFacts(tables, id);
+    case "wishlist":
+      return findWishlistFacts(tables, id);
     case "comment":
       return onDeck(
         tables,
@@ -118,6 +126,20 @@ async function findSharedDeckFacts(tables: TargetTables, token: string) {
     deck && {
       id: deck.id,
       facts: { authorId: deck.userId, isPublic: true, alsoSeenBy: null },
+    }
+  );
+}
+
+/** The wanted list behind a gift link's token, known by the id of its settings from then on. */
+async function findWishlistFacts(tables: TargetTables, token: string) {
+  const list = await tables.wishlistSettings.findUnique({
+    where: { shareToken: token, ...SHARED_BY_LINK },
+    select: { id: true, userId: true },
+  });
+  return (
+    list && {
+      id: list.id,
+      facts: { authorId: list.userId, isPublic: true, alsoSeenBy: null },
     }
   );
 }

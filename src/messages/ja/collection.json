@@ -309,7 +309,7 @@
   "wanted": {
     "title": "Wanted list",
     "back": "Back to my collection",
-    "intro": "The cards you would like to have, in your own order. You are the only one who can see this list: nothing on it is shared.",
+    "intro": "The cards you would like to have, in your own order. Only you can see this list, unless you turn on a gift link: whoever has the link then sees every card you did not close to gifts.",
     "add": "Add a wanted card",
     "count": "{count, plural, one {# card on your list} other {# cards on your list}}",
     "loading": "Loading your wanted list…",
@@ -404,7 +404,7 @@
       "minCondition": "Worst condition you accept",
       "priority": "How much you want it",
       "switches": "Gifts and trades",
-      "switchesNote": "We only keep these two choices. Nobody can see this list, so nobody can give or trade from it yet.",
+      "switchesNote": "Your gift link, if you turn one on, shows the cards open to gifts. Nobody else sees your choice about trades: we only keep it for now.",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
@@ -546,6 +546,111 @@
       "copied": "Copied",
       "download": "Download",
       "note": "The text keeps the cards, the copies, the exact printings, and foil or etched foil. It cannot say the language, the condition, how much you want a card, gifts and trades, “any printing from a set” or “not foil”: those choices stay on your list only."
+    },
+    "giftLink": {
+      "open": "Share for gifts",
+      "title": "Share for gifts",
+      "loading": "Reading your gift link…",
+      "notReady": "Gift links are not open yet. Come back in a little while. Your wanted list is not affected.",
+      "signedOut": "You are no longer signed in here. Sign in again to see your gift link.",
+      "tooMany": "That was a lot of requests. Wait a minute, then try again.",
+      "failed": "Your gift link could not be read. It has not changed.",
+      "retry": "Try again",
+      "offTitle": "Your gift link is off",
+      "onTitle": "Your gift link is on",
+      "offIntro": "Your list is private. Turn on a link to show it to friends and family. They do not need an account. Every card is on the page, except those where you unticked “Open to gifts”.",
+      "shows": "The page shows the cards, how many copies you want and which versions will do. It does not show your name, your decks, or the cards you closed to gifts.",
+      "turnOn": "Turn on the link",
+      "onIntro": "Anyone who has it can see every card on your list, except those where you unticked “Open to gifts”. Give it only to people you trust.",
+      "address": "Gift link",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "see": "See the page",
+      "prices": "Show price estimates",
+      "pricesNote": "In US dollars, from Scryfall, with their date.",
+      "replace": "Replace the link",
+      "replaceNote": "Makes a new link. The old one stops working at once.",
+      "replaceTitle": "Replace the gift link?",
+      "replaceEffect": "The old link stops working at once, for everybody who has it. You will have to send the new one. The old link cannot be brought back.",
+      "turnOff": "Turn off the link",
+      "turnOffNote": "Your list becomes private again.",
+      "turnOffTitle": "Turn off the gift link?",
+      "turnOffEffect": "The link stops working at once, for everybody who has it, and your list is private again. If you turn it on later, the link will be a new one.",
+      "cancel": "Cancel",
+      "said": {
+        "open": "Done. You can copy the link now.",
+        "replace": "You have a new gift link. The old one no longer works.",
+        "close": "The link no longer works. Your list is private.",
+        "pricesOn": "The page shows price estimates.",
+        "pricesOff": "The page no longer shows prices."
+      },
+      "refused": {
+        "notReady": "Nothing was changed: gift links are not open yet. Come back in a little while.",
+        "signedOut": "Nothing was changed: you are no longer signed in here. Sign in again, then try once more.",
+        "tooMany": "Nothing was changed: that was a lot of requests. Wait a minute, then try again.",
+        "failed": "We got no confirmation. Close this window and open it again to see where your link stands."
+      }
     }
+  },
+  "giftPage": {
+    "status": "Wishlist",
+    "title": "A Commander player’s wishlist",
+    "intro": "Somebody would like to receive these cards. They are from Magic: The Gathering, a card game, and Commander is one way to play it. You do not need to know the game: under each card, we say what to ask for.",
+    "howToBuy": "To buy one, give a game shop or an online card shop the name of the card and the lines under it.",
+    "notReserved": "This page does not know what was already bought. If several of you are giving, talk to each other first.",
+    "estimates": "Prices are estimates in US dollars, read from Scryfall, a card database, on the date shown. A shop may ask more or less.",
+    "count": "{count, plural, one {# card} other {# cards}}, the most wanted first",
+    "empty": "Nothing on this list is open to gifts at the moment.",
+    "copies": "{count, plural, one {# copy wanted} other {# copies wanted}}",
+    "priority": {
+      "high": "Most wanted",
+      "normal": "Would like it",
+      "low": "Nice to have"
+    },
+    "version": {
+      "anyPrinting": "Any version of this card will do.",
+      "set": "Any version from the set {set} will do.",
+      "exact": "Only this version: set {set}, number {number}."
+    },
+    "pictured": "The picture shows one of them: set {set}, number {number}.",
+    "finish": {
+      "any": "Shiny or not, both will do.",
+      "nonfoil": "The ordinary finish, not a shiny one.",
+      "foil": "Shiny: ask for a “foil”.",
+      "etched": "With a metallic look: ask for an “etched foil”."
+    },
+    "language": {
+      "any": "Any language will do.",
+      "en": "In English.",
+      "fr": "In French.",
+      "de": "In German.",
+      "it": "In Italian.",
+      "es": "In Spanish.",
+      "pt": "In Portuguese.",
+      "ja": "In Japanese.",
+      "ko": "In Korean.",
+      "ru": "In Russian.",
+      "zhs": "In Simplified Chinese.",
+      "zht": "In Traditional Chinese."
+    },
+    "condition": {
+      "any": "Any condition, even worn.",
+      "NM": "As good as new: “Near Mint” (NM).",
+      "LP": "Slightly worn at most: “Lightly Played” (LP) or better.",
+      "MP": "Visibly worn at most: “Moderately Played” (MP) or better.",
+      "HP": "Very worn will do: “Heavily Played” (HP) or better."
+    },
+    "price": {
+      "nonfoil": "About {price} for one copy of the version pictured, not shiny (estimate of {date})",
+      "foil": "About {price} for one copy of the version pictured, in foil (estimate of {date})",
+      "etched": "About {price} for one copy of the version pictured, in etched foil (estimate of {date})",
+      "none": "No known price for the version pictured"
+    },
+    "pages": "Pages of the list",
+    "pageOf": "Page {page, number} of {count, number}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "busyTitle": "Too many visits at once",
+    "busy": "Many pages were opened from your connection. Wait a minute, then reload this page."
   }
 }

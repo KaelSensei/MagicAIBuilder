@@ -68,6 +68,20 @@ function answerQueue(...answers: readonly (readonly ReportCase[])[]): void {
 }
 
 describe("the report queue", () => {
+  it("leads to a wishlist, and says why it cannot be hidden from here", async () => {
+    answerQueue([aCase("wishlist", { name: "", path: "/wishlist/token" })]);
+
+    renderWithProviders(<ReportQueue />);
+
+    expect(
+      await screen.findByRole("link", { name: "A Commander player’s wishlist" })
+    ).toHaveAttribute("href", "/wishlist/token");
+    expect(screen.getByText(/^A wishlist cannot be hidden/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Hide" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Mark reviewed" })).toBeVisible();
+  });
+
   it("shows each kind of item with the way to it", async () => {
     answerQueue([
       aCase("deck"),

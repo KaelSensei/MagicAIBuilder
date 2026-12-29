@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GiftPageView } from "@/components/collection/wanted/gifts/GiftPageView";
 import { CardPackageLibrary } from "@/components/deck/CardPackageLibrary";
 import { ShareDeckView } from "@/components/deck/ShareDeckView";
 import { PublicProfileView } from "@/components/profile/PublicProfileView";
@@ -182,6 +183,22 @@ describe("a report names the item it stands beside", () => {
       <ShareDeckView key="share" deck={SHARED_DECK} token="live-token" />,
       "Report deck",
       { type: "shareLink", id: "live-token" },
+    ],
+    [
+      "a wishlist, by its link",
+      <GiftPageView
+        key="wishlist"
+        token="gift-token"
+        page={{
+          gifts: [],
+          total: 0,
+          page: 1,
+          pageCount: 1,
+          showPrices: true,
+        }}
+      />,
+      "Report wishlist",
+      { type: "wishlist", id: "gift-token" },
     ],
   ])("%s", async (_place, view, name, target) => {
     const user = userEvent.setup();

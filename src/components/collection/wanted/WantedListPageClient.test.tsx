@@ -176,13 +176,17 @@ const fails = (method: "post" | "patch" | "delete" | "put", status = 500) =>
   );
 
 describe("the wanted list page", () => {
-  it("says what an empty list is for, that nobody else sees it, and how to fill it", async () => {
+  it("says what an empty list is for, that who sees it, and how to fill it", async () => {
     open();
 
     expect(
       await screen.findByText(/^Your wanted list is empty\. It keeps/)
     ).toBeVisible();
-    expect(screen.getByText(/You are the only one who can see/)).toBeVisible();
+    expect(
+      screen.getByText(
+        /Only you can see this list, unless you turn on a gift link/
+      )
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: /^Help: / })).toHaveAttribute(
       "href",
       "/help/cards-you-own"
@@ -272,7 +276,9 @@ describe("adding a card", () => {
     expect(field("Open to gifts")).toBeChecked();
     expect(field("Open to trades")).not.toBeChecked();
     expect(
-      screen.getByText(/Nobody can see this list, so nobody can give or trade/)
+      screen.getByText(
+        /Your gift link, if you turn one on, shows the cards open to gifts/
+      )
     ).toBeVisible();
     await user.clear(field("Copies"));
     await user.type(field("Copies"), "3");

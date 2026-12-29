@@ -73,6 +73,11 @@ beforeAll(() => {
       { id: "nameless", username: null, name: "No profile" },
     ].map((user) => ({ ...user, moderationState: "visible" })),
   ]);
+  const wishlist = { giftAudience: "link", shareToken: null };
+  tables.set("wishlistSettings", [
+    { ...wishlist, id: "list-1", userId: "ana", shareToken: "gift-token" },
+    { ...wishlist, id: "list-2", userId: "ben", giftAudience: "private" },
+  ]);
   const cardPackage = {
     authorId: "ben",
     name: "Ramp",
@@ -112,7 +117,17 @@ describe("finding the item a reader named", () => {
     });
   });
 
+  it("names a wishlist by an id that tells neither its token nor its owner", async () => {
+    expect(
+      await targets().find({ type: "wishlist", id: "gift-token" })
+    ).toEqual({
+      target: { type: "wishlist", id: "list-1" },
+      facts: { authorId: "ana", isPublic: true, alsoSeenBy: null },
+    });
+  });
+
   it.each<[string, ReportTarget]>([
+    ["a wishlist named by its id", { type: "wishlist", id: "list-1" }],
     ["a share link turned off", { type: "shareLink", id: "dead-token" }],
     ["a shared deck named by its id", { type: "shareLink", id: "deck-1" }],
     ["stars with no written review", { type: "review", id: "stars-1" }],
@@ -135,6 +150,7 @@ describe("describing an item to a moderator", () => {
     [{ type: "review", id: "review-1" }, "/deck/deck-1#review-review-1"],
     [{ type: "profile", id: "ben" }, "/u/ben"],
     [{ type: "shareLink", id: "deck-1" }, `/share/${TOKEN}`],
+    [{ type: "wishlist", id: "list-1" }, "/wishlist/gift-token"],
     [{ type: "package", id: "package-1" }, null],
   ])("links %o to its page", async (target, path) => {
     expect(await describeOne(target)).toMatchObject({ path, isPublic: true });
@@ -200,6 +216,30 @@ describe("describing an item to a moderator", () => {
     ).toMatchObject({ path: null, isPublic: false });
   });
 
+  it("gives no address for a wishlist whose link is off, but says whose it is", async () => {
+    expect(await describeOne({ type: "wishlist", id: "list-2" })).toEqual({
+      name: "",
+      text: null,
+      author: "ben",
+      authorLabel: "ben",
+      path: null,
+      isPublic: false,
+      isHidden: false,
+    });
+  });
+
+  it("asks nothing of the wishlists for a queue that holds none, as before their table existed", async () => {
+    const wishlists = tables.get("wishlistSettings") ?? [];
+    tables.delete("wishlistSettings");
+    try {
+      expect(await describeOne({ type: "deck", id: "deck-1" })).toMatchObject({
+        name: "Atraxa",
+      });
+    } finally {
+      tables.set("wishlistSettings", wishlists);
+    }
+  });
+
   it("keeps the words of a hidden item, so a moderator can restore it", async () => {
     expect(await describeOne({ type: "comment", id: "comment-3" })).toEqual({
       name: "Atraxa",
@@ -218,6 +258,7 @@ describe("describing an item to a moderator", () => {
     [{ type: "review", id: "review-1" }, "ben"],
     [{ type: "profile", id: "ana" }, "ana"],
     [{ type: "package", id: "package-1" }, "ben"],
+    [{ type: "wishlist", id: "list-1" }, "ana"],
   ])("says whose %o is", async (target, authorId) => {
     const items = await targets().describe([target]);
     expect([...items.values()].map((item) => item.authorId)).toEqual([

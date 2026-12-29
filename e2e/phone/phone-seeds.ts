@@ -183,10 +183,13 @@ const WANTED_CARDS = [
 export async function clearWantedList(
   request: APIRequestContext
 ): Promise<void> {
-  const list: { readonly rows: readonly { readonly id: string }[] } = await (
-    await getThroughApi(request, WANTED_API)
-  ).json();
-  for (const { id } of list.rows) await request.delete(`${WANTED_API}/${id}`);
+  const list: {
+    readonly rows: readonly { readonly item: { readonly id: string } }[];
+  } = await (await getThroughApi(request, WANTED_API)).json();
+  for (const { item } of list.rows) {
+    const removed = await request.delete(`${WANTED_API}/${item.id}`);
+    if (!removed.ok()) throw new Error(`wanted card kept: ${removed.status()}`);
+  }
 }
 
 /** Seeds {@link WANTED_CARDS}, from a clean slate. */
@@ -237,4 +240,22 @@ export async function seedDeckProject({
   });
   if (!skipped.ok()) throw new Error(`skip failed: ${skipped.status()}`);
   return `/projects/${id}`;
+}
+
+/**
+ * Seeds {@link WANTED_CARDS} and turns their gift link on.
+ *
+ * @returns the path of the gift page, without a locale
+ */
+export async function seedGiftPage(
+  request: APIRequestContext
+): Promise<string> {
+  await seedWantedList(request);
+  const opened = await request.put("/api/wishlist/settings", {
+    data: { action: "open" },
+  });
+  if (!opened.ok()) throw new Error(`gift link: ${opened.status()}`);
+  const { link }: { readonly link: { readonly token: string } } =
+    await opened.json();
+  return `/wishlist/${link.token}`;
 }

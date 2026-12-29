@@ -303,6 +303,8 @@ describe("GET /api/user/export", () => {
     fake.tables.set("wantedItem", Object.assign([], { filter: missing }));
     // I-113 slice 2.
     fake.tables.set("deckProject", Object.assign([], { filter: missing }));
+    // I-56 slice 3.
+    fake.tables.set("wishlistSettings", Object.assign([], { filter: missing }));
     // I-61 slices 8 and 9, for the same reason.
     for (const table of ["passkey", "totpFactor", "recoveryCode"]) {
       fake.tables.set(table, Object.assign([], { filter: missing }));
@@ -313,6 +315,7 @@ describe("GET /api/user/export", () => {
     expect(archive.printingPins).toEqual([]);
     expect(archive.wantedItems).toEqual([]);
     expect(archive.deckProjects).toEqual([]);
+    expect(archive.wishlistSettings).toBeNull();
     expect(archive.twoStep).toBeNull();
     expect(archive.printingPreference).not.toBeNull();
   });
@@ -342,6 +345,22 @@ describe("GET /api/user/export", () => {
         createdAt: "2026-10-01T09:00:00.000Z",
       },
     ]);
+  });
+
+  // I-56 slice 3: whoever reads the archive must not be able to open the page.
+  it("carries the caller's gift settings, without the link's token", async () => {
+    signInAs(PLAYER);
+
+    const text = await (await GET()).text();
+
+    const archive = accountArchiveSchema.parse(JSON.parse(text));
+    expect(archive.wishlistSettings).toEqual({
+      giftAudience: "link",
+      showPrices: false,
+      createdAt: "2026-10-01T09:00:00.000Z",
+      updatedAt: expect.stringMatching(/^2026-/),
+    });
+    expect(text).not.toContain("gift-token");
   });
 
   // I-56 slice 2: the site may run before the migration that adds the column.

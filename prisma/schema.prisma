@@ -60,6 +60,7 @@ model User {
   helpPanelDismissals HelpPanelDismissal[]
   wantedItems       WantedItem[]
   deckProjects      DeckProject[]
+  wishlistSettings  WishlistSettings?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -92,6 +93,18 @@ model WantedItem {
 
   @@unique([userId, wishKey])
   @@index([userId, position])
+}
+
+/// Who a player lets see their wanted list as a gift page (I-56 slice 3). No row: nobody.
+model WishlistSettings {
+  id           String   @id @default(cuid()) // What a report is filed under; tells nobody whose page it is
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  giftAudience String   @default("private") // GIFT_AUDIENCES in `lib/collection/wanted/gifts/gift-settings.ts`
+  shareToken   String?  @unique // Set while the audience is "link"; a credential, never logged
+  showPrices   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 /// A private, reversible plan for how a missing printing will be acquired.
