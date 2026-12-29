@@ -1,6 +1,6 @@
 /**
  * What a giver's browser remembers: the key to their reservations, and that they shop from a gift
- * page (I-56 requirements 4.4 and 4.7).
+ * page (I-56 requirements 4.3 and 4.6).
  *
  * Collection context, browser only. A browser that refuses its storage still works until the page
  * closes, and `remembersGiftKey` says so: the private link is then the only way back.

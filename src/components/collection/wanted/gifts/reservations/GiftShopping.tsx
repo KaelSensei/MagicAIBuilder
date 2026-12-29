@@ -1,6 +1,6 @@
 "use client";
 /**
- * The question a gift page asks before it tells what is being bought (I-56 requirement 4.4), and the
+ * The question a gift page asks before it tells what is being bought (I-56 requirement 4.6), and the
  * places where the answer shows: one for the page, one under each card.
  *
  * Collection context (ui). The question is a courtesy to the list's owner, not a lock: a signed-in

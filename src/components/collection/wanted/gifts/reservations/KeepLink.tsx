@@ -1,7 +1,7 @@
 "use client";
 /**
  * The private link to a giver's reservations, shown once, after the first one a browser makes without
- * an account (I-56 requirement 4.7).
+ * an account (I-56 requirement 4.3).
  *
  * Collection context (ui). The key stands after the `#`: a browser never sends that part, so it
  * reaches no server and no log.

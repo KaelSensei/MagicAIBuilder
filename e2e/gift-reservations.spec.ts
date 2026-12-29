@@ -1,6 +1,6 @@
 /**
  * Two people reserve cards from somebody's gift page without an account, and the list's owner is told
- * nothing (I-56 slice 4, requirements 4.1 to 4.7).
+ * nothing (I-56 slice 4, requirements 4.1 to 4.9).
  *
  * One account of this test's own, with the real routes and database. The Scryfall stand-in names the
  * printings: Grizzly Bears, wanted in one copy, and Lightning Bolt, wanted in two.

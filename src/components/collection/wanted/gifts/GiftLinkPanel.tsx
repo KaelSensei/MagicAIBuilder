@@ -2,7 +2,7 @@
 /**
  * What the player can do with their gift link: turn it on, copy it, replace it, turn it off, say
  * whether its page gives prices, and clear the reservations made on it (I-56 requirements 3.1, 3.5,
- * 3.6 and 4.5).
+ * 3.6 and 4.9).
  *
  * Collection context (ui). Replacing, turning off and clearing cannot be undone, so each is a step that says
  * what it does before it is done.

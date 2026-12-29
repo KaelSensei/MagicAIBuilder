@@ -1,7 +1,7 @@
 "use client";
 /**
  * A giver's own reservations, list by list, and what they may still do with each (I-56 requirement
- * 4.7), also when the list's page no longer opens for them.
+ * 4.4), also when the list's page no longer opens for them.
  *
  * Collection context (ui). A list has no name here, as it has none on its page.
  *

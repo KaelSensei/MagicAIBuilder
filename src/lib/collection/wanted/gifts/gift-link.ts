@@ -1,7 +1,7 @@
 /**
  * What a player does with the link to their gift page (I-56 requirements 3.1, 3.5 and 3.6): turns it
  * on, replaces it, turns it off, says whether the page gives prices, and clears the reservations made
- * on it without learning whether there were any (requirement 4.5).
+ * on it without learning whether there were any (requirement 4.9).
  *
  * Collection context, application. Every action takes the signed-in player's id and answers with the
  * settings as they are afterwards. Each may be sent twice: the second time changes nothing, but for a

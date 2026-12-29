@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The owner never learns that something is reserved (I-56 requirement 4.4), as a property: one list
+ * The owner never learns that something is reserved (I-56 requirement 4.6), as a property: one list
  * nobody shops from and one that givers reserve from, taken through the same owner's acts, answer the
  * owner alike in every status, header and body.
  */
@@ -118,6 +118,8 @@ const GIVERS_SIDE = [
   /^lib\/collection\/wanted\/gifts\/prisma-gift-settings-store\.ts$/,
   // Keeps a giver's key out of the error reports.
   /^lib\/telemetry\/sentry-url-scrubbing\.ts$/,
+  // Says which code its article was checked against.
+  /^content\/help\/cards-you-own\/meta\.ts$/,
   // Opens the givers' part of the gift page once they say that they shop.
   /^components\/collection\/wanted\/gifts\/GiftPageView\.tsx$/,
 ];

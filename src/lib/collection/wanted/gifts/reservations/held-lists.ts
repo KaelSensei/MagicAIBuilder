@@ -1,5 +1,5 @@
 /**
- * What a giver reads about their own reservations, list by list (I-56 requirement 4.7), also once the
+ * What a giver reads about their own reservations, list by list (I-56 requirements 4.3 and 4.8), also once the
  * list's page is closed to them.
  *
  * Collection context, application: pure.

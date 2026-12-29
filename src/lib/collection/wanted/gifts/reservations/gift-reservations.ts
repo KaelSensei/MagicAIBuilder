@@ -1,9 +1,9 @@
 /**
- * What somebody who shops from a gift page does (I-56 requirements 4.1 to 4.8): sees what is being
+ * What somebody who shops from a gift page does (I-56 requirements 4.1 to 4.11): sees what is being
  * bought, says that they are buying a card, and marks it bought, keeps it longer or gives it up.
  *
  * Collection context, application. The list's owner, signed in, is refused before any reservation is
- * read, so that no answer, nor the time it takes, depends on there being some (requirement 4.4). A
+ * read, so that no answer, nor the time it takes, depends on there being some (requirement 4.6). A
  * number of copies is only given while the list is held, so two givers cannot take the same one.
  *
  * @module collection/wanted/gifts/reservations/gift-reservations

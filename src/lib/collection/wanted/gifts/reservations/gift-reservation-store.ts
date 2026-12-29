@@ -5,7 +5,7 @@
  * adapter and `testing/in-memory-gift-reservation-store.ts` the fake; both pass the contract in
  * `testing/gift-reservation-store-contract.ts`.
  *
- * Givers alone go through this port. The owner's side never reads it (requirement 4.4): what they do
+ * Givers alone go through this port. The owner's side never reads it (requirement 4.6): what they do
  * to their list is judged when a giver reads.
  *
  * @module collection/wanted/gifts/reservations/gift-reservation-store

@@ -1,7 +1,7 @@
 "use client";
 /**
  * One card of a gift page for somebody who is shopping: whether it is being bought, the way to reserve
- * it, and what they may do with their own reservation (I-56 requirements 4.1 to 4.3).
+ * it, and what they may do with their own reservation (I-56 requirements 4.1 to 4.4).
  *
  * Collection context (ui). It never says who else is buying, nor whether they bought it yet.
  *

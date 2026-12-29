@@ -1,6 +1,6 @@
 /**
  * A giver's word that they are buying a card of somebody's wanted list: when it holds, how many
- * copies it takes, and what its giver may still do with it (I-56 requirements 4.1 to 4.6).
+ * copies it takes, and what its giver may still do with it (I-56 requirements 4.1, 4.4, 4.5 and 4.8).
  *
  * Collection context, domain: pure. Nothing is ever swept: how a reservation stands is worked out
  * when it is read, from what is stored and the time given.

@@ -4,7 +4,7 @@
  *
  * Identity context, pure. It says neither whose list a card is on nor whether the owner has removed
  * it since. What others reserved on the account's own list is in nobody's archive: its owner is not
- * told that there is anything (requirement 4.3).
+ * told that there is anything (requirement 4.6).
  *
  * @module account-export/archive-gift-reservations
  */

@@ -1,4 +1,4 @@
--- Gift reservations (I-56 slice 4, requirements 4.1 to 4.8): somebody who opened a gift link says
+-- Gift reservations (I-56 slice 4, requirements 4.1 to 4.9): somebody who opened a gift link says
 -- that they are buying a card, so that nobody else buys the same one.
 --
 -- Additive: a new, empty table, and two columns on "WishlistSettings", one with a constant default
