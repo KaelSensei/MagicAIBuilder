@@ -72,7 +72,7 @@ test("a player shares their wanted list for gifts and takes the link back", asyn
   const path = async () => new URL(await address.inputValue()).pathname;
   /** Opens the address without an account: a link that opens nothing is a 404. */
   const expectClosed = async (link: string) => {
-    const response = await gift.goto(link);
+    const response = await gift.goto(`/en${link}`);
     expect(response?.status()).toBe(404);
     await expect(gift.getByRole("heading", { name: TITLE })).toHaveCount(0);
   };
@@ -128,7 +128,8 @@ test("a player shares their wanted list for gifts and takes the link back", asyn
     await expect(
       dialog.getByText("The page no longer shows prices.")
     ).toBeVisible();
-    await gift.goto(first);
+    // The address has no language: the site keeps the French of the page before.
+    await gift.goto(`/en${first}`);
     await expect(
       gift.getByRole("heading", { level: 1, name: TITLE })
     ).toBeVisible();
