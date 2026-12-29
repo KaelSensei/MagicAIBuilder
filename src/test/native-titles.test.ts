@@ -65,8 +65,6 @@ const RECORDED: Readonly<Record<string, number>> = {
   "src/components/layout/LocaleSwitcher.tsx": 1,
   "src/components/playtest/PlaytestKeys.tsx": 1,
   "src/components/search/QuickAddPaletteHost.tsx": 1,
-  "src/components/search/SearchFilterControls.tsx": 1,
-  "src/components/search/SearchFilters.tsx": 3,
 };
 
 const HOW_TO_FIX =

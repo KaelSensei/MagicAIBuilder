@@ -18,23 +18,19 @@ export const inputCls =
  *
  * @param props.active - whether this mode is the chosen one
  * @param props.onClick - picks this mode
- * @param props.title - an optional tooltip, which also becomes the button's description
  */
 export function TabButton({
   active,
   onClick,
-  title,
   children,
 }: {
   readonly active: boolean;
   readonly onClick: () => void;
-  readonly title?: string;
   readonly children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
-      title={title}
       onClick={onClick}
       className={cn(
         "px-2 py-0.5 text-xs rounded transition-colors",

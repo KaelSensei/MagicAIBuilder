@@ -89,9 +89,18 @@ const hasVisibleLabel = (field: HTMLElement): boolean =>
   field.labels !== null &&
   field.labels.length > 0;
 
-/** The CMC mode tab; the colour "Exact" match also exists, and only it carries a title. */
-const cmcMode = (name: string) =>
-  screen.getByRole("button", { name, description: "" });
+/** A colour match tab: its group tells its "Exact" from the CMC one. */
+const colourMatch = (name: string) =>
+  within(screen.getByRole("group", { name: "Match:" })).getByRole("button", {
+    name,
+  });
+
+/** The CMC mode tab, below the colour match. */
+const cmcMode = (name: string) => {
+  const mode = screen.getAllByRole("button", { name }).at(-1);
+  if (!mode) throw new Error(`no ${name} mode`);
+  return mode;
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -169,7 +178,7 @@ describe("SearchFilters", () => {
 });
 
 describe("SearchFilters: colours", () => {
-  it("names the five colour buttons, Colorless and Land by the word alone, in that order, and describes the last two by their Scryfall syntax", () => {
+  it("names the five colour buttons, Colorless and Land by the word alone, in that order", () => {
     renderPanel();
 
     const names = [
@@ -184,10 +193,16 @@ describe("SearchFilters: colours", () => {
     expect(screen.getAllByRole("button").slice(0, names.length)).toEqual(
       names.map((name) => button(name))
     );
-    expect(button("Colorless")).toHaveAccessibleDescription(
-      "Colorless (c:c): artifacts, Eldrazi, etc."
-    );
-    expect(button("Land")).toHaveAccessibleDescription("Lands (t:land)");
+  });
+
+  it("says in words what Colorless finds once it is pressed", async () => {
+    const panel = renderPanel();
+    const words = "Colorless (c:c): artifacts, Eldrazi, etc.";
+    expect(screen.queryByText(words)).toBeNull();
+
+    await panel.user.click(button("Colorless"));
+
+    expect(screen.getByText(words)).toBeVisible();
   });
 
   it("announces each colour, Colorless and Land as a toggle button whose pressed state flips on each click", async () => {
@@ -299,7 +314,8 @@ describe("SearchFilters: colours", () => {
     expect(panel.last()).toMatchObject({ colors: ["G"], landFilter: false });
   });
 
-  it("offers Any, All and Exact matching only once two colours are picked, each described by its Scryfall operator", async () => {
+  // I-64 requirement 4.5: a finger and a keyboard never see a hover title.
+  it("offers Any, All and Exact matching only once two colours are picked, and says in words what the chosen one finds", async () => {
     const panel = renderPanel();
     await panel.user.click(button("White"));
     expect(screen.queryByText("Match:")).toBeNull();
@@ -308,24 +324,20 @@ describe("SearchFilters: colours", () => {
 
     expect(screen.getByText("Match:")).toBeDefined();
     expect(
-      screen.getByRole("button", {
-        name: "Any",
-        description:
-          "Cards that include at least one of the selected colors (id<=…)",
-      })
-    ).toBeDefined();
+      screen.getByText(
+        "Cards that include at least one of the selected colors (id<=…)"
+      )
+    ).toBeVisible();
+
+    await panel.user.click(colourMatch("All"));
     expect(
-      screen.getByRole("button", {
-        name: "All",
-        description: "Cards that include ALL selected colors (c>=…)",
-      })
-    ).toBeDefined();
-    await panel.user.click(
-      screen.getByRole("button", {
-        name: "Exact",
-        description: "Cards that are exactly these colors, no more (c=…)",
-      })
-    );
+      screen.getByText("Cards that include ALL selected colors (c>=…)")
+    ).toBeVisible();
+
+    await panel.user.click(colourMatch("Exact"));
+    expect(
+      screen.getByText("Cards that are exactly these colors, no more (c=…)")
+    ).toBeVisible();
     expect(panel.last()).toMatchObject({
       colors: ["W", "U"],
       colorMode: "exact",
@@ -336,9 +348,7 @@ describe("SearchFilters: colours", () => {
     const panel = renderPanel();
     await panel.user.click(button("White"));
     await panel.user.click(button("Blue"));
-    await panel.user.click(
-      screen.getByRole("button", { name: "All", description: /c>=/ })
-    );
+    await panel.user.click(colourMatch("All"));
 
     await panel.user.click(button("Blue"));
 
