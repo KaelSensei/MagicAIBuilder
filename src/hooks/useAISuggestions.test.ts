@@ -1,11 +1,23 @@
 import { afterEach, describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
+import { buildSuggestPayload } from "@/lib/ai/suggest-payload";
+import { processStream } from "@/lib/ai/suggestion-stream";
+import {
+  aChunkLoadError,
+  controlledImport,
+} from "@/lib/async/testing/controlled-import";
 import { useAISuggestions } from "./useAISuggestions";
 import type { Deck } from "@/lib/deck/types";
 import type { DeckStats, BracketScore } from "@/lib/deck/analysis-types";
 import { aDeckStats } from "@/lib/deck/testing/bracket-decks";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
+
+/** What the hook loads on a press. */
+interface AnalysisCode {
+  readonly buildSuggestPayload: typeof buildSuggestPayload;
+  readonly processStream: typeof processStream;
+}
 
 function makeDeck(): Deck {
   return aDeck({
@@ -314,5 +326,34 @@ describe("useAISuggestions", () => {
         expect.objectContaining({ archetype: "Aristocrats" }),
       ]);
     });
+  });
+
+  it("sends nothing while the analysis code cannot load, and analyses on the next press", async () => {
+    const fetchMock = vi.fn(async () => new Response('{"type":"done"}\n'));
+    vi.stubGlobal("fetch", fetchMock);
+    const code = controlledImport<AnalysisCode>();
+    const { result } = renderHook(() => useAISuggestions(code.importCode));
+
+    act(() => {
+      void result.current.analyze(makeDeck(), makeStats(), null);
+    });
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => code.calls[0].reject(aChunkLoadError()));
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.error).toBe("Loading chunk 4414 failed.");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => {
+      void result.current.analyze(makeDeck(), makeStats(), null);
+    });
+    await act(async () =>
+      code.calls[1].resolve({ buildSuggestPayload, processStream })
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.error).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });

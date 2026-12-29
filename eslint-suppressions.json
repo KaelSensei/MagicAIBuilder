@@ -1027,9 +1027,6 @@
     "@typescript-eslint/max-params": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -1134,9 +1131,6 @@
   },
   "src/lib/ai/suggest-payload.ts": {
     "@typescript-eslint/max-params": {
-      "count": 2
-    },
-    "complexity": {
       "count": 1
     }
   },

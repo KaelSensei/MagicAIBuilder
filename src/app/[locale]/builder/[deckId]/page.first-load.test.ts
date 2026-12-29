@@ -272,6 +272,12 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "once an AI suggestion call has failed",
   },
   {
+    file: "src/lib/ai/suggest-payload.ts",
+    loadedBy: "src/hooks/useAISuggestions.ts",
+    shown:
+      "after a press on Analyze, in the suggestions panel: it writes the request",
+  },
+  {
     file: "src/lib/ai/suggestion-stream.ts",
     loadedBy: "src/hooks/useAISuggestions.ts",
     shown:
@@ -287,6 +293,8 @@ const READ_BY_PARTS_ONLY: readonly string[] = [
   "src/lib/deck/mana-base-check.ts",
   "src/lib/deck/classified-rows.ts",
   "src/lib/deck-lab/classify-card.ts",
+  "src/lib/ai/archetypes.ts",
+  "src/lib/ai/english-deck-warning.ts",
 ];
 
 /** A static import of Zod that the build keeps, so not an `import type`. */

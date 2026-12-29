@@ -2,9 +2,8 @@
 import { useState, useRef, useCallback } from "react";
 import type { Deck } from "@/lib/deck/types";
 import type { DeckStats, BracketScore } from "@/lib/deck/analysis-types";
-import { detectArchetypes } from "@/lib/ai/archetypes";
+import { hashDeckState } from "@/lib/ai/analysis-key";
 import type { Archetype } from "@/lib/ai/archetypes";
-import { deckCategoryCounts, hashDeckState, buildSuggestPayload } from "@/lib/ai/suggest-payload";
 import type { AIAnalysisOptions, AISuggestionResult } from "@/lib/ai/suggestion-types";
 import {
   readAiCallRefusalResponse,
@@ -21,14 +20,27 @@ export type {
 } from "@/lib/ai/suggestion-types";
 
 /**
+ * What an analysis needs besides the deck: the writer of its request and the reader of its answer.
+ * Loaded on the press, to keep them out of the builder's first load (I-71 slice 7).
+ */
+async function importAnalysisCode() {
+  const [{ buildSuggestPayload }, { processStream }] = await Promise.all([
+    import("@/lib/ai/suggest-payload"),
+    import("@/lib/ai/suggestion-stream"),
+  ]);
+  return { buildSuggestPayload, processStream };
+}
+
+/**
  * Runs one assistant analysis and keeps the latest streamed result.
  *
  * An unchanged deck reuses the previous answer unless an archetype override
  * forces a new request.
  *
+ * @param loadCode - loads the analysis code; its own chunks, unless a test passes a load it controls
  * @returns the suggestion state and the actions that change it
  */
-export function useAISuggestions() {
+export function useAISuggestions(loadCode = importAnalysisCode) {
   const [result, setResult] = useState<AISuggestionResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,21 +68,13 @@ export function useAISuggestions() {
       options?: AIAnalysisOptions
     ) => {
       const bracket = bracketScore?.overall ?? deck.targetBracket;
-      const hash = hashDeckState(deck, stats, bracket, options);
+      const hash = hashDeckState(deck, bracket, options);
 
       if (hash === lastHash.current && lastResult.current && !options?.archetypeOverride) {
         setResult(lastResult.current);
         setDenial(null);
         return;
       }
-
-      const cardNames = deck.cards.map((card) => card.name);
-      const auto = detectArchetypes({
-        cardNames,
-        categories: deckCategoryCounts(stats),
-        detectedThemes: stats.themes?.map((theme) => theme.name),
-      });
-      setDetectedArchetype(options?.archetypeOverride ?? auto[0] ?? null);
 
       setIsLoading(true);
       setError(null);
@@ -83,10 +87,10 @@ export function useAISuggestions() {
       });
 
       try {
-        // Loaded on the press, to keep it out of the builder's first load, and before the request: a
-        // reader that does not arrive must not cost the player an AI call.
-        const { processStream } = await import("@/lib/ai/suggestion-stream");
+        // Before the request: a reader that does not arrive must not cost the player an AI call.
+        const { buildSuggestPayload, processStream } = await loadCode();
         const payload = buildSuggestPayload(deck, stats, bracketScore, bracket, options);
+        setDetectedArchetype(payload.archetype ?? null);
         const response = await fetch("/api/ai/suggest", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -128,7 +132,7 @@ export function useAISuggestions() {
         setIsLoading(false);
       }
     },
-    []
+    [loadCode]
   );
 
   const invalidateCache = useCallback(() => {

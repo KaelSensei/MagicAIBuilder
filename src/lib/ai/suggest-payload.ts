@@ -10,7 +10,7 @@ import type { AIAnalysisOptions } from "./suggestion-types";
  * @param stats - computed deck stats
  * @returns the category map sent to the assistant
  */
-export function deckCategoryCounts(stats: DeckStats): {
+function deckCategoryCounts(stats: DeckStats): {
   readonly ramp: number;
   readonly draw: number;
   readonly removal: number;
@@ -26,36 +26,6 @@ export function deckCategoryCounts(stats: DeckStats): {
     creatures: stats.creatures,
     lands: stats.lands,
   };
-}
-
-/**
- * Stable key for one analysis, so an unchanged deck is not sent again.
- *
- * @param deck - deck being analysed
- * @param stats - deck stats, accepted so the key stays aligned with the request
- * @param bracket - overall bracket sent with the request
- * @param options - overrides that change the answer
- * @returns a string that changes when the request would
- */
-export function hashDeckState(
-  deck: Deck,
-  stats: DeckStats,
-  bracket: number,
-  options?: AIAnalysisOptions
-): string {
-  const cardNames = deck.cards
-    .map((card) => card.name)
-    .sort((left, right) => left.localeCompare(right))
-    .join(",");
-  const commander = deck.commander?.name ?? "";
-  const partner = deck.partner?.name ?? "";
-  const brief = options?.brief;
-  const question = options?.question;
-  const questionKey =
-    question?.type === "why-card"
-      ? `${question.type}:${question.cardName}`
-      : (question?.type ?? "");
-  return `${deck.format}|${commander}|${partner}|${bracket}|${deck.targetBracket}|${deck.budget ?? ""}|${options?.budgetPerCard ?? ""}|${options?.archetypeOverride ?? ""}|${brief?.theme ?? ""}|${brief?.playPattern ?? ""}|${brief?.dislikes ?? ""}|${questionKey}|${cardNames}`;
 }
 
 /**
