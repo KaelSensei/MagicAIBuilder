@@ -39,6 +39,8 @@ export const FIXED_PAGE_NAMESPACES = [
   "settings.security",
   "apiChangelog",
   "precons",
+  "projects.list",
+  "projects.project",
   "installHelp",
   "methods",
   "reportProblem",

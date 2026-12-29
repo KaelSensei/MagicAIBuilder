@@ -601,6 +601,47 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
     }))
   );
   tables.set(
+    "deckProject",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `project-${userId}`,
+      userId,
+      name: "One of each",
+      template: "identities32",
+      ...dates,
+    }))
+  );
+  const undecided = {
+    pinnedDeckId: null,
+    plannedOracleId: null,
+    plannedCardName: null,
+    planNote: null,
+    skipped: false,
+  };
+  tables.set("projectSlot", [
+    {
+      ...undecided,
+      projectId: `project-${PLAYER}`,
+      key: "WU",
+      pinnedDeckId: "deck-mine",
+    },
+    {
+      ...undecided,
+      projectId: `project-${PLAYER}`,
+      key: "U",
+      plannedOracleId: "oracle-talrand",
+      plannedCardName: "Talrand, Sky Summoner",
+      planNote: "counterspells",
+    },
+    // Its deck was deleted: nothing is decided for it any more.
+    { ...undecided, projectId: `project-${PLAYER}`, key: "UB" },
+    {
+      ...undecided,
+      projectId: `project-${RIVAL}`,
+      key: "R",
+      skipped: true,
+    },
+  ]);
+  tables.set(
     "printingPin",
     [PLAYER, RIVAL].map((userId) => ({
       id: `pin-${userId}`,

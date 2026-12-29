@@ -31,6 +31,8 @@ const PRIVATE_PAGE_PATHS: readonly string[] = [
   // The signed-in player's own statistics (I-60 slice 2). No trailing slash:
   // the page is `/stats`, which a `/stats/` rule does not match.
   "/stats",
+  // The signed-in player's own deck projects (I-113 slice 2), the list and each of them.
+  "/projects",
 ];
 
 /**

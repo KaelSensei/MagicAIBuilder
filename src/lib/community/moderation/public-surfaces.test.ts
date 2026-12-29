@@ -94,6 +94,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/deck/deck-library-card-search.ts": "the caller's own decks",
   "lib/deck/deck-repository.ts": "behind the deck's ownership check",
   "lib/deck/player-stats-read.ts": "the caller's own decks",
+  "lib/deck/projects/prisma-project-decks.ts": "the caller's own decks",
   "lib/deck/prisma-snapshot-store.ts": "behind the deck's ownership check",
   "lib/deck/forget-share-page.ts": "the link whose kept page is dropped",
   "lib/printing/deck-printing-rule-store.ts": "the caller's own decks",

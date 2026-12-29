@@ -52,6 +52,8 @@ const PRIVATE_PAGES = [
   "/builder/deck-1",
   "/collection",
   "/stats",
+  "/projects",
+  "/projects/project-1",
 ] as const;
 
 /** Locale-free URLs of pages meant to be found. */

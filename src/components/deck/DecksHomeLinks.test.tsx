@@ -20,6 +20,7 @@ it("leads to the saved decks and to the official precons, each a thumb's size", 
   ).toEqual([
     ["Decks enregistrés", "/fr/saved-decks"],
     ["Precons officiels", "/fr/precons"],
+    ["Projets de decks", "/fr/projects"],
   ]);
   for (const link of links) {
     expect(link).toHaveClass(...TOUCH_MIN_HEIGHT.split(" "));

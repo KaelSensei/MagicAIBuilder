@@ -106,7 +106,7 @@ export interface ScryfallSearchResponse { object: "list"; total_cards: number; h
 export const EMPTY_SEARCH_RESPONSE: ScryfallSearchResponse = { object: "list", total_cards: 0, has_more: false, data: [] };
 export interface ScryfallError { object: "error"; code: string; status: number; details: string; }
 export interface ScryfallAutocompleteResponse { object: "catalog"; total_values: number; data: string[]; }
-export interface ScryfallCollectionIdentifier { id?: string; name?: string; set?: string; collector_number?: string; }
+export interface ScryfallCollectionIdentifier { id?: string; oracle_id?: string; name?: string; set?: string; collector_number?: string; }
 export interface ScryfallCollectionResponse { object: "list"; not_found: ScryfallCollectionIdentifier[]; data: ScryfallCard[]; }
 /** A set from Scryfall's `/sets` list, with the fields the app reads (https://scryfall.com/docs/api/sets) */
 export interface ScryfallSet {

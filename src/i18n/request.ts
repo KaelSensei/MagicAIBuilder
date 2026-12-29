@@ -47,6 +47,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const ruleZero = (await import(`@/messages/${locale}/rule-zero.json`))
     .default;
   const precon = (await import(`@/messages/${locale}/precon.json`)).default;
+  const projects = (await import(`@/messages/${locale}/projects.json`)).default;
   const stats = (await import(`@/messages/${locale}/stats.json`)).default;
   const install = (await import(`@/messages/${locale}/install.json`)).default;
   const offline = (await import(`@/messages/${locale}/offline.json`)).default;
@@ -79,6 +80,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ruleZero,
     precon,
     problemReport,
+    projects,
     stats,
     install,
     offline,

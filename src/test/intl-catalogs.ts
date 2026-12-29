@@ -36,6 +36,7 @@ import enRules from "@/messages/en/rules.json";
 import enRuleZero from "@/messages/en/rule-zero.json";
 import enSearch from "@/messages/en/search.json";
 import enSettings from "@/messages/en/settings.json";
+import enProjects from "@/messages/en/projects.json";
 import enStats from "@/messages/en/stats.json";
 import enWhatsNew from "@/messages/en/whats-new.json";
 import frApi from "@/messages/fr/api.json";
@@ -65,6 +66,7 @@ import frRules from "@/messages/fr/rules.json";
 import frRuleZero from "@/messages/fr/rule-zero.json";
 import frSearch from "@/messages/fr/search.json";
 import frSettings from "@/messages/fr/settings.json";
+import frProjects from "@/messages/fr/projects.json";
 import frStats from "@/messages/fr/stats.json";
 import frWhatsNew from "@/messages/fr/whats-new.json";
 
@@ -97,6 +99,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     playtestEvidence: enPlaytestEvidence,
     commanderRules: enCommanderRules,
     settings: enSettings,
+    projects: enProjects,
     stats: enStats,
     metadata: enMetadata,
     methods: enMethods,
@@ -128,6 +131,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     playtestEvidence: frPlaytestEvidence,
     commanderRules: frCommanderRules,
     settings: frSettings,
+    projects: frProjects,
     stats: frStats,
     metadata: frMetadata,
     methods: frMethods,

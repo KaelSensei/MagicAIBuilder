@@ -301,6 +301,8 @@ describe("GET /api/user/export", () => {
     fake.tables.set("printingPin", Object.assign([], { filter: missing }));
     // I-56 slice 1.
     fake.tables.set("wantedItem", Object.assign([], { filter: missing }));
+    // I-113 slice 2.
+    fake.tables.set("deckProject", Object.assign([], { filter: missing }));
     // I-61 slices 8 and 9, for the same reason.
     for (const table of ["passkey", "totpFactor", "recoveryCode"]) {
       fake.tables.set(table, Object.assign([], { filter: missing }));
@@ -310,6 +312,7 @@ describe("GET /api/user/export", () => {
 
     expect(archive.printingPins).toEqual([]);
     expect(archive.wantedItems).toEqual([]);
+    expect(archive.deckProjects).toEqual([]);
     expect(archive.twoStep).toBeNull();
     expect(archive.printingPreference).not.toBeNull();
   });
@@ -363,6 +366,39 @@ describe("GET /api/user/export", () => {
 
     expect(archive.wantedItems).toMatchObject([
       { cardName: "Sol Ring", source: "manual" },
+    ]);
+  });
+
+  // I-113 slice 2.
+  it("carries the caller's own deck projects, with what was decided for each slot", async () => {
+    signInAs(PLAYER);
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    const undecided = {
+      deckId: null,
+      plannedCommander: null,
+      note: null,
+      skipped: false,
+    };
+    expect(archive.deckProjects).toEqual([
+      {
+        name: "One of each",
+        template: "identities32",
+        createdAt: "2026-10-01T09:00:00.000Z",
+        slots: [
+          { ...undecided, slot: "WU", deckId: "deck-mine" },
+          {
+            ...undecided,
+            slot: "U",
+            plannedCommander: {
+              name: "Talrand, Sky Summoner",
+              oracleId: "oracle-talrand",
+            },
+            note: "counterspells",
+          },
+        ],
+      },
     ]);
   });
 

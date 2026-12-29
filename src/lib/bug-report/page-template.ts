@@ -37,6 +37,8 @@ export const PAGE_TEMPLATES = [
   "/builder/[deckId]",
   "/collection",
   "/collection/wanted",
+  "/projects",
+  "/projects/[id]",
   "/commanders/[slug]/decks",
   "/deck/[id]",
   "/deck/[id]/table",

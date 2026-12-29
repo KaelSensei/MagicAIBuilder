@@ -20,6 +20,7 @@ import type { LinkedAccountRow } from "./archive-linked-accounts";
 import type { PasskeyRow } from "./archive-passkeys";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 import type { TwoStepRow } from "./archive-two-step";
+import type { ArchivedDeckProjectRow } from "./archive-deck-projects";
 import type { ArchivedWantedItemRow } from "./archive-wanted-items";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
@@ -320,6 +321,8 @@ export interface AccountRows {
   readonly printingPins: readonly PrintingPinRow[];
   /** In the player's own order. */
   readonly wantedItems: readonly ArchivedWantedItemRow[];
+  /** The first created first. */
+  readonly deckProjects: readonly ArchivedDeckProjectRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];

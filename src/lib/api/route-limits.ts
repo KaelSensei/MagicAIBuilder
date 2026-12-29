@@ -230,6 +230,18 @@ export const ROUTE_LIMITS: RouteLimits = {
   "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
   "printings/preview": { POST: limited("printing-preview") },
   "printings/resolve": { POST: limited("printing-resolve") },
+  projects: {
+    GET: limited("deck-project-read"),
+    POST: limited("deck-project-edit"),
+  },
+  "projects/[id]": {
+    GET: limited("deck-project-read"),
+    PATCH: limited("deck-project-edit"),
+    DELETE: limited("deck-project-edit"),
+  },
+  "projects/[id]/slots/[key]": {
+    PATCH: limited("deck-project-edit", "deck-project-plan"),
+  },
   "proxy-card-image": { GET: limited("proxy-card-image") },
   reports: { POST: limited("community-report") },
   "rules/commander": { GET: OPEN_READ },

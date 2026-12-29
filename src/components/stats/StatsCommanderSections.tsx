@@ -8,6 +8,9 @@
  * @module components/stats/StatsCommanderSections
  */
 import { useTranslations } from "next-intl";
+import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
+import { cn } from "@/components/ui/utils";
+import { Link } from "@/i18n/navigation";
 import type {
   CardCount,
   DeckFigures,
@@ -15,6 +18,11 @@ import type {
 } from "@/lib/deck/player-stats";
 import { StatsBracketsTable } from "./StatsBracketsTable";
 import { StatsFigureTable, type FigureRow } from "./StatsFigureTable";
+
+const PROJECTS_LINK = cn(
+  "inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4",
+  TOUCH_MIN_HEIGHT
+);
 
 /** What the Commander sections show. */
 export interface StatsCommanderSectionsProps {
@@ -50,6 +58,11 @@ export function StatsCommanderSections({
         {...table}
         caption={t("identities.caption")}
         header={t("identities.header")}
+        note={
+          <Link href="/projects" className={PROJECTS_LINK}>
+            {t("identities.projects")}
+          </Link>
+        }
         rows={stats.colorIdentities.map(({ identity, deckIds }) => ({
           key: identity.join("") || "colorless",
           label:
