@@ -1,15 +1,16 @@
 "use client";
 /**
- * The top of the collection page: its title and figures, the exports, and the
- * two ways to put cards in.
+ * The top of the collection page: its title and figures, the way to
+ * the wanted list, the exports, and the two ways to put cards in.
  *
  * Collection context, page UI.
  *
  * @module components/collection/CollectionPageHeader
  */
 import { useTranslations } from "next-intl";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, Star } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CopyRefusedNotice } from "@/components/ui/CopyRefusedNotice";
 import { useCollectionExport } from "@/hooks/useCollectionExport";
 import type { CollectionCard } from "@/lib/collection/types";
@@ -30,7 +31,7 @@ interface CollectionPageHeaderProps {
   readonly importDialog: DialogState;
 }
 
-/** Title, figures, Copy, CSV, Import and Add Card. */
+/** Title, figures, Wanted list, Copy, CSV, Import and Add Card. */
 export function CollectionPageHeader({
   rows,
   addDialog,
@@ -47,6 +48,10 @@ export function CollectionPageHeader({
         <CollectionStats cards={rows} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <ButtonLink href="/collection/wanted" variant="secondary">
+          <Star className="size-3.5" aria-hidden="true" />
+          {t("wanted.title")}
+        </ButtonLink>
         {rows.length > 0 && (
           <>
             <Button

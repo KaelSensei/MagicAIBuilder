@@ -29,13 +29,18 @@ import {
   expectNoCutText,
 } from "./phone-controls";
 import {
+  clearWantedList,
   LONG_NAMES_DECK,
   type PhonePageSeeds,
+  removeDeckProjects,
   removeSavedFolder,
   seedCommanderListing,
+  seedDeckProject,
   seedDeckToComplete,
   seedPublishedDeck,
   seedSavedDeck,
+  seedGiftPage,
+  seedWantedList,
 } from "./phone-seeds";
 
 /** The seeded owner of the public profile the gate checks. */
@@ -141,6 +146,13 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "second step",
+    path: "/auth/two-step",
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+  },
+  {
     name: "install help",
     path: "/install",
     signedIn: false,
@@ -176,6 +188,21 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     signedIn: false,
     topBar: "none",
     reach: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
+  },
+  {
+    name: "help index",
+    path: "/help",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
+  },
+  {
+    name: "help article",
+    // The longest one, with a decklist and the address of a site.
+    path: "/help/import-a-deck",
+    signedIn: false,
+    topBar: "app-header",
+    inBothLanguages: true,
   },
   {
     name: "offline page with no saved deck in French",
@@ -288,6 +315,17 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     cleanUp: removeCollectionRows,
   },
   {
+    name: "wanted list",
+    path: "/collection/wanted",
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    prepare: seedWantedList,
+    cleanUp: clearWantedList,
+  },
+  {
     name: "public deck",
     path: async (seeds) => `/deck/${await seedPublishedDeck(seeds)}`,
     signedIn: false,
@@ -316,6 +354,14 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
   },
   {
+    name: "gift page of a wanted list",
+    path: ({ request }) => seedGiftPage(request),
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+    cleanUp: clearWantedList,
+  },
+  {
     // Signed in, so that the vote buttons work.
     name: "public decks of a commander",
     path: seedCommanderListing,
@@ -331,6 +377,29 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
     reach: (page) => page.getByRole("article").first().waitFor(),
     cleanUp: removeSavedFolder,
+  },
+  {
+    name: "deck projects",
+    path: async (seeds) => {
+      await seedDeckProject(seeds);
+      return "/projects";
+    },
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
+  },
+  {
+    name: "deck project",
+    path: seedDeckProject,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
   },
   {
     name: "deck completed from the collection",

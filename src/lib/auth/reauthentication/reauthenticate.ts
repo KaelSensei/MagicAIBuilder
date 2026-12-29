@@ -1,6 +1,7 @@
 /**
  * Notes on the session that its account's owner is there (I-61 requirement
- * 2.2), so that sensitive actions do not ask again for ten minutes.
+ * 2.2), so that sensitive actions do not ask again for ten minutes. With two-step
+ * on, the password comes with a code, however recent the last one.
  *
  * Identity context, application. Only a password comes through here. A Google
  * round trip is a sign-in: Auth.js opens a new session, which starts proven.
@@ -51,7 +52,11 @@ export async function reauthenticate(
   // Deleted since the session was checked: a new sign-in says so.
   if (credentials === null) return { status: "sign-in-again" };
 
-  const refusal = await ownershipRefusal(ports, credentials, claim);
+  const refusal = await ownershipRefusal(ports, credentials, {
+    ...claim,
+    // A password alone must not add ten minutes to a proof that took a code.
+    provenAt: credentials.passwordHash === null ? claim.provenAt : undefined,
+  });
   if (refusal) return refusal;
   if (credentials.passwordHash === null) return { status: "proven" };
 

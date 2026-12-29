@@ -2,8 +2,8 @@
  * What a group of priced rows is worth, and the deck total without its basic
  * lands (I-32 requirement 2.5, the "card category" part of slice 3).
  *
- * Pure: it reads the one USD price per row the deck already stores
- * (`DeckCard.price`, from Scryfall) and makes no request. A row without a
+ * Pure: it reads the prices each row already stores (`DeckCard.price` in
+ * dollars, and `priceEur` for {@link storedTotals}) and makes no request. A row without a
  * price is never counted as $0 silently; its copies are counted apart, as
  * I-32 requirement 2.4 asks and as the buy list words a known subtotal.
  *
@@ -68,6 +68,31 @@ export function groupPrice(rows: readonly PricedRow[]): GroupPrice {
     return { kind: "priced", subtotal: knownTotal(rows) };
   if (pricedRows === 0) return { kind: "unpriced", unpricedCopies };
   return { kind: "partial", knownSubtotal: knownTotal(rows), unpricedCopies };
+}
+
+/** A total in each currency, neither converted from the other, each with its copies without an amount (I-96). */
+export interface CurrencyTotals {
+  readonly usd: GroupPrice;
+  readonly eur: GroupPrice;
+}
+
+/**
+ * Adds up the prices saved with the rows, currency by currency (I-96).
+ *
+ * @param rows - the rows to price; one saved before the euro price has none
+ */
+export function storedTotals(
+  rows: readonly (PricedRow & Pick<DeckCard, "priceEur">)[]
+): CurrencyTotals {
+  return {
+    usd: groupPrice(rows),
+    eur: groupPrice(
+      rows.map(({ quantity, priceEur }) => ({
+        quantity,
+        price: priceEur ?? null,
+      }))
+    ),
+  };
 }
 
 /**

@@ -11,10 +11,10 @@
  * | 200    | the next ten minutes need no other proof in this session              |
  * | 400    | no JSON body, an unknown field, or a password that is not text        |
  * | 401    | no session                                                            |
- * | 403    | `reason`: `password-required`, `wrong-password` or `sign-in-again`    |
+ * | 403    | `reason`: `password-required`, `wrong-password` or `sign-in-again`; with two-step on, `code-required`, `wrong-code` or `codes-unavailable` |
  * | 409    | `reason`: `not-recorded`, the password is right but the session has no row yet |
  * | 413    | a body over `MAX_BODY_BYTES`                                          |
- * | 429    | too many password attempts, sign-in's included; `Retry-After` says when |
+ * | 429    | too many passwords or codes, sign-in's included; `Retry-After` says when |
  * | 500    | the database did not answer; nothing was noted                        |
  *
  * @module api/user/reauth/reauth-handler
@@ -34,16 +34,20 @@ import {
   type ReauthenticationOutcome,
   type ReauthenticationPorts,
 } from "@/lib/auth/reauthentication/reauthenticate";
+import type { CodeProof, CodeRefusal } from "@/lib/auth/two-step/code-refusal";
 
 /** Far more than a password needs. */
 const MAX_BODY_BYTES = 4_096;
 
-const bodySchema = z.strictObject({ password: z.string().optional() });
+const bodySchema = z.strictObject({
+  password: z.string().optional(),
+  code: z.string().max(100).optional(),
+});
 
 /** What the handler needs of the app. */
 export interface ReauthHandlerPorts extends Omit<
   ReauthenticationPorts,
-  "admitAttempt"
+  "admitAttempt" | "codeRefusal"
 > {
   /** The signed-in account, or the answer that refuses a guest. */
   readonly requireAuth: typeof requireAuth;
@@ -52,6 +56,11 @@ export interface ReauthHandlerPorts extends Omit<
     email: string,
     request: Request
   ) => Promise<AttemptAdmission>;
+  /** Why the account's second step is not passed by this request, or null. */
+  readonly codeRefusal: (
+    proof: CodeProof,
+    request: Request
+  ) => Promise<CodeRefusal | null>;
 }
 
 /** @returns the `POST` handler */
@@ -73,8 +82,9 @@ export function reauthHandler(
         {
           ...ports,
           admitAttempt: (email) => ports.admitAttempt(email, request),
+          codeRefusal: (proof) => ports.codeRefusal(proof, request),
         },
-        { userId: user.id, sid, provenAt, password: parsed.data.password }
+        { userId: user.id, sid, provenAt, ...parsed.data }
       );
       return answer(outcome);
     } catch (error) {
@@ -89,7 +99,7 @@ function answer(outcome: ReauthenticationOutcome): NextResponse {
     case "proven":
       return NextResponse.json({ success: true });
     case "too-many-attempts":
-      return rateLimitResponse(outcome, "Too many password attempts");
+      return rateLimitResponse(outcome, "Too many attempts");
     case "not-recorded":
       return jsonError(409, "Sign out, then sign in again", {
         reason: outcome.status,
@@ -97,6 +107,9 @@ function answer(outcome: ReauthenticationOutcome): NextResponse {
     case "password-required":
     case "wrong-password":
     case "sign-in-again":
+    case "code-required":
+    case "wrong-code":
+    case "codes-unavailable":
       return jsonError(403, "Confirm that this account is yours", {
         reason: outcome.status,
       });

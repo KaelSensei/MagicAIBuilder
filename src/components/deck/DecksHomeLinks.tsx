@@ -1,7 +1,7 @@
 "use client";
 /**
- * The ways from My Decks to the two other lists of decks: the public decks the
- * player saved and the official precons.
+ * The ways from My Decks to the other lists of decks: the public decks the
+ * player saved, the official precons and the player's deck projects.
  *
  * Deck building (ui). Without them a saved deck could be found again only from
  * the notice that follows the save, and the precons only from a precon.
@@ -18,7 +18,7 @@ const LINK_CLASS = cn(
   TOUCH_MIN_HEIGHT
 );
 
-/** Saved decks, then the official precons, on one line. */
+/** Saved decks, the official precons, then the deck projects, on one line that wraps. */
 export function DecksHomeLinks() {
   const t = useTranslations("deck.home");
   return (
@@ -28,6 +28,9 @@ export function DecksHomeLinks() {
       </Link>
       <Link href="/precons" className={LINK_CLASS}>
         {t("officialPrecons")}
+      </Link>
+      <Link href="/projects" className={LINK_CLASS}>
+        {t("projects")}
       </Link>
     </div>
   );

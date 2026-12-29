@@ -23,6 +23,8 @@ export interface ScryfallImageUris {
 export interface ScryfallCardFace {
   name: string; mana_cost?: string; type_line?: string; oracle_text?: string;
   power?: string; toughness?: string;
+  /** The card's identity, given per side on a reversible card only */
+  oracle_id?: string;
   /** Mana value of one side of a reversible card, the only layout that gives it per face */
   cmc?: number;
   image_uris?: ScryfallImageUris; colors?: string[]; color_indicator?: string[];
@@ -39,7 +41,7 @@ export interface ScryfallCard {
   image_uris?: ScryfallImageUris; card_faces?: ScryfallCardFace[];
   /** `missing`, `placeholder`, `lowres` or `highres_scan` (https://scryfall.com/docs/api/images, read 2026-11-10) */
   image_status?: string;
-  prices?: { usd?: string|null; usd_foil?: string|null; eur?: string|null };
+  prices?: { usd?: string|null; usd_foil?: string|null; usd_etched?: string|null; eur?: string|null };
   legalities?: { commander?: string; brawl?: string; [key: string]: string|undefined };
   set?: string; set_name?: string; rarity?: string; artist?: string; flavor_text?: string; keywords?: string[];
   /**
@@ -104,7 +106,7 @@ export interface ScryfallSearchResponse { object: "list"; total_cards: number; h
 export const EMPTY_SEARCH_RESPONSE: ScryfallSearchResponse = { object: "list", total_cards: 0, has_more: false, data: [] };
 export interface ScryfallError { object: "error"; code: string; status: number; details: string; }
 export interface ScryfallAutocompleteResponse { object: "catalog"; total_values: number; data: string[]; }
-export interface ScryfallCollectionIdentifier { id?: string; name?: string; set?: string; collector_number?: string; }
+export interface ScryfallCollectionIdentifier { id?: string; oracle_id?: string; name?: string; set?: string; collector_number?: string; }
 export interface ScryfallCollectionResponse { object: "list"; not_found: ScryfallCollectionIdentifier[]; data: ScryfallCard[]; }
 /** A set from Scryfall's `/sets` list, with the fields the app reads (https://scryfall.com/docs/api/sets) */
 export interface ScryfallSet {

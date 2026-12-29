@@ -11,12 +11,7 @@ import {
 import { useInitContext } from "@/components/providers/InitProvider";
 import { useBoundedSession } from "@/hooks/useBoundedSession";
 import { useTranslations } from "next-intl";
-import {
-  ArrowLeftRight,
-  Loader2,
-  Plus,
-  Search,
-} from "lucide-react";
+import { ArrowLeftRight, Search } from "lucide-react";
 import { CommanderRulesNotice } from "@/components/deck/CommanderRulesNotice";
 import { DeckWizardSlot } from "@/components/deck/DeckWizardSlot";
 import { DeleteLibraryDeckDialog } from "@/components/deck/DeleteLibraryDeckDialog";
@@ -32,10 +27,12 @@ import { useDeckDeletion } from "@/hooks/useDeckDeletion";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { useDecksListingPreferences } from "@/hooks/useDecksListingPreferences";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
+import { DeckLibraryNotes } from "@/components/deck/DeckLibraryNotes";
 import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeLinks } from "@/components/deck/DecksHomeLinks";
 import { DecksHomeControls } from "@/components/deck/DecksHomeControls";
+import { SimilarDecksButton } from "@/components/deck/similar-decks/SimilarDecksButton";
 import { DeckComparisonPanel } from "@/components/deck/DeckComparisonPanel";
 import { useLibraryCardSearch } from "@/hooks/useLibraryCardSearch";
 import {
@@ -52,6 +49,7 @@ import { LibraryTool } from "@/components/deck/LibraryTool";
 import { DeckListRefreshNotice } from "@/components/deck/DeckListRefreshNotice";
 import { GuestDeckClaimOffer } from "@/components/deck/GuestDeckClaimOffer";
 import { NewDeckFormatSelect } from "@/components/deck/NewDeckFormatSelect";
+import { NewDeckTile } from "@/components/deck/NewDeckTile";
 import {
   LIBRARY_GRID_CLASS,
   LibraryCardSkeleton,
@@ -205,7 +203,7 @@ export default function DecksPage() {
     reportCreateFailure,
   ]);
 
-  const handleGuestDeckSaved = useCallback(() => {
+  const readLibraryAgain = useCallback(() => {
     void loadDecks();
   }, [loadDecks]);
 
@@ -246,6 +244,10 @@ export default function DecksPage() {
         <LibraryTool label={t("comparison.toggle")} icon={ArrowLeftRight}>
           <DeckComparisonPanel decks={sortedDeckList} />
         </LibraryTool>
+      )}
+      {/* It reads the whole library, whatever the filters show. */}
+      {hasDecksToSearch && deckList.length > 1 && (
+        <SimilarDecksButton onCreated={readLibraryAgain} />
       )}
     </div>
   );
@@ -350,6 +352,7 @@ export default function DecksPage() {
             <CommanderRulesNotice />
             {libraryControls}
             {renderDeckViews(libraryView.decks)}
+            <DeckLibraryNotes decks={libraryView.decks} />
           </>
         );
       default: {
@@ -384,20 +387,7 @@ export default function DecksPage() {
             artLoading={imageLoadingAt(index, LIBRARY_FIRST_SCREEN)}
           />
         ))}
-        {/* The next deck's place in the grid, the size of a deck's art. */}
-        <button
-          type="button"
-          onClick={handleNewDeck}
-          disabled={isCreating}
-          className="flex aspect-[11/8] items-center justify-center gap-2 rounded-[var(--lumen-radius-lg)] border border-dashed border-[var(--border)] text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--text-secondary)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isCreating ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          )}
-          {t("home.newDeck")}
-        </button>
+        <NewDeckTile isCreating={isCreating} onCreate={handleNewDeck} />
       </div>
     );
   }
@@ -469,7 +459,7 @@ export default function DecksPage() {
 
         <GuestDeckClaimOffer
           placement="inline"
-          onSaved={handleGuestDeckSaved}
+          onSaved={readLibraryAgain}
         />
 
         {libraryView.kind !== "sessionBlocked" &&

@@ -27,6 +27,9 @@
  * @module csv
  */
 
+/** Without this mark, Excel reads UTF-8 as the computer's own encoding: "Lim-DÃ»l". */
+export const BYTE_ORDER_MARK = "\uFEFF";
+
 /**
  * First characters that make a spreadsheet evaluate a cell (the OWASP list in
  * the module header). `-` comes first so that it is not read as a range.

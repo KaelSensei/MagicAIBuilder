@@ -20,7 +20,8 @@ const config = {
 
   testRunner: "vitest",
   vitest: {
-    configFile: "vitest.config.ts",
+    // The suite's own configuration, with the modules' unit tests only.
+    configFile: "vitest.mutation.config.ts",
     // Vitest's module graph narrows the run to the test files that import a
     // mutated file, so neither the dry run nor a mutant runs the ~3,000
     // unrelated tests of the suite.
@@ -46,9 +47,9 @@ const config = {
   incremental: true,
   incrementalFile: "reports/mutation/stryker-incremental.json",
 
-  // Two test-runner processes. The machine that runs this locally is shared by
-  // several agents (4 cores, 7 GB); the CI runner has the same core count, and
-  // today's mutant count does not need more.
+  // Two processes, one of them for the type checks. The machine that runs this
+  // locally is shared by several agents (4 cores, 7 GB). The workflow asks for
+  // four: its runner has as many cores, and nothing else to do.
   concurrency: 2,
 
   // Output folders are never needed in the sandbox copy of the project.
@@ -60,6 +61,9 @@ const config = {
     "/playwright",
     "/.lighthouseci",
     "/.scannerwork",
+    // The link `pnpm install` makes to .agents/skills: Stryker cannot copy a
+    // directory link (EISDIR), and the sandbox needs no skills.
+    "/.claude",
   ],
 };
 

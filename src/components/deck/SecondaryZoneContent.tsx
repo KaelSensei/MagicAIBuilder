@@ -22,6 +22,7 @@ import { CardSelectBox } from "@/components/deck/CardSelectBox";
 import { DeckCardImage } from "@/components/deck/DeckCardImage";
 import { GridCardOwnershipBadge } from "@/components/deck/GridCardOwnershipBadge";
 import { gridColsClass } from "@/components/deck/grid-cols";
+import { EmptyState } from "@/components/help/EmptyState";
 import { cn } from "@/components/ui/utils";
 import { useCardSelection } from "@/hooks/useCardSelection";
 import { copiesOf } from "@/lib/deck/counted-copies";
@@ -108,7 +109,6 @@ export function SecondaryZoneContent({
       ReadonlyArray<{
         zone: DeckZone;
         label: string;
-        title: string;
         namedKey: NamedMoveKey;
       }>
     > = {
@@ -116,13 +116,11 @@ export function SecondaryZoneContent({
         {
           zone: "main",
           label: `→ ${t("zones.main")}`,
-          title: t("zoneMoveTargets.toMain"),
           namedKey: "moveNamedToMain",
         },
         {
           zone: "maybeboard",
           label: `→ ${t("zones.considering")}`,
-          title: t("zoneMoveTargets.toMaybeboard"),
           namedKey: "moveNamedToMaybeboard",
         },
       ],
@@ -130,13 +128,11 @@ export function SecondaryZoneContent({
         {
           zone: "main",
           label: `→ ${t("zones.main")}`,
-          title: t("zoneMoveTargets.toMain"),
           namedKey: "moveNamedToMain",
         },
         {
           zone: "sideboard",
           label: `→ ${t("zones.sideboard")}`,
-          title: t("zoneMoveTargets.toSideboard"),
           namedKey: "moveNamedToSideboard",
         },
       ],
@@ -171,9 +167,12 @@ export function SecondaryZoneContent({
 
   if (cards.length === 0) {
     content = (
-      <div className="flex items-center justify-center h-24 text-[var(--text-secondary)] text-xs italic">
+      <EmptyState
+        className="min-h-24 items-center justify-center px-3 text-center"
+        help={zone === "maybeboard" ? "glossary#considering" : "getting-started"}
+      >
         {t(`zoneEmpty.${zone}`)}
-      </div>
+      </EmptyState>
     );
   } else if (viewMode === "grid") {
     content = (
@@ -215,14 +214,13 @@ export function SecondaryZoneContent({
                 ×
               </button>
               <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap gap-1 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
-                {moveTargets.map(({ zone: targetZone, label, title, namedKey }) => (
+                {moveTargets.map(({ zone: targetZone, label, namedKey }) => (
                   <button
                     type="button"
                     key={targetZone}
                     onClick={() => moveCardToZone(card.id, targetZone)}
                     className="min-h-8 rounded bg-black/80 px-1.5 py-1 text-[0.6875rem] text-white hover:bg-black"
                     aria-label={tCard(namedKey, { name })}
-                    title={title}
                   >
                     {label}
                   </button>
@@ -268,14 +266,13 @@ export function SecondaryZoneContent({
                   PHONE_ROW_TARGETS_CLASS
                 )}
               >
-                {moveTargets.map(({ zone: z, label, title, namedKey }) => (
+                {moveTargets.map(({ zone: z, label, namedKey }) => (
                   <button
                     type="button"
                     key={z}
                     onClick={() => moveCardToZone(card.id, z)}
                     className="min-h-8 text-[0.6875rem] px-1 py-0.5 rounded border border-[var(--line)] hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     aria-label={tCard(namedKey, { name })}
-                    title={title}
                   >
                     {label}
                   </button>

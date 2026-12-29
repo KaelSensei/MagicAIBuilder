@@ -197,7 +197,6 @@ describe("a deck whose format has no commander", () => {
           "Search for a commander above",
           "Commander",
           "Companion",
-          "Set a commander first",
           "Set as commander",
           "Add a commander to get suggestions",
         ])
@@ -252,7 +251,7 @@ describe("a deck switched to a format without a commander", () => {
     async () => {
       await openBuilder("commander");
       fireEvent.click(
-        screen.getByTitle("Filter for legendary creatures (commanders)")
+        screen.getByRole("button", { name: "Commander", pressed: false })
       );
       await waitFor(() => expect(searched.at(-1)).toContain("is:commander"));
 

@@ -46,6 +46,8 @@ export function sessionRegistryClient(
         };
         return [{ ...found.account, ...(found.record ?? none) }];
       }),
+    // Every sign-in asks whether it needs a second step. Here nobody has one.
+    totpFactor: { findUnique: async () => null },
     userSession: {
       createMany: ({ data }: { readonly data: NewSession }) =>
         answer(() => store.open(data)),
@@ -100,6 +102,23 @@ export function sessionRegistryClient(
       }: {
         readonly data: Omit<StoredEvent, "at"> & { readonly createdAt: Date };
       }) => answer(() => eventLog.record(userId, { ...event, at: createdAt })),
+      findMany: ({
+        where: { userId, createdAt },
+        take,
+      }: {
+        readonly where: {
+          readonly userId: string;
+          readonly createdAt: { readonly gte: Date };
+        };
+        readonly take: number;
+      }) =>
+        answer(async () => {
+          const events = await eventLog.latest(userId, createdAt.gte, take);
+          return (events ?? []).map(({ at, ...event }) => ({
+            ...event,
+            createdAt: at,
+          }));
+        }),
       deleteMany: ({
         where,
       }: {

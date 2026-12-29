@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { SelectedMark } from "@/components/ui/SelectedMark";
 import { cn } from "@/components/ui/utils";
+import { ColorFilterNote } from "./ColorFilterNote";
 import { inputCls, NumInput, TabButton } from "./SearchFilterControls";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import type {
@@ -22,15 +23,10 @@ const WUBRG_COLORS = ["W", "U", "B", "R", "G"] as const;
 const COLOR_MODE_OPTIONS: readonly {
   readonly value: ColorMode;
   readonly labelKey: string;
-  readonly titleKey: string;
 }[] = [
-  { value: "or", labelKey: "colorMode.orLabel", titleKey: "colorMode.orTitle" },
-  { value: "and", labelKey: "colorMode.andLabel", titleKey: "colorMode.andTitle" },
-  {
-    value: "exact",
-    labelKey: "colorMode.exactLabel",
-    titleKey: "colorMode.exactTitle",
-  },
+  { value: "or", labelKey: "colorMode.orLabel" },
+  { value: "and", labelKey: "colorMode.andLabel" },
+  { value: "exact", labelKey: "colorMode.exactLabel" },
 ];
 
 const CMC_MODES: readonly { readonly value: CmcMode; readonly labelKey: string }[] = [
@@ -75,7 +71,7 @@ function persistPresets(presets: FilterPreset[]): void {
   localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
 }
 
-interface SearchFiltersProps {
+export interface SearchFiltersProps {
   readonly filters: SearchFilters;
   readonly onChange: (filters: SearchFilters) => void;
   readonly className?: string;
@@ -94,6 +90,7 @@ export function SearchFilters({
   // Ids that tie the visible Type and Role words to their fields as labels.
   const subtypeId = useId();
   const roleId = useId();
+  const matchId = useId();
 
   const showPowerToughness = filters.types.some(
     (t) => t.toLowerCase() === "creature"
@@ -155,7 +152,6 @@ export function SearchFilters({
               key={code}
               type="button"
               aria-pressed={filters.colors.includes(code)}
-              title={t(`colors.${code}`)}
               onClick={() => toggleColor(code)}
               className={cn(
                 "relative w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
@@ -180,7 +176,6 @@ export function SearchFilters({
           <button
             type="button"
             aria-pressed={filters.colorlessFilter}
-            title={tf("colorless")}
             onClick={toggleColorless}
             className={cn(
               "relative w-8 h-8 rounded-full transition-all border-2 flex items-center justify-center",
@@ -204,7 +199,6 @@ export function SearchFilters({
           <button
             type="button"
             aria-pressed={filters.landFilter}
-            title={tf("landsTitle")}
             onClick={toggleLands}
             className={cn(
               "flex items-center gap-1 px-2 h-8 rounded transition-all border-2 text-xs font-medium",
@@ -225,22 +219,22 @@ export function SearchFilters({
          * Only shown when 2+ colors selected — single-color has no meaningful distinction.
          */}
         {filters.colors.length >= 2 && (
-          <div className="mt-2 flex gap-1 items-center">
-            <span className="text-xs text-[var(--text-secondary)] mr-1">
+          <fieldset aria-labelledby={matchId} className="mt-2 flex gap-1 items-center">
+            <span id={matchId} className="text-xs text-[var(--text-secondary)] mr-1">
               {tf("match")}
             </span>
             {COLOR_MODE_OPTIONS.map((opt) => (
               <TabButton
                 key={opt.value}
                 active={filters.colorMode === opt.value}
-                title={t(opt.titleKey)}
                 onClick={() => onChange({ ...filters, colorMode: opt.value })}
               >
                 {t(opt.labelKey)}
               </TabButton>
             ))}
-          </div>
+          </fieldset>
         )}
+        <ColorFilterNote filters={filters} />
       </div>
 
       {/* ── CMC ── */}

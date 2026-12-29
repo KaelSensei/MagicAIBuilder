@@ -12,9 +12,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { PrintingSelectorModalSlot } from "@/components/card/PrintingSelectorModalSlot";
+import { WhatsThisPanel } from "@/components/help/WhatsThisPanel";
 import { useCollectionRowWrites } from "@/hooks/useCollectionRowWrites";
 import { useCollectionView } from "@/hooks/useCollectionView";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
+import { useDismissedPanels } from "@/hooks/useHelpPanels";
 import { usePrintingSwap } from "@/hooks/usePrintingSwap";
 import { useCollectionStore } from "@/lib/collection/store";
 import type { CollectionCard } from "@/lib/collection/types";
@@ -74,6 +76,8 @@ export function CollectionPageClient() {
   const [importOpen, setImportOpen] = useState(false);
   /** How many times the import closed: it may have changed any row, so the cards are arranged anew. */
   const [importsClosed, setImportsClosed] = useState(0);
+  // Asked with the cards, so that the panel finds the answer when they show.
+  useDismissedPanels();
   const changeImportOpen = useCallback((open: boolean) => {
     setImportOpen(open);
     if (!open) setImportsClosed((count) => count + 1);
@@ -108,6 +112,7 @@ export function CollectionPageClient() {
       )}
       <PrintingSelectorModalSlot
         card={printingSwap.card}
+        isForDeck={false}
         onSelect={printingSwap.select}
         onClose={printingSwap.close}
       />
@@ -117,6 +122,7 @@ export function CollectionPageClient() {
           addDialog={{ open: addDialogOpen, onOpenChange: setAddDialogOpen }}
           importDialog={{ open: importOpen, onOpenChange: changeImportOpen }}
         />
+        <WhatsThisPanel panel="collection" />
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             <CollectionViewControls rows={rows} choices={choices} />

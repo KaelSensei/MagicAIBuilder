@@ -1,6 +1,6 @@
 /**
  * The deckbuilding sections of the account archive: decks with their cards,
- * snapshots, change sets and plain text, folders, and card packages (I-38 requirement 7.1
+ * snapshots, change sets, builds and plain text, folders, and card packages (I-38 requirement 7.1
  * and 7.2).
  *
  * Identity context, pure. Every field is copied by name, never spread from a
@@ -10,6 +10,8 @@
  */
 import type { AccountArchive } from "./archive-schema";
 import type { AccountRows, RowOf } from "./account-row-selects";
+import { buildOf } from "./archive-builds";
+import { printingRuleOf } from "./archive-printing-rule";
 import { deckPlainText } from "./deck-plain-text";
 import { snapshotCardCopies } from "@/lib/deck/snapshot-card-count";
 
@@ -29,15 +31,24 @@ function groupBy<Item>(
 }
 
 /**
- * @param rows - The account's rows; reads its decks, their cards, snapshots and change sets.
- * @returns Each deck with its cards, snapshots, change sets and plain-text list.
+ * @param rows - The account's rows; reads its decks and what belongs to them.
+ * @returns Each deck with its cards, snapshots, change sets, builds and plain-text list.
  */
 export function decksOf(rows: AccountRows): AccountArchive["decks"] {
   const cardsByDeck = groupBy(rows.deckCards, (card) => card.deckId);
   const snapshotsByDeck = groupBy(rows.snapshots, (shot) => shot.deckId);
   const changeSetsByDeck = groupBy(rows.changeSets, (set) => set.deckId);
+  const buildsByDeck = groupBy(rows.deckBuilds, (build) => build.deckId);
+  const changesByBuild = groupBy(
+    rows.deckBuildChanges,
+    (change) => change.buildId
+  );
+  const ruleByDeck = new Map(
+    rows.deckPrintingRules.map((rule) => [rule.deckId, rule])
+  );
   return rows.decks.map((deck) => {
     const cards = cardsByDeck.get(deck.id) ?? [];
+    const ownRule = ruleByDeck.get(deck.id);
     return {
       id: deck.id,
       name: deck.name,
@@ -58,11 +69,15 @@ export function decksOf(rows: AccountRows): AccountArchive["decks"] {
       forkedFromUserName: deck.forkedFromUserName,
       folderId: deck.folderId,
       theme: deck.theme,
+      printingRule: ownRule ? printingRuleOf(ownRule) : null,
       createdAt: deck.createdAt.toISOString(),
       updatedAt: deck.updatedAt.toISOString(),
       cards: cards.map(deckCardOf),
       snapshots: (snapshotsByDeck.get(deck.id) ?? []).map(snapshotOf),
       changeSets: (changeSetsByDeck.get(deck.id) ?? []).map(changeSetOf),
+      builds: (buildsByDeck.get(deck.id) ?? []).map((build) =>
+        buildOf(build, changesByBuild.get(build.id) ?? [])
+      ),
       plainText: deckPlainText(cards, deck.format),
     };
   });

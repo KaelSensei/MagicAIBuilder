@@ -8,8 +8,10 @@
  * that minted it. Merging them would invite a refetch that quietly drops it.
  */
 import { useCallback, useEffect, useState } from "react";
-import { proofNeededIn } from "@/components/settings/reauth/reauth-request";
-import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
+import {
+  proofNeededIn,
+  type AskedProof,
+} from "@/components/settings/reauth/reauth-request";
 
 export interface ApiKeySummary {
   readonly id: string;
@@ -53,7 +55,7 @@ async function readError(res: Response): Promise<string> {
 /** What the server answers to a new key it did not refuse. */
 type NewKeyAnswer =
   | { readonly kind: "created"; readonly token: string }
-  | { readonly kind: "proof-needed"; readonly proof: ProofNeeded };
+  | { readonly kind: "proof-needed"; readonly proof: AskedProof };
 
 /** @throws an error to show when no key was made and no proof would help */
 async function postKey(input: CreateKeyInput): Promise<NewKeyAnswer> {
@@ -105,7 +107,7 @@ export function useApiKeys() {
   const createKey = useCallback(
     async (
       input: CreateKeyInput,
-      onProofNeeded: (proof: ProofNeeded) => void
+      onProofNeeded: (proof: AskedProof) => void
     ): Promise<boolean> => {
       setIsSubmitting(true);
       setError(null);

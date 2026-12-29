@@ -15,7 +15,6 @@
 import type { ComponentProps } from "react";
 import {
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -30,8 +29,11 @@ import {
 } from "@/lib/collection/store";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { aScryfallCard } from "@/test/builders/scryfall";
+import { renderWithProviders } from "@/test/render";
 
-vi.mock("next-intl", () => ({
+// The links of the page need the rest of next-intl.
+vi.mock("next-intl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl")>()),
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({ number: (value: number) => String(value) }),
 }));
@@ -174,7 +176,7 @@ it("shows a retryable error instead of an empty collection after the initial loa
     .mockResolvedValueOnce({ ok: true, json: async () => [] });
   vi.stubGlobal("fetch", fetchMock);
 
-  render(<CollectionPageClient />);
+  renderWithProviders(<CollectionPageClient />);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("loadFailed");
   expect(screen.queryByText("empty.title")).not.toBeInTheDocument();
@@ -202,7 +204,7 @@ it("keeps cached cards visible with a refresh warning", async () => {
   });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
 
-  render(<CollectionPageClient />);
+  renderWithProviders(<CollectionPageClient />);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("loadFailed");
   expect(screen.getByText("Sol Ring")).toBeInTheDocument();
@@ -228,7 +230,7 @@ it("keeps focused list-row actions visible for keyboard users", async () => {
   });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
 
-  render(<CollectionPageClient />);
+  renderWithProviders(<CollectionPageClient />);
 
   const changeArt = await screen.findByRole("button", { name: "actions.changeArtFor" });
   const remove = screen.getByRole("button", { name: "actions.removeCardFromCollection" });
@@ -245,7 +247,7 @@ describe("list-row actions on touch screens", () => {
   /** @returns the two action buttons of a one-row collection list */
   async function listRowActions(): Promise<readonly HTMLElement[]> {
     vi.stubGlobal("fetch", serveCollection([ownedRow({})]));
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     return [
       await screen.findByRole("button", { name: "actions.changeArtFor" }),
@@ -292,7 +294,7 @@ describe("list-row actions on touch screens", () => {
 describe("the collection list on a phone (I-117 4.1)", () => {
   async function renderOneRow(): Promise<void> {
     vi.stubGlobal("fetch", serveCollection([ownedRow({})]));
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByRole("button", { name: "actions.removeCardFromCollection" });
   }
 
@@ -354,7 +356,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
   it("counts each foil and plain row as a unique card, sums copies, and adds up the known prices", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await screen.findByText("Island")).toBeInTheDocument();
     expect(figure("stats.uniqueCards")).toBe("3");
@@ -366,7 +368,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
   it("lists plain and foil rows together by name, plain before foil for the same name", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     await screen.findByText("Island");
     const names = screen
@@ -380,7 +382,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
     await user.type(
       screen.getByRole("textbox", { name: "searchPlaceholder" }),
@@ -397,7 +399,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
     await user.type(
       screen.getByRole("textbox", { name: "searchPlaceholder" }),
@@ -411,7 +413,7 @@ describe("collection figures and list (characterization, COL-01)", () => {
   it("offers no copy or CSV export while the collection is empty", async () => {
     vi.stubGlobal("fetch", serveCollection([]));
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     expect(await screen.findByText("empty.title")).toBeInTheDocument();
     expect(
@@ -432,7 +434,7 @@ describe("the empty collection", () => {
   it("opens the add-to-collection dialog from Add cards", async () => {
     vi.stubGlobal("fetch", serveCollection([]));
     const user = userEvent.setup();
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
 
     await user.click(
       await screen.findByRole("button", { name: "empty.addCards" })
@@ -447,7 +449,7 @@ describe("the empty collection", () => {
   it("offers no Add cards when the name filter only hides the owned cards", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
 
     await user.type(
@@ -463,11 +465,11 @@ describe("the empty collection", () => {
 });
 
 describe("collection exports (characterization, COL-01)", () => {
-  it("copies one line per row in list order, with a [Foil] tag, whatever the filter shows", async () => {
+  it("copies one line per row in list order, with a foil mark, whatever the filter shows", async () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
     await user.type(
       screen.getByRole("textbox", { name: "searchPlaceholder" }),
@@ -476,7 +478,7 @@ describe("collection exports (characterization, COL-01)", () => {
     await user.click(screen.getByRole("button", { name: "actions.copy" }));
 
     expect(await navigator.clipboard.readText()).toBe(
-      "10× Island\n2× Sol Ring\n1× Sol Ring [Foil]"
+      "10 Island\n2 Sol Ring\n1 Sol Ring *F*"
     );
     expect(
       screen.getByRole("button", { name: "actions.copied" })
@@ -502,7 +504,7 @@ describe("collection exports (characterization, COL-01)", () => {
     });
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
     await user.click(screen.getByRole("button", { name: "actions.csv" }));
 
@@ -540,7 +542,7 @@ describe("printing swap (characterization, COL-01)", () => {
     const swapPrinting = spyOnSwap();
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await user.click(
       await screen.findByRole("button", { name: "actions.changeArtFor" })
     );
@@ -570,7 +572,7 @@ describe("printing swap (characterization, COL-01)", () => {
     );
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await user.click(
       await screen.findByRole("button", { name: "actions.changeArtFor" })
     );
@@ -591,7 +593,7 @@ describe("printing swap (characterization, COL-01)", () => {
     const swapPrinting = spyOnSwap();
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await user.click(
       await screen.findByRole("button", { name: "actions.changeArtFor" })
     );
@@ -609,7 +611,7 @@ describe("printing swap (characterization, COL-01)", () => {
     const swapPrinting = spyOnSwap();
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await user.click(
       await screen.findByRole("button", { name: "actions.changeArtFor" })
     );
@@ -639,7 +641,7 @@ describe("the view switch", () => {
     vi.stubGlobal("fetch", serveCollection(OWNED_ROWS));
     const user = userEvent.setup();
 
-    render(<CollectionPageClient />);
+    renderWithProviders(<CollectionPageClient />);
     await screen.findByText("Island");
     const layout = screen.getByRole("group", { name: "viewMode.layout" });
     expect(within(layout).getAllByRole("button", { pressed: true })).toEqual([

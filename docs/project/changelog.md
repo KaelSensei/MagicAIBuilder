@@ -9,7 +9,79 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Five additive database migrations: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision` and `add_deck_card_printing_source`. They go to production before the code.
+Twenty-eight database migrations, twenty-seven additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step`, `add_deck_build_visibility`, `add_wanted_item`, `add_wanted_item_source`, `add_deck_project`, `add_wishlist_settings`, `add_public_deck_search` and `add_deck_card_price_eur`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-29, later that morning: texts that only a mouse could reach, and a lighter builder
+
+- **Words instead of hover titles.** My Decks says what its bracket tags, the ⚙ and the build estimates mean; public and shared decks say what "GC" means; a commander's public decks say once that a visitor signs in to vote; the search filters say what each colour choice finds. 35 of the 88 hover titles are gone; the other 53 are mostly in the builder (I-64 slice 11, #2473).
+- **Euros in decks.** A card added to a deck now saves Scryfall's euro price beside its dollar price. The list, the table and the Deck Price panel show both, and name a missing one. Neither is converted from the other. Cards saved earlier have no euros yet (I-96 slice 4, #2481).
+- **Builder.** Its first load went from 456 kB to 448 kB: the Mana base figures, the AI request and the meta panel's content load on demand (I-71 slice 7, #2478). The Radix update then took 4 kB of that room (#2479).
+- **Dependencies.** React Query, Effect, next-intl, Zustand (#2474) and Radix (#2479).
+- **Not visible yet.** Each public deck now keeps a row for deck search, written with every save (I-75 slice 1, #2476). No page reads it: whether existing public decks are listed is the owner's decision D-84. After the release, `pnpm db:rebuild-deck-search` fills the rows of existing decks.
+
+### 2026-12-29, morning: the wanted list fills from the decks and is shared for gifts, and a player follows a project such as the 32 colour identities
+
+- **Wanted list.** "Fill from my decks" shows the cards the player's decks need and the collection lacks, with the decks that ask for each. Nothing is saved before the player confirms. The same button brings those cards up to date later, and never changes a card the player added or edited (I-56 slice 2, #2467). Borrowed copies are not counted: loans do not exist yet.
+- **Gift link.** The owner of a wanted list turns on a link for friends and family, who need no account. The page says in plain words what to ask a shop for, with dated estimates the owner can hide. It names nobody. The link can be replaced or turned off at once (I-56 slice 3, #2470). Every card is on the page unless its owner closed it to gifts. The page does not know what was already bought.
+- **Deck projects.** A signed-in player follows a set of decks they want to have, such as one for each of the 32 colour identities. Their Commander decks fill the slots by themselves; the player can choose another deck, plan a commander or skip a slot. A project never changes a deck, and nobody else sees it (I-113 slice 2, #2468). A checklist, blank or filled, can be printed or downloaded as CSV (slice 3, #2471).
+- None was tried on a real phone, on a real printer or against the live Scryfall service.
+
+### 2026-12-29: the wanted list reads and writes text, and a copied collection can be pasted back
+
+- **Wanted list.** "Paste a list" adds up to 200 lines at a time in the deck text format, after a preview; all of them go in, or none. The whole list can be copied or downloaded as text, which says what it cannot hold: language, condition, priority and the two switches (I-56 slice 1, second part, #2460). Not tried against the live Scryfall service.
+- **Collection.** Copy writes lines the app reads back, foil included (`1 Sol Ring *F*`). The decklist reader also accepts `2× Sol Ring` (#2464).
+- **Request limits.** A request whose rule asks for no wait is no longer refused when it follows another within half a millisecond (#2463).
+
+### 2026-12-28, late afternoon: a player keeps a list of wanted cards, prints what to swap between builds, and sees what the site refused from the AI
+
+- **Wanted list.** A signed-in player keeps a private list of the cards they want, in their own order: copies, printing, finish, language, worst condition and priority. "I want it" in the printing selector adds an exact printing (I-56 slice 1, first part, #2458). Nobody else sees the list.
+- **Playing several builds.** A swap kit lists the cards to carry for the chosen builds; swap sheets to print and switch lists say what to take out and put in (I-55 slice 12, #2456). Not tried on a real phone or printer.
+- **AI copilot.** The suggestions the site refuses are shown with the rule that refuses them, instead of being dropped (I-02 slice 4, #2457). Not tried with a live AI answer.
+
+### 2026-12-28, afternoon: an owner shows a build with the deck, a deck kept twice becomes a build, and the AI's cards follow the printing rule
+
+- **Builds of a deck.** A build starts from another of the player's decks of the same format, and My Decks finds, on request, decks with the same commander and at least 80% of their cards in common (I-55 slice 8, #2452). A box shows a build on the deck's public page and share link, where visitors read it, compare it and fork it; every build is private until its owner ticks the box (slice 11, #2454). The address of a shown build keeps its first name after a rename.
+- **Printings and the AI.** A suggestion shows the price of the printing the player would get and why, and the wizard names the cards over the player's limit per card, or without a known price, in the printings the deck got (I-57 slice 7, #2453). Players without a rule keep their printings (D-46). Not tried with a live AI answer.
+- **Fixed:** a set code that the AI writes after a card's name no longer loses the card, or the whole deck when the card is the commander (#2453).
+- **Meta panel.** What it kept in hover titles is now said in words, and a check stops new hover titles (I-64 slice 11, first part, #2450).
+
+### 2026-12-28, midday: a player adds a second step to their sign-in, playtests a build, and one set of cards serves several builds
+
+- **Two-step sign-in.** In Settings → Security, a player adds an authenticator app. After their password or Google, the site then asks for its code, or for one of ten recovery codes; a passkey does not need it. No session exists before the code is right (I-61 slice 9, #2449, ADR 0017). It is offered only where the server has the key `TWO_STEP_KEY`. A player who loses the app, the codes and every passkey loses the account. Not tried with a real authenticator app.
+- **Builds of a deck.** The cards to acquire count the most copies one build needs, not the sum of the builds, unless the player marks a build as assembled separately (I-55 slice 9, #2447). A build can be playtested, and its results stay with it (slice 10, #2448).
+
+### 2026-12-28, morning: a build follows the main one or takes its place, Google is linked from the settings, and the help comes where a player is stuck
+
+- **Builds of a deck.** When the main build changes, a build that holds other cards shows what to review, and the player takes or leaves each change (I-55 slice 6, #2439). Changes of a build go to the main one after a preview, a build becomes the main one, and restoring a version shows its effect first (slice 7, #2443).
+- **Google.** A player with a password links Google from Settings → Security after they confirm who they are (I-61 slice 10, #2442). The site does not undo a link yet. Not tried with a real Google account.
+- **Help.** Every empty area says what it is for and links to its article, and a "What's this" panel can be hidden and shown again (I-64 slice 8, #2441). Help pages end with "Still stuck?", which opens the report form; articles that match what the player types come beside it, and card search explains a word of the game (slices 9 and 10, #2444).
+- **Fixed:** a help panel hidden or shown again before the session was known is now kept on the account (#2445). A problem report opened by a link of the site names the page, the deck and the article the player came from (#2444).
+
+### 2026-12-28: a player signs in with a passkey, compares two builds and reads the figures of each, and an info button explains a deck's statistics
+
+- **Passkeys** (I-61 slice 8, #2436). A fingerprint, a face or a device's code opens the account. Settings → Security adds, renames and removes passkeys; the only way into an account cannot be removed. A passkey belongs to one site address, so they are off on Vercel previews, staging included. Tried with a virtual device in Chromium only.
+- **Builds of a deck.** A player compares two lists of a deck, builds and saved versions included, and takes the swap list away as text or CSV (I-55 slice 4, #2434). Each build has its own legality, bracket estimate, target and price, and My Decks shows how many builds a deck has and their brackets (slice 5, #2437). My Decks estimates without combos.
+- **A deck's own printing rule** goes before the account's (I-57 slice 10, #2431).
+- **Help.** `/help` has a search box that works in the browser and sends nothing (I-64 slice 7, #2432). An info button beside 14 of a deck's statistics opens a short definition and a link (slice 4, #2435); the French of four new glossary words waits for the owner's reading.
+- **Internal:** the open SonarCloud findings, one commit per rule (#2433).
+
+### 2026-12-27, evening: a deck keeps several builds, a printing can be pinned, leaked passwords are refused, and the site has a help centre
+
+- **Several builds of one deck** (I-55 slices 2 and 3, #2417, #2421, #2428). A player creates a build from the main deck, a version or a pasted list, and edits it beside the main build, which does not change: cards one by one, the whole list as text saved in full or not at all, printings, zones and the command zone, with undo. A build is private to the deck's owner. Statistics, legality, price, export and sharing still describe the main build only.
+- **Printings.** Every way to add a card follows the player's saved rule (I-57 slice 5, #2418), an import can follow it in place of the printings its list names (slice 6, #2422), and copying a deck or a card package asks which printings to take (slice 8, #2420). The printing selector shows each printing's number and price and marks the rule's pick (slice 12, #2422). A player pins a printing of a card: it goes before the rule in every deck (slice 11, #2426). A player with neither rule nor pin keeps the printings they had (D-46).
+- **Passwords.** A player changes their password in Settings → Security, and can sign their other devices out (I-61 slice 6, #2419). A password known from a public leak is refused at sign-up and at a change, and has to be replaced after a sign-in with it (slice 7, #2425). The check sends five characters of the password's hash to Have I Been Pwned, never the password.
+- **Help centre**: `/help` and ten articles in English and French (I-64 slices 1, 3 and 5, #2424, #2429). The French pages stay out of search engines until the owner has read them.
+- **What's new** marks the releases a signed-in player has not seen yet (I-52 slice 7, #2423).
+
+### 2026-12-27: a player sets which printing their cards take, sees where they are signed in, keeps a deck's theme, swaps a missing card for one they own, and follows the problems they reported
+
+- **Printing rule.** Settings → Printings saves which printing a card takes, with a preview (I-57 slices 3 and 4, #2402). Cards added by name follow it (slice 5, partly, #2404), and it can be applied to a deck already built: each change is shown first, can be left out, and one undo takes them back (slice 9, #2413). A player who saved no rule sees no change.
+- **Complete a deck in one press**, and take it back in one (I-58 slice 16, I-76 slice 9, #2403).
+- **"Replace with a card I own"** on a deck row: up to three owned cards that do the same job, each with its reason, and one undo (I-76 slice 10, #2406).
+- **Signing out ends the session itself**, not only the browser's cookie (I-61 slice 2, #2405). **Settings → Security** lists where the account is signed in, ends one session or all the others, and shows 90 days of activity; ending a session and making an API key ask for a recent proof (slices 3 and 4, #2410). The Google round trip was not tried with a real account.
+- **A deck's theme** is saved with it, private to its owner (I-102 slice 2, #2407).
+- **My reports**: a player follows the problems they sent and reads the answer; moderators sort them on a page of their own (I-52 slice 5, #2412).
+- **Fixed:** a row's card preview no longer covers the dialog the row opened (#2408). Test only: #2411.
 
 ### 2026-12-26 and 2026-12-27: a player reports a problem or an item, a moderator hides it and its author reads why, passwords use Argon2id, and a primer takes videos
 

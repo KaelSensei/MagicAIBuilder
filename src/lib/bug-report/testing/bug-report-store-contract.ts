@@ -97,6 +97,19 @@ export function describeBugReportStoreContract(
       ]);
     });
 
+    it("tells a moderator which help article the sender was reading", async () => {
+      const store = await aStore();
+      const report = aBugReport(
+        { helpArticle: "import-a-deck" },
+        { page: "/help/[slug]" }
+      );
+      await store.add({ report, senderId: null });
+
+      const { reports } = await store.newest(open(null, 10));
+
+      expect(reports.map(({ page }) => page)).toEqual(["/help/import-a-deck"]);
+    });
+
     it("keeps the first report of a reference", async () => {
       const store = await storeWith("AAAAA-AAAAA");
       const again = aBugReport({

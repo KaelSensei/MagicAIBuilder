@@ -17,12 +17,14 @@
  */
 import type { GlossaryTerm } from "@/lib/glossary/term";
 import { BRACKET_TERMS } from "./bracket-terms";
+import { FIGURE_TERMS } from "./figure-terms";
 import { GAME_TERMS } from "./game-terms";
 import { PRODUCT_TERMS } from "./product-terms";
 
 /** Every term, in no order: the page sorts them in the reader's language. */
 export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
   ...BRACKET_TERMS,
+  ...FIGURE_TERMS,
   ...GAME_TERMS,
   ...PRODUCT_TERMS,
 ];

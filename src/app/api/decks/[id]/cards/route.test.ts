@@ -11,6 +11,7 @@ const { mockDeckFindUnique, mockDeckVersionClaim, mockCardCreate, mockUserFindUn
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   const deck = { findUnique: mockDeckFindUnique };
   const deckCard = { create: mockCardCreate };
   // Inside the transaction the deck repository claims the deck's next version
@@ -25,12 +26,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     deck,
     deckCard,
     user: { findUnique: mockUserFindUnique },
-    $transaction: (
-      run: (tx: {
-        deck: typeof versionedDeck;
-        deckCard: typeof deckCard;
-      }) => Promise<unknown>
-    ) => run({ deck: versionedDeck, deckCard }),
+    $transaction: privateDeckTransaction({ deck: versionedDeck, deckCard }),
   });
 });
 

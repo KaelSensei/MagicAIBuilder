@@ -4,11 +4,10 @@
  *
  * Identity context, HTTP edge.
  *
- * - **A session that has ended is taken off the request.** Auth.js links a new
- *   Google identity to the account whose session the browser holds, and checks
- *   only the token's signature (`handleLoginOrRegister` in @auth/core 0.41.3,
- *   read 2026-12-27). A copied cookie would otherwise turn into a way in after
- *   its session was ended.
+ * - **A session that has ended is taken off the request.** Auth.js checks only
+ *   the token's signature, and what an answer from Google may do depends on the
+ *   session the browser holds (`google-link/link-google.ts`): a copied cookie
+ *   must count for nothing once its session was ended.
  * - **The browser gets its device cookie** with the session it opens
  *   (`device-cookie.ts`), and the request carries it already, so that the
  *   sign-in can be filed under it.
@@ -25,9 +24,10 @@ import {
 import { newSid } from "./session-token";
 
 /** Auth.js's handler of one verb. */
-type AuthHandler = (request: NextRequest) => Promise<Response>;
+export type AuthHandler = (request: NextRequest) => Promise<Response>;
 
-const CALLBACK_PATH = "/api/auth/callback/";
+/** The addresses that open a session, one for each provider. */
+export const AUTH_CALLBACK_PATH = "/api/auth/callback/";
 
 /**
  * Wraps Auth.js's handler.
@@ -40,7 +40,7 @@ export function withSessionRegistry(
   isSessionLive: () => Promise<boolean>
 ): AuthHandler {
   return async (request) => {
-    if (!request.nextUrl.pathname.startsWith(CALLBACK_PATH)) {
+    if (!request.nextUrl.pathname.startsWith(AUTH_CALLBACK_PATH)) {
       return handler(request);
     }
 
@@ -68,7 +68,8 @@ export function withSessionRegistry(
   };
 }
 
-function withCookies(
+/** The same request with these cookies only. */
+export function withCookies(
   request: NextRequest,
   cookies: readonly { readonly name: string; readonly value: string }[]
 ): NextRequest {
@@ -88,6 +89,11 @@ function withCookies(
     signal: request.signal,
     duplex: "half",
   });
+}
+
+/** Whether an answer of Auth.js opens a session. */
+export function opensSession(response: Response): boolean {
+  return openedSessionCookie(response) !== undefined;
 }
 
 /** The session cookie the answer sets, if it opens a session. */

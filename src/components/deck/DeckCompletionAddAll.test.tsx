@@ -7,6 +7,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import type {
   ChangeSetAnswer,
   RevertibleAnswer,
@@ -16,14 +17,37 @@ import type {
   CompletionAnswerLine,
 } from "@/lib/deck/completion-answer";
 import { useDeckStore } from "@/lib/deck/store";
+import { printingRuleWasSaved } from "@/lib/printing/ask-printing-rule";
+import type { RuledPrintingsAnswer } from "@/lib/printing/ruled-printing";
 import { aDeckCard } from "@/test/builders/card";
 import { aDeck } from "@/test/builders/deck";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { setupMsw } from "@/test/msw";
+import { noPrintingRule } from "@/test/no-printing-rule";
 import { renderWithProviders, type TestLocale } from "@/test/render";
 import { DeckCompletion } from "./DeckCompletion";
 
-const server = setupMsw();
+/** A player who saved no printing rule. */
+const NO_RULE: RuledPrintingsAnswer = { hasRule: false, printings: [] };
+/** A rule that chose a printing of Island. */
+const RULED_ISLAND: RuledPrintingsAnswer = {
+  hasRule: true,
+  printings: [
+    {
+      name: "Island",
+      columns: {
+        scryfallId: "ruled-island",
+        imageUri: "",
+        artCropUri: "",
+        price: null,
+        priceEur: null,
+        printingSource: "rule",
+      },
+    },
+  ],
+};
+
+const server = setupMsw(noPrintingRule);
 
 const STONE = {
   scryfallId: "00000000-0000-4000-8000-000000000001",
@@ -754,6 +778,14 @@ describe("the add of an earlier visit (8.2)", () => {
 });
 
 describe("after cards were added one by one", () => {
+  /** A row as the server stores it: one sent without a reason is `legacy`. */
+  const SentRow = z.object({
+    name: z.string(),
+    quantity: z.number(),
+    scryfallId: z.string(),
+    printingSource: z.string().default("legacy"),
+  });
+
   /** Serves the single adds and the basics' undo, each answering the next deck version. */
   function servesSingleWrites(sent: Sent[], versions: number[]) {
     const version = () => versions.shift();
@@ -800,6 +832,46 @@ describe("after cards were added one by one", () => {
       basics: [{ name: "Plains", count: 8 }],
     });
   });
+
+  it.each([
+    [
+      "the printing its name found, without a rule",
+      NO_RULE,
+      ISLAND_ID,
+      "legacy",
+    ],
+    ["the printing of the player's rule", RULED_ISLAND, "ruled-island", "rule"],
+  ])(
+    "a basic land takes %s, and an owned card keeps its own",
+    async (_, given, scryfallId, printingSource) => {
+      const sent = serves();
+      servesSingleWrites(sent, [8, 9]);
+      const rows: unknown[] = [];
+      server.use(
+        http.post("/api/printings/resolve", () => HttpResponse.json(given)),
+        http.post("*/api/decks/deck-1/cards", async ({ request }) => {
+          rows.push(SentRow.parse(await request.json()));
+          return HttpResponse.json({ id: "row-1" });
+        })
+      );
+      printingRuleWasSaved();
+      open();
+
+      await press("Add Mind Stone");
+      await screen.findByText("Mind Stone added to the deck");
+      await press("Add Island ×10");
+      await screen.findByText("Island ×10 added to the deck");
+
+      expect(rows).toMatchObject([
+        {
+          name: "Mind Stone",
+          scryfallId: STONE.scryfallId,
+          printingSource: "owned",
+        },
+        { name: "Island", quantity: 10, scryfallId, printingSource },
+      ]);
+    }
+  );
 
   it("counts a basic land taken back as left to add", async () => {
     const sent = serves();

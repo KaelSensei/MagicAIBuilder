@@ -22,6 +22,8 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     apiKey: { findMany: mockFindMany, count: mockCount, create: mockCreate },
     user: { findUnique: mockFindUser },
+    // No passkey to prove oneself with.
+    passkey: { findMany: async () => [] },
   });
 });
 vi.mock(import("@/lib/logger"), () => ({

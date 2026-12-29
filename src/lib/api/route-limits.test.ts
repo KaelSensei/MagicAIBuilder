@@ -2,14 +2,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RATE_LIMITS } from "@/lib/rate-limit/limits";
+import { limitsOf, routeLimitGaps, type RouteOnDisk } from "./route-limit-gaps";
 import {
   HTTP_VERBS,
-  limitsOf,
   ROUTE_LIMITS,
-  routeLimitGaps,
   type HttpVerb,
   type RouteLimits,
-  type RouteOnDisk,
 } from "./route-limits";
 
 const SUGGEST = {
@@ -83,12 +81,20 @@ const SRC = join(process.cwd(), "src");
 const API_DIR = join(SRC, "app", "api");
 
 const PASSWORD_ATTEMPT = "lib/auth/password-attempt.ts";
+const PASSKEY_SIGN_IN = "lib/auth/passkeys/sign-in-with-passkey.ts";
+const CODE_ATTEMPT = "lib/auth/two-step/code-attempt.ts";
+const PASSWORD_AND_CODE = [PASSWORD_ATTEMPT, CODE_ATTEMPT];
 const API_KEY = "lib/api/authenticate.ts";
+const RULE_FOR_COPY = "lib/api/rule-for-copy.ts";
 /** The routes that leave a check to another module, which is read as well. */
-const CHECKED_IN: Readonly<Record<string, string>> = {
-  "auth/[...nextauth]": PASSWORD_ATTEMPT,
-  "user/profile": PASSWORD_ATTEMPT,
-  "user/reauth": PASSWORD_ATTEMPT,
+const CHECKED_IN: Readonly<Record<string, string | readonly string[]>> = {
+  "auth/[...nextauth]": [...PASSWORD_AND_CODE, PASSKEY_SIGN_IN],
+  "user/password": PASSWORD_AND_CODE,
+  "community/card-packages/[packageId]/apply": RULE_FOR_COPY,
+  "decks/[id]/fork": RULE_FOR_COPY,
+  "user/profile": PASSWORD_AND_CODE,
+  "user/reauth": PASSWORD_AND_CODE,
+  "user/two-step": [...PASSWORD_AND_CODE, "app/api/user/two-step/route.ts"],
   "v1/collection": API_KEY,
   "v1/decks": API_KEY,
   "v1/decks/[id]": API_KEY,
@@ -121,10 +127,10 @@ function routesOnDisk(): RouteOnDisk[] {
   return routeFiles(API_DIR).map((file) => {
     const route = relative(API_DIR, file).split(sep).slice(0, -1).join("/");
     const source = readFileSync(file, "utf8");
-    const helper = CHECKED_IN[route];
-    const checkedElsewhere = helper
-      ? readFileSync(join(SRC, helper), "utf8")
-      : "";
+    const helpers = [CHECKED_IN[route] ?? []].flat();
+    const checkedElsewhere = helpers
+      .map((helper) => readFileSync(join(SRC, helper), "utf8"))
+      .join("");
     return {
       route,
       verbs: exportedVerbs(source),
@@ -138,13 +144,14 @@ describe("ROUTE_LIMITS", () => {
     expect(routeLimitGaps(routesOnDisk(), ROUTE_LIMITS)).toEqual([]);
   });
 
-  it("spends every limit there is, but the one that is no route's", () => {
+  // `gift-page` is a page's: `gift-page-visit.test.ts` holds it.
+  it("spends every limit there is, but those that are no API route's", () => {
     const spent = new Set(Object.values(ROUTE_LIMITS).flatMap(limitsOf));
     const unspent = Object.keys(RATE_LIMITS).filter(
       (name) => !new Set<string>(spent).has(name)
     );
 
-    expect(unspent).toEqual(["spellbook-upstream"]);
+    expect(unspent).toEqual(["gift-page", "spellbook-upstream"]);
   });
 
   it("counts every limited write for all instances, but the cached combo lookup", () => {

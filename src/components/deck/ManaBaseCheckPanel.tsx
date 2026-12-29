@@ -16,6 +16,8 @@
 import { useId, useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { StatTip } from "@/components/help/StatTip";
+import { cn } from "@/components/ui/utils";
 import { AVERAGE_MANA_VALUE_FORMAT } from "@/lib/deck/average-mana-value";
 import { checkColours } from "@/lib/deck/colour-check";
 import type {
@@ -169,9 +171,12 @@ export function ManaBaseCheckPanel({
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={MANA_BASE_CHECK_FRAME}>
-      <h3 id={titleId} className={MANA_BASE_CHECK_TITLE}>
-        {t("title")}
-      </h3>
+      <div className="mb-2 flex items-center gap-1">
+        <h3 id={titleId} className={cn(MANA_BASE_CHECK_TITLE, "mb-0")}>
+          {t("title")}
+        </h3>
+        <StatTip stat="mana-base" term={t("title")} />
+      </div>
       {check.kind === "commander" ? (
         <CommanderCheck check={check} />
       ) : (

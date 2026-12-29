@@ -74,12 +74,12 @@ describe("SignInForm — autocomplete", () => {
     );
   });
 
-  it("the sign-in email field asks for the player's email", () => {
+  it("the sign-in email field asks for the player's address, or a passkey", () => {
     renderWithProviders(<SignInForm />);
 
     expect(screen.getByLabelText("Email")).toHaveAttribute(
       "autocomplete",
-      "email"
+      "username webauthn"
     );
   });
 });

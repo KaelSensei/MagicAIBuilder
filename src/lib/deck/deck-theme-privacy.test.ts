@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * A deck's theme reaches no one through a public read (I-102 requirement 7.1,
- * until slice 8 lets the owner share it).
+ * A deck's theme and its builds reach no one through a public read (I-102
+ * requirement 7.1, until slice 8 lets the owner share it; I-55 9.1), but for
+ * the builds its owner shows, on the public page and through the share link alone (9.2, 9.3).
  *
  * The stub database holds one public, shared deck with a theme and answers a
  * query the way Prisma does: the columns `select` names, or every column but
@@ -13,6 +14,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const THEME_WORD = "Zubera";
+const BUILD_WORD = "Secret plan";
+const SHOWN_WORD = "Table B2";
 const OWNER = "owner-1";
 
 const db = vi.hoisted(() => ({
@@ -22,6 +25,7 @@ const db = vi.hoisted(() => ({
   deckIds: vi.fn(),
   none: vi.fn(),
   one: vi.fn(),
+  builds: vi.fn(),
   apiKey: vi.fn(),
 }));
 
@@ -35,6 +39,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
       count: db.one,
     },
     deckCard: { groupBy: db.none },
+    deckBuild: { findMany: db.builds },
     deckRating: { findMany: db.none },
     user: { findFirst: db.user, findUnique: db.user },
     userFollow: { count: db.one, findUnique: db.none },
@@ -51,6 +56,7 @@ import { prisma } from "@/lib/db/prisma";
 import { findDiscordEmbedDeck } from "@/lib/seo/discord-embed-deck";
 import { findPublicProfile } from "@/lib/social/public-profile-lookup";
 import { findDeckForViewer } from "./deck-for-viewer";
+import { viewerDeckOnBuild } from "./deck-on-build";
 import { findSharedDeck } from "./shared-deck-lookup";
 import { loadPublicDeckImage } from "./social-image";
 
@@ -141,6 +147,10 @@ const DECK_RELATIONS: Row = {
   user: PLAYER,
   ratings: [],
   votes: [],
+  builds: [
+    { id: "build-1", name: BUILD_WORD },
+    { id: "build-2", name: SHOWN_WORD },
+  ],
   _count: { cards: 1, likes: 0, comments: 0 },
 };
 
@@ -173,6 +183,8 @@ const apiRequest = () =>
   });
 const bodyOf = async (response: Response): Promise<unknown> => response.json();
 
+let hasShownBuild = false;
+
 beforeEach(() => {
   db.deck.mockImplementation(async (args: Row) => deckRow(args));
   db.decks.mockImplementation(async (args: Row) => [deckRow(args)]);
@@ -181,6 +193,15 @@ beforeEach(() => {
   );
   db.deckIds.mockResolvedValue([{ id: "deck-1" }]);
   db.none.mockResolvedValue([]);
+  hasShownBuild = false;
+  // Only a read that names who may see a build is spared the private one.
+  db.builds.mockImplementation(async ({ where }: { where: Row }) =>
+    where.visibility !== "withDeck"
+      ? [{ slug: "secret-plan", name: BUILD_WORD }]
+      : hasShownBuild
+        ? [{ slug: "table-b2", name: SHOWN_WORD }]
+        : []
+  );
   db.one.mockResolvedValue(1);
   db.apiKey.mockResolvedValue({
     id: "key-1",
@@ -192,35 +213,75 @@ beforeEach(() => {
   });
 });
 
-describe("a deck's theme in what others can read", () => {
-  it.each([
-    ["the public page, to a visitor", () => findDeckForViewer("deck-1", null)],
-    ["the public page, to its owner", () => findDeckForViewer("deck-1", OWNER)],
-    ["the share link", () => findSharedDeck("token-1")],
-    ["the deck image", () => loadPublicDeckImage("deck-1")],
-    ["the Discord embed", () => findDiscordEmbedDeck(prisma, "deck-1")],
-    ["the player's profile", () => findPublicProfile("kamigawa", null)],
-    [
-      "the commander's page",
-      () =>
-        prismaCommanderDeckReader(prisma).listPublicDecksByCommanderSlug(
-          "atraxa"
-        ),
-    ],
-    [
-      "the public API's deck",
-      async () => bodyOf(await readApiDeck(apiRequest(), context)),
-    ],
-    [
-      "the public API's list",
-      async () => bodyOf(await listApiDecks(apiRequest())),
-    ],
-  ])("is left out of %s", async (_surface, read) => {
-    const sent = JSON.stringify(await read());
+const publicPage = async (viewerId: string | null) => {
+  const deck = await findDeckForViewer("deck-1", viewerId);
+  return deck && viewerDeckOnBuild(deck, viewerId, null);
+};
+/** Where a reader chooses between the builds the owner shows. */
+const PAGES = [
+  ["the public page, to a visitor", () => publicPage(null)],
+  ["the public page, to its owner", () => publicPage(OWNER)],
+  ["the share link", () => findSharedDeck("token-1")],
+] as const;
+/** Everywhere else a deck is told of: its main build stands for it. */
+const MAIN_BUILD_ONLY = [
+  ["the deck image", () => loadPublicDeckImage("deck-1")],
+  ["the Discord embed", () => findDiscordEmbedDeck(prisma, "deck-1")],
+  ["the player's profile", () => findPublicProfile("kamigawa", null)],
+  [
+    "the commander's page",
+    () =>
+      prismaCommanderDeckReader(prisma).listPublicDecksByCommanderSlug(
+        "atraxa"
+      ),
+  ],
+  [
+    "the public API's deck",
+    async () => bodyOf(await readApiDeck(apiRequest(), context)),
+  ],
+  [
+    "the public API's list",
+    async () => bodyOf(await listApiDecks(apiRequest())),
+  ],
+] as const;
 
-    // The deck was read, so the theme's absence means something.
-    expect(sent).toMatch(/Spirits of Kamigawa|Atraxa/);
-    expect(sent).not.toContain(THEME_WORD);
-    expect(sent).not.toContain('"theme"');
-  });
+describe("a deck's theme and builds in what others can read", () => {
+  it.each([...PAGES, ...MAIN_BUILD_ONLY])(
+    "are left out of %s",
+    async (_surface, read) => {
+      const sent = JSON.stringify(await read());
+
+      // The deck was read, so what is absent means something.
+      expect(sent).toMatch(/Spirits of Kamigawa|Atraxa/);
+      expect(sent).not.toContain(THEME_WORD);
+      expect(sent).not.toContain('"theme"');
+      expect(sent).not.toContain(BUILD_WORD);
+      expect(sent).not.toContain('"builds"');
+    }
+  );
+
+  it.each(PAGES)(
+    "tell %s of the build shown, and of no other",
+    async (_surface, read) => {
+      hasShownBuild = true;
+
+      const sent = JSON.stringify(await read());
+
+      expect(sent).toContain(SHOWN_WORD);
+      expect(sent).not.toContain(BUILD_WORD);
+    }
+  );
+
+  it.each(MAIN_BUILD_ONLY)(
+    "keep the build shown out of %s",
+    async (_surface, read) => {
+      hasShownBuild = true;
+
+      const sent = JSON.stringify(await read());
+
+      expect(sent).toMatch(/Spirits of Kamigawa|Atraxa/);
+      expect(sent).not.toContain(SHOWN_WORD);
+      expect(sent).not.toContain(BUILD_WORD);
+    }
+  );
 });

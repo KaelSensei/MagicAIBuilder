@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { aDeckCard } from "@/test/builders/card";
-import { groupPrice, totalWithoutBasicLands } from "./price-breakdown";
+import {
+  groupPrice,
+  storedTotals,
+  totalWithoutBasicLands,
+} from "./price-breakdown";
 
 describe("groupPrice", () => {
   it("sums quantity times price over a fully priced group, rounded to cents once", () => {
@@ -131,5 +135,52 @@ describe("totalWithoutBasicLands", () => {
     ];
 
     expect(totalWithoutBasicLands(cards)).toBe(5);
+  });
+});
+
+// I-96 slice 4
+describe("storedTotals", () => {
+  const totalsOf = (
+    ...rows: readonly {
+      quantity: number;
+      price: number | null;
+      priceEur?: number | null;
+    }[]
+  ) => storedTotals(rows);
+
+  it("adds each currency up on its own, copies included", () => {
+    expect(
+      totalsOf(
+        { quantity: 2, price: 1.25, priceEur: 0.9 },
+        { quantity: 1, price: 10, priceEur: 8.55 }
+      )
+    ).toEqual({
+      usd: { kind: "priced", subtotal: 12.5 },
+      eur: { kind: "priced", subtotal: 10.35 },
+    });
+  });
+
+  it("counts the copies without an amount in the currency they lack", () => {
+    expect(
+      totalsOf(
+        { quantity: 3, price: null, priceEur: 0.5 },
+        { quantity: 1, price: 2, priceEur: null }
+      )
+    ).toEqual({
+      usd: { kind: "partial", knownSubtotal: 2, unpricedCopies: 3 },
+      eur: { kind: "partial", knownSubtotal: 1.5, unpricedCopies: 1 },
+    });
+  });
+
+  it("has no euro total for a deck saved before the euro price", () => {
+    expect(
+      totalsOf(
+        { quantity: 4, price: 2 },
+        { quantity: 1, price: 1, priceEur: null }
+      )
+    ).toEqual({
+      usd: { kind: "priced", subtotal: 9 },
+      eur: { kind: "unpriced", unpricedCopies: 5 },
+    });
   });
 });

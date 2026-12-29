@@ -9,11 +9,21 @@ import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { ColorDistribution } from "./ColorDistribution";
 
-/** The stacked bar's segments, found by the colour and count in their title. */
-function segment(container: HTMLElement, title: string): HTMLElement {
-  const found = container.querySelector<HTMLElement>(`[title="${title}"]`);
-  if (found === null) throw new Error(`No segment titled ${title}`);
+/** The stacked bar's segment that holds a colour's symbol, such as "{U}". */
+function segment(container: HTMLElement, symbol: string): HTMLElement {
+  const found = container
+    .querySelector(`.chart-mark img[alt="${symbol}"]`)
+    ?.closest<HTMLElement>(".chart-mark");
+  if (!found) throw new Error(`No segment with ${symbol}`);
   return found;
+}
+
+/** A colour's row under the bar: its name, then its count. */
+function rowText(name: string): readonly (string | null)[] {
+  const row = screen.getByText(name).parentElement;
+  return [...(row?.children ?? [])]
+    .map((cell) => cell.textContent)
+    .filter((text) => text !== "");
 }
 
 /** The mana symbols an element shows, in reading order. */
@@ -37,23 +47,25 @@ describe("ColorDistribution", () => {
       { locale: "en" }
     );
 
-    expect(segment(container, "White: 9").style.boxShadow).toBe(
+    expect(segment(container, "{W}").style.boxShadow).toBe(
       "inset 0 0 0 1px var(--chart-outline)"
     );
-    expect(segment(container, "Black: 15").style.boxShadow).toBe(
+    expect(segment(container, "{B}").style.boxShadow).toBe(
       "inset 0 0 0 1px var(--chart-outline)"
     );
-    expect(segment(container, "Blue: 12").style.boxShadow).toBe("");
+    expect(segment(container, "{U}").style.boxShadow).toBe("");
   });
 
-  it("marks each segment with its colour's official symbol, and names it in the reader's language", () => {
+  it("marks each segment with its colour's official symbol, and names and counts it in its row, in the reader's language", () => {
     const { container } = renderWithIntl(
       <ColorDistribution distribution={{ G: 31, U: 24, C: 0 }} />,
       { locale: "fr" }
     );
 
-    expect(symbolsOf(segment(container, "Bleu : 24"))).toEqual(["{U}"]);
-    expect(symbolsOf(segment(container, "Vert : 31"))).toEqual(["{G}"]);
+    expect(symbolsOf(segment(container, "{U}"))).toEqual(["{U}"]);
+    expect(symbolsOf(segment(container, "{G}"))).toEqual(["{G}"]);
+    expect(rowText("Bleu")).toEqual(["Bleu", "24"]);
+    expect(rowText("Vert")).toEqual(["Vert", "31"]);
   });
 
   it("paints each segment with the chart token of its own colour", () => {
@@ -62,10 +74,10 @@ describe("ColorDistribution", () => {
       { locale: "en" }
     );
 
-    expect(segment(container, "Blue: 24").style.backgroundColor).toBe(
+    expect(segment(container, "{U}").style.backgroundColor).toBe(
       "var(--chart-mana-u)"
     );
-    expect(segment(container, "Green: 31").style.backgroundColor).toBe(
+    expect(segment(container, "{G}").style.backgroundColor).toBe(
       "var(--chart-mana-g)"
     );
   });
@@ -99,17 +111,15 @@ describe("ColorDistribution", () => {
     await user.keyboard("{Enter}");
 
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(segment(container, "Green: 31")).toBeInTheDocument();
+    expect(segment(container, "{G}")).toBeInTheDocument();
   });
 
   it("writes the half symbols of a hybrid cost as the reader does", async () => {
-    const { container } = renderWithIntl(
-      <ColorDistribution distribution={{ W: 1.5, U: 2 }} />,
-      { locale: "fr" }
-    );
+    renderWithIntl(<ColorDistribution distribution={{ W: 1.5, U: 2 }} />, {
+      locale: "fr",
+    });
 
-    expect(segment(container, "Blanc : 1,5")).toBeInTheDocument();
-    expect(screen.getByText("1,5")).toBeInTheDocument();
+    expect(rowText("Blanc")).toEqual(["Blanc", "1,5"]);
 
     await userEvent.click(
       screen.getByRole("button", { name: /^Afficher en tableau/ })

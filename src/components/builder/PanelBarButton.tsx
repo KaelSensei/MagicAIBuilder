@@ -37,7 +37,7 @@ export function PanelBarButton({
   onPress,
   className,
   ...button
-}: PanelBarButtonProps) {
+}: Readonly<PanelBarButtonProps>) {
   return (
     <button
       {...button}
@@ -53,8 +53,8 @@ export function PanelBarButton({
       )}
     >
       <span className="flex gap-1.5">
-        {icons.map((Icon, index) => (
-          <Icon key={index} className="w-4 h-4" />
+        {icons.map((Icon) => (
+          <Icon key={Icon.displayName} className="w-4 h-4" />
         ))}
       </span>
       {label}

@@ -25,6 +25,7 @@ import {
   type SheetPhase,
 } from "@/components/deck/rule-zero-sheet-requests";
 import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
+import type { Deck } from "@/lib/deck/types";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
@@ -44,15 +45,15 @@ const STATUS_KEY: Readonly<
 };
 
 interface RuleZeroSheetSectionProps {
-  /** The deck whose sheet this is. */
-  readonly deckId: string;
+  /** The deck whose sheet this is, as the builder holds it. */
+  readonly deck: Deck;
   /** The calculated bracket shown beside the declared speed. */
   readonly calculated?: CalculatedBracketColumn;
 }
 
 /** The disclosure the deck details panel shows for the rule 0 sheet. */
 export function RuleZeroSheetSection({
-  deckId,
+  deck,
   calculated,
 }: RuleZeroSheetSectionProps) {
   useWarmUpWhenIdle(ruleZeroSheetEditorCode);
@@ -62,7 +63,7 @@ export function RuleZeroSheetSection({
 
   async function fetchSheet() {
     setLoad({ kind: "loading" });
-    setLoad(await loadSheet(deckId));
+    setLoad(await loadSheet(deck.id));
   }
 
   async function toggle() {
@@ -76,7 +77,7 @@ export function RuleZeroSheetSection({
   async function save(draft: RuleZeroSheetDraft) {
     if (load.kind !== "ready") return;
     setLoad({ ...load, saving: true, problem: null, saved: false });
-    const next = await saveSheet(deckId, load.id, draft);
+    const next = await saveSheet(deck.id, load.id, draft);
     setLoad(
       next.kind === "ready"
         ? next
@@ -122,6 +123,7 @@ export function RuleZeroSheetSection({
           problem={load.problem}
           saved={load.saved}
           calculated={calculated}
+          deck={deck}
           onSave={(draft) => void save(draft)}
         />
       ) : null}

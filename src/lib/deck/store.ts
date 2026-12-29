@@ -8,9 +8,9 @@ import type {
   DeckCard,
   DeckZone,
   CardCategory,
+  CommandZonePrinting,
   PrintingChoice,
   PrintingColumns,
-  PrintingNamedBy,
 } from "./types";
 import { isPrintingNamed } from "./types";
 import type { DeckFormat } from "./formats";
@@ -69,6 +69,7 @@ import {
   partlyMovedToast,
   bannedAsCommanderToast,
   refusedCompanionToast,
+  undonePartlyToast,
   unpairableToast,
 } from "@/lib/deck/notice-toasts";
 import { useToastStore, type ToastMessage } from "@/hooks/useToast";
@@ -93,6 +94,7 @@ import {
 } from "./store-factories";
 import { inPrinting, printingColumns } from "./store-card-faces";
 import { cardsFromZoneSource, deckFromZoneCards } from "./zone-source";
+import { chooseOwnedPrinting } from "./owned-printing-choice";
 import { isGameChangerInFormat } from "./game-changer-mark";
 import { withListedStatus, type OpenDeckLists } from "./listed-status";
 import { withLoadedCardCount } from "./loaded-card-count";
@@ -114,6 +116,7 @@ import {
   withLeftOversTogether,
   withoutRefusedChanges,
   withRowRenamed,
+  type AppliedChangeSetEntry,
   type ChangeBatch,
   type CopiesChange,
   type DeckAction,
@@ -209,6 +212,14 @@ function warnIfGameChangerAdded(deck: Deck, added: DeckCard): void {
 
 function uniqueDeckCards(deck: Pick<Deck, "cards" | "maybeboard">): DeckCard[] {
   return cardsFromZoneSource(deck);
+}
+
+/** Every row of the deck: the command zone's, then those of the list. */
+function everyRow(deck: Deck): DeckCard[] {
+  const { commander, partner, companion } = deck;
+  return [commander, partner, companion, ...uniqueDeckCards(deck)].filter(
+    (card) => card !== null
+  );
 }
 
 /**
@@ -307,25 +318,20 @@ const NOT_OWNED: OwnedPrinting = { other: null, printingSource: "legacy" };
  * Uses an owned printing of the requested card when the local collection can
  * identify one. The collection itself is read-only during deck construction.
  */
-async function getOwnedPrinting(
+export async function getOwnedPrinting(
   card: Pick<ScryfallCard, "id" | "name">
 ): Promise<OwnedPrinting> {
   const { collectionCards, collectionCardsFoil } = useCollectionStore.getState();
-  const ownedCards = [
+  const { otherId, isOwned } = chooseOwnedPrinting(card, [
     ...Object.values(collectionCards),
     ...Object.values(collectionCardsFoil),
-  ];
-  const owned = ownedCards.filter(
-    ({ name, quantity }) => name === card.name && quantity > 0
-  );
-  const isOwned = owned.some(({ scryfallId }) => scryfallId === card.id);
+  ]);
   const asGiven = isOwned ? { ...NOT_OWNED, printingSource: "owned" as const } : NOT_OWNED;
-  const other = owned.find(({ scryfallId }) => scryfallId !== card.id);
-  if (!other) return asGiven;
+  if (otherId === null) return asGiven;
 
   try {
     return {
-      other: await getCardById(other.scryfallId),
+      other: await getCardById(otherId),
       printingSource: "owned",
     };
   } catch {
@@ -568,8 +574,7 @@ function sendChangedRow(
     patchCardRow(target, cardId, columns)
 ): Promise<deckApi.VersionedAnswer> {
   const { [deckId]: deck } = useDeckStore.getState().decks;
-  const row =
-    deck && uniqueDeckCards(deck).find((card) => card.id === cardId);
+  const row = deck && everyRow(deck).find((card) => card.id === cardId);
   return sendEdit(
     {
       deckId,
@@ -1111,11 +1116,11 @@ export interface DeckStore {
   removeTag: (deckId: string, tag: string) => Promise<void>;
 
   // Card management
-  /** `namedBy` is given only when the card is in a printing someone named, here and below. */
-  setCommander: (card: ScryfallCard, namedBy?: PrintingNamedBy) => Promise<void>;
+  /** `printing` says who chooses the card's printing, here and below: the player's rule when omitted. */
+  setCommander: (card: ScryfallCard, printing?: CommandZonePrinting) => Promise<void>;
   clearCommander: () => Promise<void>;
-  setPartner: (card: ScryfallCard | null, namedBy?: PrintingNamedBy) => Promise<void>;
-  setCompanion: (card: ScryfallCard | null, namedBy?: PrintingNamedBy) => Promise<void>;
+  setPartner: (card: ScryfallCard | null, printing?: CommandZonePrinting) => Promise<void>;
+  setCompanion: (card: ScryfallCard | null, printing?: CommandZonePrinting) => Promise<void>;
   /**
    * Adds `card` to the active deck, or its copies to the row when its zone already holds the card.
    *
@@ -1378,6 +1383,17 @@ function commanderCardOf(card: DeckCard, lists: OpenDeckLists): DeckCard {
   };
 }
 
+/**
+ * The row of a card that takes a command slot, in the printing given for it and addressed by that
+ * printing until it is saved.
+ */
+function commandRow(card: ScryfallCard, printing: CommandZonePrinting): DeckCard {
+  const row = makeDeckCard(card);
+  if (typeof printing === "object")
+    return { ...inPrinting(row, printing), id: printing.scryfallId };
+  return { ...row, printingSource: isPrintingNamed(printing) ? printing : undefined };
+}
+
 /** The store's update and read, for a helper that runs a whole save. */
 interface StoreAccess {
   readonly set: StoreApi<DeckStore>["setState"];
@@ -1596,12 +1612,13 @@ function recordCommandZoneChange(
  * @param store - Store update and read
  * @param deckId - Deck being changed
  * @param seat - The commander, and the deck-list card it came from
+ * @returns whether the server holds the new commander
  */
 async function seatCommander(
   { set, get }: StoreAccess,
   deckId: string,
   { commander, promoted }: CommanderSeat
-): Promise<void> {
+): Promise<boolean> {
   const previous = commandZoneOf(get().decks[deckId]);
   // CR 702.124: the partner stays only when the new commander can pair with it.
   const keptPairing = previous.partner
@@ -1660,6 +1677,7 @@ async function seatCommander(
     });
     const change = { deckId, from: previous, to: attempted, promoted };
     recordCommandZoneChange(set, change);
+    return true;
   } catch (err) {
     logger.error("Unexpected error", "setCommander", err);
     if (promoted) {
@@ -1678,6 +1696,7 @@ async function seatCommander(
       });
     }
     await recoverCommanderSave({ set, get }, { activeDeckId: deckId, attempted, previous }, err);
+    return false;
   } finally {
     settleWrite();
   }
@@ -1739,9 +1758,15 @@ async function changePrinting(
     set((state) => {
       const deck = state.decks[deckId];
       if (!deck) return state;
-      const rows = (cards: DeckCard[]) =>
-        cards.map((card) => (card.id === cardId ? update(card) : card));
-      return { decks: { ...state.decks, [deckId]: updateDeckCards(deck, rows) } };
+      const rows = <Card extends DeckCard | null>(cards: Card[]) =>
+        cards.map((card) => (card?.id === cardId ? update(card) : card));
+      const [commander, partner, companion] = rows([
+        deck.commander,
+        deck.partner,
+        deck.companion,
+      ]);
+      const changed = { ...deck, commander, partner, companion };
+      return { decks: { ...state.decks, [deckId]: updateDeckCards(changed, rows) } };
     });
   updateRow((card) => inPrinting(card, columns));
   const settleWrite = beginWrite(set);
@@ -1753,11 +1778,11 @@ async function changePrinting(
     });
   } catch (err) {
     logger.error("Unexpected error", "swapCardPrinting", err);
-    const { scryfallId, imageUri, artCropUri, price, printingSource, cardFaces } =
+    const { scryfallId, imageUri, artCropUri, price, priceEur, printingSource, cardFaces } =
       previousCard;
     updateRow((card) =>
       card.scryfallId === columns.scryfallId && card.imageUri === columns.imageUri
-        ? { ...card, scryfallId, imageUri, artCropUri, price, printingSource, cardFaces }
+        ? { ...card, scryfallId, imageUri, artCropUri, price, priceEur, printingSource, cardFaces }
         : card
     );
     await settleFailedWrite(deckId, err, failureToast);
@@ -1770,6 +1795,8 @@ async function changePrinting(
  * Gives a card just added the printing of the player's saved rule (I-57 slice 5), once its row is
  * saved in the printing it has: the add never waits, and nothing is lost when the page closes or the
  * server does not answer. The add's own undo entry names the row, so one undo takes it all back.
+ *
+ * A card of the command zone follows it too; an undo of its seat compares names, not printings.
  *
  * Left alone: a row removed since, or changed to another printing, as the player's own pick is; and
  * a printing the zone already holds in a row of its own.
@@ -1785,7 +1812,7 @@ async function followPrintingRule(
     const columns = await printingByRule(deckId, added.name);
     const deck = store.get().decks[deckId];
     if (!columns || !deck) return;
-    const rows = uniqueDeckCards(deck);
+    const rows = everyRow(deck);
     const previousCard = rows.find(
       ({ id, scryfallId, printingSource = "legacy" }) =>
         id === added.id &&
@@ -1804,6 +1831,24 @@ async function followPrintingRule(
     // Its code did not load: the card keeps the printing it has.
     logger.warn("The printing rule was not followed", "followPrintingRule", err);
   }
+}
+
+/** A command slot, and the card its save sent. */
+interface SavedSeat {
+  readonly deckId: string;
+  readonly slot: "commander" | "partner" | "companion";
+  readonly card: DeckCard;
+}
+
+/** {@link followPrintingRule} for the card a command slot has just been saved with. */
+function followRuleInSlot(
+  store: StoreAccess,
+  { deckId, slot, card: { scryfallId } }: SavedSeat
+): void {
+  // Read again: the save gave the card its row id, and another card may have the slot by now.
+  const seated = store.get().decks[deckId]?.[slot];
+  if (seated && seated.scryfallId === scryfallId)
+    void followPrintingRule(store, deckId, seated);
 }
 
 type ChangeOf<Type extends DeckChange["type"]> = Extract<
@@ -2363,27 +2408,25 @@ async function saveCardChanges(
   return true;
 }
 
+/** An undo the server does in one request. */
+type OneRequestUndo = PrintingBatch | AppliedChangeSetEntry;
+
 /**
- * Gives the rows of a Bulk Edit the printings they had, in one request. A row
- * removed since, or changed to yet another printing, is left as it is.
+ * Runs an undo made of one request. A failure leaves the entry on the undo stack, to be tried again.
+ *
+ * @param takeBack - sends it; true when the player is told that the undo is done
  */
-async function undoPrintings(
+async function undoInOneRequest(
   store: StoreAccess,
-  last: PrintingBatch
+  last: OneRequestUndo,
+  takeBack: () => Promise<true | undefined>
 ): Promise<true | undefined> {
-  const { deckId } = last;
+  const { deckId, type } = last;
   const settleWrite = beginWrite(store.set);
   try {
-    const { printingsUndoRequest } = await import("./bulk-edit-request");
-    const request = printingsUndoRequest(
-      store.get().decks[deckId],
-      last.changes
-    );
-    if (!request) return;
-    await saveCardChanges(store, deckId, request);
-    return true;
+    return await takeBack();
   } catch (err) {
-    logger.error("Unexpected error", "undo:SET_PRINTINGS", err);
+    logger.error("Unexpected error", `undo:${type}`, err);
     if (!store.get().decks[deckId]) return;
     store.set((state) => ({ undoStack: [...state.undoStack, last] }));
     await settleFailedWrite(deckId, err, DECK_FAILURE_TOASTS.cardPrinting);
@@ -2391,6 +2434,39 @@ async function undoPrintings(
     settleWrite();
   }
 }
+
+/**
+ * Gives the rows of a Bulk Edit the printings they had, in one request. A row
+ * removed since, or changed to yet another printing, is left as it is.
+ */
+const undoPrintings = (store: StoreAccess, last: PrintingBatch) =>
+  undoInOneRequest(store, last, async () => {
+    const { printingsUndoRequest } = await import("./bulk-edit-request");
+    const { deckId, changes } = last;
+    const request = printingsUndoRequest(store.get().decks[deckId], changes);
+    if (!request) return;
+    await saveCardChanges(store, deckId, request);
+    return true;
+  });
+
+/**
+ * Has the server take a reviewed change set back, then shows the deck it saved. The cards the player
+ * has changed since stay as they are, and are named.
+ */
+const undoChangeSet = (store: StoreAccess, last: AppliedChangeSetEntry) =>
+  undoInOneRequest(store, last, async () => {
+    const { takeChangeSetBack } = await import("./change-set-undo");
+    const { deckId } = last;
+    let kept: readonly string[] = [];
+    const saved = await deckWrites.send(deckId, async ({ expectedVersion }) => {
+      kept = await takeChangeSetBack({ ...last, expectedVersion });
+      return readDeckAgain(deckId);
+    });
+    if (!store.get().decks[deckId]) return;
+    store.set((state) => ({ decks: { ...state.decks, [deckId]: saved } }));
+    if (kept.length === 0) return true;
+    useToastStore.getState().add("info", undonePartlyToast(kept));
+  });
 
 /**
  * Puts the command zone back as it was before a change, in one request. Once the zone holds other
@@ -2441,6 +2517,7 @@ function undoEntry(
   if (entry.type === "BATCH") return undoBatch(store, entry);
   if (entry.type === "SET_PRINTINGS") return undoPrintings(store, entry);
   if (entry.type === "SET_COMMAND_ZONE") return undoCommandZone(store, entry);
+  if (entry.type === "CHANGE_SET") return undoChangeSet(store, entry);
   return undoChange({ ...store, settleFailure: settleFailedWrite }, entry);
 }
 
@@ -2647,15 +2724,14 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const lists = get();
     const { activeDeckId } = lists;
     if (!activeDeckId) return;
-    const flagged = (card: ScryfallCard): DeckCard =>
-      withListedStatus(makeDeckCard(card), lists);
     const settleWrite = beginWrite(set);
     try {
       const { bulkEditRequest } = await import("./bulk-edit-request");
       const request = await bulkEditRequest(edit, {
         deckId: activeDeckId,
         rowToAdd: (card, choice) => rowToAdd(lists, card, choice),
-        toRow: flagged,
+        commandRow: (card, printing) =>
+          withListedStatus(commandRow(card, printing), lists),
       });
       if (!(await saveCardChanges({ set, get }, activeDeckId, request))) return;
       const { printingChanges: changes } = edit;
@@ -2870,15 +2946,15 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     await saveDeckTags(set, get, current, tags, "removeTag");
   },
 
-  setCommander: async (card, namedBy) => {
+  setCommander: async (card, printing = "player-rule") => {
     const state = get();
-    if (!state.activeDeckId) return;
-    if (refusedAsCommander(state, state.activeDeckId, card)) return;
-    const commander = commanderCardOf(
-      { ...makeDeckCard(card), printingSource: namedBy },
-      state
-    );
-    await seatCommander({ set, get }, state.activeDeckId, { commander });
+    const { activeDeckId } = state;
+    if (!activeDeckId) return;
+    if (refusedAsCommander(state, activeDeckId, card)) return;
+    const commander = commanderCardOf(commandRow(card, printing), state);
+    const isSeated = await seatCommander({ set, get }, activeDeckId, { commander });
+    if (isSeated && printing === "player-rule")
+      followRuleInSlot({ set, get }, { deckId: activeDeckId, slot: "commander", card: commander });
   },
 
   clearCommander: async () => {
@@ -2919,7 +2995,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  setPartner: async (card, namedBy) => {
+  setPartner: async (card, printing = "player-rule") => {
     const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
     if (card && refusedAsCommander(get(), activeDeckId, card)) return;
@@ -2928,10 +3004,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const previousPairingType = decks[activeDeckId]?.pairingType ?? "none";
     const deckCard: DeckCard | null = card
       ? {
-          ...withListedStatus(makeDeckCard(card), get()),
-          scryfallId: card.id,
+          ...withListedStatus(commandRow(card, printing), get()),
           category: "commander",
-          printingSource: namedBy,
         }
       : null;
 
@@ -2949,7 +3023,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     const partnerPairingType = deckCard ? detectPairingType(deckCard) : "none";
     const effectivePairingType =
       pairing ??
-      (previousPairingType === "none" && partnerPairingType !== "none"
+      (previousPairingType === "none"
         ? partnerPairingType
         : previousPairingType);
 
@@ -2964,7 +3038,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "partner", card: deckCard }],
         fields: {
-          partnerId: card?.id ?? null,
+          partnerId: deckCard?.id ?? null,
           pairingType: effectivePairingType,
         },
       });
@@ -2977,6 +3051,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         },
         to: attempted,
       });
+      if (deckCard && printing === "player-rule")
+        followRuleInSlot({ set, get }, { deckId: activeDeckId, slot: "partner", card: deckCard });
     } catch (err) {
       logger.error("Unexpected error", "setPartner", err);
       const restored = restorePartnerAfterFailedSave(set, get(), {
@@ -2993,7 +3069,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
   },
 
-  setCompanion: async (card, namedBy) => {
+  setCompanion: async (card, printing = "player-rule") => {
     const { activeDeckId, decks } = get();
     if (!activeDeckId) return;
     const deck = decks[activeDeckId];
@@ -3051,9 +3127,8 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     }
 
     const deckCard: DeckCard = {
-      ...withListedStatus(makeDeckCard(card), get()),
+      ...withListedStatus(commandRow(card, printing), get()),
       category: "companion",
-      printingSource: namedBy,
     };
 
     // The companion appears once saved (B2-36 covers making it optimistic).
@@ -3061,7 +3136,7 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
     try {
       const saved = await sendCommandZoneChange(set, activeDeckId, {
         slots: [{ slot: "companion", card: deckCard }],
-        fields: { companionId: card.id },
+        fields: { companionId: deckCard.id },
       });
       const row = savedRowsBySlot(saved.cards).companion;
       set((state) => ({
@@ -3072,12 +3147,14 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
             companion: {
               ...deckCard,
               id: row?.id ?? deckCard.id,
-              scryfallId: row?.scryfallId ?? card.id,
+              scryfallId: row?.scryfallId ?? deckCard.id,
             },
             updatedAt: new Date(),
           }),
         },
       }));
+      if (printing === "player-rule")
+        followRuleInSlot({ set, get }, { deckId: activeDeckId, slot: "companion", card: deckCard });
     } catch (err) {
       logger.error("Unexpected error", "setCompanion", err);
       await settleFailedWrite(activeDeckId, err, DECK_FAILURE_TOASTS.companion);

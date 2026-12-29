@@ -7,7 +7,11 @@
  *
  * @module deck/change-set/testing/in-memory-change-set-store
  */
-import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import type {
+  DeckCardReprint,
+  DeckCardResize,
+  StoredDeckCard,
+} from "@/lib/deck/deck-repository-port";
 import { linesOfEdit, readChangeSet } from "@/lib/deck/change-set/change-set";
 import type {
   AppliedChangeSet,
@@ -57,15 +61,15 @@ export function inMemoryChangeSetStore(
   };
   const holdsAll = (ids: readonly string[]) =>
     ids.every((id) => deck.cards.some((card) => card.id === id));
-  const withCopies = (
-    changes: readonly { readonly cardId: string; readonly quantity: number }[]
+  const withChanges = (
+    changes: readonly (DeckCardResize | DeckCardReprint)[]
   ) => {
-    const copies = new Map(
-      changes.map(({ cardId, quantity }) => [cardId, quantity])
+    const byRow = new Map(
+      changes.map(({ cardId, ...columns }) => [cardId, columns])
     );
     return (card: StoredDeckCard): StoredDeckCard => ({
       ...card,
-      quantity: copies.get(card.id) ?? card.quantity,
+      ...byRow.get(card.id),
     });
   };
   const findWhere = (isWanted: (changeSet: AppliedChangeSet) => boolean) =>
@@ -78,10 +82,8 @@ export function inMemoryChangeSetStore(
       const refusal = refusalOf(command.deckId, command.reviewedVersion);
       if (refusal) return refusal;
       const { removeCardIds, quantityChanges, addCards } = edit;
-      const named = [
-        ...removeCardIds,
-        ...quantityChanges.map(({ cardId }) => cardId),
-      ];
+      const changes = [...quantityChanges, ...(edit.printingChanges ?? [])];
+      const named = [...removeCardIds, ...changes.map(({ cardId }) => cardId)];
       if (!holdsAll(named)) return { kind: "stale" };
 
       const added = addCards.map((card): StoredDeckCard => {
@@ -119,7 +121,7 @@ export function inMemoryChangeSetStore(
         cards: [
           ...deck.cards
             .filter(({ id }) => !removeCardIds.includes(id))
-            .map(withCopies(quantityChanges)),
+            .map(withChanges(changes)),
           ...added,
         ],
       };
@@ -140,15 +142,13 @@ export function inMemoryChangeSetStore(
     revert: async ({ deckId, changeSetId, expectedVersion, plan }) => {
       const refusal = refusalOf(deckId, expectedVersion);
       if (refusal) return refusal;
-      const { removeCardIds, quantityChanges, returningRows } = plan;
+      const { removeCardIds, returningRows } = plan;
+      const changes = [...plan.quantityChanges, ...plan.printingChanges];
       const isLive = applied.some(
         ({ id, revertedAt }) => id === changeSetId && revertedAt === null
       );
       if (!isLive) throw new Error("No change set to revert");
-      const named = [
-        ...removeCardIds,
-        ...quantityChanges.map(({ cardId }) => cardId),
-      ];
+      const named = [...removeCardIds, ...changes.map(({ cardId }) => cardId)];
       if (!holdsAll(named)) return { kind: "stale" };
 
       deck = {
@@ -157,7 +157,7 @@ export function inMemoryChangeSetStore(
         cards: [
           ...deck.cards
             .filter(({ id }) => !removeCardIds.includes(id))
-            .map(withCopies(quantityChanges)),
+            .map(withChanges(changes)),
           ...returningRows,
         ],
       };

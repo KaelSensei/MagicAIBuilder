@@ -161,6 +161,140 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     );
   });
 
+  it("deletes the own printing rule of the player's decks with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const deckId = await harness.seedDeck({ ownerId: userId });
+    const otherDeckId = await harness.seedDeck({
+      ownerId: await harness.seedAccount(),
+    });
+    await client.deckPrintingRule.createMany({
+      data: [deckId, otherDeckId].map((id) => ({
+        deckId: id,
+        order: "bling",
+        excludeUniversesBeyond: false,
+        excludeSecretLair: false,
+        excludeTheList: false,
+        excludePromo: false,
+        ownedFirst: false,
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.deckPrintingRule.findMany({
+        where: { deckId: { in: [deckId, otherDeckId] } },
+        select: { deckId: true },
+      })
+    ).toEqual([{ deckId: otherDeckId }]);
+  });
+
+  it("deletes the player's pinned printings with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.printingPin.createMany({
+      data: [userId, other].map((owner) => ({
+        userId: owner,
+        oracleId: "oracle-sol-ring",
+        cardName: "Sol Ring",
+        scryfallId: "sol-ring-lea",
+        setCode: "lea",
+        collectorNumber: "270",
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.printingPin.findMany({
+        where: { userId: { in: [userId, other] } },
+        select: { userId: true },
+      })
+    ).toEqual([{ userId: other }]);
+  });
+
+  it("deletes the player's deck projects with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    for (const owner of [userId, other]) {
+      await client.deckProject.create({
+        data: {
+          userId: owner,
+          name: "One of each",
+          template: "identities32",
+          slots: { create: { key: "WU", skipped: true } },
+        },
+      });
+    }
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.projectSlot.findMany({
+        where: { project: { userId: { in: [userId, other] } } },
+        select: { project: { select: { userId: true } } },
+      })
+    ).toEqual([{ project: { userId: other } }]);
+  });
+
+  it("deletes the player's wanted cards with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.wantedItem.createMany({
+      data: [userId, other].map((owner) => ({
+        userId: owner,
+        wishKey: "oracle-sol-ring|any|any|any|any",
+        oracleId: "oracle-sol-ring",
+        cardName: "Sol Ring",
+        scryfallId: "sol-ring-lea",
+        setCode: "lea",
+        collectorNumber: "270",
+        quantity: 1,
+        strictness: "anyPrinting",
+        finish: "any",
+        language: "any",
+        minCondition: "any",
+        priority: "normal",
+        position: -1,
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.wantedItem.findMany({
+        where: { userId: { in: [userId, other] } },
+        select: { userId: true },
+      })
+    ).toEqual([{ userId: other }]);
+  });
+
+  it("deletes the player's gift settings with the account, and nobody else's", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    await client.wishlistSettings.createMany({
+      data: [userId, other].map((owner) => ({
+        userId: owner,
+        giftAudience: "link",
+        shareToken: `gift-${owner}`,
+      })),
+    });
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.wishlistSettings.findMany({
+        where: { userId: { in: [userId, other] } },
+        select: { userId: true },
+      })
+    ).toEqual([{ userId: other }]);
+  });
+
   it("keeps a reply that was being written when the deletion began", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
@@ -189,7 +323,7 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     expect([...(await harness.commentsOn(deckId)).keys()]).toEqual([reply]);
   });
 
-  it("ends every session with the account, and none when the deletion fails", async () => {
+  it("ends every session, passkey, challenge and second step with the account, and none when the deletion fails", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
     const other = await harness.seedAccount();
@@ -200,15 +334,64 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
         absoluteExpiresAt: new Date("2099-01-01T00:00:00.000Z"),
       })),
     });
-    const sessionsOf = (userId: string) =>
-      client.userSession.count({ where: { userId } });
+    // One app an account; the rest twice for the one who leaves.
+    for (const userId of [leaver, other]) {
+      await client.totpFactor.create({
+        data: { userId, secretCiphertext: "sealed", keyId: "any" },
+      });
+    }
+    for (const userId of [leaver, leaver, other]) {
+      await client.recoveryCode.create({
+        data: { userId, codeHash: randomUUID() },
+      });
+      await client.pendingSignIn.create({
+        data: {
+          userId,
+          tokenHash: randomUUID(),
+          method: "password",
+          expiresAt: new Date("2099-01-01T00:00:00.000Z"),
+        },
+      });
+      const credential = randomUUID();
+      await client.passkey.create({
+        data: {
+          userId,
+          credentialId: credential,
+          publicKey: new Uint8Array([1]),
+          counter: 0,
+          backedUp: false,
+          name: "Laptop",
+        },
+      });
+      await client.authChallenge.create({
+        data: {
+          challenge: credential,
+          kind: "passkey-register",
+          userId,
+          sid: "any",
+          expiresAt: new Date("2099-01-01T00:00:00.000Z"),
+        },
+      });
+    }
+    const leftOf = async (userId: string) => {
+      const where = { userId };
+      return Promise.all([
+        client.userSession.count({ where }),
+        client.passkey.count({ where }),
+        client.authChallenge.count({ where }),
+        client.recoveryCode.count({ where }),
+        client.pendingSignIn.count({ where }),
+        client.totpFactor.count({ where }),
+      ]);
+    };
 
     await harness.failErasing(leaver);
     await expect(harness.store.erase(leaver)).rejects.toThrow();
-    expect(await sessionsOf(leaver)).toBe(2);
+    expect(await leftOf(leaver)).toEqual([2, 2, 2, 2, 2, 1]);
 
     await client.$executeRaw`DELETE FROM "RefusedDeletion" WHERE "id" = ${leaver}`;
     await harness.store.erase(leaver);
-    expect([await sessionsOf(leaver), await sessionsOf(other)]).toEqual([0, 1]);
+    expect(await leftOf(leaver)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(await leftOf(other)).toEqual([1, 1, 1, 1, 1, 1]);
   });
 });

@@ -19,6 +19,10 @@
     "send": "Envoyer le rapport",
     "sending": "Envoi…"
   },
+  "articles": {
+    "title": "Ces articles peuvent vous aider",
+    "count": "{count, plural, =0 {} one {# article d’aide peut répondre} other {# articles d’aide peuvent répondre}}"
+  },
   "refused": {
     "deckUnavailable": "Ce deck ne peut pas être joint : il a été supprimé ou il est privé. Décochez la case, puis renvoyez.",
     "tooMany": "Vous avez envoyé plusieurs rapports en peu de temps. Votre texte est toujours là : réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
@@ -32,6 +36,7 @@
     "description": "Votre texte",
     "expected": "Résultat attendu",
     "deckId": "Numéro du deck",
+    "helpArticle": "Article d’aide",
     "page": "Page",
     "locale": "Langue",
     "build": "Version du site",
@@ -114,7 +119,7 @@
     "intro": "Les problèmes et les idées que vous nous avez envoyés en étant connecté, et ce qu’ils sont devenus.",
     "open": "Voir mes rapports",
     "loading": "Chargement de vos rapports…",
-    "empty": "Vous n’avez envoyé aucun rapport depuis ce compte.",
+    "empty": "Vous n’avez envoyé aucun rapport depuis ce compte. Quand vous en enverrez un, son avancement et notre réponse s’afficheront ici.",
     "anonymous": "Les rapports envoyés sans être connecté sont anonymes : ils n’apparaissent pas ici.",
     "report": "Signaler un problème",
     "unreadable": "Vos rapports ne peuvent pas être lus pour le moment. Rien n’est perdu : réessayez dans un instant.",

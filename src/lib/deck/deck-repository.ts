@@ -21,7 +21,8 @@
  * repository move the version too, unconditionally, through
  * {@link deckVersionStep}: the snapshot restore and the card package apply.
  * A reviewed change set (`change-set/prisma-change-set-store.ts`) writes its
- * rows through this module's own steps, beside its snapshot and its record.
+ * rows through this module's own steps, beside its snapshot and its record, and so does a move of
+ * the main build from one of its builds (`builds/prisma-main-rewrite.ts`).
  * The other deck writes (the metadata PATCH, deck creation, imports) do not
  * move it.
  * Port and contract: `deck-repository-port.ts`,
@@ -33,6 +34,7 @@ import "server-only";
 import { Prisma, type PrismaClient } from "@prisma/client";
 
 import { forEachSequential } from "@/lib/async/sequential";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -132,6 +134,7 @@ async function claimNextVersion(
  * Runs `write` in the transaction that claims the deck's next version.
  * Nothing is written when the claim fails. When `write` throws, Prisma rolls
  * the transaction back, the version step included, and the promise rejects.
+ * The deck's search row follows `write` in the same transaction (I-75 8.5).
  */
 export function versionedWrite<Value>(
   client: PrismaClient,
@@ -141,7 +144,9 @@ export function versionedWrite<Value>(
   return client.$transaction(async (tx): Promise<DeckWriteResult<Value>> => {
     const claim = await claimNextVersion(tx, target);
     if (claim.kind !== "claimed") return claim;
-    return { kind: "saved", value: await write(tx), version: claim.version };
+    const value = await write(tx);
+    await syncDeckSearchRows(tx, [target.deckId]);
+    return { kind: "saved", value, version: claim.version };
   });
 }
 
@@ -195,19 +200,31 @@ export function resizeRows(
   });
 }
 
-/** Gives each row its new printing. @throws MissingRowError when a row is not in this deck */
-function reprintRows(
+/**
+ * Gives each row its new printing, and records it on the deck for a row of the command zone.
+ *
+ * @throws MissingRowError when a row is not in this deck
+ */
+export async function reprintRows(
   tx: Transaction,
   deckId: string,
   changes: readonly DeckCardReprint[]
 ): Promise<void> {
-  return forEachSequential(changes, async ({ cardId, ...printing }) => {
+  if (changes.length === 0) return;
+  await forEachSequential(changes, async ({ cardId, ...printing }) => {
     const reprinted = await tx.deckCard.updateMany({
       where: { id: cardId, deckId },
       data: printing,
     });
     if (reprinted.count !== 1) throw new MissingRowError("reprint");
   });
+  const rows = await tx.deckCard.findMany({
+    where: { deckId, id: { in: changes.map(({ cardId }) => cardId) } },
+  });
+  const slotIds = commandSlotIdsOf(rows);
+  if (Object.keys(slotIds).length > 0) {
+    await tx.deck.update({ where: { id: deckId }, data: slotIds });
+  }
 }
 
 /** Adds the rows one by one, so the stored rows come back in the order given. */
@@ -254,7 +271,7 @@ async function writeCommandZone(
  * @throws MissingRowError when the deck holds no row for one of
  *   `removeCardIds`, `quantityChanges` or `printingChanges`
  */
-async function applyBulkEdit(
+export async function applyBulkEdit(
   tx: Transaction,
   deckId: string,
   edit: BulkEditWrite
@@ -262,13 +279,7 @@ async function applyBulkEdit(
   await writeCommandZone(tx, deckId, edit);
   await resizeRows(tx, deckId, edit.quantityChanges);
   await reprintRows(tx, deckId, edit.printingChanges);
-  const rows = await tx.deckCard.findMany({ where: { deckId } });
-  const reprinted = new Set(edit.printingChanges.map(({ cardId }) => cardId));
-  const slotIds = commandSlotIdsOf(rows.filter((row) => reprinted.has(row.id)));
-  if (Object.keys(slotIds).length > 0) {
-    await tx.deck.update({ where: { id: deckId }, data: slotIds });
-  }
-  return rows;
+  return tx.deckCard.findMany({ where: { deckId } });
 }
 
 /**
@@ -304,12 +315,17 @@ export function prismaDeckRepository(client: PrismaClient): DeckRepository {
         tx.deckCard.create({ data: newRow(target.deckId, card) })
       ),
     editCard: (target, cardId, edit) =>
-      versionedWrite(client, target, (tx) =>
-        tx.deckCard.update({
+      versionedWrite(client, target, async (tx) => {
+        const row = await tx.deckCard.update({
           where: { id: cardId, deckId: target.deckId },
           data: edit,
-        })
-      ),
+        });
+        const slotIds = edit.scryfallId ? commandSlotIdsOf([row]) : {};
+        if (Object.keys(slotIds).length > 0) {
+          await tx.deck.update({ where: { id: target.deckId }, data: slotIds });
+        }
+        return row;
+      }),
     removeCard: (target, cardId) =>
       versionedWrite(client, target, (tx) =>
         tx.deckCard.delete({ where: { id: cardId, deckId: target.deckId } })

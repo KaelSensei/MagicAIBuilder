@@ -22,11 +22,18 @@ import {
   type DecklistLine,
   type NamedPrintings,
 } from "@/lib/deck/import-printings";
+import {
+  addedPrintings,
+  pinnedAmong,
+  type AddedPrintings,
+  type DeckRows,
+} from "@/lib/deck/added-printings";
 import type { CardAdditionResult } from "@/lib/deck/card-addition";
 import type { DeckFormat } from "@/lib/deck/formats";
 import type { DeckStore } from "@/lib/deck/store";
-import type { Deck, DeckZone, PrintingColumns } from "@/lib/deck/types";
+import type { CommandZonePrinting, DeckZone } from "@/lib/deck/types";
 import type { UrlImportCard } from "@/lib/import/url-import";
+import type { RuledPrintings } from "@/lib/printing/ask-printing-rule";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import {
   buildScryfallNameIndex,
@@ -65,12 +72,20 @@ interface PlannedLine {
 /** Asks for the printings of a list of names; never throws. */
 export type PrintingsByRule = (
   names: readonly string[]
-) => Promise<ReadonlyMap<string, PrintingColumns>>;
+) => Promise<RuledPrintings>;
 
 /** What an import adds, in order: the command zone first, then each decklist line. */
 export interface DeckImportPlan {
   readonly commandZone: readonly PlannedCommandZoneCard[];
   readonly lines: readonly PlannedLine[];
+}
+
+/** Whether the import keeps at least one printing its source names. */
+export function keepsNamedPrinting({
+  commandZone,
+  lines,
+}: DeckImportPlan): boolean {
+  return [...commandZone, ...lines].some(({ printing }) => printing);
 }
 
 /**
@@ -90,14 +105,14 @@ export interface RefusedCard {
   readonly refusal: DeckImportRefusal;
 }
 
-/** The cards of an import that joined the deck in part or not at all. */
-export type ImportShortfall = Pick<
+/** What the player reads of an import beside its count. */
+export type ImportReport = Pick<
   Extract<DeckImportOutcome, { readonly kind: "imported" }>,
-  "shortened" | "refused"
+  "shortened" | "refused" | "printings"
 >;
 
-/** Every line joined in full, or no import has run. */
-export const NO_SHORTFALL: ImportShortfall = { shortened: [], refused: [] };
+/** Every line joined in full and there is nothing to say of its printing, or no import has run. */
+export const NOTHING_TO_REPORT: ImportReport = { shortened: [], refused: [] };
 
 /** A card the deck took in fewer copies than the decklist asks for, named as Scryfall prints it. */
 export type ShortenedCard = { readonly name: string } & Omit<
@@ -116,18 +131,24 @@ export type DeckImportOutcome =
       readonly added: number;
       readonly shortened: readonly ShortenedCard[];
       readonly refused: readonly RefusedCard[];
+      /**
+       * How the printings of the new rows were chosen (I-57 requirement 3.5). Absent unless the
+       * player saved a printing rule, and the list left it a card to choose for or they asked for it.
+       * Without a rule, the cards they pinned only.
+       */
+      readonly printings?: AddedPrintings;
     }
   | { readonly kind: "no-open-deck" };
 
 /**
- * The store actions an import calls, and a read of the open deck's command zone, taken once a
- * setter has settled; `undefined` when no deck is open.
+ * The store actions an import calls, and a read of the open deck's cards, taken once a command-zone
+ * setter has settled and around the whole import; `undefined` when no deck is open.
  */
 export type DeckImportActions = Pick<
   DeckStore,
   "addCard" | "setCommander" | "setPartner" | "setCompanion"
 > & {
-  readonly openDeck: () => Pick<Deck, CommandZoneSlot> | undefined;
+  readonly openDeck: () => DeckRows | undefined;
   /** The printings the player's saved rule gives, asked for the whole list at once (I-57 3.6). */
   readonly printingsByRule: PrintingsByRule;
 };
@@ -144,21 +165,12 @@ interface ImportedCard {
   readonly outcome: CardOutcome;
 }
 
-const SEAT_IN: Readonly<
-  Record<
-    CommandZoneSlot,
-    (
-      actions: DeckImportActions,
-      card: Pick<PlannedCommandZoneCard, "card" | "printing">
-    ) => Promise<void>
-  >
-> = {
-  commander: (actions, { card, printing }) =>
-    actions.setCommander(card, printing),
-  partner: (actions, { card, printing }) => actions.setPartner(card, printing),
-  companion: (actions, { card, printing }) =>
-    actions.setCompanion(card, printing),
-};
+/** The store action that fills each command-zone slot. */
+const SEAT_IN = {
+  commander: "setCommander",
+  partner: "setPartner",
+  companion: "setCompanion",
+} as const satisfies Record<CommandZoneSlot, keyof DeckImportActions>;
 
 /** No printing found: every line goes by its name. */
 const NO_PRINTINGS: NamedPrintings = new Map();
@@ -270,47 +282,66 @@ export function planUrlImport(
  *
  * @param plan - The cards to add, from {@link planTextImport} or {@link planUrlImport}
  * @param actions - The deck store's actions and a read of the open deck
+ * @param usesRuleForAll - The player asked that their printing rule replace the printings the list
+ *   names (I-57 requirement 3.2); a card the rule has no answer for keeps the list's
  * @returns The copies added, the cards shortened and refused, or `no-open-deck` when no deck was open
  */
 export async function importIntoDeck(
   plan: DeckImportPlan,
-  actions: DeckImportActions
+  actions: DeckImportActions,
+  usesRuleForAll = false
 ): Promise<DeckImportOutcome> {
   // Before the first write: a wait between two would look like the end of the import.
-  const unnamed = plan.lines.filter(({ printing }) => !printing);
+  const toRule = [...plan.commandZone, ...plan.lines].filter(
+    ({ printing }) => usesRuleForAll || !printing
+  );
   const ruled =
-    unnamed.length > 0
-      ? await actions.printingsByRule(unnamed.map(({ card }) => card.name))
+    toRule.length > 0
+      ? await actions.printingsByRule(toRule.map(({ card }) => card.name))
       : null;
+  const printingOf = ({ card, printing }: FoundCard) => {
+    const byRule = ruled?.byName.get(card.name);
+    return usesRuleForAll ? (byRule ?? printing) : (printing ?? byRule);
+  };
+  // Only a player with a rule reads how the printings were chosen. Who asked for it hears it even
+  // when no answer came: the list's printings were then kept.
+  const isRuleInPlay = usesRuleForAll || ruled?.hasRule === true;
+  const isPinInPlay = ruled !== null && ruled.byName.size > 0;
+  const before = isRuleInPlay || isPinInPlay ? actions.openDeck() : undefined;
   const imported: ImportedCard[] = [];
   await forEachSequential(plan.commandZone, async (planned) => {
     imported.push({
       name: planned.card.name,
       quantity: 1,
-      outcome: await seat(planned, actions),
+      outcome: await seat(planned, printingOf(planned) ?? "as-found", actions),
     });
   });
-  await forEachSequential(plan.lines, async ({ card, ...addition }) => {
-    const printing =
-      addition.printing ?? ruled?.get(card.name) ?? "owned-first";
+  await forEachSequential(plan.lines, async (line) => {
+    const { card, ...addition } = line;
+    const printing = printingOf(line) ?? "owned-first";
     imported.push({
       name: card.name,
       quantity: addition.quantity,
       outcome: await actions.addCard(card, { ...addition, printing }),
     });
   });
-  return tally(imported);
+  const outcome = tally(imported);
+  const after = before && actions.openDeck();
+  if (outcome.kind !== "imported" || !before || !after) return outcome;
+  const added = addedPrintings(before, after);
+  return { ...outcome, printings: isRuleInPlay ? added : pinnedAmong(added) };
 }
 
 /** Sets a command-zone card, then reads whether the slot holds it. */
 async function seat(
-  { slot, ...planned }: PlannedCommandZoneCard,
+  { slot, card }: PlannedCommandZoneCard,
+  printing: CommandZonePrinting,
   actions: DeckImportActions
 ): Promise<CardOutcome> {
-  await SEAT_IN[slot](actions, planned);
+  await actions[SEAT_IN[slot]](card, printing);
   const deck = actions.openDeck();
   if (!deck) return { kind: "no-open-deck" };
-  return deck[slot]?.name === planned.card.name
+  return deck[slot]?.name === card.name
     ? { kind: "added" }
     : { kind: "command-zone-unchanged" };
 }

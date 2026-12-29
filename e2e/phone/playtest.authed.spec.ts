@@ -33,7 +33,7 @@ async function openPlaytest(page: Page, deckId: string): Promise<void> {
       exact: true,
     })
   ).toBeVisible({ timeout: 30_000 });
-  await page.getByTitle("Tester ce deck").click();
+  await page.getByRole("button", { name: "Tester", exact: true }).click();
 }
 
 /** Plays the first card of the hand. */
@@ -289,7 +289,10 @@ test(
         .getByRole("list", { name: "Cartes en main" })
         .getByRole("listitem")
     ).toHaveCount(7);
-    const mulligan = playtest.getByRole("button", { name: "Mulligan" });
+    const mulligan = playtest.getByRole("button", {
+      name: "Mulligan",
+      exact: true,
+    });
     await expect(mulligan).toBeInViewport({ ratio: 1 });
     await expect(playtest.getByText(/Bracket 3/)).toHaveCount(0);
     expect(await badControls(playtest)).toEqual([]);
@@ -381,7 +384,7 @@ test(
       .click();
     await playtest.getByRole("button", { name: "Victoire" }).click();
     await expect(playtest).toBeHidden();
-    await page.getByTitle("Tester ce deck").click();
+    await page.getByRole("button", { name: "Tester", exact: true }).click();
     await expect(
       playtest.getByRole("button", { name: "Piocher la main de départ" })
     ).toBeVisible();

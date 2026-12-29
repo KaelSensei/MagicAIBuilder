@@ -131,10 +131,12 @@ function hidingOf({
   item,
   reports,
 }: ReportCase): PendingDecision | null {
+  const moderated = moderatedTargetOf(target);
   return (
-    item && {
+    item &&
+    moderated && {
       action: "hide",
-      target: moderatedTargetOf(target),
+      target: moderated,
       item,
       reportIds: reports.map(({ id }) => id),
     }

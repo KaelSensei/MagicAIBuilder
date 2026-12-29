@@ -98,6 +98,7 @@ export function apiCardToDeckCard(card: deckApi.ApiDeckCard): DeckCard {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    priceEur: card.priceEur,
     imageUri: card.imageUri,
     artCropUri: card.artCropUri,
     category: card.category,
@@ -178,6 +179,7 @@ export function apiDeckToStoreDeck(d: deckApi.ApiDeck): Deck {
     cards: deckCards.map(apiCardToDeckCard),
     cardRowCount: d._count?.cards ?? 0,
     cardCopyCount: d.cardCopyCount,
+    builds: d.builds,
     maybeboard: deckCards
       .filter((card) => (card.zone ?? "main") === "maybeboard")
       .map(apiCardToDeckCard),
@@ -246,6 +248,7 @@ export function addCardPayload(card: DeckCard): deckApi.AddCardPayload {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    priceEur: card.priceEur,
     imageUri: card.imageUri,
     artCropUri: card.artCropUri,
     category: card.category,
@@ -275,7 +278,7 @@ export function restoredCardPayload(card: DeckCard): deckApi.AddCardPayload {
  * @param slot - the slot it fills
  * @returns the row to create
  */
-export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload {
+export function commandCardPayload(card: DeckCard, slot: CommandSlot): deckApi.AddCardPayload & CommandSlotFlags {
   return {
     ...addCardPayload({ ...card, quantity: 1, zone: "main" }),
     category: slot === "companion" ? "companion" : "commander",

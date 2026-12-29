@@ -15,6 +15,7 @@ import {
   type VersionedAnswer,
 } from "@/lib/db/deck-api-answer";
 import { withRequestDeadline } from "@/lib/async/request-deadline";
+import type { CopiedPrintingsChoice } from "@/lib/deck/copied-printings";
 import type { DeckWriteTarget } from "@/lib/deck/deck-repository-port";
 import type { PrintingSource } from "@/lib/printing/printing-source";
 import type {
@@ -23,6 +24,7 @@ import type {
   DeckZone,
   CardCategory,
   CommanderPairingType,
+  ListedBuilds,
 } from "@/lib/deck/types";
 import {
   rowFillsCommandSlot,
@@ -66,6 +68,8 @@ export interface ApiDeck extends Omit<
   cards: ApiDeckCard[];
   /** Prisma _count — present on listing responses: card rows, not copies */
   _count?: { cards: number };
+  /** Present on listing responses, for a deck with a build besides its main one. */
+  builds?: ListedBuilds;
 }
 
 export interface ApiDeckCard extends Omit<DeckCard, "id" | "zone"> {
@@ -138,6 +142,7 @@ function getGuestApiCard(cardId: string): ApiDeckCard {
       isGameChanger: false,
       isBanned: false,
       price: null,
+      priceEur: null,
       imageUri: "",
       artCropUri: "",
       category: "other",
@@ -408,10 +413,25 @@ export async function duplicateDeck(
   return res.json();
 }
 
-export async function forkPublicDeck(id: string): Promise<ApiDeck> {
+/**
+ * Copies a public deck into the player's own decks.
+ *
+ * @param id - the deck to copy
+ * @param printings - its own printings, or those of the player's saved rule
+ * @param build - the address of the shown build to copy; left out for the main build (I-55 9.5)
+ * @returns the copy; under a rule `copiedPrintingsOf` reads how its printings were chosen
+ * @throws DeckApiError when the server refuses, 424 when Scryfall did not give the printings,
+ *   409 when the build is not shown
+ */
+export async function forkPublicDeck(
+  id: string,
+  printings: CopiedPrintingsChoice = "source",
+  build?: string
+): Promise<ApiDeck> {
   const res = await fetch(`/api/decks/${id}/fork`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ printings, build }),
   });
   if (!res.ok) await handleApiError(res, "forkPublicDeck");
   return res.json();
@@ -432,6 +452,8 @@ export interface AddCardPayload {
   isGameChanger?: boolean;
   isBanned?: boolean;
   price?: number | null;
+  /** Scryfall's euros for the same printing (I-96); absent is stored as none. */
+  priceEur?: number | null;
   imageUri?: string;
   artCropUri?: string;
   category?: string;
@@ -469,6 +491,7 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
     isGameChanger: payload.isGameChanger ?? false,
     isBanned: payload.isBanned ?? false,
     price: payload.price ?? null,
+    priceEur: payload.priceEur,
     imageUri: payload.imageUri ?? "",
     artCropUri: payload.artCropUri ?? "",
     category: normalizeCardCategory(payload.category),
@@ -607,6 +630,8 @@ export interface CardPrinting {
   readonly imageUri?: string;
   readonly artCropUri?: string;
   readonly price?: number | null;
+  /** The new printing's EUR price, `null` when Scryfall has none; absent is stored as none (I-96). */
+  readonly priceEur?: number | null;
   /** Why the row takes this printing; absent is stored as `legacy`. */
   readonly printingSource?: PrintingSource;
 }

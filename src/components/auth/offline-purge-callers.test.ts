@@ -15,9 +15,12 @@ it("no file changes the session without that deletion", () => {
   );
 
   expect(changers.map(({ path }) => path)).toEqual([
+    "src/components/auth/LeakedPasswordChange.tsx",
     "src/components/auth/SignInForm.tsx",
     "src/components/auth/SignUpForm.tsx",
+    "src/components/auth/usePasskeySignIn.ts",
     "src/components/auth/UserMenu.tsx",
+    "src/components/auth/useSecondStep.ts",
     "src/components/settings/reauth/google-proof.ts",
   ]);
   for (const { path, source } of changers) {

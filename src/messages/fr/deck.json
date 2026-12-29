@@ -34,7 +34,7 @@
     "loading": "Chargement des decks enregistrés…",
     "failed": "Les decks enregistrés n’ont pas pu être mis à jour.",
     "retry": "Réessayer",
-    "empty": "Aucun deck public enregistré.",
+    "empty": "Aucun deck public enregistré. Gardez ici les decks d’autres joueurs que vous voulez retrouver : ouvrez-en un et appuyez sur « Enregistrer dans un dossier ».",
     "newFolderLabel": "Nom du nouveau dossier",
     "newFolderPlaceholder": "Nom du dossier",
     "createFolder": "Créer le dossier",
@@ -65,11 +65,14 @@
       "review": "Avis",
       "profile": "Joueur",
       "package": "Paquet de cartes",
-      "shareLink": "Lien de partage"
+      "shareLink": "Lien de partage",
+      "wishlist": "Liste d’envies"
     },
     "deleted": "Ce contenu a été supprimé.",
     "notPublic": "N’est plus public",
     "noPage": "Aucune page ne montre ce paquet : cherchez-le dans les paquets de cartes, dans les statistiques du constructeur.",
+    "wishlistName": "La liste d’envies d’un joueur de Commander",
+    "wishlistNotHidden": "Une liste d’envies ne peut pas être masquée d’ici : elle ne contient que des noms de cartes et les choix qui vont avec.",
     "author": "Par {author}",
     "reportCount": "{count, plural, one {1 signalement} other {{count} signalements}}",
     "moreReports": "{count, plural, one {1 autre signalement n’est pas affiché} other {{count} autres signalements ne sont pas affichés}} ici. Clôturez ceux-ci pour voir la suite.",
@@ -168,7 +171,8 @@
       "review": "Signaler l’avis",
       "profile": "Signaler le joueur",
       "package": "Signaler le paquet",
-      "shareLink": "Signaler le deck"
+      "shareLink": "Signaler le deck",
+      "wishlist": "Signaler la liste"
     },
     "title": {
       "deck": "Signaler ce deck",
@@ -176,7 +180,8 @@
       "review": "Signaler cet avis",
       "profile": "Signaler ce joueur",
       "package": "Signaler ce paquet de cartes",
-      "shareLink": "Signaler ce deck"
+      "shareLink": "Signaler ce deck",
+      "wishlist": "Signaler cette liste d’envies"
     },
     "accountRequired": "Il faut un compte pour envoyer un signalement. Vous reviendrez ensuite sur cette page.",
     "intro": "Votre signalement est transmis aux modérateurs. L’auteur ne voit pas qui l’a envoyé.",
@@ -296,7 +301,13 @@
       "signedOut": "Votre session a expiré. Reconnectez-vous pour organiser vos decks."
     },
     "savedDecks": "Decks enregistrés",
-    "officialPrecons": "Precons officiels"
+    "projects": "Projets de decks",
+    "officialPrecons": "Precons officiels",
+    "notes": {
+      "target": "B1–B5 : le bracket que vise le deck.",
+      "setByHand": "⚙ : un bracket choisi à la main, affiché à la place de la cible.",
+      "builds": "Brackets estimés des configurations : la configuration principale est comptée. Les combos ne sont pas vérifiés pour ces estimations."
+    }
   },
   "comparison": {
     "toggle": "Comparer",
@@ -328,7 +339,38 @@
       "protection": "Protection",
       "winCondition": "Conditions de victoire"
     },
-    "error": "Impossible de comparer les decks. Réessayez."
+    "error": "Impossible de comparer les decks. Réessayez.",
+    "moved": "Changées de zone",
+    "movedFromTo": "{from}, puis {to}",
+    "zones": {
+      "main": "Deck principal",
+      "sideboard": "Réserve",
+      "maybeboard": "À considérer"
+    },
+    "build": "{deck}, configuration",
+    "mainBuild": "Configuration principale"
+  },
+  "similar": {
+    "open": "Chercher les decks similaires",
+    "title": "Decks similaires",
+    "explanation": "Vous gardez deux fois le même deck ? L’un des deux peut devenir une configuration de l’autre : vous n’avez alors plus qu’un deck à tenir à jour.",
+    "rule": "Deux decks sont similaires quand ils ont le même format et le même commandant, ou les deux mêmes partenaires, et au moins {percent, number} % des cartes de leurs decks principaux en commun. Chaque exemplaire compte, terrains de base compris, et le pourcentage est celui du plus grand des deux decks principaux. Les commandants, la réserve et les cartes à considérer ne comptent pas. Un deck sans commandant n’est pas comparé.",
+    "loading": "Comparaison de vos decks…",
+    "failed": "Vos decks n’ont pas pu être comparés. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "none": "Aucun de vos decks n’est similaire à un autre.",
+    "count": "{count, plural, one {# paire de decks similaires} other {# paires de decks similaires}}",
+    "closest": "Les {shown, number} paires les plus proches sont affichées.",
+    "partial": "Vous avez plus de {limit, number} decks : seuls les {limit, number} modifiés en dernier ont été comparés.",
+    "pair": "{first} et {second}",
+    "share": "{percent, number} % en commun : {shared, number} cartes sur {size, number}",
+    "make": "Faire de l’un une configuration de l’autre",
+    "makeNamed": "Faire de l’un une configuration de l’autre : {first} et {second}",
+    "which": "Quel deck garde la configuration ?",
+    "result": "« {kept} » reçoit une configuration avec les cartes de « {source} ». « {source} » reste dans Mes Decks, sans changement.",
+    "preparing": "Lecture de « {kept} »…",
+    "prepareFailed": "Impossible de lire « {kept} ». Vérifiez votre connexion et réessayez.",
+    "openBuild": "Ouvrir la configuration dans « {kept} »"
   },
   "controls": {
     "grid": "Grille",
@@ -353,7 +395,11 @@
     "manualBracket": "Bracket manuel",
     "gameChanger": "Game Changer",
     "aiBadge": "IA",
-    "complete": "Compléter {name} avec votre collection"
+    "complete": "Compléter {name} avec votre collection",
+    "builds": "{count, plural, one {# configuration} other {# configurations}}",
+    "buildsOneBracket": "{count, plural, one {# configuration} other {# configurations}}, bracket estimé {level}",
+    "buildsBrackets": "{count, plural, one {# configuration} other {# configurations}}, brackets estimés {lowest} à {highest}",
+    "gameChangerNote": "GC : Game Changer, une carte de la liste officielle qui compte dans le bracket du deck."
   },
   "table": {
     "deck": "Deck",
@@ -483,6 +529,19 @@
     "importFailed": "Échec de l’import des cartes.",
     "nothingAdded": "Aucune carte n’a été ajoutée au deck.",
     "printingNotFound": "Édition introuvable pour ces cartes, reprises par leur nom ({count}) :",
+    "ruleForAll": {
+      "label": "Suivre ma règle d’édition pour chaque carte",
+      "hint": "Elle remplace les éditions que la liste précise. Une carte sans réponse de votre règle garde celle de la liste."
+    },
+    "addedPrintings": {
+      "title": "Comment les éditions ont été choisies",
+      "source": "{count, plural, one {# carte} other {# cartes}} : l’édition que votre liste précise.",
+      "pin": "{count, plural, one {# carte} other {# cartes}} : une édition que vous avez épinglée.",
+      "owned": "{count, plural, one {# carte} other {# cartes}} : une édition que vous possédez.",
+      "rule": "{count, plural, one {# carte} other {# cartes}} : l’édition choisie par votre règle.",
+      "fallback": "{count, plural, one {# carte} other {# cartes}} : votre règle écarte toutes les éditions, vous avez donc la meilleure de celles qui restent ({names}).",
+      "legacy": "{count, plural, one {# carte} other {# cartes}} : votre règle n’a pas donné de réponse, vous avez donc l’édition habituelle ({names})."
+    },
     "offers": {
       "title": "Vouliez-vous dire l’une de ces cartes ? Appuyez sur une carte pour l’importer, une seconde fois pour la laisser de côté.",
       "take": "{card}, à la place de « {typed} », {quantity, plural, one {# exemplaire} other {# exemplaires}}, {place}",
@@ -801,7 +860,7 @@
     "groupNoPriceLabel": "Sous-total inconnu : aucune carte de ce groupe n’a de prix",
     "archetypes": "Archétypes",
     "archetypesEmpty": "Ajoutez des cartes pour détecter les thèmes",
-    "archetypeConfidence": "{percent} % de confiance ({keywords})",
+    "archetypeConfidence": "{percent} % de confiance ({keywords})",
     "gameChangersOutOf": "/ {max} Game Changers",
     "gcOverLimit": "Au-dessus de la limite pour B{bracket}",
     "gcForcesBracket": "→ Bracket {bracket} minimum",
@@ -1231,7 +1290,7 @@
     "signInToVote": "Connectez-vous pour voter",
     "commanderDecksTitle": "Decks {commander}",
     "commanderDecksSubtitle": "Decks publics menés par ce commandant, classés par votes de la communauté.",
-    "noDecks": "Aucun deck public pour ce commandant pour l'instant.",
+    "noDecks": "Aucun deck public pour ce commandant pour l’instant. Quand un joueur en rend un public, il s’affiche ici.",
     "commanderDecksLoading": "Chargement des decks du commandant...",
     "deckCount": "{count, plural, one {# deck} other {# decks}}",
     "cards": "{count, plural, one {# carte} other {# cartes}}",
@@ -1294,8 +1353,17 @@
       "evidenceWarning": "{count, plural, one {# limite de données} other {# limites de données}} dans cette projection"
     },
     "legality": {
-      "title": "Bloquées par les règles du deck",
-      "description": "Ces cartes vérifiées ne peuvent pas être ajoutées. Les conseils stratégiques restent séparés ci-dessous.",
+      "title": "Refusées par la vérification du site",
+      "description": "Ces cartes ne peuvent pas être ajoutées à ce deck. La règle est indiquée sous chaque nom.",
+      "noneFits": "Aucune des cartes suggérées ne peut être ajoutée à ce deck.",
+      "refusedCount": "{count, plural, one {# refusée} other {# refusées}}",
+      "refusedAlternative": "Refusée : {rules}",
+      "unreadable": "{count, plural, one {# suggestion n’a pas pu être lue et n’est pas affichée.} other {# suggestions n’ont pas pu être lues et ne sont pas affichées.}}",
+      "unknownCard": "Aucune carte ne porte ce nom",
+      "banned": "Bannie en {format}",
+      "preview": "Carte en avant-première : non légale en {format} avant sa sortie, le {date}",
+      "copyLimit": "Déjà dans le deck, qui peut en contenir {limit, plural, one {# exemplaire} other {# exemplaires}}",
+      "commandZone": "Déjà dans la zone de commandement",
       "colorIdentity": "Hors identité couleur du commandant",
       "formatLegality": "Non légale en {format}",
       "blockedAction": "Impossible d’ajouter {name} : problème de légalité"
@@ -1334,7 +1402,7 @@
     },
     "evidence": {
       "verified": "Vérifié par Scryfall",
-      "unavailable": "Vérification indisponible",
+      "unavailable": "Cette carte n’a pas pu être vérifiée",
       "colorless": "Incolore",
       "compatible": "compatible",
       "incompatible": "hors identité couleur",
@@ -1344,6 +1412,14 @@
       "curveBelow": "Valeur de mana {manaValue} · sous la moyenne du deck ({average})",
       "curveNear": "Valeur de mana {manaValue} · proche de la moyenne du deck ({average})",
       "curveAbove": "Valeur de mana {manaValue} · au-dessus de la moyenne du deck ({average})",
+      "pricedAs": {
+        "pin": "Prix de l’édition que vous avez épinglée",
+        "owned": "Prix d’une édition que vous possédez",
+        "rule": "Prix de l’édition choisie par votre règle",
+        "fallback": "Votre règle écarte toutes les éditions : prix de la meilleure de celles qui restent"
+      },
+      "overLimit": "Au-dessus de votre limite de {limit}",
+      "limitUnchecked": "Pas de prix connu, votre limite de {limit} n’a donc pas pu être vérifiée",
       "curveUnknown": "Valeur de mana inconnue"
     }
   },
@@ -1387,6 +1463,7 @@
     "allPopularInDeck": "Toutes les cartes populaires sont déjà dans votre deck !",
     "competitive": "Compétitif (Tournois)",
     "noTournamentDecks": "Aucun deck de tournoi récent trouvé",
+    "tournamentEventLevel": "Niveau de l’événement sur MTGTop8 : {count, plural, one {# étoile} other {# étoiles}}",
     "selectCommander": "Sélectionnez un commandant pour voir les données méta",
     "addCard": "Ajouter {name}",
     "addNamedCard": "Ajouter {name}",
@@ -1421,7 +1498,7 @@
     "placeholder": "ex. « v1 budget »",
     "nameLabel": "Nom de la version",
     "cancel": "Annuler",
-    "noSnapshots": "Aucune version. Sauvegardez-en une ci-dessus !",
+    "noSnapshots": "Aucune version. Une version garde le deck tel qu’il est aujourd’hui, pour pouvoir y revenir.",
     "cards": "{count, plural, one {# carte} other {# cartes}}",
     "cardsDiff": "{count, plural, one {{signed} carte} other {{signed} cartes}}",
     "confirm": "Confirmer",
@@ -1437,7 +1514,8 @@
     "saveFailed": "Impossible de sauvegarder la version. Réessayez.",
     "deleteFailed": "La version n’a pas été supprimée. Réessayez.",
     "restoreFailed": "Le deck n’a pas été restauré. Réessayez.",
-    "signedOut": "Votre session a expiré. Reconnectez-vous pour utiliser l’historique."
+    "signedOut": "Votre session a expiré. Reconnectez-vous pour utiliser l’historique.",
+    "actionsHelp": "Les dés testent une version. La flèche y ramène le deck. La corbeille la supprime."
   },
   "playtestChanges": {
     "title": "Changements depuis le dernier test",
@@ -1471,7 +1549,8 @@
     "signUp": "Créer un compte",
     "signIn": "Se connecter",
     "notPublic": "Ce deck n’est pas public : il ne peut pas être copié. Son propriétaire peut le rendre public.",
-    "failed": "Impossible de copier le deck. Réessayez."
+    "failed": "Impossible de copier le deck. Réessayez.",
+    "buildNotShown": "Le propriétaire du deck ne montre plus cette configuration : elle n’a pas été copiée. Vous pouvez toujours copier la configuration principale."
   },
   "embed": {
     "open": "Intégrer",
@@ -1624,6 +1703,13 @@
     "partial": "{checked, plural, one {Seul # commandant sur {total, number} a pu être vérifié} other {Seuls # commandants sur {total, number} ont pu être vérifiés}} : certains des vôtres peuvent manquer.",
     "failed": "Vos commandants n’ont pas pu être chargés. Recherchez plutôt par nom ci-dessus."
   },
+  "cardBudget": {
+    "title": "Votre limite : {limit} par carte",
+    "card": "{name} ({price})",
+    "over": "{count, plural, one {# carte coûte} other {# cartes coûtent}} plus cher dans l’édition obtenue : {cards}.",
+    "unpriced": "{count, plural, one {# carte n’a} other {# cartes n’ont}} pas de prix connu, votre limite n’a donc pas pu être vérifiée : {names}.",
+    "next": "Le deck garde ces cartes. Ouvrez-le pour en remplacer une ou choisir une autre édition."
+  },
   "wizard": {
     "title": "Constructeur de deck IA",
     "closeWizard": "Fermer l’assistant",
@@ -1748,7 +1834,7 @@
     "badgeHighlyRated": "Coup de cœur de la communauté",
     "badgeLowRated": "À améliorer",
     "reviewsTitle": "Avis",
-    "noReviews": "Aucun avis écrit pour l’instant.",
+    "noReviews": "Aucun avis écrit pour l’instant. Un avis dit à l’auteur et aux autres joueurs comment le deck se joue.",
     "writeReview": "Écrire un avis",
     "reviewTitleLabel": "Titre",
     "reviewTitlePlaceholder": "Résumez-le en quelques mots",
@@ -1789,7 +1875,7 @@
     "library": "Bibliothèque publique",
     "mine": "Mes paquets",
     "private": "Privé",
-    "emptyMine": "Vous n’avez pas encore de paquet.",
+    "emptyMine": "Vous n’avez pas encore de paquet. Un paquet est un groupe de cartes que vous gardez pour l’ajouter à d’autres decks.",
     "create": "Créer un paquet",
     "name": "Nom du paquet",
     "category": "Catégorie",
@@ -1805,7 +1891,7 @@
     "saving": "Enregistrement…",
     "saveError": "Impossible d’enregistrer ce paquet.",
     "loading": "Chargement des paquets…",
-    "empty": "Aucun paquet public pour le moment.",
+    "empty": "Aucun paquet public pour le moment. Les joueurs partagent ici des groupes de cartes, prêts à être ajoutés à un deck.",
     "anonymous": "Anonyme",
     "preview": "Prévisualiser",
     "previewing": "Vérification…",
@@ -1823,7 +1909,8 @@
       "unknown": "Ne peut pas être ajoutée"
     },
     "applied": "{added, plural, one {# carte ajoutée} other {# cartes ajoutées}} au deck principal.",
-    "appliedPartly": "{added, plural, one {# carte ajoutée} other {# cartes ajoutées}} au deck principal. {blocked, plural, one {# carte n’a pas été ajoutée} other {# cartes n’ont pas été ajoutées}}, car votre deck a changé depuis l’aperçu."
+    "appliedPartly": "{added, plural, one {# carte ajoutée} other {# cartes ajoutées}} au deck principal. {blocked, plural, one {# carte n’a pas été ajoutée} other {# cartes n’ont pas été ajoutées}}, car votre deck a changé depuis l’aperçu.",
+    "createFirst": "En faire un avec ce deck"
   },
   "feedback": {
     "title": "Avis recherchés",
@@ -1838,7 +1925,6 @@
   "description": {
     "add": "Ajouter une description…",
     "edit": "Modifier la description",
-    "clickToEdit": "Cliquer pour modifier",
     "placeholder": "Décrivez la stratégie, les thèmes ou vos notes… (markdown basique pris en charge)",
     "usePrimerTemplate": "Utiliser le modèle de primer",
     "source": "Markdown",
@@ -1886,7 +1972,7 @@
   },
   "dates": {
     "created": "Créé le <time>{date}</time>",
-    "updatedAgo": "Mis à jour <time>{ago}</time>",
+    "updatedAgo": "Mis à jour <time>{ago}</time> ({date})",
     "updatedOn": "Mis à jour le <time>{date}</time>",
     "justNow": "à l’instant"
   },
@@ -1938,11 +2024,13 @@
     "cardPrintingFailed": "Impossible d’enregistrer l’édition de la carte. Réessayez.",
     "cardNotesFailed": "Impossible d’enregistrer les notes de la carte. Réessayez.",
     "cardMoveFailed": "Impossible de déplacer la carte. Réessayez.",
-    "saved": "✓ Deck enregistré"
+    "saved": "✓ Deck enregistré",
+    "buildNotSaved": "Des changements dans la configuration « {name} » ne sont pas encore enregistrés. Rouvrez cette configuration pour les enregistrer, et gardez cette page ouverte."
   },
   "undo": {
     "openOriginalDeck": "Ouvrez le deck d’origine avant de réessayer d’annuler.",
     "applied": "↩ Annulation effectuée",
+    "partly": "Annulé, sauf pour les cartes que vous avez modifiées depuis : {names}.",
     "ambiguousPrinting": "Impossible de savoir quelle carte annuler : plusieurs éditions correspondent.",
     "copyLimit": "Annulation limitée : le format n’autorise pas plus d’exemplaires."
   },
@@ -2160,6 +2248,138 @@
       "signedOut": "Votre session a expiré : rien n'a été échangé. Reconnectez-vous, puis revenez sur ce deck."
     }
   },
+  "copiedPrintings": {
+    "legend": "Quelles éditions voulez-vous ?",
+    "source": {
+      "deck": "Garder les éditions de ce deck",
+      "package": "Garder les éditions de ce paquet"
+    },
+    "rule": "Suivre ma règle d’édition",
+    "seeRule": "Voir ma règle d’édition",
+    "noAnswer": {
+      "deck": "Rien n’a été copié : Scryfall ne nous a pas donné toutes les éditions. Réessayez, ou gardez les éditions de ce deck.",
+      "package": "Aucune carte n’a été ajoutée : Scryfall ne nous a pas donné toutes les éditions. Réessayez, ou gardez les éditions de ce paquet."
+    },
+    "tooMany": {
+      "deck": "Cela fait beaucoup de demandes : rien n’a été copié. Attendez une minute puis réessayez, ou gardez les éditions de ce deck.",
+      "package": "Cela fait beaucoup de demandes : aucune carte n’a été ajoutée. Attendez une minute puis réessayez, ou gardez les éditions de ce paquet."
+    },
+    "kept": {
+      "deck": "{count, plural, one {# carte} other {# cartes}} : l’édition du deck que vous avez copié.",
+      "package": "{count, plural, one {# carte} other {# cartes}} : l’édition du paquet."
+    },
+    "fork": {
+      "title": "Copier ce deck",
+      "confirm": "Copier le deck",
+      "copying": "Copie en cours…",
+      "done": "Le deck est copié dans vos decks. Vous êtes la seule personne à le voir.",
+      "open": "Ouvrir ma copie"
+    }
+  },
+  "ownPrintingRule": {
+    "title": "Règle d’édition de ce deck",
+    "label": "Règle d’édition",
+    "inForce": {
+      "deck": "Propre à ce deck",
+      "account": "Celle des paramètres",
+      "none": "Aucune",
+      "loading": "Chargement…",
+      "unknown": "Non lue"
+    },
+    "intro": "Un deck peut suivre sa propre règle d’édition : par exemple des versions spéciales pour un deck que vous aimez montrer, ou les moins chères pour un petit budget. Les cartes que vous ajoutez à ce deck la suivent alors, à la place de votre règle des paramètres. Les éditions que vous avez épinglées passent toujours d’abord.",
+    "legend": "Quelle règle ce deck suit-il ?",
+    "choices": {
+      "account": "Ma règle des paramètres",
+      "deck": "Une règle pour ce deck seulement"
+    },
+    "noAccount": "Vous n’en avez pas enregistré : les cartes que vous ajoutez reçoivent les éditions habituelles du site.",
+    "changeAccount": "Modifier ma règle dans les paramètres",
+    "chooseAccount": "Choisir une règle dans les paramètres",
+    "kept": "Enregistrer ne change aucune carte déjà dans ce deck. Pour les changer aussi, appuyez sur « Appliquer ma règle d’édition » sous le prix du deck : vous voyez d’abord chaque changement.",
+    "saved": {
+      "deck": "Enregistré. Ce deck suit sa propre règle, et les cartes déjà présentes n’ont pas changé.",
+      "account": "Enregistré. Ce deck n’a pas de règle à lui, et les cartes déjà présentes n’ont pas changé."
+    },
+    "notSaved": {
+      "failed": "La règle de ce deck n’a pas été enregistrée. Réessayez dans un instant.",
+      "signedOut": "Vous n’êtes plus connecté ici. La règle de ce deck n’a pas été enregistrée."
+    },
+    "notRead": "La règle d’édition de ce deck n’a pas pu être lue.",
+    "retry": "Réessayer"
+  },
+  "printingRule": {
+    "title": "Appliquer ma règle d’édition",
+    "guest": "Une règle d’édition dit quelle version d’une carte vous préférez : la plus récente, la moins chère, un ancien cadre… Elle est enregistrée avec votre compte, puis vous pouvez l’appliquer à vos decks. Créez un compte ou connectez-vous pour en avoir une.",
+    "noRule": "Vous n’avez pas encore enregistré de règle d’édition. Choisissez-en une dans les paramètres, puis revenez ici pour l’appliquer à ce deck.",
+    "chooseRule": "Choisir ma règle d’édition",
+    "loading": "Recherche des éditions que votre règle choisit. La première fois, cela peut prendre quelques secondes.",
+    "intro": "Votre règle changerait l’édition de ces cartes. Les éditions que vous avez choisies, épinglées ou que vous possédez sont décochées au départ. Rien ne change avant que vous appuyiez sur le bouton du bas, et votre deck est d’abord sauvegardé dans son historique.",
+    "deckRule": "Ce deck suit sa propre règle d’édition, et non celle de vos paramètres.",
+    "legacyNote": "Certaines cartes indiquent « raison non enregistrée » : elles ont été ajoutées avant que l’application note qui choisit l’édition. C’est peut-être vous. Décochez celles que vous voulez garder.",
+    "checkAll": "Tout cocher",
+    "uncheckAll": "Tout décocher",
+    "copies": "{name} ×{quantity}",
+    "now": "Maintenant",
+    "next": "Avec votre règle",
+    "notDescribed": "Scryfall n’a pas dit de quelle extension vient cette édition.",
+    "noPrice": "Prix inconnu",
+    "source": {
+      "explicit": "Vous avez choisi cette édition.",
+      "source": "La liste d’où vient cette carte précise cette édition.",
+      "pin": "Vous avez épinglé cette édition.",
+      "owned": "Cette édition est dans votre collection.",
+      "rule": "Choisie par votre règle.",
+      "fallback": "La meilleure qui reste pour votre règle.",
+      "legacy": "Raison non enregistrée."
+    },
+    "nothing": "Votre règle ne change rien dans ce deck.",
+    "following": "{count, plural, one {# carte a déjà l’édition que votre règle choisit.} other {# cartes ont déjà l’édition que votre règle choisit.}}",
+    "left": {
+      "unavailable": "Scryfall n’a pas répondu pour {count, plural, one {cette carte, qui reste comme elle est} other {ces cartes, qui restent comme elles sont}} : {names}.",
+      "none": "{count, plural, one {Cette carte n’a pas d’édition papier et reste comme elle est} other {Ces cartes n’ont pas d’édition papier et restent comme elles sont}} : {names}.",
+      "twin": "{count, plural, one {Cette carte reste comme elle est, car une autre ligne du deck a l’édition que votre règle choisit} other {Ces cartes restent comme elles sont, car une autre ligne du deck a l’édition que votre règle choisit}} : {names}.",
+      "overLimit": "Ce deck a plus de 300 cartes différentes. {count, plural, one {Celle-ci n’a pas été regardée} other {Celles-ci n’ont pas été regardées}} : {names}."
+    },
+    "lookAgain": "Regarder à nouveau",
+    "totals": {
+      "before": "Prix du deck maintenant",
+      "after": "Avec les cartes cochées",
+      "unknown": "Inconnu",
+      "source": "Le prix du deck compte le commandant et le deck principal, en dollars américains. Les prix de maintenant sont ceux enregistrés avec votre deck ; les nouveaux viennent de Scryfall et ont moins d’un jour.",
+      "unpriced": "Prix inconnu, donc non comptées : {names}.",
+      "unpricedBefore": "Prix inconnu maintenant, donc non comptées : {names}.",
+      "unpricedAfter": "Prix inconnu avec les cartes cochées, donc non comptées : {names}."
+    },
+    "apply": "{count, plural, =0 {Cochez au moins une carte} one {Changer # carte} other {Changer # cartes}}",
+    "applying": "Changement des éditions…",
+    "snapshotName": "Avant ma règle d’édition · {time} UTC",
+    "applied": "{count, plural, one {# carte a sa nouvelle édition.} other {# cartes ont leur nouvelle édition.}}",
+    "last": "Votre règle a été appliquée à ce deck le {date} : {count, plural, one {# carte changée} other {# cartes changées}}.",
+    "undo": {
+      "note": "Le deck d’avant est dans son historique sous le nom « {name} ». Annuler rend à ces cartes leur ancienne édition et garde vos autres changements.",
+      "button": "Annuler ce changement",
+      "confirm": "Rendre les anciennes éditions",
+      "pending": "Retour aux anciennes éditions…",
+      "done": "{count, plural, =0 {Annulé : les cartes ont retrouvé leur ancienne édition.} other {Annulé, sauf pour les cartes dont vous avez changé l’édition depuis : {names}.}}",
+      "changed": "{count, plural, =0 {Le deck a changé depuis, et il ne reste rien à annuler.} one {Le deck a changé depuis : rien n’est encore annulé. # carte retrouverait son ancienne édition, et vos autres changements resteraient.} other {Le deck a changé depuis : rien n’est encore annulé. # cartes retrouveraient leur ancienne édition, et vos autres changements resteraient.}}",
+      "kept": "Ces cartes restent comme elles sont, car vous avez changé leur édition depuis : {names}.",
+      "unsure": "Nous n’avons pas pu vérifier si le changement a été annulé : nous avons relu votre deck.",
+      "errors": {
+        "gone": "Ce changement n’est plus enregistré : rien n’a été annulé. Vous pouvez toujours revenir à une version dans l’historique du deck.",
+        "signedOut": "Votre session est terminée : rien n’a été annulé. Reconnectez-vous, puis revenez.",
+        "failed": "Le changement n’a pas pu être annulé. Réessayez."
+      }
+    },
+    "errors": {
+      "deckChanged": "Le deck a changé depuis cette liste : rien n’a été modifié. Regardez à nouveau pour voir le deck tel qu’il est.",
+      "refused": "Rien n’a été modifié : votre règle ne choisit plus cette édition pour {names}. Regardez à nouveau pour voir ce qu’elle choisit.",
+      "noData": "Rien n’a été modifié : Scryfall n’a pas répondu pour {names}. Réessayez, ou décochez ces cartes.",
+      "signedOut": "Votre session est terminée : rien n’a été modifié. Reconnectez-vous, puis revenez.",
+      "tooMany": "Cela fait beaucoup de demandes : rien n’a été modifié. Attendez une minute, puis réessayez.",
+      "failed": "Un problème est survenu : rien n’a été modifié. Réessayez.",
+      "unsure": "Nous n’avons pas pu vérifier si les éditions ont changé : nous avons relu votre deck. Le deck d’avant est peut-être dans son historique sous le nom « {name} »."
+    }
+  },
   "scryfallTotals": {
     "title": "Total en dollars et en euros",
     "loading": "Lecture des prix chez Scryfall…",
@@ -2170,7 +2390,13 @@
     "without": "{count, plural, one {# carte sans prix en {currency} chez Scryfall} other {# cartes sans prix en {currency} chez Scryfall}}",
     "none": "Aucun prix en {currency} chez Scryfall",
     "source": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}. Aucun des deux montants n’est converti à partir de l’autre.",
-    "stored": "La valeur totale ci-dessus additionne les prix en dollars enregistrés avec chaque carte : elle peut donc différer."
+    "stored": "La valeur totale ci-dessus additionne les prix enregistrés avec chaque carte : elle peut donc différer."
+  },
+  "storedTotals": {
+    "without": "{count, plural, one {# carte sans prix en {currency} enregistré} other {# cartes sans prix en {currency} enregistré}}",
+    "none": "Aucun prix en {currency} enregistré",
+    "source": "Prix Scryfall enregistrés avec chaque carte, à titre indicatif, pas une offre de vente. Aucun des deux montants n’est converti à partir de l’autre.",
+    "missingEur": "Scryfall n’a pas de prix en euros pour certaines éditions. Les cartes enregistrées avant que le site garde les euros n’en ont pas tant que vous ne changez pas leur édition."
   },
   "guest": {
     "defaultName": "Deck invité"
@@ -2263,5 +2489,27 @@
       "tutorsAllowed": "Les tuteurs sont autorisés, sauf ceux qui sont des Game Changers",
       "expectedTurns": "Comptez environ {turns} tours de jeu avant de perdre"
     }
+  },
+  "shownBuilds": {
+    "title": "Configurations de ce deck",
+    "main": "Configuration principale",
+    "missing": "Cette configuration n’est pas disponible : elle n’existe pas, ou le propriétaire du deck ne la montre pas. Vous lisez la configuration principale.",
+    "differences": "{count, plural, =0 {Mêmes cartes que la configuration principale} one {# différence avec la configuration principale} other {# différences avec la configuration principale}}",
+    "copies": "{quantity, plural, =1 {{name}} other {{quantity} {name}}}",
+    "add": "Ajout : {card}",
+    "out": "Retrait : {card}",
+    "quantity": "{name} : {quantity, plural, one {# exemplaire} other {# exemplaires}}, contre {mainQuantity} dans la configuration principale",
+    "printing": "{name} : autre impression",
+    "slotInstead": "{slot} : {name}, à la place de {mainName}",
+    "slotAdded": "{slot} : {name}, sans équivalent dans la configuration principale",
+    "slotEmpty": "{slot} : aucun, contre {mainName} dans la configuration principale",
+    "inSideboard": "{line} (réserve)",
+    "inMaybeboard": "{line} (à considérer)",
+    "slots": {
+      "commander": "Commandant",
+      "partner": "Partenaire",
+      "companion": "Compagnon"
+    },
+    "ofDeck": "{deck}, configuration « {build} »"
   }
 }

@@ -33,11 +33,12 @@ describe("DeckDatesLine", () => {
     );
 
     expect(screen.getByText(/^Created/).parentElement).toHaveTextContent(
-      "Created Mar 3, 2026 · Updated 2 days ago"
+      "Created Mar 3, 2026 · Updated 2 days ago (Nov 19, 2026)"
     );
   });
 
-  it("puts each stored instant in a time element titled with its full date and time", () => {
+  // I-64 requirement 4.5: the date behind "2 days ago" was in a hover title.
+  it("puts each stored instant in a time element", () => {
     renderWithIntl(
       <DeckDatesLine createdAt={CREATED} updatedAt={TWO_DAYS_AGO} />
     );
@@ -45,9 +46,6 @@ describe("DeckDatesLine", () => {
     const created = screen.getByText("Mar 3, 2026");
     expect(created.tagName).toBe("TIME");
     expect(created).toHaveAttribute("datetime", CREATED);
-    expect(created.getAttribute("title")).toMatch(
-      /^Tuesday, March 3, 2026 at 9:00\sAM$/
-    );
     expect(screen.getByText("2 days ago")).toHaveAttribute(
       "datetime",
       TWO_DAYS_AGO
@@ -73,7 +71,7 @@ describe("DeckDatesLine", () => {
     renderWithIntl(<DeckDatesLine updatedAt={updatedAt} />, { locale: "fr" });
 
     expect(screen.getByText(/^Mis à jour/)).toHaveTextContent(
-      /^Mis à jour à l’instant$/
+      /^Mis à jour à l’instant \(21 nov\. 2026\)$/
     );
   });
 
@@ -102,7 +100,9 @@ describe("DeckDatesLine", () => {
   it("shows an update 30 days old as relative", () => {
     renderWithIntl(<DeckDatesLine updatedAt="2026-10-22T12:00:00.000Z" />);
 
-    expect(screen.getByText(/^Updated/)).not.toHaveTextContent("2026");
+    expect(screen.getByText(/^Updated/)).toHaveTextContent(
+      /^Updated .+ ago \(Oct 22, 2026\)$/
+    );
   });
 
   it("shows an update 31 days old as a date", () => {
@@ -141,7 +141,9 @@ describe("DeckDatesLine", () => {
       <DeckDatesLine createdAt={null} updatedAt={TWO_DAYS_AGO} />
     );
 
-    expect(container).toHaveTextContent(/^Updated 2 days ago$/);
+    expect(container).toHaveTextContent(
+      /^Updated 2 days ago \(Nov 19, 2026\)$/
+    );
   });
 
   it("shows only the creation date when the update date is missing", () => {
@@ -205,7 +207,7 @@ describe("DeckDatesLine across the server render and the hydration", () => {
     expect(page.querySelector("time")).toHaveAttribute("datetime", UPDATED);
   });
 
-  it("reads the update as relative to the viewer's clock once hydrated, keeping its stored instant and full-date title", async () => {
+  it("reads the update as relative to the viewer's clock once hydrated, keeping its stored instant and its date", async () => {
     vi.setSystemTime(SERVER_NOW);
     const html = renderToStringWithIntl(<DeckDatesLine updatedAt={UPDATED} />);
     vi.setSystemTime(BROWSER_NOW);
@@ -215,12 +217,11 @@ describe("DeckDatesLine across the server render and the hydration", () => {
       <DeckDatesLine updatedAt={UPDATED} />
     );
 
-    expect(hydrated.container).toHaveTextContent(/^Updated 1 day ago$/);
+    expect(hydrated.container).toHaveTextContent(
+      /^Updated 1 day ago \(Nov 20, 2026\)$/
+    );
     const time = hydrated.container.querySelector("time");
     expect(time).toHaveAttribute("datetime", UPDATED);
-    expect(time?.getAttribute("title")).toMatch(
-      /^Friday, November 20, 2026 at 1:00\sPM$/
-    );
     hydrated.unmount();
   });
 });

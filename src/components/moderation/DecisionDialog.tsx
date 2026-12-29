@@ -9,7 +9,7 @@
  *
  * @module components/moderation/DecisionDialog
  */
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
@@ -136,7 +136,7 @@ function DecisionForm({ pending, onClose, onDecided }: DecisionDialogProps) {
   const factsId = useId();
   const { action } = pending;
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: SyntheticEvent) => {
     event.preventDefault();
     const written = facts.trim();
     const request = requestOf(pending, ground, written);

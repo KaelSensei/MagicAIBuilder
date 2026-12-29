@@ -1,6 +1,8 @@
 "use client";
 // Live stats panel with bracket-aware benchmarks
+import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatTip } from "@/components/help/StatTip";
 import {
   STATUS_TEXT_CLASS,
   StatusIcon,
@@ -23,11 +25,12 @@ import {
 } from "@/modules/format-rules";
 import type { BenchmarkStatus, FormatStats } from "@/lib/deck/format-stats";
 import type { AlignmentStatus, ManaAlignment } from "@/lib/deck/mana-alignment";
-import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
+import type { ManaBaseCheckInput } from "@/lib/deck/mana-base-check";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
 import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
 import { ManaCurve } from "./ManaCurve";
 import { ColorDistribution } from "./ColorDistribution";
+import { FigureTitle } from "@/components/help/FigureTitle";
 import { DeckFigure, PRESSABLE_WORDS_CLASS } from "./ShowInDeck";
 import { ThemeDetector } from "./ThemeDetector";
 import { DeckPriceDisplay } from "./DeckPriceDisplay";
@@ -40,8 +43,8 @@ interface DeckStatsProps {
   readonly sizeRule?: DeckSizeRule;
   readonly cards?: readonly DeckCard[];
   readonly targetBracket?: BracketLevel;
-  /** The deck's Mana base check (`buildManaBaseCheck`, I-58 slice 3); no section when absent */
-  readonly manaBaseCheck?: ManaBaseCheck | null;
+  /** The deck whose Mana base check is shown (I-58 slice 3); no section when absent */
+  readonly manaBaseDeck?: ManaBaseCheckInput["deck"] | null;
   readonly className?: string;
 }
 
@@ -140,15 +143,18 @@ interface StatRowProps {
   readonly value: string | number;
   /** The row's verdict; a plain fact when absent. */
   readonly status?: CheckStatus;
+  /** The info button beside the label. */
+  readonly tip?: ReactNode;
 }
 
-function StatRow({ label, value, status }: StatRowProps) {
+function StatRow({ label, value, status, tip }: StatRowProps) {
   return (
     // `relative` keeps the hidden verdict, which is absolute, on its row.
     <div className="relative flex items-center justify-between py-1">
       <div className="flex items-center gap-1.5">
         {status && <StatusIcon status={status} />}
         <span className="text-xs text-[var(--text-secondary)]">{label}</span>
+        {tip}
       </div>
       <span className="text-xs font-medium text-[var(--text-primary)]">
         {value}
@@ -275,21 +281,26 @@ function ManaAlignmentPanel({
  * stops the deck acting.
  */
 /**
- * The mana base section: the Mana base check when the builder passes one, which replaces the
+ * The mana base section: the Mana base check when the builder passes its deck, which replaces the
  * pip-proportional Mana Alignment advice with Karsten's source targets (I-58 slice 3); otherwise
  * pips asked for against sources produced, when the deck has any.
  */
 function ManaBaseSections({
-  check,
+  deck,
+  averageManaValue,
   alignment,
 }: {
-  readonly check: ManaBaseCheck | null | undefined;
+  readonly deck: DeckStatsProps["manaBaseDeck"];
+  readonly averageManaValue: number;
   readonly alignment: ManaAlignment | null;
 }) {
   return (
     <>
-      {check ? (
-        <ManaBaseCheckPanelSlot check={check} />
+      {deck ? (
+        <ManaBaseCheckPanelSlot
+          deck={deck}
+          averageManaValue={averageManaValue}
+        />
       ) : (
         alignment && <ManaAlignmentPanel alignment={alignment} />
       )}
@@ -307,9 +318,11 @@ function TurnOnePanel({
 
   return (
     <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-      <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-        {t("stats.turnOne")}
-      </h3>
+      <FigureTitle
+        className="mb-2"
+        stat="turn-one"
+        title={t("stats.turnOne")}
+      />
       <div className="divide-y divide-[var(--line)]">
         <StatRow
           label={t("stats.turnOneAny")}
@@ -340,7 +353,7 @@ export function DeckStats({
   sizeRule,
   cards = [],
   targetBracket = 3,
-  manaBaseCheck,
+  manaBaseDeck,
   className,
 }: DeckStatsProps) {
   const t = useTranslations("deck");
@@ -393,9 +406,18 @@ export function DeckStats({
 
       {/* Deck checks with bracket targets */}
       <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-4">
-        <h3 className="text-xs text-[var(--text-secondary)] mb-2">
-          {t("stats.deckChecks")}
-        </h3>
+        {config.hasBracketScoring ? (
+          <FigureTitle
+            className="mb-2"
+            stat="deck-checks"
+            title={t("stats.deckChecks")}
+          />
+        ) : (
+          // Without a bracket, no count has a target to explain.
+          <h3 className="text-xs text-[var(--text-secondary)] mb-2">
+            {t("stats.deckChecks")}
+          </h3>
+        )}
         <div className="divide-y divide-[var(--line)]">
           <StatRow
             label={t("stats.totalCards")}
@@ -444,6 +466,9 @@ export function DeckStats({
               label={t("stats.bannedCards")}
               value={stats.bannedCards.length}
               status="error"
+              tip={
+                <StatTip stat="banned-cards" term={t("stats.bannedCards")} />
+              }
             />
           )}
         </div>
@@ -457,7 +482,11 @@ export function DeckStats({
         />
       )}
 
-      <ManaBaseSections check={manaBaseCheck} alignment={stats.manaAlignment} />
+      <ManaBaseSections
+        deck={manaBaseDeck}
+        averageManaValue={stats.avgCmc}
+        alignment={stats.manaAlignment}
+      />
 
       {/* Turn-one playability — odds the opening hand can act */}
       {stats.turnOnePlayability && (

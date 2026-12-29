@@ -10,7 +10,7 @@ import { aCollectionCard } from "@/test/builders/collection";
 import { renderWithProviders } from "@/test/render";
 import { CollectionGridCard } from "./CollectionGridCard";
 
-it("shows its controls under the image on a touch screen, 44 px each, and on hover elsewhere", () => {
+function showCard() {
   renderWithProviders(
     <CollectionGridCard
       card={aCollectionCard({ name: "Opt" })}
@@ -20,6 +20,20 @@ it("shows its controls under the image on a touch screen, 44 px each, and on hov
       onOpenPrintings={vi.fn()}
     />
   );
+}
+
+// The grid holds one button per card, and "Art" alone named them all; what it
+// does was in a hover title (I-64 requirement 4.5).
+it("names the art button by what it does and its card, as the list does", () => {
+  showCard();
+
+  const art = screen.getByRole("button", { name: "Change art for Opt" });
+
+  expect(art).toHaveTextContent("Art");
+});
+
+it("shows its controls under the image on a touch screen, 44 px each, and on hover elsewhere", () => {
+  showCard();
 
   const controls = screen.getByRole("group", { name: "Actions for Opt" });
   expect(controls).toContainElement(

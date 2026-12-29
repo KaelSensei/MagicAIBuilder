@@ -1,7 +1,8 @@
 "use client";
 /**
  * The player's decks but the open one, most recently updated first: those a card
- * can be sent to from the open deck, and those quick add opens by name.
+ * can be sent to from the open deck, those quick add opens by name, and those a build can start
+ * from.
  *
  * Deck-building context, client hook. It reads every page of `GET /api/decks`
  * through the deck client (`deck-library-read.ts`); when a page fails, the
@@ -17,11 +18,13 @@ import {
   type DeckLibraryReading,
 } from "@/lib/deck/deck-library-read";
 import { DECK_LISTING_MAX_PAGE_SIZE } from "@/lib/deck/deck-listing-page-size";
+import type { DeckFormat } from "@/lib/deck/formats";
 
 /** Another deck of the player. */
 export interface OtherDeckSummary {
   readonly id: string;
   readonly name: string;
+  readonly format: DeckFormat;
 }
 
 /** The listing without the open deck, the most recently updated first. */
@@ -32,7 +35,7 @@ function otherDecksByLatest(
   return decks
     .filter((deck) => deck.id !== openDeckId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .map(({ id, name }) => ({ id, name }));
+    .map(({ id, name, format }) => ({ id, name, format }));
 }
 
 /** Every deck of the player, or those of the pages that came back. */

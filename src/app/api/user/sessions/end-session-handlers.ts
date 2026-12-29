@@ -22,8 +22,10 @@ import {
   type RouteParams,
 } from "@/lib/api/route-kit";
 import type { requireAuth } from "@/lib/auth/helpers";
-import type { CredentialsStore } from "@/lib/auth/reauthentication/credentials-store";
-import { recentProofRefusal } from "@/lib/auth/reauthentication/require-recent-proof";
+import {
+  recentProofRefusal,
+  type ProofSources,
+} from "@/lib/auth/reauthentication/require-recent-proof";
 import type {
   SessionKey,
   SessionStore,
@@ -33,7 +35,7 @@ import type {
 export interface EndSessionPorts {
   /** The signed-in account, or the answer that refuses a guest. */
   readonly requireAuth: typeof requireAuth;
-  readonly credentials: CredentialsStore;
+  readonly proof: ProofSources;
   readonly sessions: Pick<SessionStore, "endOthers">;
   readonly now: () => Date;
 }
@@ -44,11 +46,11 @@ const ROW_ID = /^[a-z0-9-]{1,64}$/i;
 /** The session that asks, once it may end others, or the answer that refuses. */
 async function askingSession({
   requireAuth: authenticate,
-  credentials,
+  proof,
 }: EndSessionPorts): Promise<SessionKey | NextResponse> {
   const { session, error } = await authenticate();
   if (error) return error;
-  const refusal = await recentProofRefusal(session, credentials);
+  const refusal = await recentProofRefusal(session, proof);
   if (refusal) return refusal;
 
   const { user, sid } = session;

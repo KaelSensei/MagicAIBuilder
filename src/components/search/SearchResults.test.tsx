@@ -490,3 +490,39 @@ describe("SearchResults' result view switch", () => {
     expect(screen.queryByRole("group", { name: "Result view" })).toBeNull();
   });
 });
+
+// I-64 requirement 4.5: hover titles alone said what a row's press, "Own" and the marks do.
+describe("the info button of the results", () => {
+  const OF_THE_MARKS =
+    "On a picture, “Own” adds the card to your collection. A tick and a number say how many copies you own. △▽ marks a double-faced card, and △▽ LAND one with a land on its back.";
+
+  it.each([
+    ["printing", "Press a card to choose its printing."],
+    ["commander", "Press a card to make it the commander."],
+    ["partner", "Press a card to make it the partner."],
+    ["companion", "Press a card to make it the companion."],
+  ] as const)(
+    "says what a press does while it picks a %s, and what the marks mean",
+    async (press, words) => {
+      renderSearch(
+        searchProps({ cards: [aScryfallCard()], totalCards: 1, press })
+      );
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "About these results" })
+      );
+
+      expect((await screen.findByRole("note")).textContent).toBe(
+        `${words} ${OF_THE_MARKS}`
+      );
+    }
+  );
+
+  it("is not there while there is no card to press", () => {
+    renderSearch(searchProps({ isLoading: true }));
+
+    expect(
+      screen.queryByRole("button", { name: "About these results" })
+    ).toBeNull();
+  });
+});

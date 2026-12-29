@@ -79,7 +79,6 @@ export function LocaleSwitcher() {
         aria-controls={LOCALE_MENU_ID}
         aria-expanded={open}
         aria-haspopup="menu"
-        title={t("locale.switchLocale")}
       >
         <Globe className="w-4 h-4" />
         <span className="uppercase">{locale}</span>

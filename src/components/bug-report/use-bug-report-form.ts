@@ -4,10 +4,11 @@
  * and what became of it.
  *
  * It runs in the browser only (`BugReportPanel` waits for hydration), so it
- * may read the address and the device while it renders for the first time.
+ * may read the device while it renders for the first time.
  *
  * @module components/bug-report/use-bug-report-form
  */
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { useSession } from "next-auth/react";
@@ -24,7 +25,7 @@ import {
 import {
   readReportEntry,
   type ReportEntry,
-} from "@/lib/bug-report/report-address";
+} from "@/lib/bug-report/report-entry";
 import {
   sendBugReport,
   type SendBugReportOutcome,
@@ -74,6 +75,7 @@ export function useBugReportForm(build: string): BugReportFormState {
       composeBugReport(draft, {
         reference,
         deckId: deckAttached ? entry.deckId : null,
+        helpArticle: entry.helpArticle,
         context: {
           page: entry.page,
           locale,
@@ -125,13 +127,17 @@ export function useBugReportForm(build: string): BugReportFormState {
  * Where the player came from and what they browse with, read once. The query
  * string then leaves the address bar, so a copied address holds no deck and no
  * error code (I-52 requirement 2.2).
+ *
+ * The router says the address: when a link opens the form, the address bar still
+ * shows the page before while this one renders.
  */
 function useReportOrigin(): {
   readonly entry: ReportEntry;
   readonly device: DeviceSummary;
 } {
+  const query = useSearchParams();
   const [origin] = useState(() => ({
-    entry: readReportEntry(window.location.search),
+    entry: readReportEntry(query.toString()),
     device: summarizeDevice({
       userAgent: navigator.userAgent,
       touchPoints: navigator.maxTouchPoints,

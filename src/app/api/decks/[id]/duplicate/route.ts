@@ -8,6 +8,9 @@
  * it. A request without a name, from a client that predates it, gets
  * `${name} (Copy)` as before. A deck a moderator hid is refused with 403: a
  * copy would be the same content, free to be made public again (I-38 slice 9).
+ *
+ * The copy keeps the deck's settings, its own printing rule included (I-57 slice 10), and every
+ * card's printing.
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -18,6 +21,8 @@ import { requireDeckOwner } from "@/lib/auth/helpers";
 import { readOptionalJsonBody } from "@/lib/api/json-body";
 import { logger } from "@/lib/logger";
 import type { RouteParams } from "@/lib/api/route-kit";
+import { readDeckPrintingRule } from "@/lib/printing/deck-printing-rule-store";
+import { preferenceOf } from "@/lib/printing/printing-preference";
 import { duplicateDeckSchema } from "@/lib/validation/deck";
 
 /** The copy's name the request asked for, `undefined` when it sent none, or the 400 to answer. */
@@ -59,10 +64,10 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     const copyName = await requestedCopyName(request);
     if (!copyName.ok) return copyName.response;
 
-    const original = await prisma.deck.findUnique({
-      where: { id },
-      include: { cards: true },
-    });
+    const [original, printingRule] = await Promise.all([
+      prisma.deck.findUnique({ where: { id }, include: { cards: true } }),
+      readDeckPrintingRule({ userId: ownership.userId, deckId: id }),
+    ]);
 
     if (!original) {
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });
@@ -90,6 +95,10 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
         // Copied as stored, even one this version cannot read. No theme leaves the column empty.
         theme: original.theme ?? undefined,
         userId: ownership.userId,
+        // Named only when there is one: the table may not exist yet.
+        ...(printingRule && {
+          printingRule: { create: preferenceOf(printingRule) },
+        }),
         // Don't copy share settings — new deck starts private
         cards: {
           create: withCurrentCommanderStatus(original).cards.map((card) => ({
@@ -105,6 +114,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
             isGameChanger: card.isGameChanger,
             isBanned: card.isBanned,
             price: card.price,
+            priceEur: card.priceEur,
             imageUri: card.imageUri,
             artCropUri: card.artCropUri,
             category: card.category,
@@ -121,7 +131,13 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
 
     return NextResponse.json(copy, { status: 201 });
   } catch (error) {
-    logger.error(error instanceof Error ? error.message : "unknown", "POST /api/decks/:id/duplicate");
-    return NextResponse.json({ error: "Failed to duplicate deck" }, { status: 500 });
+    logger.error(
+      error instanceof Error ? error.message : "unknown",
+      "POST /api/decks/:id/duplicate"
+    );
+    return NextResponse.json(
+      { error: "Failed to duplicate deck" },
+      { status: 500 }
+    );
   }
 }

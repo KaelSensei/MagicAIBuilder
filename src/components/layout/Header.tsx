@@ -50,6 +50,7 @@ import {
   ariaCurrentPage,
   CURRENT_PAGE_LINK_CLASS,
   currentNavDestination,
+  PRIMARY_LINKS,
 } from "@/components/layout/primary-nav";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
@@ -79,34 +80,20 @@ function HeaderNav() {
       aria-label={t("nav.myDecks")}
       className="ml-2 hidden items-center gap-1 lg:flex"
     >
-      <Link
-        href="/decks"
-        aria-current={ariaCurrentPage(current, "decks")}
-        className={NAV_LINK_CLASS}
-      >
-        {t("nav.myDecks")}
-      </Link>
-      <Link
-        href="/collection"
-        aria-current={ariaCurrentPage(current, "collection")}
-        className={NAV_LINK_CLASS}
-      >
-        {t("nav.collection")}
-      </Link>
-      <Link
-        href="/precons"
-        aria-current={ariaCurrentPage(current, "precons")}
-        className={cn(NAV_LINK_CLASS, "hidden xl:inline-flex")}
-      >
-        {t("nav.precons")}
-      </Link>
-      <Link
-        href="/rules/game-changers"
-        aria-current={ariaCurrentPage(current, "rules")}
-        className={NAV_LINK_CLASS}
-      >
-        {t("nav.rules")}
-      </Link>
+      {PRIMARY_LINKS.map(({ destination, href, label }) => (
+        <Link
+          key={destination}
+          href={href}
+          aria-current={ariaCurrentPage(current, destination)}
+          className={cn(
+            NAV_LINK_CLASS,
+            // Four links fit from `xl` only (see the module header).
+            destination === "precons" && "hidden xl:inline-flex"
+          )}
+        >
+          {t(label)}
+        </Link>
+      ))}
     </nav>
   );
 }

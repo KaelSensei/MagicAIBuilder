@@ -196,6 +196,8 @@ describe("the single-row PATCH", () => {
         scryfallId: "scry-sol-ring-ltc",
         imageUri: "grid",
         artCropUri: "art",
+        // The route stores none for a new printing sent without its euros (I-96).
+        priceEur: null,
       }
     );
   });

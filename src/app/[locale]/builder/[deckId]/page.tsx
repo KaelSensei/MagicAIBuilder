@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -21,7 +22,6 @@ import { useDeckStore, type DeckStore } from "@/lib/deck/store";
 import { failureToRetry } from "@/lib/deck/deck-open-error";
 import { isDeckStub } from "@/lib/deck/store-factories";
 import { computeDeckStats } from "@/lib/deck/stats";
-import { buildManaBaseCheck } from "@/lib/deck/mana-base-check";
 import { comboDataOf } from "@/lib/deck/combo-data-of";
 import { countDeckCards, deckSizeRuleInFormat } from "@/lib/deck/deck-size";
 import { deckHoldsACard } from "@/lib/deck/empty-deck";
@@ -36,7 +36,6 @@ import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useShownDeckName } from "@/hooks/useShownDeckName";
 import { Header } from "@/components/layout/Header";
 import { SearchBar } from "@/components/search/SearchBar";
-import { SearchFilters } from "@/components/search/SearchFilters";
 import { SearchResults } from "@/components/search/SearchResults";
 import { searchWaitingFor } from "@/components/builder/search-waiting-for";
 import {
@@ -73,6 +72,11 @@ import {
   SetAutocompleteSlot,
   setAutocompleteCode,
 } from "@/components/builder/SetAutocompleteSlot";
+import { CardSearchHelpSlot } from "@/components/builder/CardSearchHelpSlot";
+import {
+  SearchFiltersSlot,
+  searchFiltersCode,
+} from "@/components/builder/SearchFiltersSlot";
 import { useWarmUpWhenIdle } from "@/hooks/useOnDemandPart";
 import type { SearchFilters as Filters } from "@/lib/scryfall/search-types";
 import { NO_SEARCH_FILTERS } from "@/lib/scryfall/search-filters";
@@ -116,6 +120,9 @@ import { DeckSaveIndicator } from "@/components/deck/DeckSaveIndicator";
 import { DeckUnavailableState } from "@/components/deck/DeckUnavailableState";
 import { DeleteDeckButton } from "@/components/builder/DeleteDeckButton";
 import { SavingPauseSlot } from "@/components/builder/SavingPauseSlot";
+import { BuildScreenSlot } from "@/components/builder/builds/BuildScreenSlot";
+import { BuildSwitcher } from "@/components/builder/builds/BuildSwitcher";
+import { useShownBuild } from "@/components/builder/builds/use-shown-build";
 import { DeckDepartureGate } from "@/components/builder/DeckDepartureGate";
 import { useBuilderPanels } from "@/components/builder/useBuilderPanels";
 import { useDeckDeparture } from "@/components/builder/useDeckDeparture";
@@ -342,7 +349,21 @@ function UnavailableBuilderPage({
   );
 }
 
+/** The builder: the main build's editor, or a build's while one is open (I-55 slice 3). */
 export default function BuilderPage() {
+  const { deckId } = useParams<{ deckId: string }>();
+  const slug = useShownBuild(deckId);
+  // A guest deck has one list: builds need an account, as every other deck of this page does. The
+  // address says so from the first paint; the session, known later, would move the page.
+  const canHaveBuilds = deckId !== GUEST_DECK_ID;
+  return slug !== null && canHaveBuilds ? (
+    <BuildScreenSlot deckId={deckId} slug={slug} />
+  ) : (
+    <MainBuildPage canHaveBuilds={canHaveBuilds} />
+  );
+}
+
+function MainBuildPage({ canHaveBuilds }: { readonly canHaveBuilds: boolean }) {
   const t = useTranslations("builder");
   const searchLocale = toSearchLocale(useLocale());
   const params = useParams();
@@ -422,11 +443,6 @@ export default function BuilderPage() {
     if (!deck) return null;
     return computeDeckStats(deck);
   }, [deck]);
-  // Reads the stats' average, so the check and the Stats panel show one figure (I-58 slice 3).
-  const manaBaseCheck = useMemo(() => {
-    if (!deck || !stats) return null;
-    return buildManaBaseCheck({ deck, averageManaValue: stats.avgCmc });
-  }, [deck, stats]);
   const {
     data: combos,
     isLoading: combosLoading,
@@ -497,6 +513,7 @@ export default function BuilderPage() {
   const [pinnedQuery, setPinnedQuery] = useState<string | null>(null);
   const [selectedSet, setSelectedSet] = useState<string>("");
   useWarmUpWhenIdle(setAutocompleteCode);
+  useWarmUpWhenIdle(searchFiltersCode);
   const [colorFilter, setColorFilter] = useState<string[]>([]);
   const toggleColorFilter = useCallback((code: string) => {
     setColorFilter((prev) =>
@@ -519,6 +536,8 @@ export default function BuilderPage() {
   const nameInputRef = useRef<HTMLInputElement>(null);
   // The deck-name button that starts a rename; focus comes back to it when one ends.
   const nameButtonRef = useRef<HTMLButtonElement>(null);
+  const renameHintId = useId();
+  const resizeHintId = useId();
 
   const [showPlaytest, setShowPlaytest] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -944,7 +963,6 @@ export default function BuilderPage() {
           type="button"
           onClick={handleDuplicate}
           className={TITLE_ACTION_CLASS}
-          title={t("actions.duplicate")}
         >
           <Copy className="w-3 h-3" />
           <span className="hidden sm:inline">
@@ -1071,23 +1089,23 @@ export default function BuilderPage() {
                 ref={nameButtonRef}
                 type="button"
                 onClick={handleStartEditName}
-                className="group flex min-w-0 items-center gap-1.5"
-                title={t("actions.rename")}
+                className="group flex min-w-0 items-center gap-1.5 text-left"
+                aria-describedby={renameHintId}
               >
-                {/* Truncates on a phone; the full name stays in its tooltip
-                    and the accessible name (I-117 requirement 3.2). */}
-                <span
-                  title={shownName}
-                  className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]"
-                >
+                {/* Truncates (I-117 requirement 3.2). Under a finger it takes a
+                    second line in the bar's 44 px; a press shows it all, in its field. */}
+                <span className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)] [@media(pointer:coarse)]:line-clamp-2 [@media(pointer:coarse)]:leading-tight [@media(pointer:coarse)]:wrap-anywhere [@media(pointer:coarse)]:whitespace-normal">
                   {shownName}
                 </span>
                 {/* Shown on keyboard focus too: on hover alone, a keyboard
-                    player never saw the cue (design audit S10). */}
-                <Pencil className="w-3 h-3 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
+                    player never saw the cue (design audit S10), nor a finger. */}
+                <Pencil className="w-3 h-3 [@media(hover:none)]:shrink-0 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity" />
               </button>
             </h1>
           )}
+          <span id={renameHintId} hidden>
+            {t("actions.rename")}
+          </span>
           {/* The status chip of the theme, `--accent-text` on `--accent-soft`
               (at least 4.5:1 in both themes, held by `src/components/landing/contrast.test.ts`),
               in place of raw `text-purple-400` (design audit S10). The
@@ -1116,11 +1134,10 @@ export default function BuilderPage() {
             <button
               type="button"
               onClick={() => setShowPlaytest(true)}
-              className={TITLE_ACTION_CLASS}
-              title={t("actions.playtest")}
+              className={cn(TITLE_ACTION_CLASS, "relative")}
             >
               <Dices className="w-3 h-3" />
-              <span className="hidden sm:inline">
+              <span className="max-sm:sr-only">
                 {t("actionLabels.playtest")}
               </span>
             </button>
@@ -1128,13 +1145,10 @@ export default function BuilderPage() {
             <button
               type="button"
               onClick={() => setShowExport(true)}
-              className={TITLE_ACTION_CLASS}
-              title={t("actions.export")}
+              className={cn(TITLE_ACTION_CLASS, "relative")}
             >
               <Download className="w-3 h-3" />
-              <span className="hidden sm:inline">
-                {t("actionLabels.export")}
-              </span>
+              <span className="max-sm:sr-only">{t("actionLabels.export")}</span>
             </button>
             {/* Share link — a guest deck lives in the browser only, so it has none */}
             {deckId !== GUEST_DECK_ID && (
@@ -1240,7 +1254,10 @@ export default function BuilderPage() {
                     </div>
                   </div>
                   {showFilters && (
-                    <SearchFilters filters={filters} onChange={setFilters} />
+                    <SearchFiltersSlot
+                      filters={filters}
+                      onChange={setFilters}
+                    />
                   )}
                   {companionMode && <CompanionPickHint format={deck.format} />}
                   <CommanderIdentityChip
@@ -1277,6 +1294,10 @@ export default function BuilderPage() {
             </div>
 
             <div className={SEARCH_RESULTS_SCROLL_CLASS}>
+              <CardSearchHelpSlot
+                typed={describeActive ? "" : searchText}
+                wanted={isInputFocused}
+              />
               <SearchResults
                 cards={searchResults.cards}
                 isLoading={searchLoading}
@@ -1306,8 +1327,12 @@ export default function BuilderPage() {
             onMouseDown={handleSearchResize}
             onKeyDown={handleSearchResizeKeyDown}
             className="hidden lg:block relative z-10 h-auto w-px shrink-0 self-stretch overflow-visible border-0 bg-[var(--line)] p-0 cursor-col-resize transition-colors hover:bg-[var(--text-secondary)] active:bg-[var(--text-primary)] before:absolute before:inset-y-0 before:-left-1 before:-right-1"
-            title={t("actions.resizeHint")}
-          />
+            aria-describedby={resizeHintId}
+          >
+            <span id={resizeHintId} hidden>
+              {t("actions.resizeHint")}
+            </span>
+          </button>
 
           {/* Panel 2: Deck Editor (flex-1) */}
           <motion.div
@@ -1321,6 +1346,14 @@ export default function BuilderPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
+            {/* Over the cards it is about, not in the title bar, which has no room left in French.
+                First, so that nothing that loads later moves it. */}
+            {canHaveBuilds && (
+              <div className="flex shrink-0 border-b border-[var(--line)] px-1 md:px-2">
+                <BuildSwitcher deckId={deckId} />
+              </div>
+            )}
+
             {stats && (
               <DeckProblemsSlot
                 key={deckId}
@@ -1486,7 +1519,7 @@ export default function BuilderPage() {
               sizeRule={deckSizeRuleInFormat(deck)}
               cards={deckAnalysisCards}
               targetBracket={deck.targetBracket}
-              manaBaseCheck={manaBaseCheck}
+              manaBaseDeck={deck}
             />
 
             {/* The library is deck.cards: the commander rows of

@@ -132,6 +132,11 @@ describe("useDeckPrice", () => {
       missingPriceCount: 3,
       hasCards: true,
       totalWithoutBasics: null,
+      // Copies, not rows: two of them are one card.
+      stored: {
+        usd: { kind: "unpriced", unpricedCopies: 4 },
+        eur: { kind: "unpriced", unpricedCopies: 4 },
+      },
     });
   });
 
@@ -295,6 +300,31 @@ describe("useDeckPrice counts the deck you buy to play: the main deck and the co
       missingPriceCount: 0,
       hasCards: false,
       totalWithoutBasics: null,
+      stored: {
+        usd: { kind: "priced", subtotal: 0 },
+        eur: { kind: "priced", subtotal: 0 },
+      },
+    });
+  });
+
+  // I-96 slice 4
+  it("adds up the saved dollars and euros of the commander and the main deck alone", () => {
+    openInStore(
+      aDeck({
+        commander: aDeckCard({ id: "cmd", price: 10, priceEur: 8 }),
+        cards: [
+          { ...solRing, priceEur: 1.5, quantity: 2 },
+          { ...sideboardCard, priceEur: 4 },
+          { ...consideredCard, priceEur: 6 },
+        ],
+      })
+    );
+
+    const { result } = renderHook(() => useDeckPrice());
+
+    expect(result.current.stored).toEqual({
+      usd: { kind: "priced", subtotal: 14 },
+      eur: { kind: "priced", subtotal: 11 },
     });
   });
 

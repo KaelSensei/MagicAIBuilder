@@ -10,6 +10,7 @@
  *
  * @module deck/fork-credit
  */
+import type { ShownBuildChoice } from "./builds/shown-build-head";
 import type { PublicForkSource } from "./public-fork-source";
 
 /** What a copy stored about its original; all null for a deck that is no copy. */
@@ -26,6 +27,8 @@ export interface ForkCredit {
   readonly author: string | null;
   /** The original's id while its page is public; null for a credit without a link. */
   readonly linkedDeckId: string | null;
+  /** The build it was copied from, while its owner shows it; absent for the main build (I-55 9.5). */
+  readonly build?: ShownBuildChoice;
 }
 
 /**
@@ -34,14 +37,20 @@ export interface ForkCredit {
  * @param deck - the deck shown, with what it stored about its original
  * @param publicSource - its original as it stands today, or null when no
  *   public original was found
+ * @param build - the build it was copied from, as visitors of the original read it now, or null
  * @returns the credit, or null when there is nobody to name
  */
 export function forkCreditOf(
   deck: StoredForkSource,
-  publicSource: PublicForkSource | null
+  publicSource: PublicForkSource | null,
+  build: ShownBuildChoice | null = null
 ): ForkCredit | null {
   if (publicSource !== null) {
-    return { ...publicSource, linkedDeckId: deck.forkedFromDeckId };
+    return {
+      ...publicSource,
+      linkedDeckId: deck.forkedFromDeckId,
+      ...(build && { build }),
+    };
   }
   if (deck.forkedFromDeckName === null) return null;
   return {

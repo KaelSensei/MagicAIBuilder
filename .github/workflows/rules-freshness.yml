@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 # Two runs at once could both find no open issue and open two.
 concurrency:
@@ -32,17 +31,20 @@ jobs:
     name: Comprehensive Rules edition
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Empty means the branch picked for a manual run.
           ref: ${{ github.event_name == 'schedule' && 'dev' || '' }}
 
       # The script uses Node's own modules only, so nothing is installed.
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 

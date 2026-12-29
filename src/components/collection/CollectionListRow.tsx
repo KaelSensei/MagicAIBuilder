@@ -78,7 +78,6 @@ export const CollectionListRow = memo(function CollectionListRow({
             onOpenPrintings(card);
           }}
           className={LIST_ROW_CHANGE_ART_CLASS}
-          title={t("actions.changeArt")}
           aria-label={t("actions.changeArtFor", { name: card.name })}
         >
           <ImageIcon className="w-3.5 h-3.5" />

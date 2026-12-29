@@ -80,7 +80,8 @@ async function register(
 /**
  * Registers the session a sign-in just opened, ends the one it replaces in the
  * same browser and notes the sign-in in the account's log. Then it deletes some
- * rows nobody needs any more: the site has no scheduled job.
+ * rows nobody needs any more: the site has no scheduled job. The token is
+ * marked in place.
  *
  * Each write stands alone: one that fails is logged and holds back no other.
  */
@@ -88,9 +89,9 @@ export async function registerSignIn(
   ports: SessionRegistryPorts,
   token: JWT,
   origin: SessionOrigin
-): Promise<JWT> {
+): Promise<void> {
   const key = keyOf(token);
-  if (key === null) return token;
+  if (key === null) return;
   const { method } = origin;
   const { deviceId, ...place } = origin.placeFor(key.userId);
   const placeFor = () => ({ deviceId, ...place });
@@ -112,7 +113,6 @@ export async function registerSignIn(
     ),
     attempt("forget-log", log.forget(oldestEventKept(at))),
   ]);
-  return token;
 }
 
 /**

@@ -21,6 +21,7 @@ import enDeck from "@/messages/en/deck.json";
 import enDialogs from "@/messages/en/dialogs.json";
 import enInstall from "@/messages/en/install.json";
 import enGlossary from "@/messages/en/glossary.json";
+import enHelp from "@/messages/en/help.json";
 import enLanding from "@/messages/en/landing.json";
 import enMetadata from "@/messages/en/metadata.json";
 import enMethods from "@/messages/en/methods.json";
@@ -35,6 +36,7 @@ import enRules from "@/messages/en/rules.json";
 import enRuleZero from "@/messages/en/rule-zero.json";
 import enSearch from "@/messages/en/search.json";
 import enSettings from "@/messages/en/settings.json";
+import enProjects from "@/messages/en/projects.json";
 import enStats from "@/messages/en/stats.json";
 import enWhatsNew from "@/messages/en/whats-new.json";
 import frApi from "@/messages/fr/api.json";
@@ -49,6 +51,7 @@ import frDeck from "@/messages/fr/deck.json";
 import frDialogs from "@/messages/fr/dialogs.json";
 import frInstall from "@/messages/fr/install.json";
 import frGlossary from "@/messages/fr/glossary.json";
+import frHelp from "@/messages/fr/help.json";
 import frLanding from "@/messages/fr/landing.json";
 import frMetadata from "@/messages/fr/metadata.json";
 import frMethods from "@/messages/fr/methods.json";
@@ -63,6 +66,7 @@ import frRules from "@/messages/fr/rules.json";
 import frRuleZero from "@/messages/fr/rule-zero.json";
 import frSearch from "@/messages/fr/search.json";
 import frSettings from "@/messages/fr/settings.json";
+import frProjects from "@/messages/fr/projects.json";
 import frStats from "@/messages/fr/stats.json";
 import frWhatsNew from "@/messages/fr/whats-new.json";
 
@@ -81,6 +85,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     deck: enDeck,
     dataAsOf: enDataAsOf,
     glossary: enGlossary,
+    help: enHelp,
     landing: enLanding,
     onboarding: enOnboarding,
     search: enSearch,
@@ -94,6 +99,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     playtestEvidence: enPlaytestEvidence,
     commanderRules: enCommanderRules,
     settings: enSettings,
+    projects: enProjects,
     stats: enStats,
     metadata: enMetadata,
     methods: enMethods,
@@ -111,6 +117,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     deck: frDeck,
     dataAsOf: frDataAsOf,
     glossary: frGlossary,
+    help: frHelp,
     landing: frLanding,
     onboarding: frOnboarding,
     search: frSearch,
@@ -124,6 +131,7 @@ const CATALOGS: Readonly<Record<TestLocale, AbstractIntlMessages>> = {
     playtestEvidence: frPlaytestEvidence,
     commanderRules: frCommanderRules,
     settings: frSettings,
+    projects: frProjects,
     stats: frStats,
     metadata: frMetadata,
     methods: frMethods,

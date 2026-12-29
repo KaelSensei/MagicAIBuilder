@@ -47,6 +47,8 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
       findMany: mockSessionFindMany,
       create: mockSessionCreate,
     },
+    // No build of the deck was ever played.
+    $queryRaw: async () => [],
   };
   // Recording runs in an interactive transaction over the same tables.
   return stubPrisma(await importOriginal(), {
@@ -131,7 +133,10 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
   it("returns sessions with their summary", async () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(OWNED_DECK);
-    mockSessionFindMany.mockResolvedValue([row(), row({ id: "s2", result: "loss", turns: 12 })]);
+    mockSessionFindMany.mockResolvedValue([
+      row(),
+      row({ id: "s2", result: "loss", turns: 12 }),
+    ]);
 
     const response = await GET(new Request("http://localhost"), params());
     const body = await response.json();
@@ -152,9 +157,13 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
       row({ id: "s2", result: "victory" }),
     ]);
 
-    const body = await (await GET(new Request("http://localhost"), params())).json();
+    const body = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
-    expect(body.sessions.map((session: { id: string }) => session.id)).toEqual(["s1"]);
+    expect(body.sessions.map((session: { id: string }) => session.id)).toEqual([
+      "s1",
+    ]);
     expect(body.summary.total).toBe(1);
   });
 
@@ -166,7 +175,9 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
       row({ id: "s2", difficulty: "competitive" }),
     ]);
 
-    const body = await (await GET(new Request("http://localhost"), params())).json();
+    const body = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
 
     expect(body.sessions[0].difficulty).toBe("cedh");
     expect(body.sessions[1].difficulty).toBeUndefined();
@@ -180,14 +191,18 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
     await GET(new Request("http://localhost"), params());
 
     expect(mockSessionFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { deckId: "deck-1", userId: "owner-1" } })
+      expect.objectContaining({
+        where: { deckId: "deck-1", userId: "owner-1" },
+      })
     );
   });
 
   it("reports zeroes rather than failing for a deck never played", async () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(OWNED_DECK);
-    const body = await (await GET(new Request("http://localhost"), params())).json();
+    const body = await (
+      await GET(new Request("http://localhost"), params())
+    ).json();
     expect(body.summary.total).toBe(0);
     expect(body.summary.winRate).toBe(0);
   });
@@ -196,10 +211,30 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(OWNED_DECK);
     mockSessionFindMany.mockResolvedValue([
-      row({ id: "before-1", snapshotId: "snapshot-before", result: "win", turns: 8 }),
-      row({ id: "before-2", snapshotId: "snapshot-before", result: "loss", turns: 10 }),
-      row({ id: "after-1", snapshotId: "snapshot-after", result: "win", turns: 6 }),
-      row({ id: "after-2", snapshotId: "snapshot-after", result: "win", turns: 8 }),
+      row({
+        id: "before-1",
+        snapshotId: "snapshot-before",
+        result: "win",
+        turns: 8,
+      }),
+      row({
+        id: "before-2",
+        snapshotId: "snapshot-before",
+        result: "loss",
+        turns: 10,
+      }),
+      row({
+        id: "after-1",
+        snapshotId: "snapshot-after",
+        result: "win",
+        turns: 6,
+      }),
+      row({
+        id: "after-2",
+        snapshotId: "snapshot-after",
+        result: "win",
+        turns: 8,
+      }),
     ]);
 
     const request = new Request(
@@ -207,13 +242,15 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
     );
     const body = await (await GET(request, params())).json();
 
-    expect(body.comparison).toEqual(expect.objectContaining({
-      beforeSessions: 2,
-      afterSessions: 2,
-      winRateDelta: 50,
-      winSpeedDelta: 1,
-      hasComparableData: true,
-    }));
+    expect(body.comparison).toEqual(
+      expect.objectContaining({
+        beforeSessions: 2,
+        afterSessions: 2,
+        winRateDelta: 50,
+        winSpeedDelta: 1,
+        hasComparableData: true,
+      })
+    );
   });
 
   it("rejects an incomplete snapshot comparison", async () => {
@@ -245,14 +282,20 @@ describe("GET /api/decks/[id]/playtest-sessions", () => {
 describe("POST /api/decks/[id]/playtest-sessions", () => {
   it("refuses an anonymous caller", async () => {
     mockAuth.mockResolvedValue(null);
-    const response = await POST(postRequest({ result: "win", turns: 8 }), params());
+    const response = await POST(
+      postRequest({ result: "win", turns: 8 }),
+      params()
+    );
     expect(response.status).toBe(401);
   });
 
   it("rejects a result the schema cannot store", async () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(OWNED_DECK);
-    const response = await POST(postRequest({ result: "victory", turns: 8 }), params());
+    const response = await POST(
+      postRequest({ result: "victory", turns: 8 }),
+      params()
+    );
     expect(response.status).toBe(400);
     expect(mockSessionCreate).not.toHaveBeenCalled();
   });
@@ -260,7 +303,10 @@ describe("POST /api/decks/[id]/playtest-sessions", () => {
   it("rejects an impossible turn count", async () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(OWNED_DECK);
-    const response = await POST(postRequest({ result: "win", turns: 0 }), params());
+    const response = await POST(
+      postRequest({ result: "win", turns: 0 }),
+      params()
+    );
     expect(response.status).toBe(400);
   });
 
@@ -274,7 +320,10 @@ describe("POST /api/decks/[id]/playtest-sessions", () => {
   it("returns 404 for a deck the caller does not own", async () => {
     signedInAs("owner-1");
     mockDeckFindUnique.mockResolvedValue(SOMEONE_ELSES_DECK);
-    const response = await POST(postRequest({ result: "win", turns: 8 }), params());
+    const response = await POST(
+      postRequest({ result: "win", turns: 8 }),
+      params()
+    );
     expect(response.status).toBe(404);
     expect(mockSessionCreate).not.toHaveBeenCalled();
   });

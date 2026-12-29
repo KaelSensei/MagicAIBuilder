@@ -13,6 +13,7 @@
 import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useGuestDeckName } from "@/hooks/useGuestDeckName";
@@ -66,6 +67,16 @@ function Note({ children }: { readonly children: ReactNode }) {
   );
 }
 
+/** The player has no deck yet: how to get one from this precon, above. */
+function NoDeckToCompare() {
+  const t = useTranslations("precon.changes");
+  return (
+    <EmptyState className="mt-3" help="getting-started">
+      {t("none")}
+    </EmptyState>
+  );
+}
+
 /** The decks to choose from: the account's, or the one this browser keeps. */
 function PlayerDecks({ sealed }: Pick<PreconChangesProps, "sealed">) {
   const { status } = useSession();
@@ -84,9 +95,8 @@ function PlayerDecks({ sealed }: Pick<PreconChangesProps, "sealed">) {
 }
 
 function GuestDeck({ sealed }: Pick<PreconChangesProps, "sealed">) {
-  const t = useTranslations("precon.changes");
   const name = useGuestDeckName();
-  if (name === null) return <Note>{t("none")}</Note>;
+  if (name === null) return <NoDeckToCompare />;
   return (
     <PreconChangesForm decks={[{ id: GUEST_DECK_ID, name }]} sealed={sealed} />
   );
@@ -110,7 +120,7 @@ function AccountDecks({ sealed }: Pick<PreconChangesProps, "sealed">) {
   return (
     <>
       {decks.length === 0 ? (
-        <Note>{t("none")}</Note>
+        <NoDeckToCompare />
       ) : (
         <PreconChangesForm decks={decks} sealed={sealed} />
       )}

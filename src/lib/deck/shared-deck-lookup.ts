@@ -27,6 +27,14 @@ import {
 } from "@/lib/deck/share-link-cache";
 import { SHARED_DECK_SELECT } from "@/lib/deck/shared-deck-select";
 import type { ApiSharedDeck } from "@/lib/deck/share-types";
+import { findShownBuild } from "@/lib/deck/builds/prisma-shown-builds";
+import { onShownBuild, sharedCardsOf } from "@/lib/deck/builds/shown-build";
+import {
+  deckOnBuild,
+  shownBuildsOf,
+  type DeckOnBuild,
+} from "@/lib/deck/deck-on-build";
+import { isShareToken } from "@/lib/share-link";
 
 /**
  * The outcome of looking a share token up.
@@ -46,13 +54,8 @@ const INVALID_TOKEN: SharedDeckLookup = { status: "invalid-token" };
 const NOT_FOUND: SharedDeckLookup = { status: "not-found" };
 
 /**
- * Minted tokens are 12 base64url characters. The limit of 64 leaves room for
- * a longer scheme without a schema change, and it keeps a URL's worth of junk
- * out of the query and the cache.
+ * The deck behind an enabled link, or null for an unknown or revoked token or a hidden deck. It carries the choice of the builds its owner shows (I-55 9.3).
  */
-const SHARE_TOKEN_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
-
-/** The deck behind an enabled link, or null for an unknown or revoked token or a hidden deck. */
 async function readEnabledSharedDeck(
   token: string
 ): Promise<ApiSharedDeck | null> {
@@ -60,7 +63,9 @@ async function readEnabledSharedDeck(
     where: { shareToken: token, ...SHARED_DECK },
     select: SHARED_DECK_SELECT,
   });
-  return deck && withCurrentCommanderStatus(deck);
+  if (!deck) return null;
+  const choice = await shownBuildsOf({ kind: "link", token });
+  return { ...withCurrentCommanderStatus(deck), ...choice };
 }
 
 /**
@@ -76,11 +81,26 @@ function readEnabledSharedDeckCached(token: string) {
   })(token);
 }
 
+/** One shown build of that deck, by the link's own right. */
+const readSharedBuild = (token: string, slug: string) =>
+  findShownBuild(prisma, { kind: "link", token }, slug);
+
+/**
+ * The same build from the data cache, under the tags of the deck it belongs to: hiding or deleting
+ * the build, revoking the link and a moderator's decision each purge it at once. Only a build the
+ * deck shows is asked for, so no address made up by a visitor fills the cache.
+ */
+const readSharedBuildCached = (token: string, slug: string) =>
+  unstable_cache(readSharedBuild, ["shared-deck-build"], {
+    revalidate: SHARE_LINK_REVALIDATE_SECONDS,
+    tags: [shareLinkCacheTag(token), PUBLIC_CONTENT_TAG],
+  })(token, slug);
+
 async function lookUp(
   token: string,
   read: (token: string) => Promise<ApiSharedDeck | null>
 ): Promise<SharedDeckLookup> {
-  if (!SHARE_TOKEN_PATTERN.test(token)) return INVALID_TOKEN;
+  if (!isShareToken(token)) return INVALID_TOKEN;
   const deck = await read(token);
   return deck ? { status: "found", deck } : NOT_FOUND;
 }
@@ -113,3 +133,36 @@ export function findSharedDeck(token: string): Promise<SharedDeckLookup> {
 export function findSharedDeckCached(token: string): Promise<SharedDeckLookup> {
   return lookUp(token, readEnabledSharedDeckCached);
 }
+
+const sharedDeckOnBuild = (
+  deck: ApiSharedDeck,
+  slug: string | null,
+  read: (slug: string) => ReturnType<typeof readSharedBuild>
+): Promise<DeckOnBuild<ApiSharedDeck>> =>
+  deckOnBuild(deck, {
+    slug,
+    read,
+    onBuild: (main, build) => onShownBuild(main, build, sharedCardsOf),
+  });
+
+/**
+ * The deck behind `token` on one of the builds its owner shows (I-55 9.3), read on every call. For
+ * `GET /api/share/[token]`.
+ *
+ * @param deck - what {@link findSharedDeck} found behind `token`
+ * @param slug - the build the address names, unchecked; null for the main build
+ */
+export const findSharedDeckOnBuild = (
+  deck: ApiSharedDeck,
+  token: string,
+  slug: string | null
+): Promise<DeckOnBuild<ApiSharedDeck>> =>
+  sharedDeckOnBuild(deck, slug, (shown) => readSharedBuild(token, shown));
+
+/** The same through Next's data cache, for the share page. */
+export const findSharedDeckOnBuildCached = (
+  deck: ApiSharedDeck,
+  token: string,
+  slug: string | null
+): Promise<DeckOnBuild<ApiSharedDeck>> =>
+  sharedDeckOnBuild(deck, slug, (shown) => readSharedBuildCached(token, shown));

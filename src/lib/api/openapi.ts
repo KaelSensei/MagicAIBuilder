@@ -16,8 +16,8 @@
  */
 
 import { API_SCOPES } from "./keys";
+import { DECK_CARD_SCHEMA } from "./openapi-deck-card";
 import { pairingTypeSchema } from "@/lib/validation/deck";
-import { VALID_ZONES } from "@/lib/validation/card";
 import { CARD_CONDITIONS } from "@/lib/collection/types";
 
 /** Bumped when the response shape of an existing endpoint changes incompatibly. */
@@ -132,28 +132,7 @@ export function buildOpenApiDocument(serverUrl: string) {
             updatedAt: { type: "string", format: "date-time" },
           },
         },
-        DeckCard: {
-          type: "object",
-          required: ["scryfallId", "name", "quantity"],
-          properties: {
-            scryfallId: { type: "string" },
-            name: {
-              type: "string",
-              description:
-                "Always the English name. Card names are stored, searched and exported in English; a translated name would denormalise a translation into every deck holding the card.",
-            },
-            manaCost: { type: "string" },
-            cmc: { type: "number" },
-            typeLine: { type: "string" },
-            colorIdentity: { type: "array", items: { type: "string" } },
-            category: { type: "string" },
-            quantity: { type: "integer", minimum: 1 },
-            isCommander: { type: "boolean" },
-            isPartner: { type: "boolean" },
-            zone: { type: "string", enum: [...VALID_ZONES] },
-            price: { type: ["number", "null"] },
-          },
-        },
+        DeckCard: DECK_CARD_SCHEMA,
         CollectionCard: {
           type: "object",
           required: ["scryfallId", "name", "quantity", "foil"],

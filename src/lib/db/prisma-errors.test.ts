@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isMissingTable, isUniqueViolation } from "./prisma-errors";
+import {
+  isForeignKeyViolation,
+  isMissingColumn,
+  isMissingTable,
+  isUniqueViolation,
+  noneWhileMissing,
+} from "./prisma-errors";
 
 describe("isUniqueViolation", () => {
   it("recognises a rejection carrying Prisma's unique-constraint code", () => {
@@ -30,6 +36,24 @@ describe("isUniqueViolation", () => {
   );
 });
 
+describe("isForeignKeyViolation", () => {
+  it("recognises a write that names a row the database does not have, and nothing else", () => {
+    expect(isForeignKeyViolation({ code: "P2003" })).toBe(true);
+    expect(isForeignKeyViolation({ code: "P2002" })).toBe(false);
+    expect(isForeignKeyViolation(null)).toBe(false);
+  });
+});
+
+describe("isMissingColumn", () => {
+  it("recognises a call that names a column the database does not have", () => {
+    expect(isMissingColumn({ code: "P2022" })).toBe(true);
+  });
+
+  it.each([{ code: "P2021" }, undefined])("rejects %s", (error) => {
+    expect(isMissingColumn(error)).toBe(false);
+  });
+});
+
 describe("isMissingTable", () => {
   it.each([
     ["a model's call", { code: "P2021" }],
@@ -52,5 +76,22 @@ describe("isMissingTable", () => {
     ["no reason", undefined],
   ])("rejects %s", (_reason, error) => {
     expect(isMissingTable(error)).toBe(false);
+  });
+});
+
+describe("noneWhileMissing", () => {
+  it("gives the rows, and none when what they need is missing", async () => {
+    expect(
+      await noneWhileMissing(isMissingTable, Promise.resolve([1]))
+    ).toEqual([1]);
+    expect(
+      await noneWhileMissing(isMissingTable, Promise.reject({ code: "P2021" }))
+    ).toEqual([]);
+  });
+
+  it("fails for any other reason", async () => {
+    await expect(
+      noneWhileMissing(isMissingTable, Promise.reject({ code: "P2022" }))
+    ).rejects.toEqual({ code: "P2022" });
   });
 });

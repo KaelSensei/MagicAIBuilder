@@ -10,19 +10,19 @@
  *
  * @module components/deck/ShareDeckView
  */
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, CopyPlus, Link2 } from "lucide-react";
 import { ReportProblemLine } from "@/components/bug-report/ReportProblemLine";
 import { ReportButton } from "@/components/community/ReportButton";
-import { BrandMark } from "@/components/layout/BrandMark";
+import { ShareTopBar } from "@/components/layout/ShareTopBar";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useDeckFork, type DeckForkState } from "@/hooks/useDeckFork";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
+import { useExportedDeck } from "@/hooks/useExportedDeck";
 import { usePageLinkCopy } from "@/hooks/usePageLinkCopy";
-import { Link } from "@/i18n/navigation";
 import {
   commandSlotOf,
   commandZoneRowsOf,
@@ -31,6 +31,7 @@ import {
   AVERAGE_MANA_VALUE_FORMAT,
   averageManaValue,
 } from "@/lib/deck/average-mana-value";
+import { pathOnBuild } from "@/lib/deck/builds/build-path";
 import { manaCurveOf } from "@/lib/deck/curve-breakdown";
 import type { PlayedDeckCounts } from "@/lib/deck/played-deck-counts";
 import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
@@ -39,34 +40,16 @@ import { sharedDeckCurveCards } from "@/lib/deck/shared-deck-curve-cards";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { bracketTagClass } from "./bracket-badge-styles";
 import { ColorDistribution } from "./ColorDistribution";
-import { DeckActionFailure, ForkRefusalNotice } from "./DeckActionRefusal";
+import { DeckActionFailure } from "./DeckActionRefusal";
 import { DeckShowcase } from "./DeckShowcase";
 import { DECK_PAGE_CLASS } from "./deck-showcase-layout";
+import { ForkFollowUp } from "./ForkFollowUp";
 import { ManaCurve } from "./ManaCurve";
 import { TableViewLink } from "./TableViewLink";
 import { ViewerExportButton } from "./ViewerExportButton";
 
 /** Takes a chart out of its box: on this page a hairline separates sections. */
 const FLAT_CHART_CLASS = "rounded-none border-0 bg-transparent p-0";
-
-/** The way home and the page's status, above the deck. */
-function ShareTopBar() {
-  const t = useTranslations("deck.share");
-  return (
-    <div className="flex h-16 items-center justify-between border-b border-[var(--line)] px-4 md:px-6">
-      <Link
-        href="/"
-        className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-[var(--text-primary)]"
-      >
-        <BrandMark />
-        MagicAIBuilder
-      </Link>
-      <span className="text-[0.8125rem] text-[var(--text-secondary)]">
-        {t("readOnly")}
-      </span>
-    </div>
-  );
-}
 
 /** The deck's name, its commanders and its facts. */
 function ShareHeader({
@@ -118,30 +101,44 @@ function ShareHeader({
 /** The button's label for each state of the copy; a refusal leaves it ready. */
 const FORK_LABEL = {
   idle: "forkThisDeck",
+  checking: "importing",
+  choosing: "forkThisDeck",
   copying: "importing",
   copied: "imported",
   refused: "forkThisDeck",
 } as const satisfies Record<DeckForkState["status"], string>;
 
 /** Copies the deck into the reader's own decks and opens it, or says why not. */
-function ForkButton({ deckId }: { readonly deckId: string }) {
+function ForkButton({
+  deckId,
+  buildSlug,
+}: {
+  readonly deckId: string;
+  readonly buildSlug?: string;
+}) {
   const t = useTranslations("deck.share");
-  const { state, fork } = useDeckFork(deckId);
+  const { state, fork, stopChoosing } = useDeckFork(deckId, { buildSlug });
   const Icon = state.status === "copied" ? Check : CopyPlus;
 
   return (
     <>
       <Button
         onClick={() => void fork()}
+        // Not `disabled` while checking: the dialog that may follow gives the focus back here.
+        aria-disabled={state.status === "checking"}
         disabled={state.status === "copying" || state.status === "copied"}
-        className={cn("w-full", TOUCH_MIN_HEIGHT)}
+        className={cn("w-full aria-disabled:opacity-50", TOUCH_MIN_HEIGHT)}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         {t(FORK_LABEL[state.status])}
       </Button>
-      {state.status === "refused" ? (
-        <ForkRefusalNotice reason={state.reason} className="mt-2" />
-      ) : null}
+      <ForkFollowUp
+        deckId={deckId}
+        buildSlug={buildSlug}
+        state={state}
+        onStopChoosing={stopChoosing}
+        className="mt-2"
+      />
     </>
   );
 }
@@ -247,6 +244,8 @@ interface ShareDeckViewProps {
   readonly deck: ApiSharedDeck;
   /** The link's token: its table view's address, and what a report names. */
   readonly token: string;
+  /** The choice of the builds the owner shows, which the page renders on the server (I-55 9.3). */
+  readonly builds?: ReactNode;
 }
 
 /**
@@ -254,7 +253,10 @@ interface ShareDeckViewProps {
  *
  * @param props - the deck as the share link serves it, and the link's token
  */
-export function ShareDeckView({ deck, token }: ShareDeckViewProps) {
+export function ShareDeckView({ deck, token, builds }: ShareDeckViewProps) {
+  const t = useTranslations("deck.share");
+  const buildSlug = deck.shownBuild?.slug;
+  const exported = useExportedDeck(deck);
   const commandZone = useMemo(
     () => commandZoneRowsOf(deck.cards),
     [deck.cards]
@@ -277,24 +279,35 @@ export function ShareDeckView({ deck, token }: ShareDeckViewProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
-      <ShareTopBar />
+      <ShareTopBar status={t("readOnly")} />
       <main id="main-content" className={DECK_PAGE_CLASS}>
         <DeckShowcase
           deck={deck}
           commandZone={commandZone}
           cards={mainCards}
           header={
-            <ShareHeader deck={deck} commanders={commanders} counts={counts} />
+            <>
+              <ShareHeader
+                deck={deck}
+                commanders={commanders}
+                counts={counts}
+              />
+              {builds}
+            </>
           }
           actions={
             <>
-              <ForkButton deckId={deck.id} />
+              <ForkButton
+                key={buildSlug}
+                deckId={deck.id}
+                buildSlug={buildSlug}
+              />
               <CopyLinkButton />
               <TableViewLink
-                href={`/share/${token}/table`}
+                href={pathOnBuild(`/share/${token}/table`, buildSlug)}
                 className="mt-2 w-full"
               />
-              <ViewerExportButton deck={deck} className="mt-2 w-full" />
+              <ViewerExportButton deck={exported} className="mt-2 w-full" />
               <ReportButton
                 target={{ type: "shareLink", id: token }}
                 className="mt-3"

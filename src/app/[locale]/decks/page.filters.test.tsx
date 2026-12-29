@@ -80,6 +80,10 @@ const KRENKO = listedDeck("Krenko", ["R"], {
 const LIBRARY = [TALRAND, BRAGO, KRENKO];
 
 const server = setupMsw(
+  // The footer asks whether release notes are new for the player (I-52).
+  http.get("/api/user/whats-new-seen", () =>
+    HttpResponse.json({ newVersions: [] })
+  ),
   http.get("*/api/decks/rules-changes", () =>
     HttpResponse.json({ announcedOn: "2026-02-09", deckCount: 0 })
   ),
@@ -141,6 +145,14 @@ describe("the sort of My Decks", () => {
     );
     expect(shownDecks()).toEqual(["Brago", "Krenko", "Talrand"]);
   });
+});
+
+it("says in words under the decks what their bracket tag means, with no hover (I-64 4.5)", async () => {
+  await openLibrary();
+
+  expect(
+    screen.getByText("B1–B5: the bracket the deck aims for.")
+  ).toBeVisible();
 });
 
 /** Opens the filter's panel from the toolbar and returns its button. */

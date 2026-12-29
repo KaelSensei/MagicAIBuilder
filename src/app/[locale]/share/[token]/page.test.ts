@@ -25,6 +25,7 @@ vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     deck: { findUnique: mockDeckFindUnique },
   });
 });
@@ -41,7 +42,8 @@ vi.mock(import("next/cache"), () => ({
     return read;
   },
 }));
-vi.mock(import("next/navigation"), () => ({
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
   notFound: () => {
     throw new Error("NOT_FOUND");
   },

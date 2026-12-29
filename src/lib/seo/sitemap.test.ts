@@ -154,6 +154,17 @@ describe("buildSitemap", () => {
     );
     const paths = [
       "/",
+      "/help",
+      "/help/brackets-and-game-changers",
+      "/help/cards-you-own",
+      "/help/choose-a-printing",
+      "/help/export-a-deck",
+      "/help/free-mulligan",
+      "/help/getting-started",
+      "/help/import-a-deck",
+      "/help/share-a-deck",
+      "/help/troubleshooting",
+      "/help/your-account",
       "/help/glossary",
       "/methods",
       "/rules/game-changers",

@@ -34,6 +34,24 @@ describe("the body of a problem report", () => {
     }
   );
 
+  it("names a help article of the site, on an article's page", () => {
+    const read = { page: "/help/[slug]" } as const;
+
+    expect(accepts(aBugReport({ helpArticle: "import-a-deck" }, read))).toBe(
+      true
+    );
+    expect(accepts({ ...aBugReport({}, read), helpArticle: "ada" })).toBe(
+      false
+    );
+    expect(accepts(aBugReport({ helpArticle: "import-a-deck" }))).toBe(false);
+  });
+
+  it("is still taken from a form opened before reports named an article", () => {
+    const { helpArticle: _unknown, ...older } = aBugReport();
+
+    expect(bugReportSchema.parse(older)).toEqual(aBugReport());
+  });
+
   it.each([
     ["a raw address", { page: "/share/a1b2c3" }],
     ["a page with its query", { page: "/collection?owner=ada" }],

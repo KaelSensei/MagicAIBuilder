@@ -53,6 +53,15 @@ export const RATE_LIMITS = {
    * a school shares an address, so it stays well above what one person needs.
    */
   "sign-in-client": shared(50, QUARTER_HOUR),
+  /** Wrong codes of a second step, all accounts together, as for passwords. */
+  "second-step-client": shared(50, QUARTER_HOUR),
+  /**
+   * Starts of a sign-in with a passkey. The page asks for one when it opens, for the browser's
+   * autofill, and a new one every four minutes while it stays on screen.
+   */
+  "passkey-challenge": shared(150, QUARTER_HOUR),
+  /** Passkeys shown at sign-in, right or not. They cannot be guessed: this limits the work. */
+  "passkey-sign-in": shared(50, QUARTER_HOUR),
   /** Decks read from other sites: the URL import and the Moxfield profile import together. */
   import: shared(10, MINUTE),
   "bug-report-address": shared(5, QUARTER_HOUR),
@@ -68,6 +77,11 @@ export const RATE_LIMITS = {
   "cache-fill-search": perInstance(60, MINUTE),
   combos: perInstance(COMBO_LOOKUPS_PER_CLIENT, COMBO_LOOKUP_WINDOW_MS),
   "deck-read": perInstance(PUBLIC_DECK_READS_PER_CLIENT, MINUTE),
+  /**
+   * Visits to gift pages: a few queries each and one Scryfall request at most, none for the printings
+   * read that day. A family shares an address; a script that tries links learns nothing (72 bits).
+   */
+  "gift-page": perInstance(60, MINUTE),
   meta: perInstance(30, MINUTE),
   "meta-history": perInstance(30, MINUTE),
   /**
@@ -92,6 +106,14 @@ export const RATE_LIMITS = {
   "deck-substitute": shared(12, MINUTE),
   /** Applying a reviewed change set and taking it back; an apply reads Scryfall and Spellbook. */
   "deck-change-set": shared(20, MINUTE),
+  /** Creating, renaming and deleting a deck's builds. */
+  "deck-build": shared(30, MINUTE),
+  /** A build made from a pasted list, which reads Scryfall as an import does. */
+  "deck-build-list": shared(6, MINUTE),
+  /** Comparing the player's own decks: a read of up to 500 of them. */
+  "deck-near-duplicates": shared(6, MINUTE),
+  /** Editing a build's cards: the page sends one request at a time, half a second apart. */
+  "deck-build-cards": shared(120, MINUTE),
   /** I-38 requirement 7.3: "for example once an hour". */
   "account-export": shared(1, HOUR),
   /**
@@ -106,11 +128,54 @@ export const RATE_LIMITS = {
    * tab never goes past it.
    */
   "printing-resolve": shared(20, MINUTE),
+  /**
+   * Pins a printing, unpins one or lists them all. A pin of a printing nobody read that day costs
+   * Scryfall one request, 500 ms apart: at most half a minute of the queue. A list costs four, once.
+   */
+  "printing-pin": shared(60, MINUTE),
+  /**
+   * Reads a part of the wanted list, adds a card to it or moves an item to another printing. Each
+   * costs Scryfall one request at most, and none for the printings read that day.
+   */
+  "wanted-list-cards": shared(60, MINUTE),
+  /** Changes, moves or removes a wanted item: a few rows of one's own, moved one press at a time. */
+  "wanted-list-edit": shared(120, MINUTE),
+  /**
+   * Checks a pasted list or adds it: three Scryfall requests at most for its 200 cards, 500 ms apart
+   * in the queue, and none for the printings read that day. Twelve hold the queue 18 s a minute.
+   */
+  "wanted-list-paste": shared(12, MINUTE),
+  /**
+   * Weighs the wanted list against the player's decks, or writes what they confirmed: every deck and
+   * every wanted item in a few queries, and as many Scryfall requests as a paste for a first preview.
+   */
+  "wanted-list-fill": shared(12, MINUTE),
+  /** The whole wanted list as text: a list has no maximum, so this read is the longest of them. */
+  "wanted-list-export": shared(12, MINUTE),
+  /** Lists the player's deck projects or opens one: each computes them from all their decks. */
+  "deck-project-read": shared(60, MINUTE),
+  /** Creates, renames or deletes a deck project, puts a deck in a slot or skips one: one press each. */
+  "deck-project-edit": shared(60, MINUTE),
+  /** Plans a commander, which costs Scryfall one request: thirty hold the queue 15 s a minute. */
+  "deck-project-plan": shared(30, MINUTE),
+  /** Reads or changes the player's gift link: one row of their own. */
+  "gift-link": shared(30, MINUTE),
+  /**
+   * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
+   * that day, and a few collection reads.
+   */
+  "deck-printings": shared(6, MINUTE),
   "bug-report-account": shared(5, QUARTER_HOUR),
   /** Stops a script that tries names to learn which are taken, or holds many in turn. */
   "username-change": shared(20, QUARTER_HOUR),
   "profile-change": shared(30, QUARTER_HOUR),
   "api-key-create": shared(10, QUARTER_HOUR),
+  /** Adding and renaming passkeys, and showing one as a proof. One proof or one passkey takes two requests. */
+  "passkey-account": shared(60, QUARTER_HOUR),
+  /** Round trips to Google that link it to the account. Each writes a row and asks Google once. */
+  "google-link": shared(10, QUARTER_HOUR),
+  /** Turning two-step on and off, and new recovery codes. */
+  "two-step-account": shared(30, QUARTER_HOUR),
   "player-stats": perInstance(30, MINUTE),
 
   /*
@@ -138,7 +203,7 @@ export const RATE_LIMITS = {
 /** The name of a limit. */
 export type RateLimitName = keyof typeof RATE_LIMITS;
 
-/** Wrong passwords in a row before the next one has to wait. */
+/** Wrong passwords, or codes, in a row before the next one has to wait. */
 const FREE_FAILURES = 5;
 const NO_WAIT: readonly number[] = Array.from(
   { length: FREE_FAILURES - 1 },
@@ -149,7 +214,8 @@ const NO_WAIT: readonly number[] = Array.from(
  * Wrong passwords in a row for one address (I-61 requirement 8.3): the fifth
  * makes the next attempt wait 15 seconds, each one after that twice as long,
  * up to 15 minutes. The requirement sets five, the doubling and the cap; the
- * first wait and the day after which the count is forgotten are this file's.
+ * first wait and the day after which the count is forgotten are this file's. The codes
+ * of a second step follow the same rule, under counters of their own.
  */
 export const PASSWORD_SLOWDOWN: SlowdownRule = {
   kind: "slowdown",

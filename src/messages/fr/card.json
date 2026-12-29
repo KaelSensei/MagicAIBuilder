@@ -21,9 +21,55 @@
   "printingsAvailable": "{count, plural, one {# édition disponible} other {# éditions disponibles}}",
   "ownedPrintingsOnly": "Éditions possédées uniquement",
   "noOwnedPrintings": "Aucune édition possédée pour cette carte.",
+  "printing": {
+    "named": "{set}, n° {number}",
+    "code": "{code} n° {number}",
+    "noPrice": "Prix inconnu",
+    "foilPrice": "Foil : {price}",
+    "etchedPrice": "Foil gravée : {price}",
+    "rulePick": "Choix de votre règle",
+    "rulePicks": "Votre règle d’édition choisit {printing}.",
+    "rulePicksFallback": "Votre règle d’édition écarte toutes les éditions de cette carte. La meilleure qui reste est {printing}.",
+    "showRulePick": "La voir",
+    "pinned": "Épinglée",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "pinNamed": "Épingler {printing}",
+    "unpinNamed": "Désépingler {printing}",
+    "pinHelp": "Appuyez sur une image pour utiliser cette édition ici. Appuyez sur « Épingler » pour recevoir une édition chaque fois que vous ajoutez cette carte à un deck : les cartes déjà dans vos decks ne changent pas.",
+    "youPinned": "Vous avez épinglé {printing} : vous la recevez chaque fois que vous ajoutez cette carte à un deck.",
+    "pinSaving": "Enregistrement…",
+    "noLongerPinned": "{printing} n’est plus épinglée. Les cartes déjà dans vos decks ne changent pas.",
+    "pinLost": "L’édition que vous avez épinglée n’existe plus en version papier : elle n’est donc pas utilisée. Épinglez-en une autre, ou retirez-la dans les paramètres.",
+    "pinRefused": {
+      "signedOut": "Vous n’êtes plus connecté ici. Votre épingle n’a pas changé.",
+      "full": "Vous avez atteint le nombre maximal d’éditions épinglées. Retirez-en dans les paramètres, sous « Éditions des cartes ».",
+      "gone": "Scryfall n’a pas de version papier de cette édition : elle ne peut pas être épinglée.",
+      "tooMany": "Cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
+      "failed": "Votre épingle n’a pas changé. Réessayez dans un instant."
+    },
+    "want": {
+      "action": "Je la veux",
+      "named": "Je la veux : {printing}",
+      "saving": "Ajout à vos cartes recherchées…",
+      "added": "{printing} est dans vos cartes recherchées : cette édition exacte, un exemplaire. Vous pouvez changer cela dans votre collection, sous « Cartes recherchées ».",
+      "listed": "{printing} était déjà dans vos cartes recherchées.",
+      "refused": {
+        "signedOut": "Vous n’êtes plus connecté ici. Vos cartes recherchées n’ont pas changé.",
+        "tooMany": "Cela fait beaucoup de changements. Attendez une minute, puis réessayez.",
+        "gone": "Scryfall n’a pas de version papier de cette édition : elle ne peut pas rejoindre vos cartes recherchées.",
+        "notReady": "Les listes de cartes recherchées ne sont pas encore ouvertes. Revenez dans un petit moment.",
+        "failed": "Vos cartes recherchées n’ont pas changé. Réessayez dans un instant."
+      }
+    }
+  },
   "scryfallPrices": {
     "label": "Prix Scryfall",
     "missing": "Aucun prix en {currency} chez Scryfall"
+  },
+  "storedPrices": {
+    "label": "Prix Scryfall enregistrés",
+    "none": "{currency} : aucun"
   },
   "rulings": {
     "show": "Afficher les précisions de règles",
@@ -58,7 +104,6 @@
   "zoneMain": "Principal",
   "zoneSideboard": "Réserve",
   "zoneConsidering": "À considérer",
-  "priceLabel": "Prix : {price} $",
   "previewOf": "Aperçu de {name}",
   "roleExplanation": {
     "label": "Pourquoi {name} est dans le deck",

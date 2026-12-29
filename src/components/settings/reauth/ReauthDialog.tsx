@@ -1,53 +1,68 @@
 "use client";
 /**
  * Asks the player to show that the account is theirs before a sensitive action
- * (I-61 slice 3): their password, or a new Google sign-in for an account that
- * has none. Mount it when it is asked for.
+ * (I-61 slices 3 and 8): their password, or a new Google sign-in for an account
+ * that has none; or one of their passkeys, which does as well as either. Mount
+ * it when it is asked for.
  *
  * @module components/settings/reauth/ReauthDialog
  */
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { Input } from "@/components/ui/Input";
 import { useConfirmedAction } from "@/hooks/useConfirmedAction";
-import type { ProofNeeded } from "@/lib/auth/reauthentication/prove-ownership";
 import { minutesFrom } from "@/components/settings/retry-after";
 import { leaveForGoogle } from "./google-proof";
-import { requestReauth, type ReauthFailure } from "./reauth-request";
+import { PasskeyProof } from "./PasskeyProof";
+import { SecondStepField, useSecondStepCode } from "./SecondStepField";
+import {
+  requestReauth,
+  type AskedProof,
+  type ReauthFailure,
+} from "./reauth-request";
 
 /** Props of {@link ReauthDialog}. */
 export interface ReauthDialogProps {
   /** What the server asks for. */
-  readonly proof: ProofNeeded;
-  /** The password was right: the action can be sent again. */
+  readonly proof: AskedProof;
+  /** The proof was right: the action can be sent again. */
   readonly onProven: () => void;
   readonly onClose: () => void;
 }
 
 /** The question, in the form the account can answer. */
 export function ReauthDialog({ proof, onProven, onClose }: ReauthDialogProps) {
-  return proof === "password-required" ? (
-    <PasswordProof onProven={onProven} onClose={onClose} />
+  const passkey = proof.passkey ? <PasskeyProof onProven={onProven} /> : null;
+  return proof.reason === "password-required" ? (
+    <PasswordProof onProven={onProven} onClose={onClose} passkey={passkey} />
   ) : (
-    <GoogleProof onClose={onClose} />
+    <GoogleProof onClose={onClose} passkey={passkey} />
   );
+}
+
+/** What the player may give instead, or nothing. */
+interface OtherProof {
+  readonly passkey: ReactNode;
 }
 
 function PasswordProof({
   onProven,
   onClose,
-}: Omit<ReauthDialogProps, "proof">) {
+  passkey,
+}: Omit<ReauthDialogProps, "proof"> & OtherProof) {
   const t = useTranslations("settings.reauth");
   const passwordId = useId();
   const failureId = useId();
   const [password, setPassword] = useState("");
-  const { busy, failure, confirm } = useConfirmedAction(
-    () => requestReauth(password),
-    onProven
-  );
+  const secondStep = useSecondStepCode();
+  const { busy, failure, confirm } = useConfirmedAction(async () => {
+    const refusal = await requestReauth(password, secondStep.given);
+    secondStep.note(refusal);
+    return refusal;
+  }, onProven);
   const isWrongPassword = failure?.kind === "wrongPassword";
 
   return (
@@ -88,11 +103,20 @@ function PasswordProof({
           className="w-full"
         />
       </div>
+      <SecondStepField
+        step={secondStep}
+        failure={failure}
+        failureId={failureId}
+      />
+      {passkey}
     </ConfirmDialog>
   );
 }
 
-function GoogleProof({ onClose }: Pick<ReauthDialogProps, "onClose">) {
+function GoogleProof({
+  onClose,
+  passkey,
+}: Pick<ReauthDialogProps, "onClose"> & OtherProof) {
   const t = useTranslations("settings.reauth");
   const { data } = useSession();
   const [leaving, setLeaving] = useState(false);
@@ -128,6 +152,7 @@ function GoogleProof({ onClose }: Pick<ReauthDialogProps, "onClose">) {
           email: data?.user?.email ?? t("google.sameAddress"),
         })}
       </p>
+      {passkey}
     </ConfirmDialog>
   );
 }

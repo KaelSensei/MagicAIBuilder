@@ -28,6 +28,7 @@ import { logger } from "@/lib/logger";
 import { exactNameTerm } from "@/lib/scryfall/exact-name";
 import { isScryfallCard } from "@/lib/scryfall/guards";
 import { normalizeImportedName } from "@/lib/scryfall/name-index";
+import { wholeNameOf } from "@/lib/scryfall/reversible";
 import {
   fetchSearchPage,
   type UpstreamResult,
@@ -144,15 +145,9 @@ function isRefusedAsWritten(status: number | null): boolean {
   );
 }
 
-/** A card's own name: a reversible printing carries it twice (`scryfall/reversible.ts`). */
-function wholeNameOf({ name }: ScryfallCard): string {
-  const [front, back] = name.split(" // ");
-  return front !== undefined && front === back ? front : name;
-}
-
 /** Whether `name` is this card's, whole. */
 const isNamed = (card: ScryfallCard, name: string) =>
-  normalizeImportedName(wholeNameOf(card)) === normalizeImportedName(name);
+  normalizeImportedName(wholeNameOf(card.name)) === normalizeImportedName(name);
 
 /** Whether `name` is the front of this double-faced card. */
 const isFront = (card: ScryfallCard, name: string) =>

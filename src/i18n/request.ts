@@ -2,11 +2,16 @@ import { getRequestConfig } from "next-intl/server";
 import { withFrenchSpaces } from "./french-spaces";
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale =
+/** The locale asked for, or the default one when the site does not serve it. */
+function servedLocale(requested: string | undefined) {
+  return (
     routing.locales.find((served) => served === requested) ??
-    routing.defaultLocale;
+    routing.defaultLocale
+  );
+}
+
+export default getRequestConfig(async ({ requestLocale }) => {
+  const locale = servedLocale(await requestLocale);
 
   const common = (await import(`@/messages/${locale}/common.json`)).default;
   const auth = (await import(`@/messages/${locale}/auth.json`)).default;
@@ -14,6 +19,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const deck = (await import(`@/messages/${locale}/deck.json`)).default;
   const landing = (await import(`@/messages/${locale}/landing.json`)).default;
   const glossary = (await import(`@/messages/${locale}/glossary.json`)).default;
+  const help = (await import(`@/messages/${locale}/help.json`)).default;
   const methods = (await import(`@/messages/${locale}/methods.json`)).default;
   const onboarding = (await import(`@/messages/${locale}/onboarding.json`))
     .default;
@@ -41,6 +47,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const ruleZero = (await import(`@/messages/${locale}/rule-zero.json`))
     .default;
   const precon = (await import(`@/messages/${locale}/precon.json`)).default;
+  const projects = (await import(`@/messages/${locale}/projects.json`)).default;
   const stats = (await import(`@/messages/${locale}/stats.json`)).default;
   const install = (await import(`@/messages/${locale}/install.json`)).default;
   const offline = (await import(`@/messages/${locale}/offline.json`)).default;
@@ -55,6 +62,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     builder,
     deck,
     glossary,
+    help,
     landing,
     onboarding,
     search,
@@ -72,6 +80,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ruleZero,
     precon,
     problemReport,
+    projects,
     stats,
     install,
     offline,

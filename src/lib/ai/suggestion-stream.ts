@@ -5,6 +5,7 @@
 import type { StreamEvent } from "@/app/api/ai/suggest/route";
 import { readNdjsonEvents } from "@/lib/async/ndjson-lines";
 import { isRecordOrArray } from "@/lib/guards";
+import { isSuggestionData } from "./suggestion-shape";
 import { readModelCallIdentity } from "./reproduction-statement";
 import type { ModelCallIdentity } from "./reproduction-statement";
 import type {
@@ -20,6 +21,8 @@ export interface SuggestionStreamAcc {
   analysis: string;
   provider: AISuggestionResult["provider"];
   reproduction: ModelCallIdentity | null;
+  /** How many entries the server could not read; absent when it says nothing of them. */
+  unreadable?: number;
 }
 
 /**
@@ -52,23 +55,6 @@ function isStreamEvent(value: unknown): value is StreamEvent {
 }
 
 /**
- * True when a suggestion payload has the fields the panel renders.
- *
- * @param value - event data
- * @returns whether the suggestion can be stored
- */
-function isSuggestionData(value: unknown): boolean {
-  if (!isRecordOrArray(value)) return false;
-  const priority = value.priority;
-  return (
-    typeof value.name === "string" &&
-    typeof value.reason === "string" &&
-    typeof value.category === "string" &&
-    (priority === "high" || priority === "medium" || priority === "low")
-  );
-}
-
-/**
  * True when a removal payload names a card and a reason.
  *
  * @param value - event data
@@ -80,6 +66,11 @@ function isRemovalData(value: unknown): boolean {
     typeof value.name === "string" &&
     typeof value.reason === "string"
   );
+}
+
+/** Whether a value off the wire, unchecked until here, is a count worth telling. */
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
 /**
@@ -106,7 +97,8 @@ function applyStreamEvent(event: StreamEvent, acc: SuggestionStreamAcc): boolean
         "reproduction" in event ? event.reproduction : undefined
       );
       acc.reproduction = identity;
-      return identity !== null;
+      if (isCount(event.unreadable)) acc.unreadable = event.unreadable;
+      return identity !== null || acc.unreadable !== undefined;
     }
     case "error":
       throw new Error(event.message);

@@ -7,10 +7,10 @@ import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { CommanderDecksView } from "./CommanderDecksView";
 
-vi.mock(
-  import("@/i18n/navigation"),
-  () => import("@/test/i18n-navigation-stub")
-);
+vi.mock(import("@/i18n/navigation"), async () => ({
+  ...(await import("@/test/i18n-navigation-stub")),
+  usePathname: () => "/commanders/atraxa/decks",
+}));
 vi.mock(import("./PublicDeckComparison"), () => ({
   PublicDeckComparison: () => null,
 }));
@@ -222,5 +222,34 @@ describe("CommanderDecksView on a phone", () => {
     );
 
     expect(screen.getByRole("searchbox")).toHaveClass(TOUCH_MIN_HEIGHT);
+  });
+});
+
+// Why the arrows do nothing for a visitor was in a hover title, on every row
+// (I-64 requirement 4.5).
+describe("CommanderDecksView voting", () => {
+  it("gives a visitor one link to sign in and vote, and back to this page", () => {
+    renderWithIntl(
+      <CommanderDecksView
+        commanderName="Atraxa"
+        decks={[makeDeck(), makeDeck({ id: "deck-2", name: "Atraxa toxic" })]}
+        canVote={false}
+      />
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Sign in to vote" })
+    ).toHaveAttribute(
+      "href",
+      "/auth/signin?callbackUrl=%2Fcommanders%2Fatraxa%2Fdecks"
+    );
+  });
+
+  it("asks a signed-in player for nothing", () => {
+    renderWithIntl(
+      <CommanderDecksView commanderName="Atraxa" decks={[makeDeck()]} canVote />
+    );
+
+    expect(screen.queryByText("Sign in to vote")).toBeNull();
   });
 });

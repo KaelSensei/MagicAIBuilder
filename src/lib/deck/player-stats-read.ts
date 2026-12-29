@@ -77,6 +77,7 @@ export const CARD_COLUMNS = {
   isGameChanger: true,
   isBanned: true,
   price: true,
+  priceEur: true,
   imageUri: true,
   artCropUri: true,
   category: true,
@@ -93,7 +94,7 @@ export const CARD_COLUMNS = {
  * from them match a read of every card. CR 702.124a: a partner ability lets
  * a deck have two commanders, so both rows name the commander.
  */
-const COMMANDER_ROWS = {
+export const COMMANDER_ROWS = {
   OR: [{ isCommander: true }, { isPartner: true }],
 } as const satisfies Prisma.DeckCardWhereInput;
 

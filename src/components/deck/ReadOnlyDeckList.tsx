@@ -17,6 +17,8 @@ import { TOUCH_MIN_HEIGHT, TOUCH_MIN_WIDTH } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { useShownReaderView } from "@/hooks/useShownReaderView";
 import { groupByCategory } from "@/lib/deck/category-groups";
+import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
+import { GameChangerNote } from "./GameChangerMark";
 import { OnDemandView } from "./OnDemandView";
 import {
   ImageGroup,
@@ -100,16 +102,21 @@ function ShownCards({
   switch (view) {
     case "list":
       return (
-        <div className={LIST_COLUMNS_CLASS}>
-          {shown.map((group) => (
-            <TextGroup
-              key={group.id}
-              group={group}
-              format={deck.format}
-              onPreview={onPreview}
-            />
-          ))}
-        </div>
+        <>
+          <div className={LIST_COLUMNS_CLASS}>
+            {shown.map((group) => (
+              <TextGroup
+                key={group.id}
+                group={group}
+                format={deck.format}
+                onPreview={onPreview}
+              />
+            ))}
+          </div>
+          {shown.some((group) =>
+            group.cards.some((card) => isGameChangerInFormat(card, deck.format))
+          ) && <GameChangerNote />}
+        </>
       );
     case "cards":
       return shown.map((group) => <ImageGroup key={group.id} group={group} />);

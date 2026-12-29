@@ -10,7 +10,7 @@ import { categorizeDfcCard } from "./categories";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 import { buildCardFaces } from "@/lib/scryfall/faces";
 import { getCardImageUri, buildScryfallImageUrl } from "@/lib/scryfall/images";
-import { priceUsdOf } from "@/lib/scryfall/price";
+import { priceEurOf, priceUsdOf } from "@/lib/scryfall/price";
 import type { PrintingSource } from "@/lib/printing/printing-source";
 
 export type { PrintingColumns };
@@ -30,10 +30,11 @@ function printedStat(
 }
 
 /**
- * The printing columns of a row swapped to `printing`. The price follows the
- * rule an added card follows (`makeDeckCard`): Scryfall's USD price read
- * through `priceUsdOf`, or `null` when Scryfall has none or sends a string
- * that is not a price, never 0, `NaN` or the previous price.
+ * The printing columns of a row swapped to `printing`. Its two prices follow the
+ * rule an added card follows (`makeDeckCard`): Scryfall's USD and EUR prices
+ * read through `priceUsdOf` and `priceEurOf`, each `null` when Scryfall has none
+ * or sends a string that is not a price, never 0, `NaN`, the previous price or
+ * the other currency converted (I-96).
  *
  * @param printing - the printing the row changes to
  * @param printingSource - why it does
@@ -48,6 +49,7 @@ export function printingColumns(
     imageUri: getCardImageUri(printing, "grid"),
     artCropUri: getCardImageUri(printing, "art"),
     price: priceUsdOf(printing),
+    priceEur: priceEurOf(printing),
     printingSource,
   };
 }
@@ -149,6 +151,7 @@ export function makeDeckCard(scryfallCard: ScryfallCard): DeckCard {
     isGameChanger: scryfallCard.game_changer === true,
     isBanned: scryfallCard.legalities?.commander === "banned",
     price: priceUsdOf(scryfallCard),
+    priceEur: priceEurOf(scryfallCard),
     imageUri: cardFaces?.[0].imageUri ?? getCardImageUri(scryfallCard, "grid"),
     artCropUri:
       cardFaces?.[0].artCropUri ?? getCardImageUri(scryfallCard, "art"),

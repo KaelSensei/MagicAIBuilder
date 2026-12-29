@@ -6,6 +6,7 @@
  * `findDeckForViewer` in `@/lib/deck/deck-for-viewer`.
  */
 
+import type { DeckWithShownBuilds } from "@/lib/deck/builds/shown-build-head";
 import type { PublicDeckRecord } from "@/lib/deck/public-deck-select";
 
 /** A card of a public deck, exactly as the public allowlist exposes it. */
@@ -34,7 +35,8 @@ export interface DeckDatesAsIso {
 export type PublicDeck = Readonly<
   Omit<PublicDeckRecord, "cards" | "user" | keyof DeckDatesAsIso>
 > &
-  DeckDatesAsIso & {
+  DeckDatesAsIso &
+  DeckWithShownBuilds & {
     readonly cards: readonly PublicCard[];
     readonly user: PublicDeckAuthor | null;
     readonly isOwner: boolean;

@@ -17,6 +17,7 @@ import {
   resizesWithinCopyLimit,
 } from "@/lib/deck/copy-room-write";
 import type {
+  DeckCardReprint,
   DeckCardResize,
   StoredDeckCard,
 } from "@/lib/deck/deck-repository-port";
@@ -51,6 +52,8 @@ export interface RevertPlan {
   readonly removeCardIds: readonly string[];
   readonly quantityChanges: readonly DeckCardResize[];
   readonly returningRows: readonly ReturningRow[];
+  /** Rows that take their former printing back, with its images, its prices and its reason. */
+  readonly printingChanges: readonly DeckCardReprint[];
   /** The copies each card has now, and after the revert; a line with nothing left to undo is absent. */
   readonly moves: readonly CopiesMove[];
   readonly kept: readonly KeptLine[];
@@ -79,6 +82,11 @@ type LineRevert =
       readonly to: number;
     }
   | { readonly kind: "return"; readonly row: ReturningRow }
+  | {
+      readonly kind: "reprint";
+      readonly row: StoredDeckCard;
+      readonly change: DeckCardReprint;
+    }
   | { readonly kind: "kept"; readonly line: KeptLine }
   | null;
 
@@ -98,6 +106,9 @@ export function planRevert(
   const leaving = resizes.filter(({ to }) => to === 0).map(({ row }) => row.id);
   const edited = reverts.flatMap((revert) =>
     revert?.kind === "kept" ? [revert.line] : []
+  );
+  const reprints = reverts.flatMap((revert) =>
+    revert?.kind === "reprint" ? [revert] : []
   );
   const comingBack: ComingBack = {
     quantityChanges: resizes
@@ -127,6 +138,7 @@ export function planRevert(
     removeCardIds: leaving,
     quantityChanges,
     returningRows,
+    printingChanges: reprints.map(({ change }) => change),
     moves: [
       ...resizes.flatMap(({ row }) => {
         const to = after.get(row.id);
@@ -140,6 +152,11 @@ export function planRevert(
         from: 0,
         to: row.quantity,
         ...inConsidering(row),
+      })),
+      ...reprints.map(({ row: { name, quantity } }) => ({
+        name,
+        from: quantity,
+        to: quantity,
       })),
     ],
     kept: [
@@ -171,6 +188,11 @@ function revertOf(line: ChangeSetLine, deck: RevertedDeck): LineRevert {
       ? { kind: "kept", line: { name, why: "edited" } }
       : null;
   }
+  if (line.action === "reprint") {
+    return isStillInPrinting(row, line.to)
+      ? { kind: "reprint", row, change: { cardId, ...line.from } }
+      : { kind: "kept", line: { name, why: "edited" } };
+  }
   if (line.action === "add" && isEditedSince(line, row)) {
     return { kind: "kept", line: { name, why: "edited" } };
   }
@@ -192,6 +214,16 @@ function isEditedSince(
     row.isPartner
   );
 }
+
+/**
+ * Whether the row holds the printing the line gave it, for the same reason. The rest of the row is
+ * the player's: a new note, zone or number of copies stays, and does not hold the printing back.
+ */
+const isStillInPrinting = (
+  row: StoredDeckCard,
+  { scryfallId, printingSource }: { scryfallId: string; printingSource: string }
+): boolean =>
+  row.scryfallId === scryfallId && row.printingSource === printingSource;
 
 /**
  * The copies a row keeps without the line's: copies the player added or took out since stay added or

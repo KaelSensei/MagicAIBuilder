@@ -1,5 +1,5 @@
 /**
- * Why Scryfall keeps a card out of a Commander deck, in the words the AI
+ * Why Scryfall keeps a card out of a Commander deck, or of one in another format, in the words the AI
  * copilot's card-data check uses.
  *
  * AI copilot, pure. The verdict stays Scryfall's (I-73 3.2); the release
@@ -11,11 +11,13 @@
  *
  * @module ai/commander-legality-problem
  */
-import { releaseStatus } from "@/lib/releases/release-status";
+import { formatStanding, isLegalInMainDeck } from "@/lib/deck/format-standing";
+import type { DeckFormat } from "@/lib/deck/formats";
+import { releaseDayAhead, releaseStatus } from "@/lib/releases/release-status";
 import type { ScryfallCard } from "@/lib/scryfall/types";
 
 /**
- * Why a card is out of a Commander deck: banned, not legal, or a preview
+ * Why a card is out of a deck: banned, not legal, or a preview
  * whose set releases on `releasesOn` ("YYYY-MM-DD").
  */
 export type LegalityProblem =
@@ -40,6 +42,29 @@ export function commanderLegalityProblem(
   return status.kind === "preview"
     ? { reason: "preview", releasesOn: status.releasesOn }
     : { reason: "not_legal" };
+}
+
+/**
+ * Why a format's main deck does not take a card (I-02 slice 4).
+ *
+ * Unlike `commanderLegalityProblem`, which keeps a card out of a generated deck when in doubt, a
+ * legality Scryfall does not give is no problem: an unknown fact is never told as a refusal.
+ *
+ * @param today - now, read as its UTC day; absent, a preview reads as not legal
+ * @returns null when the format takes the card, or when that is not known
+ */
+export function formatLegalityProblem(
+  card: ScryfallCard,
+  format: DeckFormat,
+  today?: Date
+): LegalityProblem | null {
+  const standing = formatStanding(format, card.legalities);
+  if (isLegalInMainDeck(standing) !== false) return null;
+  if (standing === "banned") return { reason: "banned" };
+  const releasesOn = today ? releaseDayAhead(card, today) : null;
+  return releasesOn === null
+    ? { reason: "not_legal" }
+    : { reason: "preview", releasesOn };
 }
 
 /**

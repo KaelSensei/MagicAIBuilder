@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StatTip } from "@/components/help/StatTip";
 import {
   STATUS_TEXT_CLASS,
   StatusIcon,
@@ -41,14 +42,18 @@ const VERDICT_STATUS: Readonly<Record<KeepVerdict, Status>> = {
 /** The verdict in words, beside the icon of its status. */
 function VerdictLine({ verdict }: { readonly verdict: KeepVerdict }) {
   const t = useTranslations("builder.playtestEvidence.openingHand.keep");
+  const tTip = useTranslations("common.helpTip");
   const status = VERDICT_STATUS[verdict];
   return (
-    <p
-      className={`flex items-center gap-1 text-xs font-semibold ${STATUS_TEXT_CLASS[status]}`}
-    >
-      <StatusIcon status={status} />
-      {t(`verdict.${verdict}`)}
-    </p>
+    <div className="flex items-center gap-1">
+      <p
+        className={`flex items-center gap-1 text-xs font-semibold ${STATUS_TEXT_CLASS[status]}`}
+      >
+        <StatusIcon status={status} />
+        {t(`verdict.${verdict}`)}
+      </p>
+      <StatTip stat="keep-advice" term={tTip("keepAdvice")} />
+    </div>
   );
 }
 
@@ -85,7 +90,9 @@ export function OpeningHandKeepAdvice({
       ) : (
         <AdviceLines advice={advice} />
       )}
-      <p className="text-[0.6875rem] text-[var(--text-secondary)]">{t("source")}</p>
+      <p className="text-[0.6875rem] text-[var(--text-secondary)]">
+        {t("source")}
+      </p>
     </>
   );
 }

@@ -10,6 +10,7 @@
  */
 import type { SupportedLocale } from "@/i18n/routing";
 import { randomIntBelow } from "@/lib/crypto-random";
+import { helpArticlePath, type HelpSlug } from "@/lib/help/help-paths";
 import type { DeviceSummary } from "./device-summary";
 import type { PageTemplate } from "./page-template";
 import { scrubFreeText } from "./scrub-free-text";
@@ -52,6 +53,8 @@ export interface BugReport {
   readonly expected: string | null;
   /** The deck the player ticked the box for; null without their consent. */
   readonly deckId: string | null;
+  /** The help article the player came from; null from any other page. */
+  readonly helpArticle: HelpSlug | null;
   readonly context: BugReportContext;
 }
 
@@ -101,10 +104,19 @@ function cleanText(text: string, maxLength: number): string {
   return scrubFreeText(text).trim().slice(0, maxLength);
 }
 
+/**
+ * The page a report is stored with: its template, except for a help article.
+ * That address is the same for every reader, so a moderator reads which article
+ * did not help (I-64 requirement 7.1).
+ */
+export function storedPageOf({ helpArticle, context }: BugReport): string {
+  return helpArticle === null ? context.page : helpArticlePath(helpArticle);
+}
+
 /** The report the form sends: the draft cleaned, with its context. */
 export function composeBugReport(
   draft: BugReportDraft,
-  attached: Pick<BugReport, "reference" | "deckId" | "context">
+  attached: Pick<BugReport, "reference" | "deckId" | "helpArticle" | "context">
 ): BugReport {
   return cleanBugReport({ ...draft, ...attached });
 }

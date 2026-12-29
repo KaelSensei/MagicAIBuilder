@@ -5,8 +5,8 @@
  * last update, and Duplicate and Delete.
  *
  * Deck building (ui). The bracket tag reads as on the grid card
- * (`HomeDeckCard`): the target, titled "Target" (I-77 11.2), or a bracket set
- * by hand, with a ⚙ and its own title (1.6); never the estimate.
+ * (`HomeDeckCard`): the target (I-77 11.2), or a bracket set by hand, with a ⚙
+ * (1.6); never the estimate.
  *
  * @module deck/DeckListTable
  */
@@ -22,6 +22,7 @@ import { deckCardCount } from "@/lib/deck/store-factories";
 import type { Deck } from "@/lib/deck/types";
 import { manaSymbolSvgUrl } from "@/lib/scryfall/constants";
 import { LibraryBracketTag } from "./LibraryBracketTag";
+import { DeckBuildsLine } from "./DeckBuildsLine";
 import { DeckCardActions } from "./DeckCardActions";
 import { DeckCardCount } from "./DeckCardCount";
 import { getDeckPresentationManaColors } from "./HomeDeckCard";
@@ -128,6 +129,7 @@ function DeckListRow({
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
             <CommanderLine deck={deck} />
           </div>
+          <DeckBuildsLine deck={deck} />
         </Link>
       </td>
 

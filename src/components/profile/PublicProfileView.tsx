@@ -15,7 +15,9 @@ import { HiddenNotice } from "@/components/community/HiddenNotice";
 import { PlayerBadges } from "@/components/community/PlayerBadges";
 import { ReportButton } from "@/components/community/ReportButton";
 import { bracketTagClass } from "@/components/deck/bracket-badge-styles";
+import { EmptyState } from "@/components/help/EmptyState";
 import { LIBRARY_GRID_CLASS } from "@/components/layout/RouteSkeleton";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
 import { printedTargetBracket } from "@/lib/deck/printed-target-bracket";
 import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
@@ -42,6 +44,24 @@ const AVATAR_PLACEHOLDER_SRC = "/images/avatar-placeholder.svg";
 /** The width of My Decks, so a player's decks line up as one's own do. */
 const PROFILE_PAGE_CLASS =
   "mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8";
+
+/** A profile without a public deck, for its owner or for somebody else. */
+function NoPublicDecks({ isOwn }: { readonly isOwn: boolean }) {
+  const t = useTranslations();
+  return (
+    <EmptyState
+      className="py-8"
+      action={
+        <ButtonLink href={isOwn ? "/decks" : "/precons"} variant="secondary">
+          {isOwn ? t("help.myDecks") : t("profile.seePrecons")}
+        </ButtonLink>
+      }
+      help="share-a-deck"
+    >
+      {isOwn ? t("profile.noPublicDecksOwn") : t("profile.noPublicDecks")}
+    </EmptyState>
+  );
+}
 
 export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
@@ -113,9 +133,7 @@ export function PublicProfileView({ profile, viewer }: PublicProfileViewProps) {
         </h2>
 
         {profile.decks.length === 0 ? (
-          <p className="py-8 text-sm text-[var(--text-secondary)]">
-            {t("noPublicDecks")}
-          </p>
+          <NoPublicDecks isOwn={viewer === "owner"} />
         ) : (
           <div className={LIBRARY_GRID_CLASS}>
             {profile.decks.map((deck, index) => {

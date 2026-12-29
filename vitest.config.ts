@@ -16,6 +16,11 @@ export default defineConfig({
     // (PR #2282, 2026-12-23) while its assertions held. Fifteen seconds still
     // stops a test that hangs; no assertion waits any longer.
     testTimeout: 15_000,
+    // No test asks the real Pwned Passwords. `fetch` refuses port 9 without
+    // opening a connection (https://fetch.spec.whatwg.org/#port-blocking), so
+    // the list the site carries decides; a test that needs the service starts
+    // its own.
+    env: { PWNED_PASSWORDS_API_BASE_URL: "http://127.0.0.1:9" },
     // next-auth imports "next/server" without an extension, which Node's ESM
     // loader cannot resolve outside a bundler. Inlining lets Vite resolve it,
     // so a test can drive the real Auth.js route handlers. next-intl's

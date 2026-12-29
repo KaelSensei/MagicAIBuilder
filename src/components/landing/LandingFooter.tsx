@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { ReportProblemLink } from "@/components/bug-report/ReportProblemLink";
 import { OutboundLink } from "@/components/ui/OutboundLink";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
-import { GLOSSARY_PATH } from "@/lib/glossary/term";
+import { HELP_PATH } from "@/lib/help/help-paths";
 import { METHODS_PATH } from "@/lib/methods/method";
 
-/** The footer's text links: the Scryfall credit, the release notes, the glossary, the methods, the report form and the install help. */
+/** The footer's text links: the Scryfall credit, the release notes, the help, the methods, the report form and the install help. */
 const FOOTER_LINK_CLASS =
   "text-[var(--text-primary)] underline decoration-[var(--border)] underline-offset-4";
 
@@ -21,7 +21,7 @@ const DISCLAIMER_TAGS = {
 
 /**
  * Legal attribution for the public landing page, and the links to the release
- * notes (I-52 slice 6), to the glossary (I-64 slice 2), to the methods (I-34
+ * notes (I-52 slice 6), to the help centre (I-64 slice 3), to the methods (I-34
  * slice 3), to the report form (I-52 slice 3) and to the install help: the landing page is the one place every visitor reaches without a
  * session (I-40 requirement 2.5). At the end of a scroll the footer is the
  * screen's bottom edge, so it pads by the bottom safe-area inset (requirement
@@ -32,7 +32,7 @@ const DISCLAIMER_TAGS = {
 export function LandingFooter() {
   const t = useTranslations("landing");
   const whatsNew = useTranslations("whatsNew");
-  const glossary = useTranslations("glossary");
+  const common = useTranslations("common");
   const methods = useTranslations("methods");
   const problemReport = useTranslations("problemReport");
 
@@ -48,10 +48,10 @@ export function LandingFooter() {
             {whatsNew("title")}
           </Link>
           <Link
-            href={GLOSSARY_PATH}
+            href={HELP_PATH}
             className={`${FOOTER_LINK_CLASS} [@media(pointer:coarse)]:inline-flex ${TOUCH_MIN_HEIGHT} items-center`}
           >
-            {glossary("title")}
+            {common("nav.help")}
           </Link>
           <Link
             href={METHODS_PATH}

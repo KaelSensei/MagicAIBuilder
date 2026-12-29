@@ -12,9 +12,17 @@
  * @module account-export/account-row-selects
  */
 import type { Prisma } from "@prisma/client";
+import type { PrintingPinRow } from "@/lib/printing/printing-pin-row";
 import type { PrintingPreferenceRow } from "@/lib/printing/printing-preference-row";
 import type { CHANGE_SET, DECK, DECK_CARD, SNAPSHOT } from "./deck-row-selects";
+import type { DeckBuildChangeRow, DeckBuildRow } from "./archive-builds";
+import type { LinkedAccountRow } from "./archive-linked-accounts";
+import type { PasskeyRow } from "./archive-passkeys";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
+import type { TwoStepRow } from "./archive-two-step";
+import type { ArchivedDeckProjectRow } from "./archive-deck-projects";
+import type { ArchivedWantedItemRow } from "./archive-wanted-items";
+import type { ArchivedWishlistSettingsRow } from "./archive-wishlist-settings";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -218,6 +226,16 @@ export const BUG_REPORT = {
   closedAt: true,
 } as const satisfies Prisma.BugReportSelect;
 
+/** The newest release notes the account was shown (I-52 slice 7). */
+export const RELEASE_NOTES_SEEN = {
+  version: true,
+} as const satisfies Prisma.ReleaseNotesSeenSelect;
+
+/** A "What's this" panel the account dismissed (I-64 slice 8). */
+export const HELP_PANEL_DISMISSAL = {
+  panel: true,
+} as const satisfies Prisma.HelpPanelDismissalSelect;
+
 export const USAGE_COUNTER = {
   key: true,
   periodStart: true,
@@ -255,6 +273,11 @@ export interface AccountRows {
   readonly changeSets: readonly Prisma.DeckChangeSetApplyGetPayload<{
     select: typeof CHANGE_SET;
   }>[];
+  readonly deckPrintingRules: readonly (PrintingPreferenceRow & {
+    readonly deckId: string;
+  })[];
+  readonly deckBuilds: readonly DeckBuildRow[];
+  readonly deckBuildChanges: readonly DeckBuildChangeRow[];
   readonly deckFolders: readonly Prisma.DeckFolderGetPayload<{
     select: typeof FOLDER;
   }>[];
@@ -296,6 +319,13 @@ export interface AccountRows {
     select: typeof NOTIFICATION_PREFERENCES;
   }> | null;
   readonly printingPreference: PrintingPreferenceRow | null;
+  readonly printingPins: readonly PrintingPinRow[];
+  /** In the player's own order. */
+  readonly wantedItems: readonly ArchivedWantedItemRow[];
+  /** The first created first. */
+  readonly deckProjects: readonly ArchivedDeckProjectRow[];
+  /** One row at most. */
+  readonly wishlistSettings: readonly ArchivedWishlistSettingsRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];
@@ -310,6 +340,16 @@ export interface AccountRows {
   }>[];
   readonly userSessions: readonly UserSessionRow[];
   readonly securityEvents: readonly SecurityEventRow[];
+  readonly passkeys: readonly PasskeyRow[];
+  readonly twoStep: TwoStepRow | null;
+  readonly linkedAccounts: readonly LinkedAccountRow[];
+  /** One row at most: none before the first visit to the page. */
+  readonly releaseNotesSeen: readonly Prisma.ReleaseNotesSeenGetPayload<{
+    select: typeof RELEASE_NOTES_SEEN;
+  }>[];
+  readonly helpPanelDismissals: readonly Prisma.HelpPanelDismissalGetPayload<{
+    select: typeof HELP_PANEL_DISMISSAL;
+  }>[];
   readonly usageCounters: readonly Prisma.UsageCounterGetPayload<{
     select: typeof USAGE_COUNTER;
   }>[];

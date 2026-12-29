@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ─── Hoist mocks ─────────────────────────────────────────────────────────────
 
-const { mockFindUnique, mockExecuteRaw, mockCompare, mockVerify, mockHash } = vi.hoisted(() => ({
+const { mockFindUnique, mockExecuteRaw, mockCompare, mockVerify, mockHash, mockFindEvents } = vi.hoisted(() => ({
   mockFindUnique: vi.fn(),
   mockExecuteRaw: vi.fn(),
   mockCompare: vi.fn(),
   mockVerify: vi.fn(),
   mockHash: vi.fn(),
+  mockFindEvents: vi.fn(),
 }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
@@ -15,6 +16,9 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   return stubPrisma(await importOriginal(), {
     user: { findUnique: mockFindUnique },
     $executeRaw: mockExecuteRaw,
+    securityEvent: { findMany: mockFindEvents },
+    // Nobody here has two-step sign-in on.
+    totpFactor: { findUnique: async () => null },
   });
 });
 
@@ -44,8 +48,11 @@ vi.mock("@/lib/auth/edge-config", () => ({
 }));
 
 vi.mock("next-auth", () => {
+  // The base of the refusal of a second step; no test here meets it.
+  class CredentialsSignin extends Error {}
   // Capture the config to extract authorize fn
   return {
+    CredentialsSignin,
     default: (
       config:
         | Record<string, unknown>
@@ -55,6 +62,7 @@ vi.mock("next-auth", () => {
       // The instance behind the routes comes last, built for each request.
       (globalThis as Record<string, unknown>).__nextAuthConfig =
         typeof config === "function" ? config(undefined) : config;
+      (globalThis as Record<string, unknown>).__nextAuthConfigFor = config;
       return {
         handlers: {},
         auth: vi.fn(),
@@ -109,6 +117,15 @@ function getAuthorize(): AuthorizeType {
   const credProvider = providers.find((p) => p.id === "credentials");
   if (!credProvider?.authorize) throw new Error("Credentials provider not found");
   return credProvider.authorize;
+}
+
+/** Asks Auth.js's `signIn` callback, which comes after `authorize` and before any session. */
+async function admitted(user: { readonly email: string }, request?: Request): Promise<boolean> {
+  const configFor = (globalThis as Record<string, unknown>).__nextAuthConfigFor as (request?: Request) => {
+    readonly callbacks: { readonly signIn: (params: object) => Promise<unknown> };
+  };
+  const { signIn } = configFor(request).callbacks;
+  return (await signIn({ user, account: { provider: "credentials" } })) === true;
 }
 
 const SIGN_IN_URL = "https://example.com/api/auth/callback/credentials";
@@ -230,6 +247,16 @@ describe("Credentials authorize", () => {
       expect(mockExecuteRaw.mock.calls[0]?.slice(1)).toEqual([ARGON2_HASH, account.id, BCRYPT_HASH]);
     });
 
+    // I-61 requirement 5.4: the session waits for that very hash to go.
+    it("keeps it when its password is known from a leak, and says which has to go", async () => {
+      vi.mocked(mockFindEvents).mockResolvedValueOnce([]);
+
+      const user = await authorize({ email: account.email, password: "qwerty123456" });
+
+      expect(user).toMatchObject({ ...account, leakedHashMark: expect.stringMatching(/^[0-9a-f]{64}$/) });
+      expect(mockExecuteRaw).not.toHaveBeenCalled();
+    });
+
     it("still signs in when the new hash cannot be stored", async () => {
       mockExecuteRaw.mockRejectedValueOnce(new Error("no database"));
 
@@ -294,7 +321,7 @@ describe("Credentials authorize", () => {
       const user = await authorize({ email, password: "correct" }, request);
       mockFindUnique.mockReset();
       mockCompare.mockReset();
-      return user !== null;
+      return user !== null && (await admitted(user, request));
     }
 
     beforeEach(() => {

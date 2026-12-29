@@ -34,7 +34,7 @@
     "loading": "Loading saved decks…",
     "failed": "Saved decks could not be updated.",
     "retry": "Retry",
-    "empty": "No public decks saved yet.",
+    "empty": "No public decks saved yet. Keep here the decks of other players you want to find again: open one and press “Save to a folder”.",
     "newFolderLabel": "New folder name",
     "newFolderPlaceholder": "Folder name",
     "createFolder": "Create folder",
@@ -65,11 +65,14 @@
       "review": "Review",
       "profile": "Player",
       "package": "Card package",
-      "shareLink": "Share link"
+      "shareLink": "Share link",
+      "wishlist": "Wishlist"
     },
     "deleted": "This content was deleted.",
     "notPublic": "No longer public",
     "noPage": "No page shows this package: look for it under Card packages, in the builder’s Stats.",
+    "wishlistName": "A Commander player’s wishlist",
+    "wishlistNotHidden": "A wishlist cannot be hidden from here: it holds only card names and the choices beside them.",
     "author": "By {author}",
     "reportCount": "{count, plural, one {1 report} other {{count} reports}}",
     "moreReports": "{count, plural, one {1 more report is} other {{count} more reports are}} not listed here. Close these to see the rest.",
@@ -168,7 +171,8 @@
       "review": "Report review",
       "profile": "Report player",
       "package": "Report package",
-      "shareLink": "Report deck"
+      "shareLink": "Report deck",
+      "wishlist": "Report wishlist"
     },
     "title": {
       "deck": "Report this deck",
@@ -176,7 +180,8 @@
       "review": "Report this review",
       "profile": "Report this player",
       "package": "Report this card package",
-      "shareLink": "Report this deck"
+      "shareLink": "Report this deck",
+      "wishlist": "Report this wishlist"
     },
     "accountRequired": "You need an account to send a report. You will come back to this page afterwards.",
     "intro": "Your report goes to the moderators. The author does not see who sent it.",
@@ -296,7 +301,13 @@
       "signedOut": "Your session has ended. Sign in again to organize your decks."
     },
     "savedDecks": "Saved decks",
-    "officialPrecons": "Official precons"
+    "projects": "Deck projects",
+    "officialPrecons": "Official precons",
+    "notes": {
+      "target": "B1–B5: the bracket the deck aims for.",
+      "setByHand": "⚙: a bracket set by hand, shown in place of the target.",
+      "builds": "Estimated brackets of a deck's builds: the main build is counted. Combos are not checked for these estimates."
+    }
   },
   "comparison": {
     "toggle": "Compare",
@@ -328,7 +339,38 @@
       "protection": "Protection",
       "winCondition": "Win conditions"
     },
-    "error": "The decks could not be compared. Try again."
+    "error": "The decks could not be compared. Try again.",
+    "moved": "Moved to another zone",
+    "movedFromTo": "{from}, then {to}",
+    "zones": {
+      "main": "Main deck",
+      "sideboard": "Sideboard",
+      "maybeboard": "Considering"
+    },
+    "build": "{deck}, build",
+    "mainBuild": "Main build"
+  },
+  "similar": {
+    "open": "Find similar decks",
+    "title": "Similar decks",
+    "explanation": "Do you keep the same deck twice? One of the two can become a build of the other, so that you maintain a single deck.",
+    "rule": "Two decks are similar when they have the same format and the same commander, or the same two partners, and at least {percent, number}% of the cards of their main decks in common. Every copy counts, basic lands included, and the percentage is that of the larger of the two main decks. The commanders, the sideboard and the cards you are considering do not count. A deck without a commander is not compared.",
+    "loading": "Comparing your decks…",
+    "failed": "Your decks could not be compared. Check your connection and try again.",
+    "retry": "Try again",
+    "none": "None of your decks are similar.",
+    "count": "{count, plural, one {# pair of similar decks} other {# pairs of similar decks}}",
+    "closest": "The {shown, number} closest pairs are listed.",
+    "partial": "You have more than {limit, number} decks: only the {limit, number} you edited last were compared.",
+    "pair": "{first} and {second}",
+    "share": "{percent, number}% in common: {shared, number} of {size, number} cards",
+    "make": "Make one a build of the other",
+    "makeNamed": "Make one a build of the other: {first} and {second}",
+    "which": "Which deck keeps the build?",
+    "result": "“{kept}” gets a build with the cards of “{source}”. “{source}” stays in My Decks as it is.",
+    "preparing": "Reading “{kept}”…",
+    "prepareFailed": "“{kept}” could not be read. Check your connection and try again.",
+    "openBuild": "Open the build in “{kept}”"
   },
   "controls": {
     "grid": "Grid",
@@ -353,7 +395,11 @@
     "manualBracket": "Manual bracket override",
     "gameChanger": "Game Changer",
     "aiBadge": "AI",
-    "complete": "Complete {name} from your collection"
+    "complete": "Complete {name} from your collection",
+    "builds": "{count, plural, one {# build} other {# builds}}",
+    "buildsOneBracket": "{count, plural, one {# build} other {# builds}}, estimated bracket {level}",
+    "buildsBrackets": "{count, plural, one {# build} other {# builds}}, estimated brackets {lowest} to {highest}",
+    "gameChangerNote": "GC: Game Changer, a card of the official list that counts toward the deck’s bracket."
   },
   "table": {
     "deck": "Deck",
@@ -483,6 +529,19 @@
     "importFailed": "Failed to import cards.",
     "nothingAdded": "No card was added to the deck.",
     "printingNotFound": "Printing not found for these cards, matched by name instead ({count}):",
+    "ruleForAll": {
+      "label": "Use my printing rule for every card",
+      "hint": "It replaces the printings the list names. A card your rule has no answer for keeps the one in the list."
+    },
+    "addedPrintings": {
+      "title": "How the printings were chosen",
+      "source": "{count, plural, one {# card} other {# cards}}: the printing your list names.",
+      "pin": "{count, plural, one {# card} other {# cards}}: a printing you pinned.",
+      "owned": "{count, plural, one {# card} other {# cards}}: a printing you own.",
+      "rule": "{count, plural, one {# card} other {# cards}}: chosen by your printing rule.",
+      "fallback": "{count, plural, one {# card} other {# cards}}: your rule leaves out every printing, so you get the best one left ({names}).",
+      "legacy": "{count, plural, one {# card} other {# cards}}: your rule gave no answer, so you get the usual printing ({names})."
+    },
     "offers": {
       "title": "Did you mean one of these cards? Press a card to import it, press it again to leave it out.",
       "take": "{card}, in place of “{typed}”, {quantity, plural, one {# copy} other {# copies}}, {place}",
@@ -1231,7 +1290,7 @@
     "signInToVote": "Sign in to vote",
     "commanderDecksTitle": "{commander} decks",
     "commanderDecksSubtitle": "Public decks led by this commander, ranked by community votes.",
-    "noDecks": "No public decks for this commander yet.",
+    "noDecks": "No public decks for this commander yet. When a player makes one public, it shows here.",
     "commanderDecksLoading": "Loading commander decks...",
     "deckCount": "{count, plural, one {# deck} other {# decks}}",
     "cards": "{count, plural, one {# card} other {# cards}}",
@@ -1294,8 +1353,17 @@
       "evidenceWarning": "{count, plural, one {# evidence limitation} other {# evidence limitations}} in this projection"
     },
     "legality": {
-      "title": "Blocked by deck rules",
-      "description": "These verified cards cannot be added. Strategic advice remains separate below.",
+      "title": "Refused by the site’s check",
+      "description": "These cards cannot be added to this deck. The rule is under each name.",
+      "noneFits": "None of the suggested cards can be added to this deck.",
+      "refusedCount": "{count, plural, one {# refused} other {# refused}}",
+      "refusedAlternative": "Refused: {rules}",
+      "unreadable": "{count, plural, one {# suggestion could not be read and is not shown.} other {# suggestions could not be read and are not shown.}}",
+      "unknownCard": "No card has this name",
+      "banned": "Banned in {format}",
+      "preview": "Preview card: not legal in {format} before its release, on {date}",
+      "copyLimit": "Already in the deck, which can hold {limit, plural, one {# copy} other {# copies}}",
+      "commandZone": "Already in the command zone",
       "colorIdentity": "Outside commander color identity",
       "formatLegality": "Not legal in {format}",
       "blockedAction": "Cannot add {name}: deck legality failure"
@@ -1334,7 +1402,7 @@
     },
     "evidence": {
       "verified": "Scryfall verified",
-      "unavailable": "Verification unavailable",
+      "unavailable": "This card could not be checked",
       "colorless": "Colorless",
       "compatible": "compatible",
       "incompatible": "outside color identity",
@@ -1344,6 +1412,14 @@
       "curveBelow": "Mana value {manaValue} · below the deck average ({average})",
       "curveNear": "Mana value {manaValue} · near the deck average ({average})",
       "curveAbove": "Mana value {manaValue} · above the deck average ({average})",
+      "pricedAs": {
+        "pin": "The price of the printing you pinned",
+        "owned": "The price of a printing you own",
+        "rule": "The price of the printing your rule picks",
+        "fallback": "Your rule leaves out every printing: the price of the best one left"
+      },
+      "overLimit": "Over your limit of {limit}",
+      "limitUnchecked": "No known price, so your limit of {limit} could not be checked",
       "curveUnknown": "Mana value unknown"
     }
   },
@@ -1387,6 +1463,7 @@
     "allPopularInDeck": "All popular cards already in your deck!",
     "competitive": "Competitive (Tournaments)",
     "noTournamentDecks": "No recent tournament decks found",
+    "tournamentEventLevel": "Event level on MTGTop8: {count, plural, one {# star} other {# stars}}",
     "selectCommander": "Select a commander to see meta data",
     "addCard": "Add {name}",
     "addNamedCard": "Add {name}",
@@ -1421,7 +1498,7 @@
     "placeholder": "e.g. \"v1 budget\"",
     "nameLabel": "Snapshot name",
     "cancel": "Cancel",
-    "noSnapshots": "No snapshots yet. Save one above!",
+    "noSnapshots": "No snapshots yet. A snapshot keeps the deck as it is today, so that you can come back to it.",
     "cards": "{count, plural, one {# card} other {# cards}}",
     "cardsDiff": "{count, plural, one {{signed} card} other {{signed} cards}}",
     "confirm": "Confirm",
@@ -1437,7 +1514,8 @@
     "saveFailed": "Could not save the snapshot. Please try again.",
     "deleteFailed": "The snapshot was not deleted. Please try again.",
     "restoreFailed": "The deck was not restored. Please try again.",
-    "signedOut": "Your session has ended. Sign in again to use the history."
+    "signedOut": "Your session has ended. Sign in again to use the history.",
+    "actionsHelp": "The dice playtest a snapshot. The arrow takes the deck back to it. The bin deletes it."
   },
   "playtestChanges": {
     "title": "Changes since the last playtest",
@@ -1471,7 +1549,8 @@
     "signUp": "Create account",
     "signIn": "Sign in",
     "notPublic": "This deck is not public, so it cannot be copied. Its owner can make it public.",
-    "failed": "The deck could not be copied. Try again."
+    "failed": "The deck could not be copied. Try again.",
+    "buildNotShown": "This build is no longer shown by the deck’s owner, so it was not copied. You can still copy the main build."
   },
   "embed": {
     "open": "Embed",
@@ -1548,7 +1627,7 @@
     "badgeHighlyRated": "Community Favourite",
     "badgeLowRated": "Needs Work",
     "reviewsTitle": "Reviews",
-    "noReviews": "No written reviews yet.",
+    "noReviews": "No written reviews yet. A review tells the author and other players how the deck plays.",
     "writeReview": "Write a review",
     "reviewTitleLabel": "Title",
     "reviewTitlePlaceholder": "Sum it up in a few words",
@@ -1671,6 +1750,13 @@
     "partial": "Only {checked, number} of {total, number} commanders could be checked, so some you own may be missing.",
     "failed": "Your commanders could not be loaded. Search by name above instead."
   },
+  "cardBudget": {
+    "title": "Your limit: {limit} per card",
+    "card": "{name} ({price})",
+    "over": "{count, plural, one {# card costs} other {# cards cost}} more in the printing you get: {cards}.",
+    "unpriced": "{count, plural, one {# card has} other {# cards have}} no known price, so your limit could not be checked: {names}.",
+    "next": "The deck keeps these cards. Open it to swap one, or to choose another printing."
+  },
   "wizard": {
     "title": "AI Deck Builder",
     "closeWizard": "Close wizard",
@@ -1789,7 +1875,7 @@
     "library": "Public library",
     "mine": "My packages",
     "private": "Private",
-    "emptyMine": "You have no saved packages yet.",
+    "emptyMine": "You have no saved packages yet. A package is a group of cards you keep to add to other decks.",
     "create": "Create package",
     "name": "Package name",
     "category": "Category",
@@ -1805,7 +1891,7 @@
     "saving": "Saving…",
     "saveError": "Could not save this package.",
     "loading": "Loading packages…",
-    "empty": "No public packages yet.",
+    "empty": "No public packages yet. Players share groups of cards here, ready to add to a deck.",
     "anonymous": "Anonymous",
     "preview": "Preview",
     "previewing": "Checking…",
@@ -1823,7 +1909,8 @@
       "unknown": "Cannot be added"
     },
     "applied": "{added, plural, one {# card} other {# cards}} added to the main deck.",
-    "appliedPartly": "{added, plural, one {# card} other {# cards}} added to the main deck. {blocked, plural, one {# card was} other {# cards were}} not added because your deck changed since the preview."
+    "appliedPartly": "{added, plural, one {# card} other {# cards}} added to the main deck. {blocked, plural, one {# card was} other {# cards were}} not added because your deck changed since the preview.",
+    "createFirst": "Make one from this deck"
   },
   "feedback": {
     "title": "Feedback wanted",
@@ -1838,7 +1925,6 @@
   "description": {
     "add": "Add deck description…",
     "edit": "Edit description",
-    "clickToEdit": "Click to edit",
     "placeholder": "Describe your deck strategy, themes, or notes… (basic markdown supported)",
     "usePrimerTemplate": "Use primer template",
     "source": "Markdown",
@@ -1886,7 +1972,7 @@
   },
   "dates": {
     "created": "Created <time>{date}</time>",
-    "updatedAgo": "Updated <time>{ago}</time>",
+    "updatedAgo": "Updated <time>{ago}</time> ({date})",
     "updatedOn": "Updated <time>{date}</time>",
     "justNow": "just now"
   },
@@ -1938,11 +2024,13 @@
     "cardPrintingFailed": "Could not save card printing. Try again.",
     "cardNotesFailed": "Could not save card notes. Try again.",
     "cardMoveFailed": "Could not move card. Try again.",
-    "saved": "✓ Deck saved"
+    "saved": "✓ Deck saved",
+    "buildNotSaved": "Some changes to the build “{name}” are not saved yet. Open this build again to save them, and keep this page open."
   },
   "undo": {
     "openOriginalDeck": "Open the original deck before retrying undo.",
     "applied": "↩ Undo applied",
+    "partly": "Undone, except for the cards you have changed since: {names}.",
     "ambiguousPrinting": "Could not identify the card to undo: multiple printings match.",
     "copyLimit": "The undo stopped short: the format allows no more copies."
   },
@@ -2160,6 +2248,138 @@
       "signedOut": "Your session has ended, so nothing was swapped. Sign in again, then come back to this deck."
     }
   },
+  "copiedPrintings": {
+    "legend": "Which printings do you want?",
+    "source": {
+      "deck": "Keep this deck’s printings",
+      "package": "Keep this package’s printings"
+    },
+    "rule": "Use my printing rule",
+    "seeRule": "See my printing rule",
+    "noAnswer": {
+      "deck": "Nothing was copied: Scryfall did not give us all the printings. Try again, or keep this deck’s printings.",
+      "package": "No card was added: Scryfall did not give us all the printings. Try again, or keep this package’s printings."
+    },
+    "tooMany": {
+      "deck": "That was a lot of requests, so nothing was copied. Wait a minute and try again, or keep this deck’s printings.",
+      "package": "That was a lot of requests, so no card was added. Wait a minute and try again, or keep this package’s printings."
+    },
+    "kept": {
+      "deck": "{count, plural, one {# card} other {# cards}}: the printing of the deck you copied.",
+      "package": "{count, plural, one {# card} other {# cards}}: the printing of the package."
+    },
+    "fork": {
+      "title": "Copy this deck",
+      "confirm": "Copy the deck",
+      "copying": "Copying…",
+      "done": "The deck is copied to your decks. Only you can see it.",
+      "open": "Open my copy"
+    }
+  },
+  "ownPrintingRule": {
+    "title": "This deck’s printing rule",
+    "label": "Printing rule",
+    "inForce": {
+      "deck": "This deck’s own",
+      "account": "My rule in Settings",
+      "none": "None",
+      "loading": "Loading…",
+      "unknown": "Not read"
+    },
+    "intro": "A deck can follow a printing rule of its own: special versions for a deck you like to show, for example, or the cheapest for a deck on a budget. The cards you add to this deck then follow it instead of your rule in Settings. The printings you pinned still go first.",
+    "legend": "Which rule does this deck follow?",
+    "choices": {
+      "account": "My rule in Settings",
+      "deck": "A rule for this deck only"
+    },
+    "noAccount": "You have not saved one, so the cards you add get the site’s usual printings.",
+    "changeAccount": "Change my rule in Settings",
+    "chooseAccount": "Choose a rule in Settings",
+    "kept": "Saving changes no card already in this deck. To change those too, press “Apply my printing rule” under the deck’s price: you see each change first.",
+    "saved": {
+      "deck": "Saved. This deck follows its own rule, and the cards already in it have not changed.",
+      "account": "Saved. This deck has no rule of its own, and the cards already in it have not changed."
+    },
+    "notSaved": {
+      "failed": "This deck’s rule was not saved. Try again in a moment.",
+      "signedOut": "You are no longer signed in here. This deck’s rule was not saved."
+    },
+    "notRead": "This deck’s printing rule could not be read.",
+    "retry": "Try again"
+  },
+  "printingRule": {
+    "title": "Apply my printing rule",
+    "guest": "A printing rule says which version of a card you like best: the newest, the cheapest, an old frame… It is saved with your account, then you can apply it to your decks. Create an account or sign in to have one.",
+    "noRule": "You have not saved a printing rule yet. Choose one in Settings, then come back here to apply it to this deck.",
+    "chooseRule": "Choose my printing rule",
+    "loading": "Looking for the printings your rule chooses. The first time, this can take a few seconds.",
+    "intro": "Your rule would change the printing of these cards. The printings you picked, pinned or own start unchecked. Nothing changes until you press the button at the bottom, and your deck is saved in its History first.",
+    "deckRule": "This deck follows a printing rule of its own, not the one in your settings.",
+    "legacyNote": "Some cards say “reason not recorded”: they were added before the app noted who chose their printing, so you may have picked it yourself. Uncheck the ones you want to keep.",
+    "checkAll": "Check all",
+    "uncheckAll": "Uncheck all",
+    "copies": "{name} ×{quantity}",
+    "now": "Now",
+    "next": "With your rule",
+    "notDescribed": "Scryfall did not say which set this printing is from.",
+    "noPrice": "No known price",
+    "source": {
+      "explicit": "You picked this printing.",
+      "source": "The list this card came from names this printing.",
+      "pin": "You pinned this printing.",
+      "owned": "This printing is in your collection.",
+      "rule": "Chosen by your rule.",
+      "fallback": "The best one left for your rule.",
+      "legacy": "Reason not recorded."
+    },
+    "nothing": "Your rule changes nothing in this deck.",
+    "following": "{count, plural, one {# card already has the printing your rule chooses.} other {# cards already have the printing your rule chooses.}}",
+    "left": {
+      "unavailable": "Scryfall gave no answer for {count, plural, one {this card, which stays as it is} other {these cards, which stay as they are}}: {names}.",
+      "none": "{count, plural, one {This card has no paper printing and stays as it is} other {These cards have no paper printing and stay as they are}}: {names}.",
+      "twin": "{count, plural, one {This card stays as it is, because another line of the deck has the printing your rule chooses} other {These cards stay as they are, because another line of the deck has the printing your rule chooses}}: {names}.",
+      "overLimit": "This deck has more than 300 different cards. {count, plural, one {This one was not looked at} other {These ones were not looked at}}: {names}."
+    },
+    "lookAgain": "Look again",
+    "totals": {
+      "before": "Deck price now",
+      "after": "With the checked cards",
+      "unknown": "Unknown",
+      "source": "The deck price counts the commander and the main deck, in US dollars. The prices now are the ones saved with your deck; the new ones are Scryfall’s, less than a day old.",
+      "unpriced": "No known price, so not counted: {names}.",
+      "unpricedBefore": "No known price now, so not counted: {names}.",
+      "unpricedAfter": "No known price with the checked cards, so not counted: {names}."
+    },
+    "apply": "{count, plural, =0 {Check at least one card} one {Change # card} other {Change # cards}}",
+    "applying": "Changing the printings…",
+    "snapshotName": "Before my printing rule · {time} UTC",
+    "applied": "{count, plural, one {# card has its new printing.} other {# cards have their new printing.}}",
+    "last": "Your rule was applied to this deck on {date}: {count, plural, one {# card changed} other {# cards changed}}.",
+    "undo": {
+      "note": "The deck as it was is in its History as “{name}”. Undo gives these cards their former printing back and keeps your other changes.",
+      "button": "Undo",
+      "confirm": "Give the former printings back",
+      "pending": "Giving the former printings back…",
+      "done": "{count, plural, =0 {Undone: the cards have their former printing back.} other {Undone, except for the cards whose printing you have changed since: {names}.}}",
+      "changed": "{count, plural, =0 {The deck has changed since, and nothing is left to undo.} one {The deck has changed since, so nothing is undone yet. # card would get its former printing back, and your other changes would stay.} other {The deck has changed since, so nothing is undone yet. # cards would get their former printing back, and your other changes would stay.}}",
+      "kept": "These cards stay as they are, because you have changed their printing since: {names}.",
+      "unsure": "We could not check whether the change was undone, so we read your deck again.",
+      "errors": {
+        "gone": "This change is no longer on record, so nothing was undone. You can still go back to a version in the deck’s History.",
+        "signedOut": "Your session has ended, so nothing was undone. Sign in again, then come back.",
+        "failed": "The change could not be undone. Try again."
+      }
+    },
+    "errors": {
+      "deckChanged": "The deck has changed since this list was made, so nothing was written. Look again to see the deck as it is now.",
+      "refused": "Nothing was written: your rule no longer chooses this printing for {names}. Look again to see what it chooses now.",
+      "noData": "Nothing was written: Scryfall gave no answer for {names}. Try again, or uncheck them.",
+      "signedOut": "Your session has ended, so nothing was written. Sign in again, then come back.",
+      "tooMany": "That was a lot of requests, so nothing was written. Wait a minute, then try again.",
+      "failed": "Something went wrong, so nothing was written. Try again.",
+      "unsure": "We could not check whether the printings were changed, so we read your deck again. The deck as it was may be in its History as “{name}”."
+    }
+  },
   "scryfallTotals": {
     "title": "Total in dollars and euros",
     "loading": "Reading the prices from Scryfall…",
@@ -2170,7 +2390,13 @@
     "without": "{count, plural, one {# card with no {currency} from Scryfall} other {# cards with no {currency} from Scryfall}}",
     "none": "No {currency} from Scryfall",
     "source": "Scryfall, not a quote. Read {date}. Neither amount is converted from the other.",
-    "stored": "The total value above adds up the dollar prices stored with each card, so it can differ."
+    "stored": "The total value above adds up the prices saved with each card, so it can differ."
+  },
+  "storedTotals": {
+    "without": "{count, plural, one {# card with no {currency} saved} other {# cards with no {currency} saved}}",
+    "none": "No {currency} saved",
+    "source": "Scryfall prices saved with each card, not a quote. Neither amount is converted from the other.",
+    "missingEur": "Scryfall has no euros for some printings. Cards saved before the site kept euros have none until you change their printing."
   },
   "guest": {
     "defaultName": "Guest Deck"
@@ -2263,5 +2489,27 @@
       "tutorsAllowed": "Tutors are allowed unless they are Game Changers",
       "expectedTurns": "Expect to play about {turns} turns before you lose"
     }
+  },
+  "shownBuilds": {
+    "title": "Builds of this deck",
+    "main": "Main build",
+    "missing": "This build is not available: it does not exist, or the deck’s owner does not show it. You are reading the main build.",
+    "differences": "{count, plural, =0 {Same cards as the main build} one {# difference from the main build} other {# differences from the main build}}",
+    "copies": "{quantity, plural, =1 {{name}} other {{quantity} {name}}}",
+    "add": "Added: {card}",
+    "out": "Left out: {card}",
+    "quantity": "{name}: {quantity, plural, one {# copy} other {# copies}}, {mainQuantity} in the main build",
+    "printing": "{name}: another printing",
+    "slotInstead": "{slot}: {name}, in place of {mainName}",
+    "slotAdded": "{slot}: {name}, none in the main build",
+    "slotEmpty": "{slot}: none, {mainName} in the main build",
+    "inSideboard": "{line} (sideboard)",
+    "inMaybeboard": "{line} (considering)",
+    "slots": {
+      "commander": "Commander",
+      "partner": "Partner",
+      "companion": "Companion"
+    },
+    "ofDeck": "{deck}, build “{build}”"
   }
 }

@@ -13,14 +13,20 @@
  */
 import { issueAddress } from "@/lib/bug-report/github-issue";
 import { reportReferenceOf } from "@/lib/community/reports/report-contract";
-import { exclusionsOf } from "@/lib/printing/printing-preference";
 import {
   ACCOUNT_ARCHIVE_SCHEMA_VERSION,
   type AccountArchive,
 } from "./archive-schema";
 import type { AccountRows, FollowRow, RowOf } from "./account-row-selects";
+import { linkedAccountOf } from "./archive-linked-accounts";
+import { passkeyOf } from "./archive-passkeys";
+import { archivedDeckProjectOf } from "./archive-deck-projects";
+import { archivedWantedItemOf } from "./archive-wanted-items";
+import { archivedWishlistSettingsOf } from "./archive-wishlist-settings";
 import { securityEventOf, sessionOf } from "./archive-sessions";
+import { twoStepOf } from "./archive-two-step";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
+import { printingRuleOf } from "./archive-printing-rule";
 
 /** @returns the instant as ISO 8601, or null for no instant */
 function isoOrNull(instant: Date | null): string | null {
@@ -58,13 +64,27 @@ export function buildAccountArchive(
     notificationPreferences: notificationPreferencesOf(
       rows.notificationPreferences
     ),
-    printingPreference: printingPreferenceOf(rows.printingPreference),
+    printingPreference:
+      rows.printingPreference && printingRuleOf(rows.printingPreference),
+    printingPins: rows.printingPins.map(({ createdAt, ...pin }) => ({
+      ...pin,
+      pinnedAt: createdAt.toISOString(),
+    })),
+    wantedItems: rows.wantedItems.map(archivedWantedItemOf),
+    deckProjects: rows.deckProjects.map(archivedDeckProjectOf),
+    wishlistSettings:
+      rows.wishlistSettings.map(archivedWishlistSettingsOf)[0] ?? null,
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),
     problemReports: rows.bugReports.map(problemReportOf),
     sessions: rows.userSessions.map(sessionOf),
     securityEvents: rows.securityEvents.map(securityEventOf),
+    passkeys: rows.passkeys.map(passkeyOf),
+    twoStep: twoStepOf(rows.twoStep),
+    linkedAccounts: rows.linkedAccounts.map(linkedAccountOf),
+    releaseNotesSeen: releaseNotesSeenOf(rows.releaseNotesSeen),
+    helpPanelsDismissed: rows.helpPanelDismissals.map(({ panel }) => panel),
     aiUsage: aiUsageOf(rows),
   };
 }
@@ -223,17 +243,10 @@ function notificationPreferencesOf(
   };
 }
 
-function printingPreferenceOf(
-  preference: AccountRows["printingPreference"]
-): AccountArchive["printingPreference"] {
-  if (preference === null) return null;
-  return {
-    order: preference.order,
-    frame: preference.frame,
-    exclusions: [...exclusionsOf(preference)],
-    ownedFirst: preference.ownedFirst,
-    updatedAt: preference.updatedAt.toISOString(),
-  };
+function releaseNotesSeenOf([
+  seen,
+]: AccountRows["releaseNotesSeen"]): AccountArchive["releaseNotesSeen"] {
+  return seen === undefined ? null : { version: seen.version };
 }
 
 function apiKeyOf(key: RowOf<"apiKeys">): AccountArchive["apiKeys"][number] {

@@ -16,6 +16,7 @@ export function aBugReport(
     description: "The mana curve is empty.",
     expected: null,
     deckId: null,
+    helpArticle: null,
     ...told,
     context: {
       page: "/share/[token]",

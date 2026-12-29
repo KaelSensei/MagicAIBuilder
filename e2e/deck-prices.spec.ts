@@ -1,8 +1,9 @@
 /**
- * Scryfall's dollars and euros in the builder (I-96 slices 2 and 3): the deck's two totals, read
- * when the player opens them, and the two amounts on a quick-add result. The unit tests check the
- * sums and the failures; this spec proves that the builder mounts both on a saved deck and that
- * they fit a 360 px phone. Scryfall is answered here, so the amounts are known.
+ * Scryfall's dollars and euros in the builder (I-96 slices 2 to 4): the deck's two totals, read
+ * when the player opens them, the two amounts on a quick-add result, and the two saved with each
+ * card, on its row and in the deck's total. The unit tests check the sums and the failures; this
+ * spec proves that the database keeps both amounts, that the builder shows them on a saved deck and
+ * that they fit a 360 px phone. Scryfall is answered here, so the amounts are known.
  *
  * @module e2e/deck-prices
  */
@@ -11,6 +12,7 @@ import { expect, test } from "./fixtures";
 import {
   fixtureCards,
   openDeckInListView,
+  showDeckAs,
   suppressOnboarding,
   waitForBuilder,
   showPhoneStatistics,
@@ -58,12 +60,16 @@ async function answerCardSearch(page: Page): Promise<void> {
   );
 }
 
-/** Checks that nothing sticks out of the phone's width. */
-async function expectToFitPhone(page: Page, part: Locator): Promise<void> {
+/** Checks that nothing sticks out of the screen's width. */
+async function expectToFitWidth(
+  page: Page,
+  part: Locator,
+  width: number = PHONE.width
+): Promise<void> {
   const box = await part.boundingBox();
   if (box === null) throw new Error("The part is hidden.");
   expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth
   );
@@ -102,7 +108,7 @@ test("the deck's total shows in dollars and in euros, and a missing price is cou
   }
   await expect(totals).toContainText(/EUR\s3\.75/);
   await button.evaluate((part) => part.scrollIntoView({ block: "center" }));
-  await expectToFitPhone(page, totals);
+  await expectToFitWidth(page, totals);
   await page.screenshot({ path: testInfo.outputPath("totals-phone.png") });
 });
 
@@ -127,6 +133,79 @@ test("a quick-add result shows its dollars and says it has no euros", async ({
 
   await page.setViewportSize(PHONE);
   await expect(result).toBeInViewport({ ratio: 1 });
-  await expectToFitPhone(page, result);
+  await expectToFitWidth(page, result);
   await page.screenshot({ path: testInfo.outputPath("quick-add-phone.png") });
 });
+
+/** What a deck saved with its two prices says, by the reader's language. */
+const SAVED_PRICES = {
+  en: {
+    prices: "Saved Scryfall prices",
+    both: /USD\s1,234\.50\s*EUR\s987\.00/,
+    older: /USD\s1\.50\s*No EUR/,
+    totalLabel: "Total value",
+    total: /USD\s1,236\.00\s*EUR\s987\.00\s*1 card with no EUR saved/,
+    hint: /have none until you change their printing/,
+  },
+  fr: {
+    prices: "Prix Scryfall enregistrés",
+    both: /1\s234,50\sUSD\s*987,00\sEUR/,
+    older: /1,50\sUSD\s*EUR\s:\saucun/,
+    totalLabel: "Valeur totale",
+    total:
+      /1\s236,00\sUSD\s*987,00\sEUR\s*1\scarte sans prix en EUR enregistré/,
+    hint: /tant que vous ne changez pas leur édition/,
+  },
+} as const;
+
+for (const locale of ["en", "fr"] as const) {
+  test(`the row and the total show the saved dollars and euros, or name the missing one (${locale})`, async ({
+    page,
+    seededDeck,
+  }, testInfo) => {
+    const words = SAVED_PRICES[locale];
+    const [both, older] = fixtureCards(2);
+    const deckId = await seededDeck.create({
+      name: "Saved Prices",
+      cards: [
+        { ...both, price: 1234.5, priceEur: 987 },
+        // As a card added before the site kept euros.
+        { ...older, price: 1.5 },
+      ],
+    });
+    await suppressOnboarding(page);
+
+    for (const width of [1280, 390, 360]) {
+      await test.step(`at ${width} px`, async () => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(`/${locale}/builder/${deckId}`);
+        await showDeckAs(page, "list", locale);
+
+        // The label is for a screen reader: the amounts stand beside it.
+        const prices = page
+          .getByText(words.prices, { exact: true })
+          .locator("..");
+        await expect(prices).toHaveCount(2);
+        await expect(prices.filter({ hasText: words.both })).toHaveCount(1);
+        await expect(prices.filter({ hasText: words.older })).toHaveCount(1);
+        await expectToFitWidth(page, prices.first(), width);
+        await page.screenshot({
+          path: testInfo.outputPath(`row-${locale}-${width}.png`),
+        });
+
+        if (width < 768) await showPhoneStatistics(page, locale);
+        const label = page.getByText(words.totalLabel, { exact: true });
+        const total = label.locator("../..");
+        await expect(total).toContainText(words.total);
+        await expect(page.getByText(words.hint)).toBeVisible();
+        await total.evaluate((part) =>
+          part.scrollIntoView({ block: "center" })
+        );
+        await expectToFitWidth(page, total, width);
+        await page.screenshot({
+          path: testInfo.outputPath(`total-${locale}-${width}.png`),
+        });
+      });
+    }
+  });
+}

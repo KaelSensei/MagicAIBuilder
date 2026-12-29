@@ -34,6 +34,7 @@ function useRows(report: BugReport): Readonly<Record<Field, Row>> {
     expected: [t("sent.expected"), report.expected],
     page: [t("sent.page"), context.page],
     deckId: [t("sent.deckId"), report.deckId],
+    helpArticle: [t("sent.helpArticle"), report.helpArticle],
     errorDigest: [t("sent.errorDigest"), context.errorDigest],
     errorEventId: [t("sent.errorEventId"), context.errorEventId],
     signedIn: [t("sent.signedIn"), t(`sent.account.${account}`)],

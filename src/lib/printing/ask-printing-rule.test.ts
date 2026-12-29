@@ -8,11 +8,14 @@ import { z } from "zod";
 import { GUEST_DECK_ID } from "@/lib/deck/guest-deck";
 import { setupMsw } from "@/test/msw";
 
-const Names = z.object({ names: z.array(z.string()) });
+const Names = z.object({ deckId: z.string(), names: z.array(z.string()) });
 const DECK = "deck-1";
 
 let asked: string[][] = [];
-let respond: (names: readonly string[]) => Response | Promise<Response>;
+let respond: (
+  names: readonly string[],
+  deckId: string
+) => Response | Promise<Response>;
 
 const columnsOf = (name: string) => ({
   scryfallId: `${name} by rule`,
@@ -30,9 +33,9 @@ const noRule = () => HttpResponse.json({ hasRule: false, printings: [] });
 
 setupMsw(
   http.post("/api/printings/resolve", async ({ request }) => {
-    const { names } = Names.parse(await request.json());
+    const { deckId, names } = Names.parse(await request.json());
     asked.push(names);
-    return respond(names);
+    return respond(names, deckId);
   })
 );
 
@@ -118,7 +121,20 @@ describe("cards added one by one", () => {
   });
 });
 
+/** No printing chosen, and no word that the player has a rule. */
+const NOTHING = { hasRule: false, byName: new Map() };
+
 describe("a list", () => {
+  it("says that the player has a rule when it chose for none of the cards", async () => {
+    respond = () => HttpResponse.json({ hasRule: true, printings: [] });
+    const { printingsByRule } = await freshClient();
+
+    expect(await arrived(printingsByRule(DECK, ["Sol Ring"]))).toEqual({
+      hasRule: true,
+      byName: new Map(),
+    });
+  });
+
   it("is asked about a hundred names at a time, each name once", async () => {
     const { printingsByRule } = await freshClient();
     const names = Array.from({ length: 130 }, (_, index) => `Card ${index}`);
@@ -128,7 +144,8 @@ describe("a list", () => {
     );
 
     expect(asked.map((request) => request.length)).toEqual([100, 30]);
-    expect(printings.size).toBe(130);
+    expect(printings.hasRule).toBe(true);
+    expect(printings.byName.size).toBe(130);
   });
 
   it("stops at the first request without an answer", async () => {
@@ -136,7 +153,7 @@ describe("a list", () => {
     const { printingsByRule } = await freshClient();
     const names = Array.from({ length: 130 }, (_, index) => `Card ${index}`);
 
-    expect((await arrived(printingsByRule(DECK, names))).size).toBe(0);
+    expect(await arrived(printingsByRule(DECK, names))).toEqual(NOTHING);
     expect(asked).toHaveLength(1);
   });
 
@@ -145,8 +162,65 @@ describe("a list", () => {
       HttpResponse.json({ hasRule: true, printings: [{ name: "Sol Ring" }] });
     const { printingsByRule } = await freshClient();
 
-    expect((await arrived(printingsByRule(DECK, ["Sol Ring"]))).size).toBe(0);
+    expect(await arrived(printingsByRule(DECK, ["Sol Ring"]))).toEqual(NOTHING);
   });
+});
+
+// Slice 10: a deck may follow a rule of its own.
+describe("two decks", () => {
+  const OTHER = "deck-2";
+
+  it("never share a request: each card gets the answer of its own deck", async () => {
+    respond = (names, deckId) =>
+      HttpResponse.json({
+        hasRule: true,
+        printings: names.map((name) => ({
+          name,
+          columns: { ...columnsOf(name), scryfallId: `${name} of ${deckId}` },
+        })),
+      });
+    const { printingByRule } = await freshClient();
+
+    const [here, there] = await arrived(
+      Promise.all([
+        printingByRule(DECK, "Sol Ring"),
+        printingByRule(OTHER, "Sol Ring"),
+      ])
+    );
+
+    expect(here?.scryfallId).toBe("Sol Ring of deck-1");
+    expect(there?.scryfallId).toBe("Sol Ring of deck-2");
+  });
+
+  it("never share the memory that there is no rule", async () => {
+    respond = (names, deckId) => (deckId === DECK ? noRule() : ruled(names));
+    const { printingsByRule, printingByRule } = await freshClient();
+    await arrived(printingsByRule(DECK, ["Sol Ring"]));
+
+    expect(await arrived(printingByRule(OTHER, "Sol Ring"))).toBeDefined();
+    expect(await printingByRule(DECK, "Sol Ring")).toBeUndefined();
+    expect(asked).toHaveLength(2);
+  });
+});
+
+it("a rule saved while a request runs is not hidden by its answer", async () => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  respond = async () => {
+    await held;
+    return noRule();
+  };
+  const { printingsByRule, printingByRule, printingRuleWasSaved } =
+    await freshClient();
+  const before = printingsByRule(DECK, ["Sol Ring"]);
+  await vi.waitFor(() => expect(asked).toHaveLength(1));
+
+  printingRuleWasSaved();
+  release();
+  await arrived(before);
+  respond = ruled;
+
+  expect(await arrived(printingByRule(DECK, "Lotus Petal"))).toBeDefined();
 });
 
 describe("a player without a rule", () => {
@@ -169,12 +243,31 @@ describe("a player without a rule", () => {
     expect(await arrived(printingByRule(DECK, "Sol Ring"))).toBeDefined();
   });
 
+  it("but with a pin is asked about at each card, and keeps the name of a lost pin", async () => {
+    respond = () =>
+      HttpResponse.json({
+        hasRule: false,
+        pins: { lost: ["Sol Ring"] },
+        printings: [],
+      });
+    const { printingsByRule, pickOf } = await freshClient();
+
+    const list = await arrived(printingsByRule(DECK, ["Sol Ring"]));
+    expect(list).toEqual({ ...NOTHING, lostPins: new Set(["Sol Ring"]) });
+
+    expect(await arrived(pickOf(DECK, "Sol Ring"))).toEqual({
+      columns: undefined,
+      isPinLost: true,
+    });
+    expect(asked).toHaveLength(2);
+  });
+
   it("is a guest, or has no deck open: nothing is asked", async () => {
     const { printingsByRule, printingByRule } = await freshClient();
 
     expect(await printingByRule(GUEST_DECK_ID, "Sol Ring")).toBeUndefined();
-    expect((await printingsByRule(GUEST_DECK_ID, ["Sol Ring"])).size).toBe(0);
-    expect((await printingsByRule(null, ["Sol Ring"])).size).toBe(0);
+    expect(await printingsByRule(GUEST_DECK_ID, ["Sol Ring"])).toEqual(NOTHING);
+    expect(await printingsByRule(null, ["Sol Ring"])).toEqual(NOTHING);
     expect(asked).toEqual([]);
   });
 });

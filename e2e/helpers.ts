@@ -121,6 +121,31 @@ export async function openBuilder(page: Page): Promise<void> {
 }
 
 /**
+ * Reads the page until two readings in a row agree: what slides or reflows then
+ * gives where it stops.
+ *
+ * @param read - one reading
+ * @param apart - the time between two readings, in milliseconds
+ * @returns the reading that agreed with the one before it
+ */
+export async function settled<Reading>(
+  read: () => Promise<Reading>,
+  apart = 200
+): Promise<Reading> {
+  let last = await read();
+  let tries = 0;
+  await expect(async () => {
+    const before = last;
+    last = await read();
+    tries += 1;
+    // Playwright makes its first try at once: the readings are apart from the second on.
+    expect(tries).toBeGreaterThan(1);
+    expect<unknown>(last).toEqual(before);
+  }).toPass({ intervals: [apart] });
+  return last;
+}
+
+/**
  * Waits until the builder has loaded a deck: the title bar's back link exists
  * only on the loaded branch, never on "Loading deck…" (see {@link openBuilder}).
  */
@@ -326,10 +351,14 @@ export interface DeckCardSeed {
   readonly zone?: "main" | "sideboard" | "maybeboard";
   /** US dollars per copy. Left out, the row has no price (`null`). */
   readonly price?: number;
+  /** Euros per copy. Left out, the row has none, as a card saved before the site kept them. */
+  readonly priceEur?: number;
   readonly isCommander?: boolean;
   readonly imageUri?: string;
   /** The commander's art, which its deck's card shows on My Decks. */
   readonly artCropUri?: string;
+  /** Why the row holds its printing (`PRINTING_SOURCES`); no reason recorded when left out. */
+  readonly printingSource?: string;
 }
 
 /** A Commander deck to seed: its name and the card rows it holds (none when omitted). */
@@ -428,19 +457,21 @@ export function fixtureCards(count: number): readonly DeckCardSeed[] {
 }
 
 /**
- * Creates an empty Commander deck owned by the Playwright user.
+ * Creates an empty deck owned by the Playwright user.
  *
  * @param request Playwright API context bound to the app's baseURL.
  * @param name The deck name shown in the builder and the deck list.
+ * @param format The deck's format; a singleton one keeps one copy of a card across its zones.
  * @returns The new deck's id.
  * @throws Error when the API refuses the deck or answers without an id.
  */
 export async function createDeckThroughApi(
   request: APIRequestContext,
-  name: string
+  name: string,
+  format: "commander" | "modern" = "commander"
 ): Promise<string> {
   const created = await request.post("/api/decks", {
-    data: { name, format: "commander" },
+    data: { name, format },
   });
   if (!created.ok()) {
     throw new Error(

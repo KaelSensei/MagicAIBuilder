@@ -222,7 +222,7 @@ function deckImportActions(): DeckImportActions {
     setPartner,
     setCompanion,
     openDeck: () => useDeckStore.getState().decks["deck-1"],
-    printingsByRule: async () => new Map(),
+    printingsByRule: async () => ({ hasRule: false, byName: new Map() }),
   };
 }
 
@@ -579,7 +579,10 @@ describe("CopyAvailabilityNote after an edit", () => {
             })),
             {
               addDeckCard: useDeckStore.getState().addDeckCard,
-              printingsByRule: async () => new Map(),
+              printingsByRule: async () => ({
+                hasRule: false,
+                byName: new Map(),
+              }),
               onProgress: () => undefined,
               mayWrite: () => true,
             }

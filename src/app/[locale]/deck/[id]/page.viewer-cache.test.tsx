@@ -39,6 +39,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
   const { anyAccount } = await import("@/test/any-account");
   return stubPrisma(await importOriginal(), {
+    deckBuild: { findMany: async () => [] },
     user: { findUnique: anyAccount },
     deck: {
       findUnique: mockDeckFindUnique,

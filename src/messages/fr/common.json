@@ -12,7 +12,8 @@
     "importedDeck": "Deck importé ({date})",
     "createFailed": "Impossible de créer le deck. Réessayez.",
     "createSignedOut": "Votre session a expiré. Reconnectez-vous pour créer un deck.",
-    "precons": "Precons"
+    "precons": "Precons",
+    "help": "Aide"
   },
   "deckDelete": {
     "failed": "Impossible de supprimer le deck. Réessayez.",
@@ -60,6 +61,13 @@
     "reference": "Référence",
     "tooManyRequests": "Trop d’actions en peu de temps. Attendez une minute, puis réessayez."
   },
+  "helpTip": {
+    "about": "À propos de {term}",
+    "readMore": "En savoir plus",
+    "glossary": "Voir dans le glossaire",
+    "method": "Comment ce chiffre est calculé",
+    "keepAdvice": "Garder ou faire un mulligan"
+  },
   "onDemand": {
     "loading": "Chargement…",
     "failed": "Le chargement a échoué. Vérifiez votre connexion et réessayez, ou rechargez la page.",
@@ -97,7 +105,6 @@
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
-    "open": "Raccourcis clavier (?)",
     "focusSearch": "Placer le curseur dans la recherche",
     "navigateResults": "Naviguer dans les résultats",
     "addResult": "Ajouter au deck le premier résultat (ou celui sélectionné)",

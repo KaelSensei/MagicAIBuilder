@@ -16,18 +16,17 @@ vi.mock(import("@/lib/auth/helpers"), () => ({
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
     deckSnapshot: { findFirst: mocks.findSnapshot },
     deck: { findUnique: mocks.findDeck },
-    $transaction: vi.fn(async (run: (tx: unknown) => Promise<void>) =>
-      run({
-        deckCard: {
-          deleteMany: mocks.deleteMany,
-          createMany: mocks.createMany,
-        },
-        deck: { update: mocks.updateDeck, updateMany: mocks.claimDeck },
-      })
-    ),
+    $transaction: privateDeckTransaction({
+      deckCard: {
+        deleteMany: mocks.deleteMany,
+        createMany: mocks.createMany,
+      },
+      deck: { update: mocks.updateDeck, updateMany: mocks.claimDeck },
+    }),
   });
 });
 

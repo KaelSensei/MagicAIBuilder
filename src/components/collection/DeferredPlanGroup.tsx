@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { AcquisitionMode } from "@/lib/collection/acquisition-intent";
+import { BuildReasons, type BuildReasonsProps } from "./BuildReasons";
 import { DeckBuilderLink } from "./DeckBuilderLink";
 
 /** One deck's deferred copies of a printing, as the plan route answers them. */
@@ -25,6 +26,8 @@ export interface DeferredPlanLine {
   readonly scryfallId: string;
   readonly name: string;
   readonly deferred: readonly DeferredPlanDeck[];
+  /** The decks that need the printing, with the builds that are the reason. */
+  readonly decks: readonly (Pick<DeferredPlanDeck, "id"> & BuildReasonsProps)[];
 }
 
 interface DeferredPlanGroupProps {
@@ -96,6 +99,11 @@ export function DeferredPlanGroup({
                 <span className="ml-1">
                   {usage("copies", { count: deck.quantity })}
                 </span>
+                <BuildReasons
+                  builds={
+                    item.decks.find(({ id }) => id === deck.id)?.builds ?? []
+                  }
+                />
               </p>
             ))}
           </li>

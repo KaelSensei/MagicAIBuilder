@@ -12,6 +12,7 @@ import { admitPasswordAttempt } from "@/lib/auth/password-attempt";
 import { passwordHasher } from "@/lib/auth/password-hash";
 import { credentialsStore } from "@/lib/auth/reauthentication/prisma-credentials-store";
 import { sessionStore } from "@/lib/auth/session-registry/prisma-session-store";
+import { secondStepRefusal } from "@/lib/auth/two-step/two-step-ports";
 import { reauthHandler } from "./reauth-handler";
 
 const handle = reauthHandler({
@@ -19,6 +20,7 @@ const handle = reauthHandler({
   credentials: credentialsStore,
   sessions: sessionStore,
   admitAttempt: admitPasswordAttempt,
+  codeRefusal: secondStepRefusal,
   passwordMatches: passwordHasher.matches,
   now: () => Date.now(),
 });

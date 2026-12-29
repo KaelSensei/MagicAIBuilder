@@ -16,6 +16,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { aDeckCard } from "@/test/builders/card";
+import { NO_RULE } from "@/test/no-printing-rule";
 import { renderWithIntl, renderWithProviders } from "@/test/render";
 import type { DeckFormat } from "@/lib/deck/formats";
 import { createGuestDeck } from "@/lib/deck/guest-deck";
@@ -635,6 +636,10 @@ describe("change printing on a deck row", () => {
     init?: RequestInit
   ): Promise<Response> {
     const url = requestUrl(input);
+    // A question, not a write of the deck: it may leave before or after the player picks.
+    if (url.pathname === "/api/printings/resolve") {
+      return Response.json(NO_RULE);
+    }
     if (url.hostname !== "api.scryfall.com") return deckApi(input, init);
     const data = [
       printing(CMM_ID, "cmm", "Commander Masters"),

@@ -38,7 +38,7 @@ export function SavedGameOffer({ slot, openedVersion }: SavedGameOfferProps) {
     case "unreadable":
       return (
         <p className="max-w-md text-center text-sm text-[var(--text-primary)]">
-          {t("unreadable")}
+          {t(slot.buildId === undefined ? "unreadable" : "buildUnreadable")}
         </p>
       );
     case "game":
@@ -46,6 +46,7 @@ export function SavedGameOffer({ slot, openedVersion }: SavedGameOfferProps) {
         <OfferedGame
           game={read.game}
           isOpenedOnVersion={openedVersion !== undefined}
+          isOfBuild={slot.buildId !== undefined}
         />
       );
     default: {
@@ -59,9 +60,11 @@ export function SavedGameOffer({ slot, openedVersion }: SavedGameOfferProps) {
 function OfferedGame({
   game,
   isOpenedOnVersion,
+  isOfBuild,
 }: {
   readonly game: SavedGame;
   readonly isOpenedOnVersion: boolean;
+  readonly isOfBuild: boolean;
 }) {
   const t = useTranslations("playtest.savedGame");
   const format = useFormatter();
@@ -104,7 +107,7 @@ function OfferedGame({
         {t("resume")}
       </Button>
       <p id={hintId} className="text-xs text-[var(--text-secondary)]">
-        {t("hint")}
+        {t(isOfBuild ? "buildHint" : "hint")}
       </p>
     </section>
   );

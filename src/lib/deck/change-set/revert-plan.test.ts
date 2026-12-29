@@ -3,7 +3,10 @@
  * never an edit made since. Solitary: a pure policy over rows.
  */
 import { describe, expect, it } from "vitest";
-import type { StoredDeckCard } from "@/lib/deck/deck-repository-port";
+import type {
+  DeckCardReprint,
+  StoredDeckCard,
+} from "@/lib/deck/deck-repository-port";
 import { newDeckCard } from "@/lib/deck/testing/deck-repository-contract";
 import {
   linesOfEdit,
@@ -27,6 +30,17 @@ const aRow = (
 });
 const BASIC = { typeLine: "Basic Land — Plains", category: "land" };
 
+/** The row in the printing one of the changes gives it. */
+function reprinted(
+  row: StoredDeckCard,
+  changes: readonly DeckCardReprint[]
+): StoredDeckCard {
+  const change = changes.find(({ cardId }) => cardId === row.id);
+  if (change === undefined) return row;
+  const { cardId: _, ...columns } = change;
+  return { ...row, ...columns };
+}
+
 /** Applies an edit to rows, with the lines a store keeps, read back from JSON. */
 function applied(
   before: readonly StoredDeckCard[],
@@ -35,7 +49,12 @@ function applied(
   readonly rows: StoredDeckCard[];
   readonly lines: readonly ChangeSetLine[];
 } {
-  const { removeCardIds = [], quantityChanges = [], addCards = [] } = edit;
+  const {
+    removeCardIds = [],
+    quantityChanges = [],
+    addCards = [],
+    printingChanges = [],
+  } = edit;
   const added = addCards.map((card) => ({
     ...aRow(card.name),
     ...card,
@@ -43,7 +62,7 @@ function applied(
     id: `new ${card.name}`,
   }));
   const lines = linesOfEdit(
-    { removeCardIds, quantityChanges },
+    { removeCardIds, quantityChanges, printingChanges },
     { before, added }
   );
   const copiesOf = new Map(
@@ -54,7 +73,7 @@ function applied(
       ...before
         .filter(({ id }) => !removeCardIds.includes(id))
         .map((row) => ({
-          ...row,
+          ...reprinted(row, printingChanges),
           quantity: copiesOf.get(row.id) ?? row.quantity,
         })),
       ...added,
@@ -76,7 +95,7 @@ function reverted(
     ...rows
       .filter(({ id }) => !plan.removeCardIds.includes(id))
       .map((row) => ({
-        ...row,
+        ...reprinted(row, plan.printingChanges),
         quantity: copiesOf.get(row.id) ?? row.quantity,
       })),
     ...plan.returningRows,
@@ -332,5 +351,74 @@ describe("a deck changed since", () => {
 
     expect(undo.returningRows.map(({ id }) => id)).toEqual(["Sol Ring"]);
     expect(undo.kept).toEqual([]);
+  });
+});
+
+describe("a changed printing (I-57 slice 9)", () => {
+  const OLD_PRINTING = {
+    scryfallId: "old",
+    imageUri: "https://img.test/old.jpg",
+    artCropUri: "https://img.test/old-art.jpg",
+    price: 12.5,
+    priceEur: 10.4,
+    printingSource: "legacy",
+  };
+  const NEW_PRINTING = {
+    scryfallId: "new",
+    imageUri: "https://img.test/new.jpg",
+    artCropUri: "https://img.test/new-art.jpg",
+    price: null,
+    priceEur: null,
+    printingSource: "rule",
+  };
+  const before = [
+    aRow("Opt", { ...OLD_PRINTING, quantity: 2, notes: "Mine" }),
+    aRow("Untouched"),
+  ];
+  const { rows, lines } = applied(before, {
+    printingChanges: [{ cardId: "Opt", ...NEW_PRINTING }],
+  });
+  const withOpt = (change: Partial<StoredDeckCard>) =>
+    rows.map((row) => (row.name === "Opt" ? { ...row, ...change } : row));
+
+  it("comes back with its images, its prices and its reason on an unchanged deck", () => {
+    const undo = planRevert(
+      { lines, appliedVersion: 8 },
+      { ...DECK, cards: rows }
+    );
+
+    expect(rows[0]).toMatchObject(NEW_PRINTING);
+    expect(reverted(rows, undo)).toEqual(before);
+    expect(undo.moves).toEqual([{ name: "Opt", from: 2, to: 2 }]);
+    expect(undo.kept).toEqual([]);
+  });
+
+  it("comes back around the copies and the note the player changed since", () => {
+    const now = withOpt({ quantity: 3, notes: "Later" });
+
+    expect(reverted(now, plan(lines, now))[0]).toEqual({
+      ...before[0],
+      quantity: 3,
+      notes: "Later",
+    });
+  });
+
+  it.each<[string, Partial<StoredDeckCard>]>([
+    ["picked another printing", { scryfallId: "picked" }],
+    ["chose the same printing themselves", { printingSource: "explicit" }],
+  ])("stays, and is named, once the player %s", (_case, change) => {
+    const undo = plan(lines, withOpt(change));
+
+    expect(undo).toMatchObject({
+      printingChanges: [],
+      moves: [],
+      kept: [{ name: "Opt", why: "edited" }],
+    });
+  });
+
+  it("leaves nothing to undo once the card is out of the deck", () => {
+    const undo = plan(lines, [aRow("Untouched")]);
+
+    expect(undo).toMatchObject({ printingChanges: [], moves: [], kept: [] });
   });
 });

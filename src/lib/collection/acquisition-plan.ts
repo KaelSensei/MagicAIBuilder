@@ -5,8 +5,11 @@
  * still missing, and does not change ownership. Each deck's "proxy now" and
  * "buy later" choices (saved from that deck's shopping list) move that deck's
  * missing copies out of the copies to buy and into a deferred share, so the
- * plan and the deck's shopping list agree on what is bought now.
+ * plan and the deck's shopping list agree on what is bought now. A deck with builds
+ * counts for the most copies any one of its lists needs (I-55 8.1); its shopping list
+ * is that of the main build alone.
  */
+import { copiesNeeded, type BuildShare } from "@/lib/deck/builds/copies-needed";
 import type { DeckCard } from "@/lib/deck/types";
 import { isBasicLand } from "@/lib/scryfall/type-line";
 import type { AcquisitionMode } from "./acquisition-intent";
@@ -16,6 +19,8 @@ export interface AcquisitionDeckRequirement {
   readonly id: string;
   readonly name: string;
   readonly quantity: number;
+  /** The builds that are the reason for copies the main build does not need; absent for none. */
+  readonly builds?: readonly BuildShare[];
 }
 
 /** One deck's missing copies of a printing that its owner chose to proxy or buy later. */
@@ -55,6 +60,16 @@ export interface AcquisitionPlanDeck {
   readonly partner: AcquisitionPlanCard | null;
   /** The owner's saved choice per printing id in this deck; a printing without one is bought now. */
   readonly intents?: Readonly<Record<string, AcquisitionMode>>;
+  /** The deck's builds besides the main one, in the player's order (I-55). */
+  readonly builds?: readonly AcquisitionPlanBuild[];
+}
+
+/** A build of a deck: a whole list, of which one is assembled at a time unless it is marked. */
+export interface AcquisitionPlanBuild extends Omit<
+  AcquisitionPlanDeck,
+  "intents" | "builds"
+> {
+  readonly assembledSeparately: boolean;
 }
 
 /** Printing fields needed to count a deck toward the plan. */
@@ -116,19 +131,26 @@ interface PendingRequirement {
   shares: DeckShare[];
 }
 
-interface DeckPrintingNeed {
+interface ListPrintingNeed {
   readonly card: AcquisitionPlanCard;
   readonly quantity: number;
 }
 
+/** The copies of a printing a whole deck needs, its builds included, and which of them say so. */
+interface DeckPrintingNeed extends ListPrintingNeed {
+  readonly builds: readonly BuildShare[];
+}
+
 /**
- * Sums one deck's non-basic mainboard, commander, and partner printings.
+ * Sums one list's non-basic mainboard, commander, and partner printings.
  *
- * @param deck - deck whose requirements are counted
- * @returns quantity needed per Scryfall id inside that deck
+ * @param deck - the main build of a deck, or one of its builds
+ * @returns quantity needed per Scryfall id inside that list
  */
-function deckPrintingNeeds(deck: AcquisitionPlanDeck): ReadonlyMap<string, DeckPrintingNeed> {
-  const perDeck = new Map<string, DeckPrintingNeed>();
+function listPrintingNeeds(
+  deck: Pick<AcquisitionPlanDeck, "cards" | "commander" | "partner">
+): ReadonlyMap<string, ListPrintingNeed> {
+  const perDeck = new Map<string, ListPrintingNeed>();
   const cards = [
     deck.commander,
     deck.partner,
@@ -147,6 +169,50 @@ function deckPrintingNeeds(deck: AcquisitionPlanDeck): ReadonlyMap<string, DeckP
 }
 
 /**
+ * Counts what one deck needs: the most copies any of its lists needs, and those of the builds
+ * assembled separately on top (I-55 8.1, 8.2).
+ *
+ * @param deck - deck whose requirements are counted
+ * @returns quantity needed per Scryfall id, with the builds that are the reason
+ */
+function deckPrintingNeeds(
+  deck: AcquisitionPlanDeck
+): ReadonlyMap<string, DeckPrintingNeed> {
+  const main = listPrintingNeeds(deck);
+  const builds = (deck.builds ?? []).map((build) => ({
+    build,
+    needs: listPrintingNeeds(build),
+  }));
+  const needed = copiesNeeded(
+    copiesOf(main),
+    builds.map(({ build: { id, name, assembledSeparately }, needs }) => ({
+      id,
+      name,
+      assembledSeparately,
+      copies: copiesOf(needs),
+    }))
+  );
+  const perDeck = new Map<string, DeckPrintingNeed>();
+  for (const needs of [main, ...builds.map((build) => build.needs)]) {
+    for (const [scryfallId, { card }] of needs) {
+      const need = needed.get(scryfallId);
+      // The main build's card wins: its price is the deck's.
+      if (need && !perDeck.has(scryfallId)) {
+        perDeck.set(scryfallId, { ...need, card });
+      }
+    }
+  }
+  return perDeck;
+}
+
+const copiesOf = (
+  needs: ReadonlyMap<string, ListPrintingNeed>
+): ReadonlyMap<string, number> =>
+  new Map(
+    [...needs].map(([scryfallId, { quantity }]) => [scryfallId, quantity])
+  );
+
+/**
  * Adds one deck's need onto the shared requirement for a printing.
  *
  * @param requirements - plan being built
@@ -161,7 +227,12 @@ function addDeckRequirement(
   requirement: DeckPrintingNeed
 ): void {
   const share: DeckShare = {
-    deck: { id: deck.id, name: deck.name, quantity: requirement.quantity },
+    deck: {
+      id: deck.id,
+      name: deck.name,
+      quantity: requirement.quantity,
+      ...(requirement.builds.length > 0 && { builds: requirement.builds }),
+    },
     mode: deck.intents?.[scryfallId] ?? null,
   };
   const current = requirements.get(scryfallId);

@@ -165,6 +165,8 @@ export type CommandZoneEdit = Readonly<Record<CommandSlot, CommandSlotEdit>>;
 export interface CommandCardAddition {
   readonly card: ScryfallCard;
   readonly slot: CommandSlot;
+  /** `explicit` when the text names the card's printing; the player's rule decides when omitted. */
+  readonly printing?: "explicit";
 }
 
 /** The deck fields that record the command zone. */
@@ -433,7 +435,11 @@ export function resolveCommandZone(
     clearedSlots: COMMAND_SLOTS.filter((slot) => zone[slot].kind !== "keep"),
     cards: COMMAND_SLOTS.flatMap((slot) => {
       const card = cards[slot];
-      return zone[slot].kind === "replace" && card ? [{ card, slot }] : [];
+      const edit = zone[slot];
+      if (edit.kind !== "replace" || !card) return [];
+      return [
+        { card, slot, ...(edit.printing && { printing: "explicit" as const }) },
+      ];
     }),
     patch: commandZonePatch(zone, cards),
   };

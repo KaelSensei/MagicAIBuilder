@@ -45,6 +45,8 @@ export const savedCardSchema = z.object({
   isGameChanger: z.boolean(),
   isBanned: z.boolean(),
   price: z.number().nullable(),
+  /** Absent from a game saved before cards held it (I-96). */
+  priceEur: z.number().nullish(),
   imageUri: z.string(),
   artCropUri: z.string(),
   category: z.enum(CARD_CATEGORIES),

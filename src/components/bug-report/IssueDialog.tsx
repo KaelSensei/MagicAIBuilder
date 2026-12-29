@@ -10,7 +10,7 @@
  *
  * @module components/bug-report/IssueDialog
  */
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/Button";
 import { MODAL_PHONE_SHEET } from "@/components/ui/dialog-layout";
@@ -128,7 +128,7 @@ function IssueAddressForm({ report, onClose, onSaved }: ReportDialogProps) {
   const { saving, refusal, save } = useSaveTriage({ report, onSaved });
   const id = useId();
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     const issueNumber = issueNumberOf(address);
     if (issueNumber === null && address.trim() !== "") {

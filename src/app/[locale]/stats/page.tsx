@@ -33,7 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StatsPage({ params }: Params) {
   const { locale } = await params;
   const viewer = await readCurrentSession();
-  if (viewer.kind === "guest" || viewer.kind === "ended") {
+  if (
+    viewer.kind === "guest" ||
+    viewer.kind === "ended" ||
+    viewer.kind === "password-change-due"
+  ) {
     return redirectToSignIn("/stats", locale);
   }
 

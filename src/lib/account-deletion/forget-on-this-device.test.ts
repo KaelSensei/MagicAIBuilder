@@ -12,6 +12,7 @@ const OF_THE_ACCOUNT = [
   OFFLINE_LEASE_KEY,
   "magic-ai-builder:saved-playtest:ada:deck-1",
   "magic-ai-builder:saved-playtest:ada:deck-2",
+  "magic-ai-builder:last-builds:v1",
 ];
 const OF_THE_BROWSER = [
   "magic-ai-builder-theme",

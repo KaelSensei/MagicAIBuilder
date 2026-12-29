@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/Header";
+import { PinnedPrintings } from "@/components/settings/printings/PinnedPrintings";
 import { PrintingRuleSettings } from "@/components/settings/printings/PrintingRuleSettings";
 import { redirect } from "@/i18n/navigation";
 import { requireAuth } from "@/lib/auth/helpers";
@@ -43,6 +44,7 @@ export default async function PrintingSettingsPage() {
           isSaved={saved !== null}
           preference={preferenceOf(saved ?? DEFAULT_PRINTING_RULE)}
         />
+        <PinnedPrintings />
       </main>
     </div>
   );

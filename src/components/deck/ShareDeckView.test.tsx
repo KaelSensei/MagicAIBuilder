@@ -416,11 +416,14 @@ function statValue(label: string): string | null {
   return within(panel).getByText(label).nextElementSibling?.textContent ?? null;
 }
 
-/** The colour bar's segments, as "<colour>: <count>". */
+/** The colour chart's rows, as "<colour>: <count>". */
 function colourSegments(container: HTMLElement): readonly string[] {
-  return [...container.querySelectorAll("[title]")]
-    .map((segment) => segment.getAttribute("title") ?? "")
-    .filter((title) => /^(White|Blue|Black|Red|Green|Colorless): /.test(title));
+  return [...container.querySelectorAll("div")]
+    .map((row) => [...row.children].map((cell) => cell.textContent))
+    .map((cells) => cells.filter((text) => text !== "").join(": "))
+    .filter((row) =>
+      /^(White|Blue|Black|Red|Green|Colorless): [\d.]+$/.test(row)
+    );
 }
 
 describe("ShareDeckView against computeDeckStats", () => {
@@ -650,7 +653,7 @@ describe("ShareDeckView of a deck without brackets", () => {
     const header = screen.getByTestId("share-header");
     expect(header).toHaveTextContent(/Bracket \d/);
     expect(header).toHaveTextContent(/Game Changer/);
-    expect(screen.getAllByTitle("Game Changer")).not.toHaveLength(0);
+    expect(screen.getAllByText("GC")).not.toHaveLength(0);
   });
 
   it.each(["modern", "oathbreaker"])(
@@ -660,7 +663,7 @@ describe("ShareDeckView of a deck without brackets", () => {
 
       expect(screen.queryByText(/bracket/i)).toBeNull();
       expect(screen.queryByText(/game changers?$/i)).toBeNull();
-      expect(screen.queryAllByTitle("Game Changer")).toEqual([]);
+      expect(screen.queryAllByText("GC")).toEqual([]);
     }
   );
 });

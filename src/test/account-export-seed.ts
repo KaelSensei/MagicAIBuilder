@@ -219,6 +219,38 @@ function seedAccountsAndDecks(tables: InMemoryTables): void {
     changeSetRow("change-set-mine", "deck-mine", "Arcane Signet"),
     changeSetRow("change-set-theirs", "deck-theirs", "Rival's added card"),
   ]);
+  const buildRow = (id: string, deckId: string, name: string) => ({
+    id,
+    deckId,
+    slug: "table-b2",
+    name,
+    description: "For the shop",
+    position: 0,
+    targetBracket: 2,
+    manualBracket: null,
+    assembledSeparately: true,
+    visibility: "withDeck",
+    ...dates,
+  });
+  tables.set("deckBuild", [
+    buildRow("build-mine", "deck-mine", "Table B2"),
+    buildRow("build-theirs", "deck-theirs", "Rival's build"),
+  ]);
+  const buildChangeRow = (buildId: string, cardName: string) => ({
+    id: `change-of-${buildId}`,
+    buildId,
+    position: 0,
+    lineKey: `main/${cardName.toLowerCase()}`,
+    zone: "main",
+    slot: null,
+    cardName,
+    expected: null,
+    value: { quantity: 1, printing: "a-printing" },
+  });
+  tables.set("deckBuildChange", [
+    buildChangeRow("build-mine", "Mystic Remora"),
+    buildChangeRow("build-theirs", "Rival's build card"),
+  ]);
   tables.set("deckFolder", [
     {
       id: "folder-mine",
@@ -445,6 +477,39 @@ function seedCommunity(tables: InMemoryTables): void {
     { ...event, id: "event-1", userId: PLAYER },
     { ...event, id: "event-2", userId: RIVAL, country: "ZZ" },
   ]);
+  const passkey = {
+    name: "Laptop",
+    credentialId: "credential-1",
+    publicKey: new Uint8Array([1, 2, 3]),
+    counter: BigInt(4),
+    transports: ["internal"],
+    backedUp: true,
+    createdAt: AT,
+    lastUsedAt: null,
+  };
+  tables.set("passkey", [
+    { ...passkey, id: "passkey-1", userId: PLAYER },
+    { ...passkey, id: "passkey-2", userId: RIVAL, name: "Not the player's" },
+  ]);
+  const factor = { secretCiphertext: "sealed-1", keyId: "key-1" };
+  tables.set("totpFactor", [
+    { ...factor, userId: PLAYER, confirmedAt: AT },
+    { ...factor, userId: RIVAL, confirmedAt: AT },
+  ]);
+  const recoveryCode = { usedAt: null, createdAt: AT };
+  tables.set("recoveryCode", [
+    { ...recoveryCode, userId: PLAYER, codeHash: "digest-1" },
+    { ...recoveryCode, userId: PLAYER, codeHash: "digest-2", usedAt: AT },
+    { ...recoveryCode, userId: RIVAL, codeHash: "digest-3" },
+  ]);
+  tables.set("releaseNotesSeen", [
+    { userId: PLAYER, version: "0.2.0" },
+    { userId: RIVAL, version: "0.1.0" },
+  ]);
+  tables.set("helpPanelDismissal", [
+    { userId: PLAYER, panel: "collection" },
+    { userId: RIVAL, panel: "api-keys" },
+  ]);
   tables.set("bugReport", [
     aBugReportRow({
       id: "K7QF2-9XMPT",
@@ -495,6 +560,111 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
       ...dates,
     },
   ]);
+  // Each player's deck has a rule of its own; the archive holds the exporting player's only.
+  tables.set(
+    "deckPrintingRule",
+    ["deck-mine", "deck-theirs"].map((deckId) => ({
+      deckId,
+      order: "bling",
+      frame: null,
+      excludeUniversesBeyond: false,
+      excludeSecretLair: deckId === "deck-mine",
+      excludeTheList: false,
+      excludePromo: false,
+      ownedFirst: false,
+      ...dates,
+    }))
+  );
+  tables.set(
+    "wantedItem",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `wanted-${userId}`,
+      userId,
+      wishKey: "oracle-sol-ring|any|foil|any|NM",
+      cardName: "Sol Ring",
+      oracleId: "oracle-sol-ring",
+      scryfallId: `sol-ring-of-${userId}`,
+      setCode: "lea",
+      collectorNumber: "270",
+      quantity: 2,
+      strictness: "anyPrinting",
+      finish: "foil",
+      language: "any",
+      minCondition: "NM",
+      priority: "high",
+      forGifts: true,
+      forTrade: false,
+      source: "plan",
+      position: -1,
+      version: 3,
+      ...dates,
+    }))
+  );
+  tables.set(
+    "deckProject",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `project-${userId}`,
+      userId,
+      name: "One of each",
+      template: "identities32",
+      ...dates,
+    }))
+  );
+  const undecided = {
+    pinnedDeckId: null,
+    plannedOracleId: null,
+    plannedCardName: null,
+    planNote: null,
+    skipped: false,
+  };
+  tables.set("projectSlot", [
+    {
+      ...undecided,
+      projectId: `project-${PLAYER}`,
+      key: "WU",
+      pinnedDeckId: "deck-mine",
+    },
+    {
+      ...undecided,
+      projectId: `project-${PLAYER}`,
+      key: "U",
+      plannedOracleId: "oracle-talrand",
+      plannedCardName: "Talrand, Sky Summoner",
+      planNote: "counterspells",
+    },
+    // Its deck was deleted: nothing is decided for it any more.
+    { ...undecided, projectId: `project-${PLAYER}`, key: "UB" },
+    {
+      ...undecided,
+      projectId: `project-${RIVAL}`,
+      key: "R",
+      skipped: true,
+    },
+  ]);
+  tables.set(
+    "wishlistSettings",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `gift-settings-${userId}`,
+      userId,
+      giftAudience: "link",
+      shareToken: `gift-token-of-${userId}`,
+      showPrices: userId === RIVAL,
+      ...dates,
+    }))
+  );
+  tables.set(
+    "printingPin",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `pin-${userId}`,
+      userId,
+      cardName: "Sol Ring",
+      oracleId: "oracle-sol-ring",
+      scryfallId: `sol-ring-of-${userId}`,
+      setCode: "lea",
+      collectorNumber: "270",
+      ...dates,
+    }))
+  );
   tables.set("apiKey", [
     {
       id: "key-1",

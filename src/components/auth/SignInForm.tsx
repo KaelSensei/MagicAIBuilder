@@ -1,23 +1,29 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { getPathname, Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { authPageHref, sanitizeCallbackUrl } from "@/lib/auth/callback-url";
+import { OTHER_GOOGLE_ACCOUNT } from "@/lib/auth/google-link/link-outcome";
+import {
+  leadsToSecondStep,
+  TWO_STEP_PATH,
+} from "@/lib/auth/two-step/second-step-page";
 import { afterOfflinePurge } from "@/lib/offline/purge";
 import { AuthPageShell } from "./AuthPageShell";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { AuthDivider } from "./AuthDivider";
+import { PasskeySignInButton } from "./PasskeySignInButton";
 import { PasswordField } from "./PasswordField";
 
 /**
  * The words for the `?error=` code Auth.js sends a refused sign-in back with
  * (https://authjs.dev/reference/core/errors, read in @auth/core 0.41.3,
- * 2026-12-26). The code itself is never shown: it means nothing to a player,
+ * 2026-12-26), and for the site's own. The code itself is never shown: it means nothing to a player,
  * and the address can hold any text.
  */
 function refusedSignInMessage(
@@ -27,6 +33,8 @@ function refusedSignInMessage(
   switch (code) {
     case "OAuthAccountNotLinked":
       return t("signIn.oauthAccountNotLinked");
+    case OTHER_GOOGLE_ACCOUNT:
+      return t("signIn.otherGoogleAccount");
     case "AccessDenied":
       return t("signIn.accessDenied");
     case "CredentialsSignin":
@@ -38,6 +46,7 @@ function refusedSignInMessage(
 
 export function SignInForm() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const callbackUrl = sanitizeCallbackUrl(searchParams.get("callbackUrl"));
   const errorParam = searchParams.get("error");
@@ -71,10 +80,19 @@ export function SignInForm() {
         return;
       }
 
-      globalThis.location.href = callbackUrl;
+      // The password is right, but no session is open: a code comes first.
+      globalThis.location.href = leadsToSecondStep(result?.url)
+        ? getPathname({
+            href: authPageHref(TWO_STEP_PATH, callbackUrl),
+            locale,
+          })
+        : callbackUrl;
     },
-    [email, password, callbackUrl, t]
+    [email, password, callbackUrl, locale, t]
   );
+
+  const clearError = useCallback(() => setError(""), []);
+  const refusePasskey = useCallback(() => setError(t("passkey.refused")), [t]);
 
   const handleGoogle = useCallback(() => {
     void afterOfflinePurge(() => signIn("google", { callbackUrl })).catch(
@@ -87,6 +105,11 @@ export function SignInForm() {
   return (
     <AuthPageShell subtitle={t("signIn.title")} error={error}>
       <GoogleSignInButton onClick={handleGoogle} />
+      <PasskeySignInButton
+        callbackUrl={callbackUrl}
+        onStart={clearError}
+        onRefused={refusePasskey}
+      />
       <AuthDivider />
 
       <form onSubmit={handleCredentials} className="space-y-4">
@@ -100,7 +123,8 @@ export function SignInForm() {
           <input
             id="email"
             type="email"
-            autoComplete="email"
+            // The last word lets the browser offer a passkey here.
+            autoComplete="username webauthn"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

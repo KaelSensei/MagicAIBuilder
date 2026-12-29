@@ -1,26 +1,49 @@
 "use client";
-
+/**
+ * The suggestions the site's own check refuses, each with the rules that refuse it and no way to
+ * add it (I-02 requirement 2.2). Its alternatives, judged on their own, can still be added.
+ *
+ * AI copilot (ui), loaded with the suggestions panel. Not responsible for the verdict
+ * (`suggestion-standing`).
+ *
+ * @module components/deck/BlockedSuggestions
+ */
 import { useTranslations } from "next-intl";
 import { StatusIcon } from "@/components/ui/StatusIcon";
-import type { CardSuggestion } from "@/hooks/useAISuggestions";
-import {
-  getSuggestionLegality,
-  type LegalityFailure,
-} from "@/lib/ai/suggestion-review";
+import { cutCardName } from "@/lib/ai/rejection-rule-card-name";
+import { cardStanding, type JudgingDeck } from "@/lib/ai/suggestion-standing";
+import type { CardSuggestion } from "@/lib/ai/suggestion-types";
+import { SuggestionAlternatives } from "./SuggestionAlternatives";
+import { useRefusalText } from "./use-refusal-text";
 
 interface Props {
   readonly suggestions: readonly CardSuggestion[];
+  /** The deck on screen; left out, the answer alone is read. */
+  readonly deck?: JudgingDeck | null;
+  /** True once the whole answer is here and holds nothing that can be added. */
+  readonly isAnswerRefused?: boolean;
+  /** The names picked for the change, and how an alternative is picked. */
+  readonly addedCards?: ReadonlySet<string>;
+  readonly onAdd?: (name: string) => void;
 }
 
-/** Presents hard legality failures separately from optional strategic advice. */
-export function BlockedSuggestions({ suggestions }: Props) {
+const NONE_PICKED: ReadonlySet<string> = new Set();
+
+/** Renders nothing when no suggestion given is refused. */
+export function BlockedSuggestions({
+  suggestions,
+  deck = null,
+  isAnswerRefused = false,
+  addedCards = NONE_PICKED,
+  onAdd,
+}: Props) {
   const t = useTranslations("deck.ai.legality");
-  const formatName = useTranslations("deck.format.name");
-  const reasonText = (reason: LegalityFailure): string =>
-    reason.kind === "formatLegality"
-      ? t("formatLegality", { format: formatName(reason.format) })
-      : t(reason.kind);
-  if (suggestions.length === 0) return null;
+  const refusalText = useRefusalText();
+  const refused = suggestions.flatMap((suggestion) => {
+    const { status, reasons } = cardStanding(suggestion, deck);
+    return status === "blocked" ? [{ suggestion, reasons }] : [];
+  });
+  if (refused.length === 0) return null;
   return (
     <section
       aria-label={t("title")}
@@ -30,26 +53,34 @@ export function BlockedSuggestions({ suggestions }: Props) {
         <StatusIcon status="error" />
         {t("title")}
       </div>
+      {isAnswerRefused && (
+        <p className="text-xs text-[var(--text-primary)]">{t("noneFits")}</p>
+      )}
       <p className="text-[0.6875rem] leading-relaxed text-[var(--text-secondary)]">
         {t("description")}
       </p>
-      {suggestions.map((suggestion) => {
-        const legality = getSuggestionLegality(suggestion.evidence);
-        if (legality.status !== "blocked") return null;
-        return (
-          <div
-            key={suggestion.name}
-            className="rounded-md bg-[var(--background)] px-2 py-1.5"
-          >
-            <p className="text-xs font-medium text-[var(--text-primary)]">
-              {suggestion.name}
-            </p>
-            <p className="text-[0.6875rem] text-[var(--tone-danger)]">
-              {legality.reasons.map(reasonText).join(" · ")}
-            </p>
-          </div>
-        );
-      })}
+      {refused.map(({ suggestion, reasons }) => (
+        <div
+          key={suggestion.name}
+          className="rounded-md bg-[var(--background)] px-2 py-1.5"
+        >
+          {/* An unknown name is the model's own text, of any length: plain text, cut. */}
+          <p className="text-xs font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">
+            {cutCardName(suggestion.name)}
+          </p>
+          <p className="text-[0.6875rem] text-[var(--tone-danger)]">
+            {refusalText(reasons)}
+          </p>
+          {onAdd && suggestion.alternatives && (
+            <SuggestionAlternatives
+              alternatives={suggestion.alternatives}
+              deck={deck}
+              addedCards={addedCards}
+              onAdd={onAdd}
+            />
+          )}
+        </div>
+      ))}
     </section>
   );
 }

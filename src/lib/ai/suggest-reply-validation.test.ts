@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SUGGEST_REPLY_V1 } from "./fixtures/suggest-reply-v1";
-import { readSuggestReply } from "./suggest-reply-validation";
+import {
+  countUnreadableSuggestions,
+  readSuggestReply,
+} from "./suggest-reply-validation";
 
 const SWAN_SONG = {
   name: "Swan Song",
@@ -102,6 +105,37 @@ describe("readSuggestReply", () => {
     });
   });
 
+  it("reads past the printing a card is named in, which the site chooses (I-57 3.4)", () => {
+    const reply = {
+      suggestions: [
+        {
+          ...SWAN_SONG,
+          name: " Swan Song (THS) 65 ",
+          alternatives: [
+            { name: "Dispel (BFZ)", reason: "Cheaper.", dimension: "budget" },
+          ],
+        },
+      ],
+      removals: [{ name: "Opt (XLN) 65", reason: "Weak." }],
+    };
+
+    expect(readSuggestReply(reply)).toEqual({
+      ok: true,
+      content: {
+        analysis: "",
+        suggestions: [
+          {
+            ...SWAN_SONG,
+            alternatives: [
+              { name: "Dispel", reason: "Cheaper.", dimension: "budget" },
+            ],
+          },
+        ],
+        removals: [{ name: "Opt", reason: "Weak." }],
+      },
+    });
+  });
+
   it("keeps a suggestion whose alternatives are not a list, without them", () => {
     const reply = { suggestions: [{ ...SWAN_SONG, alternatives: "Dispel" }] };
 
@@ -144,5 +178,86 @@ describe("readSuggestReply", () => {
       ok: true,
       content: { analysis: "", suggestions: [], removals: [] },
     });
+  });
+});
+
+describe("an alternative the panel cannot show", () => {
+  const dispel = { name: "Dispel", reason: "Cheaper.", dimension: "budget" };
+
+  it.each([
+    ["no reason", { ...dispel, reason: undefined }],
+    ["no dimension", { ...dispel, dimension: undefined }],
+    ["a dimension the panel does not know", { ...dispel, dimension: "speed" }],
+  ])("is dropped and counted with %s", (_what, alternative) => {
+    const reply = {
+      suggestions: [{ ...SWAN_SONG, alternatives: [alternative, dispel] }],
+    };
+
+    expect(readSuggestReply(reply)).toMatchObject({
+      content: { suggestions: [{ alternatives: [dispel] }] },
+    });
+    expect(countUnreadableSuggestions(reply)).toBe(1);
+  });
+
+  it.each(["budget", "power", "playstyle"])(
+    "is kept as a %s one",
+    (dimension) => {
+      const reply = {
+        suggestions: [
+          { ...SWAN_SONG, alternatives: [{ ...dispel, dimension }] },
+        ],
+      };
+
+      expect(countUnreadableSuggestions(reply)).toBe(0);
+    }
+  );
+});
+
+describe("countUnreadableSuggestions", () => {
+  it.each([
+    ["no name", { ...SWAN_SONG, name: undefined }],
+    ["a blank name", { ...SWAN_SONG, name: " " }],
+    ["no reason", { ...SWAN_SONG, reason: undefined }],
+    ["no category", { ...SWAN_SONG, category: undefined }],
+    [
+      "a priority the panel does not know",
+      { ...SWAN_SONG, priority: "urgent" },
+    ],
+    ["text in place of an entry", "Swan Song"],
+  ])("counts a suggestion with %s", (_what, entry) => {
+    expect(
+      countUnreadableSuggestions({ suggestions: [entry, SWAN_SONG] })
+    ).toBe(1);
+  });
+
+  it("counts the nameless alternatives of a suggestion that is shown, not of one that is not", () => {
+    const dispel = { name: "Dispel", reason: "Cheaper.", dimension: "budget" };
+    const alternatives = [{ reason: "Nameless." }, "Dispel", dispel];
+
+    expect(
+      countUnreadableSuggestions({
+        suggestions: [{ ...SWAN_SONG, alternatives }],
+      })
+    ).toBe(2);
+    expect(
+      countUnreadableSuggestions({
+        suggestions: [{ reason: "Nameless too.", alternatives }],
+      })
+    ).toBe(1);
+  });
+
+  it.each([null, "text", {}, { suggestions: null }, { suggestions: "x" }])(
+    "counts nothing in %j, which offers no list",
+    (reply) => {
+      expect(countUnreadableSuggestions(reply)).toBe(0);
+    }
+  );
+
+  it("ignores alternatives that are not a list", () => {
+    expect(
+      countUnreadableSuggestions({
+        suggestions: [{ ...SWAN_SONG, alternatives: "Dispel" }],
+      })
+    ).toBe(0);
   });
 });

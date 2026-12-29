@@ -16,11 +16,14 @@ const PUBLIC_READS: readonly string[] = [
   "app/api/decks/[id]/fork/route.ts",
   "app/sitemap.ts",
   "lib/community/comment-store.ts",
+  "lib/community/deck-search/prisma-public-deck-search-rebuild.ts",
+  "lib/community/deck-search/prisma-public-deck-search-store.ts",
   "lib/community/prisma-commander-deck-reader.ts",
   "lib/community/prisma-deck-facts-reader.ts",
   "lib/community/prisma-rating-store.ts",
   "lib/community/prisma-saved-deck-library.ts",
   "lib/community/visible-deck.ts",
+  "lib/deck/builds/prisma-shown-builds.ts",
   "lib/deck/deck-for-viewer.ts",
   "lib/deck/public-fork-source.ts",
   "lib/deck/public-fork-store.ts",
@@ -35,7 +38,7 @@ const PUBLIC_READS: readonly string[] = [
 /** Files that read the tables for their owner or the server, and why that is safe. */
 const PRIVATE_READS: Readonly<Record<string, string>> = {
   "app/api/auth/signup/route.ts": "sign-up: whether an e-mail address is taken",
-  "app/api/collection/acquisition-plan/route.ts": "the caller's own decks",
+  "app/api/deck-folders/[folderId]/route.ts": "the caller's own decks",
   "app/api/decks/[id]/cards/route.ts": "behind the deck's ownership check",
   "app/api/decks/[id]/command-zone/route.ts":
     "behind the deck's ownership check",
@@ -46,6 +49,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
     "behind the deck's ownership check",
   "app/api/decks/[id]/route.ts": "behind the deck's ownership check",
   "app/api/decks/[id]/share/route.ts": "behind the deck's ownership check",
+  "app/api/decks/folders/route.ts": "the caller's own decks",
   "app/api/decks/route.ts": "the caller's own decks",
   "app/api/user/init/route.ts": "the caller's own account",
   "app/api/user/onboarding/route.ts": "the caller's own account",
@@ -56,16 +60,24 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/account-deletion/prisma-account-store.ts": "the account being deleted",
   "lib/account-export/account-row-selects.ts": "the account's own archive",
   "lib/account-export/prisma-account-rows.ts": "the account's own archive",
+  "lib/account-export/prisma-build-rows.ts": "the account's own archive",
   "lib/api/copy-rule-deck-owner.ts": "behind the deck's ownership check",
+  "lib/auth/account-lock.ts": "the signed-in account's own row, to hold it",
   "lib/auth/config.ts": "the account signing in",
   "lib/auth/helpers.ts":
     "the session's account, and the ownership check itself",
   "lib/auth/is-moderator.ts": "the caller's own flag",
+  "lib/auth/passkeys/prisma-passkey-store.ts":
+    "the account's own ways in, and who holds a passkey",
   "lib/auth/reauthentication/prisma-credentials-store.ts":
     "the session's own account, to check who is there",
   "lib/auth/session-registry/current-session.ts": "the session's own account",
   "lib/auth/session-registry/prisma-session-store.ts":
     "the session's own account",
+  "lib/collection/prisma-acquisition-plan.ts": "the caller's own decks",
+  "lib/collection/prisma-commitment-rows.ts": "the caller's own decks",
+  "lib/collection/prisma-printing-usage.ts": "the caller's own decks",
+  "lib/collection/wanted/fill/prisma-plan-reader.ts": "the caller's own decks",
   "lib/community/moderation/prisma-decision-store.ts":
     "moderators: the ids of the hidden items",
   "lib/community/prisma-saved-deck-store.ts": "the caller's own folder",
@@ -76,6 +88,10 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/community/reports/prisma-reported-items.ts":
     "moderators read a hidden item to restore it",
   "lib/deck/bracket-shift-read.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-build-rows.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-compared-decks.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-counted-builds.ts": "the caller's own decks",
+  "lib/deck/builds/prisma-deck-build-store.ts": "the caller's own decks",
   "lib/deck/change-set/prisma-change-set-store.ts":
     "behind the deck's ownership check",
   "lib/deck/completion-read.ts": "behind the deck's ownership check",
@@ -83,7 +99,10 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
   "lib/deck/deck-library-card-search.ts": "the caller's own decks",
   "lib/deck/deck-repository.ts": "behind the deck's ownership check",
   "lib/deck/player-stats-read.ts": "the caller's own decks",
+  "lib/deck/projects/prisma-project-decks.ts": "the caller's own decks",
   "lib/deck/prisma-snapshot-store.ts": "behind the deck's ownership check",
+  "lib/deck/forget-share-page.ts": "the link whose kept page is dropped",
+  "lib/printing/deck-printing-rule-store.ts": "the caller's own decks",
   "lib/social/own-username.ts": "the caller's own account",
 };
 

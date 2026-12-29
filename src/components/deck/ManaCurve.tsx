@@ -11,6 +11,7 @@
  */
 import { useCallback, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { StatTip } from "@/components/help/StatTip";
 import { cn } from "@/components/ui/utils";
 import type { DeckCard } from "@/lib/deck/types";
 import {
@@ -161,15 +162,21 @@ export function ManaCurve({
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <Title
-          id={titleId}
-          className="text-xs font-medium text-[var(--text-primary)]"
-        >
-          {t("stats.manaCurve")}
-        </Title>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-4">
+        <div className="flex items-center gap-0.5">
+          <Title
+            id={titleId}
+            className="text-xs font-medium text-[var(--text-primary)]"
+          >
+            {t("stats.manaCurve")}
+          </Title>
+          <StatTip stat="mana-curve" term={t("stats.manaCurve")} />
+        </div>
         {averageManaValue !== undefined && (
-          <CurveAverage curve={curve} value={averageManaValue} />
+          <div className="flex items-center gap-0.5">
+            <CurveAverage curve={curve} value={averageManaValue} />
+            <StatTip stat="average-mana-value" term={t("stats.avgCmc")} />
+          </div>
         )}
       </div>
       {cards && <CurveFigures cards={cards} />}

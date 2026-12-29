@@ -1,5 +1,5 @@
 /**
- * In-memory `Deck`, `DeckCard`, `DeckSnapshot` and `DeckChangeSetApply` tables with the commit rule of a Prisma
+ * In-memory `Deck`, `DeckCard`, `DeckSnapshot`, `DeckChangeSetApply` and `PublicDeckSearch` tables with the commit rule of a Prisma
  * interactive transaction, for the card routes under `/api/decks/[id]/cards`,
  * the command-zone route `/api/decks/[id]/command-zone`, and a snapshot
  * restore followed by a card write.
@@ -25,9 +25,24 @@ import {
   type FakeDeckCard,
 } from "@/test/playtest-db-fake";
 import { prismaQuery } from "@/test/prisma-query";
+import type { StoredPublicDeckSearchRow } from "@/lib/community/deck-search/public-deck-search-store";
 
-/** The `Deck` columns the card and command-zone routes read or write. */
-export type FakeCardsDeck = {
+/** The `Deck` columns the search row reads and no route of this fake writes. */
+type FakeSearchedColumns = {
+  readonly name: string;
+  readonly description: string;
+  readonly targetBracket: number;
+  readonly isPublic: boolean;
+  readonly listedInSearch: boolean;
+  readonly moderationState: string;
+  readonly seekingFeedback: boolean;
+  readonly isAIGenerated: boolean;
+  readonly forkedFromDeckId: string | null;
+  readonly createdAt: Date;
+};
+
+/** The `Deck` columns the card and command-zone routes read or write, and those search reads. */
+export type FakeCardsDeck = FakeSearchedColumns & {
   readonly id: string;
   readonly userId: string;
   readonly commanderId: string | null;
@@ -45,7 +60,7 @@ export type FakeCardsDeck = {
 /**
  * The deck every reset starts from: a Commander deck owned by
  * `FAKE_DECK.userId`, with an empty command zone, last edited 2026-11-01,
- * after seven saved writes.
+ * after seven saved writes. It is private, as every new deck is.
  */
 export const CARDS_DECK: FakeCardsDeck = {
   id: FAKE_DECK.id,
@@ -58,6 +73,16 @@ export const CARDS_DECK: FakeCardsDeck = {
   format: "commander",
   updatedAt: new Date("2026-11-01T10:00:00.000Z"),
   version: 7,
+  name: "Cards deck",
+  description: "",
+  targetBracket: 3,
+  isPublic: false,
+  listedInSearch: true,
+  moderationState: "visible",
+  seekingFeedback: false,
+  isAIGenerated: false,
+  forkedFromDeckId: null,
+  createdAt: new Date("2026-10-01T10:00:00.000Z"),
 };
 
 type Filter = Readonly<Record<string, unknown>>;
@@ -84,12 +109,18 @@ type FakeChangeSetRow = {
   readonly revertedAt: Date | null;
 };
 
+/** A `PublicDeckSearch` row, mapped: an interface has no index signature, which `matches` reads by. */
+type FakeSearchRow = {
+  readonly [Column in keyof StoredPublicDeckSearchRow]: StoredPublicDeckSearchRow[Column];
+};
+
 /** The tables. Writes replace a field, never mutate a row or an array. */
 interface Tables {
   deck: FakeCardsDeck;
   cards: readonly FakeDeckCard[];
   snapshots: readonly FakeSnapshotRow[];
   changeSets: readonly FakeChangeSetRow[];
+  searchRows: readonly FakeSearchRow[];
 }
 
 /** Prisma's `{ in: [...] }` list filter on one column. */
@@ -168,10 +199,12 @@ function createDeckCardsDb() {
     cards: [],
     snapshots: [],
     changeSets: [],
+    searchRows: [],
   };
   let failDeckTouch = false;
   let failCardWrite = false;
   let failCardInsert = false;
+  let failSearchRow = false;
   let createdCount = 0;
 
   /** Throws once when a test planned the deck write to fail. */
@@ -195,6 +228,50 @@ function createDeckCardsDb() {
     throw new Error("card insert failed");
   };
 
+  /** Throws once when a test planned the write of the search row to fail. */
+  const throwIfSearchRowFails = (): void => {
+    if (!failSearchRow) return;
+    failSearchRow = false;
+    throw new Error("search row write failed");
+  };
+
+  /** What the search row is read from and written to; the deck's owner is a visible player. */
+  const searchDelegatesOver = (tables: Tables) => ({
+    $queryRaw: () =>
+      Promise.resolve([{ id: tables.deck.userId, moderationState: "visible" }]),
+    publicDeckSearch: {
+      findMany: ({ where }: { readonly where: Filter }) =>
+        Promise.resolve(tables.searchRows.filter((row) => matches(row, where))),
+      upsert: ({
+        where,
+        create,
+        update,
+      }: {
+        readonly where: Filter;
+        readonly create: FakeSearchRow;
+        readonly update: Partial<FakeSearchRow>;
+      }) =>
+        prismaQuery(() => {
+          throwIfSearchRowFails();
+          const current = tables.searchRows.find((row) => matches(row, where));
+          const next = current ? { ...current, ...update } : create;
+          tables.searchRows = [
+            ...tables.searchRows.filter((row) => row !== current),
+            next,
+          ];
+          return next;
+        }),
+      deleteMany: ({ where }: { readonly where: Filter }) =>
+        prismaQuery(() => {
+          throwIfSearchRowFails();
+          const kept = tables.searchRows.filter((row) => !matches(row, where));
+          const count = tables.searchRows.length - kept.length;
+          tables.searchRows = kept;
+          return { count };
+        }),
+    },
+  });
+
   /**
    * Prisma-shaped delegates that read and write one copy of the tables. A
    * write that can fail goes through {@link prismaQuery}, so the failure
@@ -202,6 +279,20 @@ function createDeckCardsDb() {
    */
   const delegatesOver = (tables: Tables) => ({
     deck: {
+      /** The deck with its rows, when it passes the filter. */
+      findMany: ({ where }: { readonly where: Filter }) =>
+        Promise.resolve(
+          matches(tables.deck, where)
+            ? [
+                {
+                  ...tables.deck,
+                  cards: tables.cards.filter(
+                    ({ deckId }) => deckId === tables.deck.id
+                  ),
+                },
+              ]
+            : []
+        ),
       findUnique: ({ where, select }: DeckLookup) => {
         if (tables.deck.id !== where.id) return Promise.resolve(null);
         const cardLookup = select?.cards;
@@ -419,6 +510,7 @@ function createDeckCardsDb() {
     return {
       ...base,
       ...changeSetDelegatesOver(tables),
+      ...searchDelegatesOver(tables),
       deck: { ...base.deck, findUniqueOrThrow: base.deck.findUnique },
     };
   };
@@ -464,9 +556,11 @@ function createDeckCardsDb() {
       stored.cards = cards;
       stored.snapshots = [];
       stored.changeSets = [];
+      stored.searchRows = [];
       failDeckTouch = false;
       failCardWrite = false;
       failCardInsert = false;
+      failSearchRow = false;
       createdCount = 0;
     },
     /**
@@ -493,6 +587,12 @@ function createDeckCardsDb() {
     failNextCardInsert(): void {
       failCardInsert = true;
     },
+    /** Makes the next write of the deck's search row throw, as a lost connection would. */
+    failNextSearchRowWrite(): void {
+      failSearchRow = true;
+    },
+    /** @returns The search rows, one at most: the fake holds one deck. */
+    searchRows: (): readonly FakeSearchRow[] => stored.searchRows,
     /** @returns The stored deck row. */
     deck: (): FakeCardsDeck => stored.deck,
     /** @returns Every stored card row, in insertion order. */

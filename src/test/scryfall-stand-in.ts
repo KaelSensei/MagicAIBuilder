@@ -401,6 +401,7 @@ const COLLECTION_REQUEST = z.object({
   identifiers: z.array(
     z.object({
       id: z.string().optional(),
+      oracle_id: z.string().optional(),
       name: z.string().optional(),
       set: z.string().optional(),
       collector_number: z.string().optional(),
@@ -415,6 +416,11 @@ function findByIdentifier(
     return (
       STAND_IN_CARDS.find((card) => card.id === identifier.id) ??
       SAMPLE_DECK_CARDS.find((card) => card.id === identifier.id)
+    );
+  }
+  if (identifier.oracle_id !== undefined) {
+    return STAND_IN_CARDS.find(
+      (card) => card.oracle_id === identifier.oracle_id
     );
   }
   if (identifier.name !== undefined) {

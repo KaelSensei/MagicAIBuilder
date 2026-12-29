@@ -11,6 +11,8 @@
  */
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/help/EmptyState";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import type {
   AllDecksStats,
   FormatCount,
@@ -43,6 +45,23 @@ export function PlayerStatsSections({ report }: PlayerStatsSectionsProps) {
   );
 }
 
+/** The player has no deck at all, whatever the year on screen. */
+function NoDeckToCount() {
+  const t = useTranslations();
+  return (
+    <EmptyState
+      action={
+        <ButtonLink href="/decks" variant="secondary">
+          {t("help.myDecks")}
+        </ButtonLink>
+      }
+      help="getting-started"
+    >
+      {t("stats.allDecks.empty")}
+    </EmptyState>
+  );
+}
+
 /** Deck names by id, which label every deck link. */
 type DeckNames = ReadonlyMap<string, string>;
 
@@ -56,6 +75,7 @@ interface YearSectionsProps {
 function YearSections({ report, deckNames }: YearSectionsProps) {
   const t = useTranslations("stats");
   const { stats, year } = report;
+  if (report.decks.length === 0) return <NoDeckToCount />;
   if (stats.activeDeckIds.length === 0) {
     return <p className={NOTE}>{t("empty", { year })}</p>;
   }
@@ -98,9 +118,7 @@ interface AllDecksSectionsProps {
 /** The sections of all decks: no figure that belongs to a year (requirement 3.1). */
 function AllDecksSections({ stats, deckNames }: AllDecksSectionsProps) {
   const t = useTranslations("stats");
-  if (stats.countedDeckIds.length === 0) {
-    return <p className={NOTE}>{t("allDecks.empty")}</p>;
-  }
+  if (stats.countedDeckIds.length === 0) return <NoDeckToCount />;
   return (
     <div className="flex flex-col gap-10">
       {stats.commanderDeckIds.length > 0 ? (

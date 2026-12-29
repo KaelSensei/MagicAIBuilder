@@ -16,7 +16,16 @@
  * @module account-export/archive-schema
  */
 import { z } from "zod";
+import { archivedApiKey } from "./archive-api-keys";
+import { archivedBuild } from "./archive-builds";
+import { archivedLinkedAccount } from "./archive-linked-accounts";
+import { archivedPasskey } from "./archive-passkeys";
+import { archivedPrintingRule } from "./archive-printing-rule";
 import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
+import { archivedTwoStep } from "./archive-two-step";
+import { archivedDeckProject } from "./archive-deck-projects";
+import { archivedWantedItem } from "./archive-wanted-items";
+import { archivedWishlistSettings } from "./archive-wishlist-settings";
 
 /** The version of the archive this code writes. */
 export const ACCOUNT_ARCHIVE_SCHEMA_VERSION = 2;
@@ -97,11 +106,14 @@ const deck = z.strictObject({
   folderId: z.string().nullable(),
   /** The theme the owner named, exactly as stored (a JSON column); null for none. */
   theme: z.unknown(),
+  /** The deck's own printing rule; null while it follows the player's `printingPreference`. */
+  printingRule: archivedPrintingRule.nullable(),
   createdAt: instant,
   updatedAt: instant,
   cards: z.array(deckCard),
   snapshots: z.array(deckSnapshot),
   changeSets: z.array(deckChangeSet),
+  builds: z.array(archivedBuild),
   /** The deck as the builder's plain-text export writes it, for another deckbuilder. */
   plainText: z.string(),
 });
@@ -226,26 +238,14 @@ const notificationPreferences = z.strictObject({
   updatedAt: instant,
 });
 
-/**
- * The player's printing rule (I-57). Its words are those of
- * `lib/printing/printing-rule.ts`, as stored: a later version may know others.
- */
-const printingPreference = z.strictObject({
-  order: z.string(),
-  frame: z.string().nullable(),
-  exclusions: z.array(z.string()),
-  ownedFirst: z.boolean(),
-  updatedAt: instant,
-});
-
-/** An API key's label and dates. Its hash and display prefix stay out. */
-const apiKey = z.strictObject({
-  name: z.string(),
-  scopes: z.array(z.string()),
-  createdAt: instant,
-  expiresAt: instant.nullable(),
-  revokedAt: instant.nullable(),
-  lastUsedAt: instant.nullable(),
+/** A printing the player pinned for a card (I-57 slice 11). */
+const printingPin = z.strictObject({
+  cardName: z.string(),
+  oracleId: z.string(),
+  scryfallId: z.string(),
+  setCode: z.string(),
+  collectorNumber: z.string(),
+  pinnedAt: instant,
 });
 
 const reportFiled = z.strictObject({
@@ -344,13 +344,26 @@ export const accountArchiveSchema = z.strictObject({
   savedDecks: z.array(savedDeck),
   publicDeckFolders: z.array(folder),
   notificationPreferences: notificationPreferences.nullable(),
-  printingPreference: printingPreference.nullable(),
-  apiKeys: z.array(apiKey),
+  printingPreference: archivedPrintingRule.nullable(),
+  printingPins: z.array(printingPin),
+  wantedItems: z.array(archivedWantedItem),
+  deckProjects: z.array(archivedDeckProject),
+  /** Null before the player first turned on a gift link or chose about prices. */
+  wishlistSettings: archivedWishlistSettings.nullable(),
+  apiKeys: z.array(archivedApiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),
   problemReports: z.array(problemReport),
   sessions: z.array(archivedSession),
   securityEvents: z.array(archivedSecurityEvent),
+  passkeys: z.array(archivedPasskey),
+  /** Null while two-step sign-in is off. */
+  twoStep: archivedTwoStep.nullable(),
+  linkedAccounts: z.array(archivedLinkedAccount),
+  /** The newest version `/whats-new` has shown the account; null before the first visit. */
+  releaseNotesSeen: z.strictObject({ version: z.string() }).nullable(),
+  /** The "What's this" panels the account dismissed, by name (I-64 slice 8). */
+  helpPanelsDismissed: z.array(z.string()),
   aiUsage,
 });
 

@@ -8,6 +8,7 @@
  *
  * @module profile/PublicDeckView
  */
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useStoredFormatName } from "@/hooks/useStoredFormatName";
@@ -100,13 +101,19 @@ function PublicDeckHeader({ deck }: { readonly deck: PublicDeck }) {
   );
 }
 
+interface PublicDeckViewProps extends PublicDeckPageActionsProps {
+  /** The choice of the builds the owner shows, which the page renders on the server (I-55 9.2). */
+  readonly builds?: ReactNode;
+}
+
 /** The public deck page's content. */
 export function PublicDeckView({
   deck,
   isSignedIn,
   forkCredit,
   inspiredForks,
-}: PublicDeckPageActionsProps) {
+  builds,
+}: PublicDeckViewProps) {
   const t = useTranslations("deck");
   const viewer = { isSignedIn, isOwner: deck.isOwner };
   const listedCards = deck.cards.filter((card) => commandSlotOf(card) === null);
@@ -117,9 +124,16 @@ export function PublicDeckView({
         deck={deck}
         commandZone={commandZoneRowsOf(deck.cards)}
         cards={listedCards}
-        header={<PublicDeckHeader deck={deck} />}
+        header={
+          <>
+            <PublicDeckHeader deck={deck} />
+            {builds}
+          </>
+        }
         actions={
           <PublicDeckPageActions
+            // What a button says was done was done on the build before.
+            key={deck.shownBuild?.slug}
             deck={deck}
             isSignedIn={isSignedIn}
             forkCredit={forkCredit}

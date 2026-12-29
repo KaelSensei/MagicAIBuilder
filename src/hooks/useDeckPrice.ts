@@ -2,7 +2,11 @@
 // Hook that computes the price of the active deck from the store
 import { useMemo } from "react";
 import { playedDeckCards } from "@/lib/deck/played-deck-cards";
-import { totalWithoutBasicLands } from "@/lib/deck/price-breakdown";
+import {
+  storedTotals,
+  totalWithoutBasicLands,
+  type CurrencyTotals,
+} from "@/lib/deck/price-breakdown";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 
@@ -27,6 +31,8 @@ export interface DeckPriceResult {
    * or when the total itself is unknown.
    */
   readonly totalWithoutBasics: number | null;
+  /** The prices saved with the played cards, in dollars and in euros, each with its copies without one (I-96). */
+  readonly stored: CurrencyTotals;
 }
 
 const NO_PLAYED_CARD: DeckPriceResult = {
@@ -34,6 +40,7 @@ const NO_PLAYED_CARD: DeckPriceResult = {
   missingPriceCount: 0,
   hasCards: false,
   totalWithoutBasics: null,
+  stored: storedTotals([]),
 };
 
 function sumKnownPrices(cards: readonly DeckCard[]): number {
@@ -51,12 +58,14 @@ function countMissingPrices(cards: readonly DeckCard[]): number {
 /** The price figures of a deck that plays at least one card. */
 function priceOfPlayedCards(playedCards: readonly DeckCard[]): DeckPriceResult {
   const missingPriceCount = countMissingPrices(playedCards);
+  const stored = storedTotals(playedCards);
   if (missingPriceCount === playedCards.length) {
     return {
       totalPrice: null,
       missingPriceCount,
       hasCards: true,
       totalWithoutBasics: null,
+      stored,
     };
   }
   return {
@@ -64,11 +73,12 @@ function priceOfPlayedCards(playedCards: readonly DeckCard[]): DeckPriceResult {
     missingPriceCount,
     hasCards: true,
     totalWithoutBasics: totalWithoutBasicLands(playedCards),
+    stored,
   };
 }
 
 /**
- * Computes the USD price of the active deck: the deck you buy to play, that is
+ * Computes the saved price of the active deck: the deck you buy to play, that is
  * the command zone (commander and partner) and the main deck, as the shopping
  * list counts it (`playedDeckCards`). Sideboard and Considering rows are left
  * out of every figure; the deck-list group headings still price them.

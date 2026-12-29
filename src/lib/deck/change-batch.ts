@@ -56,9 +56,20 @@ export interface PrintingBatch {
   readonly changes: readonly CardPrintingChange[];
 }
 
+/** A reviewed change set, which the server takes back from its own record (I-57 slice 9). */
+export interface AppliedChangeSetEntry {
+  readonly type: "CHANGE_SET";
+  readonly deckId: string;
+  readonly changeSetId: string;
+}
+
 /** One entry of the undo stack. */
 export type DeckAction =
-  DeckChange | ChangeBatch | PrintingBatch | CommandZoneChange;
+  | DeckChange
+  | ChangeBatch
+  | PrintingBatch
+  | CommandZoneChange
+  | AppliedChangeSetEntry;
 
 /** The entry that takes back the removal of these rows, as they were. */
 export function removalOf(
@@ -162,8 +173,10 @@ export function withRowRenamed(
         ),
       };
     }
-    // A zone put back is saved as new rows, so its entry names no row to follow.
-    if (action.type === "SET_COMMAND_ZONE") return action;
+    // A zone put back is saved as new rows, and a change set is the server's: neither entry names a
+    // row to follow.
+    if (action.type === "SET_COMMAND_ZONE" || action.type === "CHANGE_SET")
+      return action;
     if (action.type !== "BATCH")
       return changeOfRow(action, previousId, savedId);
     if (!action.changes.some((c) => changedCardId(c) === previousId))

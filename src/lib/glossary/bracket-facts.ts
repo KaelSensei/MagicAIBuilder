@@ -70,9 +70,10 @@ export function bracketFacts(locale: SupportedLocale, words: BracketWords) {
 
   return {
     bracketCount: String(BRACKET_LEVELS.length),
-    bracketNames: BRACKET_LEVELS.map(
-      (level) => `${level} ${words.bracket(`name.${level}`)}`
-    ).join(", "),
+    bracketNames: BRACKET_LEVELS.map((level) => {
+      const name = words.bracket(`name.${level}`);
+      return `${level} ${name}`;
+    }).join(", "),
     gameChangerLimits: gameChangerLimits.join(", "),
     comboFreeBrackets: brackets(
       levelsWhere(({ twoCardCombos }) => twoCardCombos === "none")

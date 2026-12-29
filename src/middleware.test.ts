@@ -77,6 +77,86 @@ describe("middleware for a signed-out visitor", () => {
     expect(callbackUrl).toBe("/fr/collection?view=list");
     expect(sanitizeCallbackUrl(callbackUrl)).toBe("/fr/collection?view=list");
   });
+
+  // I-113 slice 2: nobody but its owner sees a project.
+  it.each(["/projects", "/fr/projects/project-1"])(
+    "sends a visitor of %s to sign in",
+    async (path) => {
+      const response = await visitSignedOut(path);
+      const location = new URL(response?.headers.get("location") ?? "");
+
+      expect(location.pathname).toMatch(/\/auth\/signin$/);
+      expect(location.searchParams.get("callbackUrl")).toBe(path);
+    }
+  );
+
+  // I-56 slice 1: nobody but its owner sees a wanted list.
+  it("sends a visitor of the wanted list to sign in", async () => {
+    const response = await visitSignedOut("/en/collection/wanted");
+    const location = new URL(response?.headers.get("location") ?? "");
+
+    expect(location.pathname).toBe("/en/auth/signin");
+    expect(location.searchParams.get("callbackUrl")).toBe(
+      "/en/collection/wanted"
+    );
+  });
+});
+
+// I-61 requirement 5.4.
+describe("middleware for a player who signed in with a leaked password", () => {
+  async function visit(pathname: string) {
+    const request = Object.assign(
+      new NextRequest(`http://localhost:3000${pathname}`),
+      {
+        auth: {
+          user: { id: "ada" },
+          expires: "2099-01-01T00:00:00.000Z",
+          passwordChangeDue: true as const,
+        },
+      }
+    );
+    return middleware(request, { params: Promise.resolve({}) });
+  }
+
+  it.each([
+    "/decks",
+    "/",
+    "/deck/deck-1",
+    "/settings/security",
+    "/builder/guest",
+  ])(
+    "sends %s to the change of password, which leads back to it",
+    async (page) => {
+      const response = await visit(page);
+      const location = new URL(response?.headers.get("location") ?? "");
+
+      expect(location.pathname).toBe("/en/auth/change-password");
+      expect(
+        sanitizeCallbackUrl(location.searchParams.get("callbackUrl"))
+      ).toBe(page);
+    }
+  );
+
+  it("keeps the language and the page's own parameters", async () => {
+    const response = await visit("/fr/collection?view=list");
+    const location = new URL(response?.headers.get("location") ?? "");
+
+    expect(location.pathname).toBe("/fr/auth/change-password");
+    expect(location.searchParams.get("callbackUrl")).toBe(
+      "/fr/collection?view=list"
+    );
+  });
+
+  it.each([
+    "/auth/change-password",
+    "/fr/auth/change-password",
+    "/auth/signin",
+    "/report-problem",
+  ])("opens %s", async (page) => {
+    const response = await visit(page);
+
+    expect(response?.headers.get(SERVED_BY_LOCALE_MIDDLEWARE)).toBe("1");
+  });
 });
 
 /**

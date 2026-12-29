@@ -1,26 +1,26 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { requireDeckOwner } from "@/lib/auth/helpers";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { logger } from "@/lib/logger";
-import { requestOrigin } from "@/lib/api/request-origin";
 import type { RouteParams } from "@/lib/api/route-kit";
 import { shareLinkCacheTag } from "@/lib/deck/share-link-cache";
-
-/** Generate a URL-safe random token of ~12 chars (base64url, trimmed) */
-function generateToken(): string {
-  return randomBytes(9).toString("base64url"); // 9 bytes -> 12 base64url chars
-}
+import { newShareToken, shareAddress } from "@/lib/share-link";
 
 /**
- * The whole link to copy: on the configured public address, or on the site the
- * owner is using when none is configured, since a path alone opens nothing
- * once pasted in a chat.
+ * Stores the two sharing columns. They are not in the deck's search row, but the write dates the
+ * deck, and the row holds that date.
  */
-function shareLink(request: Request, token: string): string {
-  const origin = process.env.NEXT_PUBLIC_APP_URL || requestOrigin(request);
-  return new URL(`/share/${token}`, origin).href;
+function updateSharing(
+  id: string,
+  data: { readonly shareToken: string | null; readonly shareEnabled: boolean }
+) {
+  return prisma.$transaction(async (tx) => {
+    const deck = await tx.deck.update({ where: { id }, data });
+    await syncDeckSearchRows(tx, [id]);
+    return deck;
+  });
 }
 
 /**
@@ -42,15 +42,15 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
     }
 
     // Reuse existing token if already set; otherwise generate a new one
-    const token = existing.shareToken ?? generateToken();
+    const token = existing.shareToken ?? newShareToken();
 
-    const deck = await prisma.deck.update({
-      where: { id },
-      data: { shareToken: token, shareEnabled: true },
+    const deck = await updateSharing(id, {
+      shareToken: token,
+      shareEnabled: true,
     });
 
     return NextResponse.json({
-      shareUrl: shareLink(request, token),
+      shareUrl: shareAddress(request, `/share/${token}`),
       shareToken: deck.shareToken,
     });
   } catch (error) {
@@ -86,10 +86,7 @@ export async function DELETE(_req: Request, { params }: RouteParams<"id">) {
       select: { shareToken: true },
     });
 
-    await prisma.deck.update({
-      where: { id },
-      data: { shareToken: null, shareEnabled: false },
-    });
+    await updateSharing(id, { shareToken: null, shareEnabled: false });
 
     if (previous?.shareToken)
       revalidateTag(shareLinkCacheTag(previous.shareToken));

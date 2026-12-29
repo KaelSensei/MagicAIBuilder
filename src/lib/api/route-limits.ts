@@ -2,12 +2,11 @@
  * The rate limit each verb of every API route spends.
  *
  * Production safety (I-05). The edge middleware does not see `/api`, so the
- * limit a handler checks is the only one it has. This list is the declaration
- * and `routeLimitGaps` compares it with the route files: a route or a verb
- * missing here fails the test, and so does a write that is open without a
- * reason. The numbers are in `lib/rate-limit/limits.ts`.
+ * limit a handler checks is the only one it has. `route-limit-gaps.ts` fails the
+ * test on a route or a verb missing here, and on a write open without a reason.
+ * The numbers are in `lib/rate-limit/limits.ts`.
  *
- * Shared kernel, data and pure functions. Not responsible for enforcing a
+ * Shared kernel, data. Not responsible for enforcing a
  * limit: `checkRateLimit` does.
  *
  * @module api/route-limits
@@ -45,28 +44,6 @@ export type RouteLimits = Readonly<
   Record<string, Readonly<Partial<Record<HttpVerb, VerbLimit>>>>
 >;
 
-/** A route file as the inventory read it. */
-export interface RouteOnDisk {
-  readonly route: string;
-  readonly verbs: readonly HttpVerb[];
-  /** The limits the file checks, or the module it leaves that to. */
-  readonly checkedLimits: readonly string[];
-}
-
-/** One way the declaration and the route files disagree. */
-export type RouteLimitGap =
-  | {
-      readonly kind:
-        "missing-declaration" | "unknown-verb" | "write-without-reason";
-      readonly route: string;
-      readonly verb: HttpVerb;
-    }
-  | {
-      readonly kind: "limit-not-declared" | "declared-limit-not-checked";
-      readonly route: string;
-      readonly limit: string;
-    };
-
 const OPEN_READ: OpenRead = { kind: "open-read" };
 
 const OWN_ROWS =
@@ -76,6 +53,8 @@ const ONE_OWN_ROW =
 const REVOKING = "Taking a leaked key back must never have to wait.";
 const ENDING_A_SESSION =
   "Ending a stranger's session must never have to wait. It ends each once, and first asks for a proof whose attempts are limited.";
+const REMOVING_A_PASSKEY =
+  "Taking away the passkey of a lost device must never have to wait. It removes each once, and first asks for a recent proof.";
 const DELETING_A_COMMENT = "Removes one's own words, once each.";
 const MODERATOR = "Behind the moderator role.";
 
@@ -90,15 +69,19 @@ function openWrite(why: string): OpenWrite {
 /**
  * Every API route, and what each of its verbs declares.
  *
- * Sign-in, the deletion of an account and a password given again also slow
- * down per e-mail
+ * Sign-in, the deletion of an account, a change of password and a password
+ * given again also slow down per e-mail
  * (`PASSWORD_SLOWDOWN`, enforced by `lib/auth/password-attempt.ts`).
  */
 export const ROUTE_LIMITS: RouteLimits = {
   "ai/allowance": { GET: OPEN_READ },
   "ai/build": { POST: limited("ai-build") },
   "ai/suggest": { POST: limited("ai-suggest") },
-  "auth/[...nextauth]": { GET: OPEN_READ, POST: limited("sign-in-client") },
+  "auth/[...nextauth]": {
+    GET: OPEN_READ,
+    POST: limited("sign-in-client", "passkey-sign-in", "second-step-client"),
+  },
+  "auth/passkey/options": { POST: limited("passkey-challenge") },
   "auth/signup": { POST: limited("signup") },
   "bug-reports": { POST: limited("bug-report-address", "bug-report-account") },
   "cache/cards": { GET: limited("cache-fill-cards") },
@@ -119,7 +102,10 @@ export const ROUTE_LIMITS: RouteLimits = {
     GET: OPEN_READ,
     POST: limited("community-package"),
   },
-  "community/card-packages/[packageId]/apply": { POST: openWrite(OWN_ROWS) },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "community/card-packages/[packageId]/apply": {
+    POST: limited("deck-printings"),
+  },
   "community/card-packages/[packageId]/preview": { POST: openWrite(OWN_ROWS) },
   "community/commanders/[slug]/decks": { GET: OPEN_READ },
   "community/deck-folders": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
@@ -166,6 +152,20 @@ export const ROUTE_LIMITS: RouteLimits = {
     DELETE: openWrite(OWN_ROWS),
   },
   "decks/[id]/acquisition-intent": { GET: OPEN_READ, PUT: openWrite(OWN_ROWS) },
+  "decks/[id]/build-cards": { GET: OPEN_READ },
+  "decks/[id]/builds": {
+    GET: OPEN_READ,
+    POST: limited("deck-build", "deck-build-list"),
+  },
+  "decks/[id]/builds/[buildId]": {
+    GET: OPEN_READ,
+    PATCH: limited("deck-build"),
+    DELETE: limited("deck-build"),
+  },
+  "decks/[id]/builds/[buildId]/cards": { PATCH: limited("deck-build-cards") },
+  "decks/[id]/builds/[buildId]/make-main": { POST: limited("deck-build") },
+  "decks/[id]/builds/[buildId]/promote": { POST: limited("deck-build") },
+  "decks/[id]/builds/[buildId]/review": { POST: limited("deck-build-cards") },
   "decks/[id]/cards": {
     POST: openWrite(OWN_ROWS),
     PATCH: openWrite(OWN_ROWS),
@@ -187,8 +187,16 @@ export const ROUTE_LIMITS: RouteLimits = {
   "decks/[id]/completion/substitute": { POST: limited("deck-substitute") },
   "decks/[id]/duplicate": { POST: openWrite(OWN_ROWS) },
   "decks/[id]/folder": { PATCH: openWrite(OWN_ROWS) },
-  "decks/[id]/fork": { POST: openWrite(OWN_ROWS) },
+  // Counted when the player's printing rule is asked, which costs Scryfall searches.
+  "decks/[id]/fork": { POST: limited("deck-printings") },
   "decks/[id]/legality": { GET: OPEN_READ },
+  "decks/[id]/printing-rule": {
+    GET: OPEN_READ,
+    PUT: openWrite(ONE_OWN_ROW),
+    DELETE: openWrite(ONE_OWN_ROW),
+  },
+  "decks/[id]/printings/apply": { POST: limited("deck-change-set") },
+  "decks/[id]/printings/preview": { POST: limited("deck-printings") },
   "decks/[id]/playtest-sessions": { GET: OPEN_READ, POST: openWrite(OWN_ROWS) },
   "decks/[id]/rule-zero": {
     GET: OPEN_READ,
@@ -205,8 +213,10 @@ export const ROUTE_LIMITS: RouteLimits = {
     GET: OPEN_READ,
     DELETE: openWrite(OWN_ROWS),
   },
+  "decks/[id]/snapshots/[snapshotId]/cards": { GET: OPEN_READ },
   "decks/[id]/snapshots/[snapshotId]/restore": { POST: openWrite(OWN_ROWS) },
   "decks/folders": { PATCH: openWrite(OWN_ROWS) },
+  "decks/near-duplicates": { GET: limited("deck-near-duplicates") },
   "decks/rules-changes": { GET: OPEN_READ },
   "decks/search": { GET: OPEN_READ },
   health: { GET: OPEN_READ },
@@ -220,6 +230,18 @@ export const ROUTE_LIMITS: RouteLimits = {
   "precons/lines/[line]/comparison": { GET: limited("precon-comparison") },
   "printings/preview": { POST: limited("printing-preview") },
   "printings/resolve": { POST: limited("printing-resolve") },
+  projects: {
+    GET: limited("deck-project-read"),
+    POST: limited("deck-project-edit"),
+  },
+  "projects/[id]": {
+    GET: limited("deck-project-read"),
+    PATCH: limited("deck-project-edit"),
+    DELETE: limited("deck-project-edit"),
+  },
+  "projects/[id]/slots/[key]": {
+    PATCH: limited("deck-project-edit", "deck-project-plan"),
+  },
   "proxy-card-image": { GET: limited("proxy-card-image") },
   reports: { POST: limited("community-report") },
   "rules/commander": { GET: OPEN_READ },
@@ -228,6 +250,8 @@ export const ROUTE_LIMITS: RouteLimits = {
   "user/api-keys": { GET: OPEN_READ, POST: limited("api-key-create") },
   "user/api-keys/[id]": { DELETE: openWrite(REVOKING) },
   "user/export": { GET: limited("account-export") },
+  "user/google/link": { POST: limited("google-link") },
+  "user/help-panels": { GET: OPEN_READ, PUT: openWrite(ONE_OWN_ROW) },
   "user/init": { GET: OPEN_READ },
   "user/moderation-decisions": { GET: OPEN_READ },
   "user/notification-preferences": {
@@ -239,6 +263,18 @@ export const ROUTE_LIMITS: RouteLimits = {
     POST: openWrite(ONE_OWN_ROW),
     DELETE: openWrite(ONE_OWN_ROW),
   },
+  "user/passkeys": { POST: limited("passkey-account") },
+  "user/passkeys/[id]": {
+    PATCH: limited("passkey-account"),
+    DELETE: openWrite(REMOVING_A_PASSKEY),
+  },
+  "user/passkeys/options": { POST: limited("passkey-account") },
+  "user/password": { PUT: limited("sign-in-client", "second-step-client") },
+  "user/printing-pins": { GET: limited("printing-pin") },
+  "user/printing-pins/[scryfallId]": {
+    PUT: limited("printing-pin"),
+    DELETE: limited("printing-pin"),
+  },
   "user/printing-preference": {
     GET: OPEN_READ,
     PUT: openWrite(ONE_OWN_ROW),
@@ -246,87 +282,45 @@ export const ROUTE_LIMITS: RouteLimits = {
   "user/profile": {
     GET: OPEN_READ,
     PATCH: limited("profile-change"),
-    DELETE: limited("sign-in-client"),
+    DELETE: limited("sign-in-client", "second-step-client"),
   },
-  "user/reauth": { POST: limited("sign-in-client") },
+  "user/reauth": { POST: limited("sign-in-client", "second-step-client") },
+  "user/reauth/passkey": { POST: limited("passkey-account") },
+  "user/reauth/passkey/options": { POST: limited("passkey-account") },
+  "user/recovery-codes": { POST: limited("two-step-account") },
   "user/security": { GET: OPEN_READ },
   "user/sessions/[id]": { DELETE: openWrite(ENDING_A_SESSION) },
   "user/sessions/revoke-others": { POST: openWrite(ENDING_A_SESSION) },
   "user/stats": { GET: limited("player-stats") },
+  "user/two-step": {
+    POST: limited("two-step-account"),
+    DELETE: limited("two-step-account", "sign-in-client", "second-step-client"),
+  },
+  "user/two-step/confirm": { POST: limited("two-step-account") },
   "user/username": { GET: OPEN_READ, PATCH: limited("username-change") },
+  "user/whats-new-seen": { GET: OPEN_READ, POST: openWrite(ONE_OWN_ROW) },
   "users/[username]": { GET: OPEN_READ },
   "v1/collection": { GET: limited("api-key") },
   "v1/decks": { GET: limited("api-key") },
   "v1/decks/[id]": { GET: limited("api-key") },
   "v1/openapi": { GET: OPEN_READ },
+  "wishlist/export": { GET: limited("wanted-list-export") },
+  "wishlist/fill": {
+    GET: limited("wanted-list-cards"),
+    POST: limited("wanted-list-fill"),
+  },
+  "wishlist/items": {
+    GET: limited("wanted-list-cards"),
+    POST: limited("wanted-list-cards"),
+  },
+  "wishlist/items/[id]": {
+    PATCH: limited("wanted-list-cards", "wanted-list-edit"),
+    DELETE: limited("wanted-list-edit"),
+  },
+  "wishlist/items/[id]/place": { PUT: limited("wanted-list-edit") },
+  "wishlist/settings": {
+    GET: limited("gift-link"),
+    PUT: limited("gift-link"),
+  },
+  "wishlist/paste": { POST: limited("wanted-list-paste") },
 };
-
-/**
- * Where the declaration and the route files disagree.
- *
- * @param routes - the route files on disk
- * @param declared - the declaration, usually {@link ROUTE_LIMITS}
- * @returns the gaps, in the order of the files, then the declarations with no file
- */
-export function routeLimitGaps(
-  routes: readonly RouteOnDisk[],
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  const onDisk = new Map(routes.map((file) => [file.route, file.verbs]));
-  return [
-    ...routes.flatMap((file) => [
-      ...verbGaps(file, declared),
-      ...limitGaps(file, declared),
-    ]),
-    ...Object.entries(declared).flatMap(([route, verbs]) =>
-      declaredVerbs(verbs)
-        .filter((verb) => !onDisk.get(route)?.includes(verb))
-        .map((verb) => ({ kind: "unknown-verb", route, verb }) as const)
-    ),
-  ];
-}
-
-/** The limits a route declares over all its verbs, each once. */
-export function limitsOf(verbs: RouteLimits[string]): readonly RateLimitName[] {
-  const limits = declaredVerbs(verbs).flatMap((verb) => {
-    const declaration = verbs[verb];
-    return declaration?.kind === "limited" ? declaration.limits : [];
-  });
-  return [...new Set(limits)];
-}
-
-function declaredVerbs(verbs: RouteLimits[string]): readonly HttpVerb[] {
-  return HTTP_VERBS.filter((verb) => verbs[verb] !== undefined);
-}
-
-function verbGaps(
-  { route, verbs }: RouteOnDisk,
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  return verbs.flatMap((verb): readonly RouteLimitGap[] => {
-    const declaration = declared[route]?.[verb];
-    if (!declaration) return [{ kind: "missing-declaration", route, verb }];
-    return verb !== "GET" && declaration.kind === "open-read"
-      ? [{ kind: "write-without-reason", route, verb }]
-      : [];
-  });
-}
-
-function limitGaps(
-  { route, checkedLimits }: RouteOnDisk,
-  declared: RouteLimits
-): readonly RouteLimitGap[] {
-  const expected = new Set<string>(limitsOf(declared[route] ?? {}));
-  const checked = new Set(checkedLimits);
-  return [
-    ...[...checked]
-      .filter((limit) => !expected.has(limit))
-      .map((limit) => ({ kind: "limit-not-declared", route, limit }) as const),
-    ...[...expected]
-      .filter((limit) => !checked.has(limit))
-      .map(
-        (limit) =>
-          ({ kind: "declared-limit-not-checked", route, limit }) as const
-      ),
-  ];
-}

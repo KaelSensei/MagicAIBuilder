@@ -612,6 +612,10 @@ describe("save failures the store does not surface", () => {
     gate.release();
     await saving;
     expect(deck()?.companion?.name).toBe("Lurrus of the Dream-Den");
+    // Once saved, the card asks for the printing of the player's rule (I-57 slice 5).
+    await vi.waitFor(() =>
+      expect(server.routes.at(-1)).toBe("POST /api/printings/resolve")
+    );
   });
 
   it("setCompanion keeps showing the replaced companion, which the server still holds, when its one save fails", async () => {

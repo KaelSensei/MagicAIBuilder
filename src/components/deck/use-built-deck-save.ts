@@ -45,12 +45,16 @@ import {
   tryResolveCommander,
   type CardImportReport,
 } from "./built-deck-import";
+import { NO_NOTES, notesOnDeck, type DeckNotes } from "./built-deck-notes";
+import type { PrintingsByRule } from "./deck-import";
 import { printingsForOpenDeck } from "./printings-for-open-deck";
 
 /** A finished build and the name its deck is stored under. */
 export interface BuiltDeck {
   readonly name: string;
   readonly result: BuildResult;
+  /** The most one card may cost in US dollars, as the player answered; null for no limit. */
+  readonly maxPerCard: number | null;
 }
 
 /** A stored deck the server's card-data check changed: the player reads the changes before it opens. */
@@ -95,6 +99,8 @@ export interface BuiltDeckSave {
   readonly passedDeck: { readonly deckId: string } | null;
   /** Set once a stored deck could not be filled; the wizard offers to open it. */
   readonly unfinishedDeck: UnfinishedDeck | null;
+  /** What to say of the stored deck's printings (I-57); nothing until the deck is filled. */
+  readonly notes: DeckNotes;
   /** True while a built deck the server could not create waits for `retry`. */
   readonly saveFailed: boolean;
   /**
@@ -290,8 +296,16 @@ function claimDeck(
 
 /** The deck store's actions that fill a created deck, the save's claim on it, and its counter. */
 interface DeckFill extends Pick<DeckStore, "setCommander" | "addDeckCard"> {
+  readonly deckId: string;
   readonly claim: DeckClaim;
   readonly progress: ImportProgress;
+}
+
+/** What filling a created deck did. */
+interface FilledDeck {
+  /** What the import added and did not add. */
+  readonly report: CardImportReport;
+  readonly notes: DeckNotes;
 }
 
 /**
@@ -301,30 +315,50 @@ interface DeckFill extends Pick<DeckStore, "setCommander" | "addDeckCard"> {
  * Never throws. The deck exists, so no failure may reach the wizard's "Try again": a new build
  * would store a second deck. A step that throws is logged, and the player reads the notice.
  *
- * @returns what the import added and did not add, or null when a store action threw before they
- * were counted. A commander that cannot be set and a card batch that fails do not throw:
+ * @returns what the fill did, or null when a store action threw before the copies were counted. A commander that cannot be set and a card batch that fails do not throw:
  * `built-deck-import.ts` catches them. A commander left unseated is not counted.
  */
 async function fillCreatedDeck(
-  result: BuildResult,
-  { claim, setCommander, addDeckCard, progress }: DeckFill
-): Promise<CardImportReport | null> {
+  { result, maxPerCard }: BuiltDeck,
+  { deckId, claim, setCommander, addDeckCard, progress }: DeckFill
+): Promise<FilledDeck | null> {
+  const heldDeck = () => useDeckStore.getState().decks[deckId];
+  let hasRule = false;
+  let hasPinned = false;
+  const printingsByRule: PrintingsByRule = async (names) => {
+    const answer = await printingsForOpenDeck(names);
+    hasRule ||= answer.hasRule;
+    hasPinned ||= answer.byName.size > 0;
+    return answer;
+  };
   try {
     await claim.open();
+    const before = heldDeck();
 
     // Read the commander off the build result, not off the build hook's
     // state: the caller's closure holds the render-time snapshot.
     if (result.commander) {
-      await tryResolveCommander(result.commander, setCommander, claim.owns);
+      await tryResolveCommander(result.commander, {
+        setCommander,
+        printingsByRule,
+        mayWrite: claim.owns,
+      });
     }
 
     progress.start(countCopies(result.cards));
-    return await importCardsInBatches(collapseEntries(result.cards), {
+    const report = await importCardsInBatches(collapseEntries(result.cards), {
       addDeckCard,
-      printingsByRule: printingsForOpenDeck,
+      printingsByRule,
       onProgress: progress.setImportedCount,
       mayWrite: claim.owns,
     });
+    const notes = notesOnDeck({
+      before,
+      after: heldDeck(),
+      asked: { hasRule, hasPinned },
+      maxPerCard,
+    });
+    return { report, notes };
   } catch (err) {
     logger.error("Built deck fill error", "DeckWizard", err);
     return null;
@@ -378,6 +412,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
   const [unfinishedDeck, setUnfinishedDeck] = useState<UnfinishedDeck | null>(
     null
   );
+  const [notes, setNotes] = useState(NO_NOTES);
 
   const store = async (attempt: DeckToCreate): Promise<void> => {
     const session = sessions.begin();
@@ -387,28 +422,30 @@ export function useBuiltDeckSave(): BuiltDeckSave {
       hold: session.guard(setUnsavedDeck),
     });
     if (deckId === null) return;
-    const { result } = attempt.deck;
     const claim = claimDeck(deckId, session, setActiveDeck);
     // One deck write from opening the deck to its last card: the commander
     // and card lookups between the writes go over the network, and the
     // commitment index must not be read in their gaps (I-16 slice 6).
-    const report = await asOneDeckWrite(() =>
-      fillCreatedDeck(result, {
+    const filled = await asOneDeckWrite(() =>
+      fillCreatedDeck(attempt.deck, {
+        deckId,
         claim,
         setCommander,
         addDeckCard,
         progress: countedWithin(session, progress),
       })
     );
+    const report = filled?.report ?? null;
     if (!session.isCurrent()) {
       logLateEnd(deckId, report, claim.stoppedBy());
       return;
     }
+    setNotes(filled?.notes ?? NO_NOTES);
 
     // An incomplete deck says so first, its corrections under it: the player
     // has cards to add by hand.
     const cardsNotAdded = report === null ? null : report.copiesNotAdded;
-    const { corrections } = result;
+    const { corrections } = attempt.deck.result;
     if (cardsNotAdded === null || cardsNotAdded > 0) {
       setUnfinishedDeck({ deckId, cardsNotAdded, corrections });
     } else if (corrections.length > 0) {
@@ -432,6 +469,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     setPassedDeck(null);
     setUnsavedDeck(null);
     setUnfinishedDeck(null);
+    setNotes(NO_NOTES);
   }, [renewSession, startImport]);
 
   return {
@@ -440,6 +478,7 @@ export function useBuiltDeckSave(): BuiltDeckSave {
     correctedDeck,
     passedDeck,
     unfinishedDeck,
+    notes,
     saveFailed: unsavedDeck !== null,
     save,
     retry,

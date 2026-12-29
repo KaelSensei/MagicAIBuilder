@@ -127,6 +127,21 @@ describe("the list of releases", () => {
     expect(refusedInList([FIRST, RELEASE])).toEqual(["1.releasedOn"]);
   });
 
+  // What an account has seen is a version: a lower one would never be new (I-52 slice 7).
+  it("is refused when a later release has a lower version, 0.10 being above 0.9", () => {
+    const later = { ...RELEASE, releasedOn: "2026-12-26" };
+
+    expect(refusedInList([{ ...later, version: "0.1.9" }, RELEASE])).toEqual([
+      "1.version",
+    ]);
+    expect(
+      refusedInList([
+        { ...later, version: "0.10.0" },
+        { ...RELEASE, version: "0.9.0" },
+      ])
+    ).toEqual([]);
+  });
+
   it("is refused when it names a version twice", () => {
     expect(refusedInList([RELEASE, RELEASE])).toEqual(["1.version"]);
   });

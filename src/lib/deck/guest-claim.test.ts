@@ -103,6 +103,17 @@ describe("claimGuestDeck — idempotency key", () => {
     expect(await sent.json()).toMatchObject({ theme });
   });
 
+  // I-96 slice 4
+  it("claims each card's euros beside its dollars", async () => {
+    const priced = aDeckCard({ name: "Sol Ring", price: 1.25, priceEur: 0.9 });
+
+    const sent = await claimSent({ ...DRAGONS, cards: [priced] });
+
+    expect(await sent.json()).toMatchObject({
+      cards: [{ name: "Sol Ring", price: 1.25, priceEur: 0.9 }],
+    });
+  });
+
   it("claims why each card has its printing", async () => {
     const picked = aDeckCard({ name: "Sol Ring", printingSource: "explicit" });
 

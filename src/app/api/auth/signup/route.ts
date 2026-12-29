@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { leakedPasswords } from "@/lib/auth/leaked-passwords/check";
 import { passwordHasher } from "@/lib/auth/password-hash";
 import {
   hasNewPasswordLength,
@@ -10,7 +11,7 @@ import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/api/json-body";
-import { rateLimitResponse } from "@/lib/api/route-kit";
+import { jsonError, rateLimitResponse } from "@/lib/api/route-kit";
 
 const signupSchema = z.object({
   name: z.string().min(1).max(100),
@@ -48,6 +49,14 @@ export async function POST(request: Request) {
     }
 
     const { name, email, password } = parsed.data;
+
+    // Before the account is looked up: the answer, and the time it takes, are
+    // then the same whether or not the address has one (I-61 requirement 5.3).
+    if (await leakedPasswords.includes(password)) {
+      return jsonError(422, "This password is known from a public leak", {
+        reason: "leaked-password",
+      });
+    }
 
     const existing = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },

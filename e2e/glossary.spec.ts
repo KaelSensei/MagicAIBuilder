@@ -3,14 +3,13 @@ import { suppressOnboarding } from "./helpers";
 
 /**
  * The glossary (I-64 slice 2) on the built app: a visitor reaches it from the
- * landing page's footer, in English and in French, filters it, and opens a
- * rule it cites. The gate's test-mode auth bypass lets every page through, so
+ * help index, in English and in French, filters it, and opens a rule it cites. The gate's test-mode auth bypass lets every page through, so
  * this spec does not prove the page is public; `public-paths.test.ts` does.
  */
 const READERS = [
   {
     language: "English",
-    landing: "/",
+    index: "/help",
     page: /\/help\/glossary$/,
     title: "Glossary",
     typed: "colour",
@@ -20,7 +19,7 @@ const READERS = [
   },
   {
     language: "French",
-    landing: "/fr",
+    index: "/fr/help",
     page: /\/fr\/help\/glossary$/,
     title: "Glossaire",
     typed: "identite",
@@ -35,9 +34,9 @@ for (const reader of READERS) {
     page,
   }) => {
     await suppressOnboarding(page);
-    await page.goto(reader.landing);
+    await page.goto(reader.index);
     await page
-      .getByRole("contentinfo")
+      .getByRole("main")
       .getByRole("link", { name: reader.title })
       .click();
 

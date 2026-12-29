@@ -24,6 +24,7 @@ export type DeckNoticeToastKey =
   | "deck.sync.savingRecovered"
   | "deck.sync.savingRecoveredPartly"
   | "deck.undo.applied"
+  | "deck.undo.partly"
   | "deck.undo.ambiguousPrinting"
   | "deck.undo.copyLimit"
   | "deck.commandZoneRefusal.companionNeedsCommander"
@@ -62,6 +63,18 @@ export const DECK_NOTICE_TOASTS = {
   },
   notCompanion: { key: "deck.commandZoneRefusal.notCompanion" },
 } satisfies Readonly<Record<string, DeckNoticeToast>>;
+
+/**
+ * The notice of an undo that left some cards as they are.
+ *
+ * @param names - the cards the player has changed since
+ */
+export const undonePartlyToast = (
+  names: readonly string[]
+): DeckNoticeToast => ({
+  key: "deck.undo.partly",
+  values: { names: names.join(", ") },
+});
 
 /**
  * The most Game Changers a Bracket 3 deck may run; one more puts the deck in Bracket 4. Brackets

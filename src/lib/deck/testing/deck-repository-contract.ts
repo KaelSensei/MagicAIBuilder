@@ -82,6 +82,7 @@ export function newDeckCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",
@@ -100,6 +101,7 @@ const OTHER_PRINTING = {
   imageUri: "https://img.test/other.webp",
   artCropUri: "https://img.test/other-art.webp",
   price: 4.5,
+  priceEur: 3.75,
   printingSource: "explicit",
 } as const;
 
@@ -321,6 +323,29 @@ export function describeDeckRepositoryContract(
         ...FOREST,
         quantity: 12,
         notes: "Cut for duals",
+      });
+    });
+
+    it("records the new printing of a command-zone row on the deck", async () => {
+      const deck = await harness.seedDeck([ATRAXA_COMMANDER, SIGNET]);
+      const [atraxaId, signetId] = deck.cardIds;
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        signetId,
+        OTHER_PRINTING
+      );
+      expect((await stored(deck.deckId)).commanderId).toBeNull();
+
+      await harness.repository.editCard(
+        { deckId: deck.deckId },
+        atraxaId,
+        OTHER_PRINTING
+      );
+      expect(await stored(deck.deckId)).toMatchObject({
+        commanderId: OTHER_PRINTING.scryfallId,
+        partnerId: null,
+        companionId: null,
       });
     });
 

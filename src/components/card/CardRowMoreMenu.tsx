@@ -113,7 +113,6 @@ export function CardRowMoreMenu({ card }: { readonly card: DeckCard }) {
           type="button"
           onClick={() => void collection.add()}
           aria-label={t("retryCollection", { name })}
-          title={t("retryCollection", { name })}
           className={cn(ROW_BUTTON, "opacity-100 text-[var(--tone-danger)]")}
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />

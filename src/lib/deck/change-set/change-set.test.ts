@@ -19,6 +19,53 @@ describe("a stored change set", () => {
     expect(() => readChangeSet(stored)).toThrow();
   });
 
+  it("is still read when it was stored before a line could change a printing", () => {
+    const stored = {
+      ruleVersion: 5,
+      lines: [
+        {
+          action: "add",
+          cardId: "a",
+          name: "Opt",
+          quantity: 1,
+          scryfallId: "opt",
+          category: "draw",
+          zone: "main",
+        },
+        { action: "resize", cardId: "b", name: "Plains", from: 4, to: 12 },
+        { action: "remove", cardId: "c", name: "Cut", quantity: 1, row: {} },
+      ],
+    };
+
+    expect(readChangeSet(stored)).toEqual(stored);
+  });
+
+  // I-96 slice 4: the printing's euros are unknown, so a revert gives the row none.
+  it("reads a changed printing stored before the euro price as one without euros", () => {
+    const from = {
+      scryfallId: "old",
+      imageUri: "",
+      artCropUri: "",
+      price: 1.25,
+      printingSource: "legacy",
+    };
+    const { lines } = readChangeSet({
+      ruleVersion: 5,
+      lines: [
+        {
+          action: "reprint",
+          cardId: "a",
+          name: "Opt",
+          quantity: 1,
+          from,
+          to: { scryfallId: "new", printingSource: "rule" },
+        },
+      ],
+    });
+
+    expect(lines).toMatchObject([{ from: { ...from, priceEur: null } }]);
+  });
+
   it("names only rows the deck held", () => {
     expect(() =>
       linesOfEdit(

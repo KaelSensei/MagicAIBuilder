@@ -8,11 +8,11 @@
  * | Answer | When                                                                  |
  * | ------ | --------------------------------------------------------------------- |
  * | 200    | the account is deleted, and this browser signed out                   |
- * | 400    | no JSON body, or a password that is not text                          |
+ * | 400    | no JSON body, or a password or a code that is not text                |
  * | 401    | no session, or its account is already gone                            |
- * | 403    | `reason`: `password-required`, `wrong-password` or `sign-in-again`    |
+ * | 403    | `reason`: `password-required`, `wrong-password` or `sign-in-again`; with two-step on, `code-required`, `wrong-code` or `codes-unavailable` |
  * | 413    | a body over `MAX_BODY_BYTES`                                          |
- * | 429    | too many password attempts, sign-in's included; `Retry-After` says when |
+ * | 429    | too many passwords or codes, sign-in's included; `Retry-After` says when |
  * | 500    | the deletion failed                                                   |
  *
  * Every answer but 200 has changed nothing and keeps the session.
@@ -34,13 +34,17 @@ import {
 } from "@/lib/account-deletion/delete-account";
 import type { AttemptAdmission } from "@/lib/auth/password-attempt";
 import { expireSessionCookies } from "@/lib/auth/session-cookies";
+import type { CodeProof, CodeRefusal } from "@/lib/auth/two-step/code-refusal";
 
 const CONTEXT = "DELETE /api/user/profile";
 
 /** Far more than a password needs. */
 const MAX_BODY_BYTES = 4_096;
 
-const bodySchema = z.object({ password: z.string().optional() });
+const bodySchema = z.object({
+  password: z.string().optional(),
+  code: z.string().max(100).optional(),
+});
 
 /** What the handler needs of the app. */
 export interface DeleteAccountHandlerPorts extends Pick<
@@ -63,6 +67,11 @@ export interface DeleteAccountHandlerPorts extends Pick<
     email: string,
     request: Request
   ) => Promise<AttemptAdmission>;
+  /** Why the account's second step is not passed by this request, or null. */
+  readonly codeRefusal: (
+    proof: CodeProof,
+    request: Request
+  ) => Promise<CodeRefusal | null>;
   /** Drops the cached page of a share link whose deck is gone. */
   readonly closeShareLink: (token: string) => void;
 }
@@ -86,8 +95,9 @@ export function deleteAccountHandler(
         {
           ...ports,
           admitAttempt: (email) => ports.admitAttempt(email, request),
+          codeRefusal: (proof) => ports.codeRefusal(proof, request),
         },
-        { userId: user.id, password: parsed.data.password, provenAt }
+        { ...parsed.data, userId: user.id, provenAt }
       );
       return answer(outcome, request, ports);
     } catch (error) {
@@ -110,10 +120,13 @@ function answer(
       return response;
     }
     case "too-many-attempts":
-      return rateLimitResponse(outcome, "Too many password attempts");
+      return rateLimitResponse(outcome, "Too many attempts");
     case "password-required":
     case "wrong-password":
     case "sign-in-again":
+    case "code-required":
+    case "wrong-code":
+    case "codes-unavailable":
       return jsonError(403, "Confirm that this account is yours", {
         reason: outcome.status,
       });

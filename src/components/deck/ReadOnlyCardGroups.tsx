@@ -15,6 +15,7 @@ import {
   type CategoryGroup,
 } from "@/lib/deck/category-groups";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
+import { GameChangerMark } from "./GameChangerMark";
 import { WholeCard } from "./WholeCard";
 
 /** What the list reads from a card row, public or shared. */
@@ -81,8 +82,6 @@ interface GroupProps {
  * a deck whose format has brackets.
  */
 export function TextGroup({ group, format, onPreview }: GroupProps) {
-  const t = useTranslations("deck");
-
   return (
     <section className="mb-8 break-inside-avoid-column">
       <GroupHeading group={group} />
@@ -102,12 +101,7 @@ export function TextGroup({ group, format, onPreview }: GroupProps) {
               {card.name}
             </span>
             {isGameChangerInFormat(card, format) ? (
-              <abbr
-                title={t("card.gameChanger")}
-                className="shrink-0 rounded-[0.1875rem] border border-[var(--border)] px-1 text-[0.6875rem] leading-4 text-[var(--text-secondary)] no-underline"
-              >
-                GC
-              </abbr>
+              <GameChangerMark />
             ) : null}
             <ManaCostDisplay manaCost={card.manaCost} className="ml-auto" />
           </li>

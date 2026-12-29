@@ -2,27 +2,47 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShareDeckView } from "@/components/deck/ShareDeckView";
-import { fetchSharedDeck } from "@/lib/deck/shared-deck-for-request";
+import { ShownBuilds } from "@/components/deck/ShownBuilds";
+import { buildAskedFor, type BuildQuery } from "@/lib/deck/deck-on-build";
+import { fetchSharedDeckOnBuild } from "@/lib/deck/shared-deck-for-request";
 import {
   sharedDeckMetadata,
   type SharedDeckParams,
 } from "@/lib/seo/shared-deck-metadata";
 
-interface Params {
+interface PageProps {
   readonly params: Promise<SharedDeckParams>;
+  readonly searchParams?: Promise<BuildQuery>;
 }
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   return sharedDeckMetadata(await params);
 }
 
-export default async function SharePage({ params }: Params) {
+export default async function SharePage({ params, searchParams }: PageProps) {
   const { token } = await params;
-  const deck = await fetchSharedDeck(token);
+  const slug = buildAskedFor((await searchParams)?.build);
+  const found = await fetchSharedDeckOnBuild(token, slug);
 
-  if (!deck) {
+  if (!found) {
     notFound();
   }
+  const { deck, isBuildMissing } = found;
 
-  return <ShareDeckView deck={deck} token={token} />;
+  return (
+    <ShareDeckView
+      deck={deck}
+      token={token}
+      builds={
+        <ShownBuilds
+          builds={deck.builds}
+          shownBuild={deck.shownBuild}
+          path={`/share/${token}`}
+          isBuildMissing={isBuildMissing}
+        />
+      }
+    />
+  );
 }

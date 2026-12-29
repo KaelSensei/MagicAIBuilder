@@ -41,6 +41,7 @@ function send(
     requireAuth: async () => ({ session: { user: { id: userId } } }),
     store: accounts.store,
     admitAttempt: admitPasswordAttempt,
+    codeRefusal: async () => null,
     passwordMatches: passwordHasher.matches,
     closeShareLink: (token) => closedLinks.push(token),
     now: Date.now,
@@ -105,6 +106,24 @@ describe("DELETE /api/user/profile", () => {
 
     expect(response.status).toBe(429);
     expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(await exists()).toBe(true);
+  });
+
+  it("keeps the account until the second step is passed", async () => {
+    const asked: unknown[] = [];
+    const response = await send(
+      { password: PASSWORD, code: "123456" },
+      {
+        codeRefusal: async (proof) => {
+          asked.push(proof);
+          return { status: "code-required" };
+        },
+      }
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ reason: "code-required" });
+    expect(asked).toMatchObject([{ userId, code: "123456" }]);
     expect(await exists()).toBe(true);
   });
 

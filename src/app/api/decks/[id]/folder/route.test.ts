@@ -11,9 +11,12 @@ vi.mock(import("@/lib/auth/helpers"), () => ({
 }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
     deckFolder: { findFirst: mocks.findFirst },
-    deck: { updateMany: mocks.updateMany },
+    $transaction: privateDeckTransaction({
+      deck: { updateMany: mocks.updateMany },
+    }),
   });
 });
 

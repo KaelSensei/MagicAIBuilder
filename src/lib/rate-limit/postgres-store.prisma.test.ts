@@ -72,6 +72,32 @@ describe.skipIf(!databaseUrl)("the rate-limit store on PostgreSQL", () => {
     expect(decisions.filter(({ allowed }) => allowed)).toHaveLength(2);
   });
 
+  // The column keeps milliseconds, and a time rounded up is still to come.
+  it("lets a second request through at once when the first wait is none", async () => {
+    const NO_FIRST_WAIT = {
+      kind: "slowdown",
+      waitsMs: [0, 60_000],
+      forgetAfterMs: 600_000,
+    } as const;
+    const seconds: boolean[] = [];
+
+    for (let nth = 0; nth < 20; nth += 1) {
+      // The clock of a transaction stands still: the two requests come at the same instant.
+      await db.$transaction(async (tx) => {
+        const sameInstant = createPostgresRateLimitStore({
+          db: tx,
+          secret: "test",
+          random: () => 1,
+        });
+        const key = { scope: "test", subject: `player ${nth}` };
+        await sameInstant.hit(key, NO_FIRST_WAIT);
+        seconds.push((await sameInstant.hit(key, NO_FIRST_WAIT)).allowed);
+      });
+    }
+
+    expect(seconds).toEqual(seconds.map(() => true));
+  });
+
   it("holds no address in clear", async () => {
     await store.hit(ADDRESS, RULE);
 

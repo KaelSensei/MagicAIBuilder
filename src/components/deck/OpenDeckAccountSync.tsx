@@ -2,7 +2,7 @@
 /**
  * Hands the signed-in account to the deck store, so the deck the player had
  * open before a full page load opens again, and so signing out forgets it
- * (I-37, issue #1851). It renders nothing.
+ * (I-37, issue #1851), with the last build viewed in each deck (I-55 3.1). It renders nothing.
  *
  * The store keeps the remembered deck per account (`lib/deck/open-deck-memory`)
  * and cannot read the session itself; this component is the one place the
@@ -13,6 +13,7 @@
  */
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { forgetLastBuilds } from "@/lib/deck/builds/last-build-memory";
 import { useDeckStore } from "@/lib/deck/store";
 
 /**
@@ -30,6 +31,7 @@ export function OpenDeckAccountSync(): null {
 
   useEffect(() => {
     if (status === "loading") return;
+    if (accountId === null) forgetLastBuilds();
     void syncOpenDeckWithAccount(accountId);
   }, [accountId, status, syncOpenDeckWithAccount]);
 

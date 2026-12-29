@@ -12,11 +12,17 @@ describe("the API changelog page", () => {
   });
 });
 
-describe("the glossary", () => {
-  it("is public in English and in French, and nothing else under /help is yet (I-64 requirement 3.1)", () => {
-    expect(isPublicPagePath("/help/glossary")).toBe(true);
-    expect(isPublicPagePath(stripLocalePrefix("/fr/help/glossary"))).toBe(true);
-    expect(isPublicPagePath("/help")).toBe(false);
+describe("the help centre", () => {
+  it.each(["/help", "/help/glossary", "/help/import-a-deck"])(
+    "is public in English and in French: %s (I-64 requirement 3.1)",
+    (path) => {
+      expect(isPublicPagePath(path)).toBe(true);
+      expect(isPublicPagePath(stripLocalePrefix(`/fr${path}`))).toBe(true);
+    }
+  );
+
+  it("opens no page whose address only starts with the same letters", () => {
+    expect(isPublicPagePath("/helpdesk")).toBe(false);
   });
 });
 

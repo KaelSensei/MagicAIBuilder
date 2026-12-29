@@ -8,26 +8,44 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BuildMissingNotice } from "@/components/deck/ShownBuilds";
 import { TableDeckView } from "@/components/deck/TableDeckView";
-import { fetchDeckForViewer } from "@/lib/deck/deck-for-request";
+import { pathOnBuild } from "@/lib/deck/builds/build-path";
+import { fetchDeckOnBuild } from "@/lib/deck/deck-for-request";
+import { buildAskedFor, type BuildQuery } from "@/lib/deck/deck-on-build";
 import { tableDeckOf } from "@/lib/deck/table-deck";
 import {
   publicDeckTableMetadata,
   type PublicDeckParams,
 } from "@/lib/seo/public-deck-metadata";
 
-interface Params {
+interface PageProps {
   readonly params: Promise<PublicDeckParams>;
+  readonly searchParams?: Promise<BuildQuery>;
 }
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   return publicDeckTableMetadata(await params);
 }
 
-export default async function DeckTablePage({ params }: Params) {
+export default async function DeckTablePage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
-  const deck = await fetchDeckForViewer(id);
-  if (!deck) notFound();
+  const slug = buildAskedFor((await searchParams)?.build);
+  const found = await fetchDeckOnBuild(id, slug);
+  if (!found) notFound();
+  const { deck, isBuildMissing } = found;
 
-  return <TableDeckView deck={tableDeckOf(deck)} deckHref={`/deck/${id}`} />;
+  return (
+    <TableDeckView
+      deck={tableDeckOf(deck)}
+      buildName={deck.shownBuild?.name}
+      deckHref={pathOnBuild(`/deck/${id}`, deck.shownBuild?.slug)}
+      notice={isBuildMissing ? <BuildMissingNotice /> : null}
+    />
+  );
 }

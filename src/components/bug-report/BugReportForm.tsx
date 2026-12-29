@@ -7,7 +7,7 @@
  *
  * @module components/bug-report/BugReportForm
  */
-import { useId, useRef, useState, type FormEvent, type Ref } from "react";
+import { useId, useRef, useState, type Ref, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ErrorLine } from "@/components/ui/ErrorLine";
@@ -19,6 +19,7 @@ import {
   type BugReportDraft,
   type BugReportKind,
 } from "@/lib/bug-report/bug-report";
+import { SuggestedArticles } from "./SuggestedArticles";
 import type {
   BugReportFormState,
   BugReportFormStatus,
@@ -142,7 +143,7 @@ export function BugReportForm({ form }: { readonly form: BugReportFormState }) {
   const fieldId = useId();
   const sending = status.kind === "sending";
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     if (report.description === "") {
       setMissing(true);
@@ -156,16 +157,19 @@ export function BugReportForm({ form }: { readonly form: BugReportFormState }) {
     <form onSubmit={submit} noValidate className="space-y-6">
       <KindChoice kind={draft.kind} onChange={(kind) => edit({ kind })} />
 
-      <DescriptionField
-        ref={descriptionRef}
-        draft={draft}
-        missing={missing}
-        readOnly={sending}
-        onChange={(description) => {
-          setMissing(false);
-          edit({ description });
-        }}
-      />
+      <div className="relative">
+        <DescriptionField
+          ref={descriptionRef}
+          draft={draft}
+          missing={missing}
+          readOnly={sending}
+          onChange={(description) => {
+            setMissing(false);
+            edit({ description });
+          }}
+        />
+        <SuggestedArticles description={draft.description} />
+      </div>
 
       <div className="space-y-1.5">
         <label htmlFor={`${fieldId}-expected`} className={LABEL_CLASS}>

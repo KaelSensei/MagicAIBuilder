@@ -158,6 +158,7 @@ describe("a row that has another id", () => {
       imageUri: "",
       artCropUri: "",
       price: null,
+      priceEur: null,
       printingSource: "legacy" as const,
     });
     const reprinted = (...cardIds: readonly string[]): PrintingBatch => ({

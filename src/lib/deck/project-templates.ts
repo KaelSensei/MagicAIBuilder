@@ -71,9 +71,17 @@ const FIVE_COLOUR: readonly (readonly IdentityColor[])[] = [
   ["W", "U", "B", "R", "G"],
 ];
 
-/** The templates a project can start from. */
-export type ProjectTemplate =
-  "identities32" | "pairs10" | "shards5" | "wedges5" | "fourColour5";
+/** The templates a project can start from, in the order the player reads them. */
+export const PROJECT_TEMPLATES = [
+  "identities32",
+  "pairs10",
+  "shards5",
+  "wedges5",
+  "fourColour5",
+] as const;
+
+/** One of {@link PROJECT_TEMPLATES}. */
+export type ProjectTemplate = (typeof PROJECT_TEMPLATES)[number];
 
 /** The identities of each template, in the order its slots are listed. */
 const TEMPLATE_IDENTITIES: Readonly<
