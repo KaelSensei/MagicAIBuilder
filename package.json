@@ -31,7 +31,7 @@
     "passwords:common": "tsx scripts/common-passwords.ts",
     "git:prune": "bash scripts/utils/git-prune.sh",
     "db:seed": "tsx prisma/seed.ts",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/link-agent-skills.mjs",
     "lighthouse": "lhci autorun"
   },
   "prisma": {
