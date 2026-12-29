@@ -240,7 +240,10 @@ test("a player follows the 32 colour identities across their decks", async ({
 
   await test.step("the project speaks French", async () => {
     await page.goto(`/fr${address}`);
-    await expect(slot("Bleu").getByText("Prévu")).toBeVisible();
+    // Exact: two of the slot's buttons say "prévu" too.
+    await expect(
+      slot("Bleu").getByText("Prévu", { exact: true })
+    ).toBeVisible();
     await expect(
       page.getByText("0 sur 31 construit, 1 prévu, 30 vides, 1 écarté")
     ).toBeVisible();
