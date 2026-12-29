@@ -238,3 +238,21 @@ export async function seedDeckProject({
   if (!skipped.ok()) throw new Error(`skip failed: ${skipped.status()}`);
   return `/projects/${id}`;
 }
+
+/**
+ * Seeds {@link WANTED_CARDS} and turns their gift link on.
+ *
+ * @returns the path of the gift page, without a locale
+ */
+export async function seedGiftPage(
+  request: APIRequestContext
+): Promise<string> {
+  await seedWantedList(request);
+  const opened = await request.put("/api/wishlist/settings", {
+    data: { action: "open" },
+  });
+  if (!opened.ok()) throw new Error(`gift link: ${opened.status()}`);
+  const { link }: { readonly link: { readonly token: string } } =
+    await opened.json();
+  return `/wishlist/${link.token}`;
+}

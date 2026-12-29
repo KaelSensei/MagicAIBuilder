@@ -87,7 +87,9 @@ test("a player keeps a private list of the cards they want", async ({
     const empty = page.getByText(/^Your wanted list is empty\. It keeps/);
     await expect(empty).toBeVisible();
     await expect(
-      page.getByText(/You are the only one who can see this list/)
+      page.getByText(
+        /Only you can see this list, unless you turn on a gift link/
+      )
     ).toBeVisible();
     await pictures(page, testInfo, "wanted-empty-en", empty);
   });
@@ -144,7 +146,9 @@ test("a player keeps a private list of the cards they want", async ({
       dialog.getByRole("checkbox", { name: "Open to trades" })
     ).not.toBeChecked();
     await expect(
-      dialog.getByText(/Nobody can see this list, so nobody can give or trade/)
+      dialog.getByText(
+        /Your gift link, if you turn one on, shows the cards open to gifts/
+      )
     ).toBeVisible();
     await pictures(
       page,

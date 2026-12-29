@@ -39,6 +39,7 @@ import {
   seedDeckToComplete,
   seedPublishedDeck,
   seedSavedDeck,
+  seedGiftPage,
   seedWantedList,
 } from "./phone-seeds";
 
@@ -351,6 +352,14 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     signedIn: false,
     topBar: "none",
     inBothLanguages: true,
+  },
+  {
+    name: "gift page of a wanted list",
+    path: ({ request }) => seedGiftPage(request),
+    signedIn: false,
+    topBar: "none",
+    inBothLanguages: true,
+    cleanUp: clearWantedList,
   },
   {
     // Signed in, so that the vote buttons work.
