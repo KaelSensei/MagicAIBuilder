@@ -32,8 +32,10 @@ import {
   clearWantedList,
   LONG_NAMES_DECK,
   type PhonePageSeeds,
+  removeDeckProjects,
   removeSavedFolder,
   seedCommanderListing,
+  seedDeckProject,
   seedDeckToComplete,
   seedPublishedDeck,
   seedSavedDeck,
@@ -366,6 +368,29 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     inBothLanguages: true,
     reach: (page) => page.getByRole("article").first().waitFor(),
     cleanUp: removeSavedFolder,
+  },
+  {
+    name: "deck projects",
+    path: async (seeds) => {
+      await seedDeckProject(seeds);
+      return "/projects";
+    },
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
+  },
+  {
+    name: "deck project",
+    path: seedDeckProject,
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    cleanUp: removeDeckProjects,
   },
   {
     name: "deck completed from the collection",

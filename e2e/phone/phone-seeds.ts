@@ -199,3 +199,42 @@ export async function seedWantedList(
     if (!added.ok()) throw new Error(`wanted card: ${added.status()}`);
   }
 }
+
+/** The project of the two project pages: one long word, which has to wrap. */
+const PROJECT_NAME = "Phone Gate Kommandeursturnierdeckzusammenstellungen";
+
+const PROJECTS_API = "/api/projects";
+
+/** Removes the gate's deck projects, if a run left one. */
+export async function removeDeckProjects(
+  request: APIRequestContext
+): Promise<void> {
+  const list: {
+    readonly projects: readonly {
+      readonly id: string;
+      readonly name: string;
+    }[];
+  } = await (await getThroughApi(request, PROJECTS_API)).json();
+  for (const { id, name } of list.projects) {
+    if (name === PROJECT_NAME) await request.delete(`${PROJECTS_API}/${id}`);
+  }
+}
+
+/** Seeds a project with a long deck name in a slot and another slot skipped; answers its address. */
+export async function seedDeckProject({
+  request,
+  seededDeck,
+}: PhonePageSeeds): Promise<string> {
+  await removeDeckProjects(request);
+  await seededDeck.create(LONG_NAMES_DECK);
+  const created = await request.post(PROJECTS_API, {
+    data: { name: PROJECT_NAME, template: "identities32" },
+  });
+  if (!created.ok()) throw new Error(`project failed: ${created.status()}`);
+  const { id }: { readonly id: string } = await created.json();
+  const skipped = await request.patch(`${PROJECTS_API}/${id}/slots/WU`, {
+    data: { kind: "skip", skipped: true },
+  });
+  if (!skipped.ok()) throw new Error(`skip failed: ${skipped.status()}`);
+  return `/projects/${id}`;
+}
