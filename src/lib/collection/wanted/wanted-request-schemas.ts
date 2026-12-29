@@ -33,9 +33,10 @@ export const wantedItemIdSchema = z.string().regex(/^[\w-]{1,64}$/);
 const afterSchema = wantedItemIdSchema.nullable();
 
 /** Scryfall writes its ids in lower case, and the list compares them. */
-const printingIdSchema = scryfallIdSchema.toLowerCase();
+export const printingIdSchema = scryfallIdSchema.toLowerCase();
 
-const FIELDS = {
+/** The bounds of each field. */
+export const FIELDS = {
   quantity: z.number().int().min(1).max(MAX_WANTED_QUANTITY),
   strictness: z.enum(STRICTNESSES),
   finish: z.enum(WANTED_FINISHES),

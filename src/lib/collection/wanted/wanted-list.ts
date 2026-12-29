@@ -114,15 +114,16 @@ type ServedPrinting = Extract<
   { readonly printing: WantedPrinting }
 >;
 
+async function readPrinting(
+  printings: WantedPrintings,
+  id: string
+): Promise<ServedPrinting | NoPrinting> {
+  const reading = (await printings.read([id]))(id);
+  return "printing" in reading ? reading : reading.facts.state;
+}
+
 export function makeWantedList(ports: WantedListPorts): WantedList {
   const { store, printings } = ports;
-  const readPrinting = async (
-    id: string
-  ): Promise<ServedPrinting | NoPrinting> => {
-    const reading = (await printings.read([id]))(id);
-    return "printing" in reading ? reading : reading.facts.state;
-  };
-
   /**
    * Writes against the item as it is now, again when another write came first. What the player edited
    * is theirs from then on: the plan no longer changes it.
@@ -170,7 +171,7 @@ export function makeWantedList(ports: WantedListPorts): WantedList {
       userId,
       { scryfallId, after = null, source = "manual", ...fields }
     ) {
-      const read = await readPrinting(scryfallId);
+      const read = await readPrinting(printings, scryfallId);
       if (typeof read === "string") return { kind: "refused", why: read };
       const { kind, item } = await store.add(
         userId,
@@ -191,7 +192,9 @@ export function makeWantedList(ports: WantedListPorts): WantedList {
       if (held === null) return { kind: "refused", why: "notFound" };
 
       const read =
-        scryfallId === undefined ? null : await readPrinting(scryfallId);
+        scryfallId === undefined
+          ? null
+          : await readPrinting(printings, scryfallId);
       if (typeof read === "string") return { kind: "refused", why: read };
       if (read !== null && read.printing.oracleId !== held.item.oracleId) {
         return { kind: "refused", why: "otherCard" };

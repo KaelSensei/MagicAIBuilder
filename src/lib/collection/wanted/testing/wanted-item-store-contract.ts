@@ -257,6 +257,104 @@ export const WANTED_ITEM_STORE_CASES: readonly WantedItemStoreCase[] = [
     },
   },
   {
+    name: "gives the whole list with the version of each item, for its owner alone",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      const [a, b] = await listed(store, ana, ["A", "B"]);
+      await listed(store, bo, ["Theirs"]);
+
+      expect(await store.held(ana)).toEqual([
+        await store.find(ana, a),
+        await store.find(ana, b),
+      ]);
+    },
+  },
+  {
+    name: "adds, recounts and removes in one go, and keeps the place and the rest of each item",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      const [a, b, c] = await listed(store, ana, ["A", "B", "C"]);
+      await listed(store, bo, ["A"]);
+      const [heldA, heldB, heldC] = await store.held(ana);
+      const [d, e] = [
+        aWish("D", { source: "plan", quantity: 3 }),
+        aWish("E", { source: "plan" }),
+      ];
+
+      expect(
+        await store.rewrite(ana, {
+          add: [d, e],
+          recount: [
+            { id: a, version: heldA.version, quantity: 7 },
+            { id: c, version: heldC.version, quantity: 5 },
+          ],
+          remove: [{ id: b, version: heldB.version }],
+        })
+      ).toBe("written");
+
+      const items = await store.all(ana);
+      expect(items.slice(0, 2)).toMatchObject([d, e]);
+      expect(items.slice(2)).toEqual([
+        { ...heldA.item, quantity: 7 },
+        { ...heldC.item, quantity: 5 },
+      ]);
+      expect((await store.find(ana, a))?.version).not.toBe(heldA.version);
+      expect(await store.all(bo)).toMatchObject([{ quantity: 1 }]);
+    },
+  },
+  {
+    name: "writes nothing at all when one item changed or left, is another player's, or is wished for already",
+    run: async ({ store, seedAccount }) => {
+      const [ana, bo] = [await seedAccount(), await seedAccount()];
+      const [a, b] = await listed(store, ana, ["A", "B"]);
+      const [theirs] = await listed(store, bo, ["Theirs"]);
+      const version = (await store.find(ana, a))?.version ?? 0;
+      const before = await store.held(ana);
+      const good = {
+        add: [aWish("C")],
+        recount: [{ id: a, version, quantity: 2 }],
+        remove: [{ id: b, version: before[1].version }],
+      };
+
+      for (const bad of [
+        { ...good, recount: [{ id: a, version: version + 1, quantity: 2 }] },
+        {
+          ...good,
+          recount: [...good.recount, { ...good.recount[0], id: theirs }],
+        },
+        { ...good, remove: [{ id: b, version: version + 9 }] },
+        { ...good, remove: [...good.remove, { id: "never-was", version }] },
+        { ...good, add: [aWish("C"), aWish("A")] },
+      ]) {
+        expect(await store.rewrite(ana, bad)).toBe("stale");
+        expect(await store.held(ana)).toEqual(before);
+      }
+      expect(await namesOf(store, bo)).toEqual(["Theirs"]);
+      expect(await store.rewrite(ana, good)).toBe("written");
+    },
+  },
+  {
+    name: "rewrites a list once when two tabs send the same at once",
+    run: async ({ store, seedAccount }) => {
+      const ana = await seedAccount();
+      const [a] = await listed(store, ana, ["A", "B"]);
+      const version = (await store.find(ana, a))?.version ?? 0;
+      const same = {
+        add: [aWish("C")],
+        recount: [{ id: a, version, quantity: 2 }],
+        remove: [],
+      };
+
+      const outcomes = await Promise.all([
+        store.rewrite(ana, same),
+        store.rewrite(ana, same),
+      ]);
+
+      expect(outcomes.toSorted()).toEqual(["stale", "written"]);
+      expect(await namesOf(store, ana)).toEqual(["C", "A", "B"]);
+    },
+  },
+  {
     name: "changes what an item says, where it stands",
     run: async ({ store, seedAccount }) => {
       const ana = await seedAccount();
