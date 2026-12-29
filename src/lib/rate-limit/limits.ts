@@ -140,6 +140,11 @@ export const RATE_LIMITS = {
    * in the queue, and none for the printings read that day. Twelve hold the queue 18 s a minute.
    */
   "wanted-list-paste": shared(12, MINUTE),
+  /**
+   * Weighs the wanted list against the player's decks, or writes what they confirmed: every deck and
+   * every wanted item in a few queries, and as many Scryfall requests as a paste for a first preview.
+   */
+  "wanted-list-fill": shared(12, MINUTE),
   /** The whole wanted list as text: a list has no maximum, so this read is the longest of them. */
   "wanted-list-export": shared(12, MINUTE),
   /**

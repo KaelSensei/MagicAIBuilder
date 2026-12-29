@@ -17,6 +17,7 @@ import {
   WANTED_DEFAULTS,
   WANTED_FINISHES,
   WANTED_LANGUAGES,
+  WANTED_SOURCES,
 } from "./wanted-item";
 import { MAX_PASTED_LINES } from "./pasted-list";
 import type { WantedCardRequest, WantedItemChange } from "./wanted-list";
@@ -32,9 +33,10 @@ export const wantedItemIdSchema = z.string().regex(/^[\w-]{1,64}$/);
 const afterSchema = wantedItemIdSchema.nullable();
 
 /** Scryfall writes its ids in lower case, and the list compares them. */
-const printingIdSchema = scryfallIdSchema.toLowerCase();
+export const printingIdSchema = scryfallIdSchema.toLowerCase();
 
-const FIELDS = {
+/** The bounds of each field. */
+export const FIELDS = {
   quantity: z.number().int().min(1).max(MAX_WANTED_QUANTITY),
   strictness: z.enum(STRICTNESSES),
   finish: z.enum(WANTED_FINISHES),
@@ -45,11 +47,12 @@ const FIELDS = {
   forTrade: z.boolean(),
 } as const;
 
-/** `POST`: a printing, and what differs from the defaults. */
+/** `POST`: a printing, and what differs from the defaults; a card put back says where it came from. */
 export const addSchema = z
   .strictObject({
     scryfallId: printingIdSchema,
     after: afterSchema.optional(),
+    source: z.enum(WANTED_SOURCES).optional(),
     ...z.object(FIELDS).partial().shape,
   })
   .transform((sent): WantedCardRequest => ({ ...WANTED_DEFAULTS, ...sent }));

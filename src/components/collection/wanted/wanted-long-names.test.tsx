@@ -24,6 +24,7 @@ it("breaks a long name instead of cutting it", () => {
           setCode: "mh2",
           collectorNumber: "186",
           position: 0,
+          source: "manual",
         },
         facts: { state: "unknown" },
       }}

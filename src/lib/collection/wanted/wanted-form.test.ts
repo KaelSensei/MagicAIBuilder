@@ -21,6 +21,7 @@ const ROW: WantedRow = {
     setCode: "cmm",
     collectorNumber: "396",
     position: -1,
+    source: "manual",
   },
   facts: { state: "gone" },
 };

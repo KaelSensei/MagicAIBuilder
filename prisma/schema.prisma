@@ -83,6 +83,7 @@ model WantedItem {
   priority        String // "high", "normal" or "low"
   forGifts        Boolean  @default(true)
   forTrade        Boolean  @default(false)
+  source          String   @default("manual") // "manual", or "plan" while it follows the acquisition plan
   position        Int // The owner's order, lowest first; may be negative
   version         Int      @default(1) // Moves with each change, so that two tabs lose none
   createdAt       DateTime @default(now())

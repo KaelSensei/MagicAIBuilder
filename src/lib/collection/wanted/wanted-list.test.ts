@@ -263,6 +263,70 @@ describe("reading the list", () => {
   });
 });
 
+describe("where an item came from", () => {
+  const fromPlan = {
+    ...WANTED_DEFAULTS,
+    strictness: "exact",
+    source: "plan",
+    scryfallId: RING.id,
+  } as const;
+
+  it("is the player, for a card added by hand or pasted", async () => {
+    const { items, list, want } = aWantedList();
+    await want(DELVER.id);
+    await list.paste("ana", {
+      mode: "apply",
+      cards: [
+        {
+          scryfallId: RING.id,
+          quantity: 1,
+          strictness: "exact",
+          finish: "any",
+        },
+      ],
+    });
+
+    expect((await items()).map(({ source }) => source)).toEqual([
+      "manual",
+      "manual",
+    ]);
+  });
+
+  it("stays the plan when the item is moved, removed and put back", async () => {
+    const { items, list, want } = aWantedList();
+    const ring = await wanted(list.add("ana", fromPlan));
+    const delver = await wanted(want(DELVER.id));
+
+    await list.place("ana", ring.id, delver.id);
+    await list.place("ana", ring.id, null);
+    expect(await items()).toMatchObject([{ source: "plan" }, {}]);
+
+    await list.remove("ana", ring.id);
+    const { id: _id, position: _position, ...said } = ring;
+    await list.add("ana", { ...said, after: null });
+    expect(await items()).toMatchObject([
+      { cardName: "Sol Ring", source: "plan" },
+      { source: "manual" },
+    ]);
+  });
+
+  it.each([
+    { fields: { quantity: 2 } },
+    { fields: { priority: "high" } as const },
+    { fields: { forTrade: true } },
+    { scryfallId: OLD_RING.id, fields: {} },
+  ])("becomes the player at any edit (%#)", async (change) => {
+    const { items, list } = aWantedList();
+    const ring = await wanted(list.add("ana", fromPlan));
+
+    expect(await list.change("ana", ring.id, change)).toMatchObject({
+      kind: "changed",
+      item: { source: "manual" },
+    });
+    expect(await items()).toMatchObject([{ source: "manual" }]);
+  });
+});
+
 describe("changing an item", () => {
   it("changes what the player changed, and leaves its place and the rest", async () => {
     const { list, want, items } = aWantedList();

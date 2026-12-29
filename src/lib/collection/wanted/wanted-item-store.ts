@@ -11,10 +11,10 @@
  *
  * @module collection/wanted/wanted-item-store
  */
-import type { WantedFields, WantedItem, WantedPrinting } from "./wanted-item";
+import type { WantedItem, WantedSource, Wish } from "./wanted-item";
 
 /** An item before it is stored. */
-export type NewWantedItem = WantedPrinting & WantedFields;
+export type NewWantedItem = Wish & { readonly source: WantedSource };
 
 /** Part of a list, in the owner's order. */
 export interface WantedPage {
@@ -30,6 +30,19 @@ export interface HeldWantedItem {
   readonly item: WantedItem;
   /** Moves with every change of the item, but not with its place. */
   readonly version: number;
+}
+
+/** Which item a write is for, as it was read. */
+export type ItemVersion = Pick<HeldWantedItem, "version"> &
+  Pick<WantedItem, "id">;
+
+/** Several writes to one list, made together. */
+export interface ListRewrite {
+  /** Items to put before all the others, in this order; no wish twice. */
+  readonly add: readonly NewWantedItem[];
+  /** Items that ask for another number of copies, and are the same otherwise. */
+  readonly recount: readonly (ItemVersion & { readonly quantity: number })[];
+  readonly remove: readonly ItemVersion[];
 }
 
 /** Where the items are kept. Every call rejects when the store fails. */
@@ -55,6 +68,8 @@ export interface WantedItemStore {
   }>;
   /** @returns every item of the list, in the owner's order */
   readonly all: (userId: string) => Promise<readonly WantedItem[]>;
+  /** @returns every item with its version, in the owner's order */
+  readonly held: (userId: string) => Promise<readonly HeldWantedItem[]>;
   /** @returns those of these wishes (`wishKeyOf`) the list holds */
   readonly heldAmong: (
     userId: string,
@@ -71,6 +86,17 @@ export interface WantedItemStore {
     userId: string,
     items: readonly NewWantedItem[]
   ) => Promise<ReadonlySet<string>>;
+  /**
+   * Makes all these writes, or none of them. Each item keeps its place and its source.
+   *
+   * @returns `stale`, with nothing written, when an item to write changed or left since it was read,
+   *   or when the list, once the items to remove have left, already
+   *   holds a wish to add
+   */
+  readonly rewrite: (
+    userId: string,
+    rewrite: ListRewrite
+  ) => Promise<"written" | "stale">;
   /**
    * Replaces what an item says; its place stays.
    *

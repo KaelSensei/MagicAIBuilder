@@ -24,6 +24,7 @@ const row = (id: string): WantedRow => ({
     setCode: "cmm",
     collectorNumber: "1",
     position: 0,
+    source: "manual",
   },
   facts: { state: "unknown" },
 });

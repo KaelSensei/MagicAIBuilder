@@ -5,6 +5,7 @@
  */
 import type {
   HeldWantedItem,
+  ItemVersion,
   WantedItemStore,
 } from "@/lib/collection/wanted/wanted-item-store";
 import { wishKeyOf } from "@/lib/collection/wanted/wish-key";
@@ -78,6 +79,8 @@ export function inMemoryWantedItemStore(): InMemoryWantedItemStore {
       return { kind: "added", item };
     },
 
+    held: async (userId) => listOf(userId),
+
     all: async (userId) => listOf(userId).map(({ item }) => item),
 
     heldAmong: async (userId, wishKeys) => {
@@ -97,6 +100,33 @@ export function inMemoryWantedItemStore(): InMemoryWantedItemStore {
       });
       keep(userId, [...rows, ...list]);
       return new Set(fresh.map(wishKeyOf));
+    },
+
+    async rewrite(userId, { add, recount, remove }) {
+      const list = listOf(userId);
+      const isHeld = ({ id, version }: ItemVersion) =>
+        list.some((held) => held.item.id === id && held.version === version);
+      const removed = new Set(remove.map(({ id }) => id));
+      const staying = list.filter(({ item }) => !removed.has(item.id));
+      const keys = new Set(staying.map(({ item }) => wishKeyOf(item)));
+      if (
+        ![...recount, ...remove].every(isHeld) ||
+        add.some((wish) => keys.has(wishKeyOf(wish)))
+      ) {
+        return "stale";
+      }
+      const copies = new Map(recount.map(({ id, quantity }) => [id, quantity]));
+      keep(
+        userId,
+        staying.map((held) => {
+          const quantity = copies.get(held.item.id);
+          return quantity === undefined
+            ? held
+            : { item: { ...held.item, quantity }, version: held.version + 1 };
+        })
+      );
+      await store.addAll(userId, add);
+      return "written";
     },
 
     async change(userId, { id, version }, next) {

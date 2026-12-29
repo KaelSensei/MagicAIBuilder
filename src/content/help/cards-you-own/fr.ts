@@ -10,7 +10,7 @@ export const fr: ArticleText = {
   title: "Les cartes que vous possédez",
   summary:
     "Listez vos cartes une fois, puis voyez dans chaque deck celles que vous avez et celles qui manquent.",
-  checkedOn: "2026-12-28",
+  checkedOn: "2026-12-29",
   sections: [
     {
       id: "add-your-cards",
@@ -108,6 +108,7 @@ export const fr: ArticleText = {
           items: [
             text`Quand vous choisissez l’édition d’une carte, ${ui("card.printing.want.action")} met cette édition exacte dans la liste.`,
             text`Pour ajouter beaucoup de cartes d’un coup, appuyez sur ${ui("collection.wanted.paste.open")} : une carte par ligne, 200 lignes à la fois. Vous voyez ce qui sera ajouté, et les lignes qui n’ont pas pu être lues, avant tout enregistrement.`,
+            text`${ui("collection.wanted.fill.open")} cherche les cartes qu’il faut à vos decks et que vous n’avez pas. Vous choisissez les decks et les cartes avant tout enregistrement. Recommencez plus tard pour mettre ces cartes à jour : une carte que vous avez ajoutée ou modifiée vous-même ne change jamais.`,
             text`${ui("collection.wanted.export.open")} donne toute la liste en texte. Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé, mais pas la langue, l’état ni les autres choix.`,
             text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
             text`Personne d’autre ne voit cette liste. Vous pouvez déjà dire quelles cartes sont ouvertes aux cadeaux ou aux échanges, mais rien n’est encore partagé.`,

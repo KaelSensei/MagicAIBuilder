@@ -56,6 +56,13 @@ export type MinCondition = (typeof MIN_CONDITIONS)[number];
 export const PRIORITIES = ["high", "normal", "low"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
+/**
+ * Who said an item last: the player, or the acquisition plan it was filled from (requirement 2.2).
+ * Only an item of the plan follows the plan; any edit of its fields makes it the player's.
+ */
+export const WANTED_SOURCES = ["manual", "plan"] as const;
+export type WantedSource = (typeof WANTED_SOURCES)[number];
+
 /** Most copies one item asks for. A deck of a card without a copy limit holds fewer. */
 export const MAX_WANTED_QUANTITY = 99;
 
@@ -99,9 +106,13 @@ export interface WantedPrinting {
   readonly collectorNumber: string;
 }
 
+/** What an item asks for, wherever it came from. */
+export type Wish = WantedPrinting & WantedFields;
+
 /** One line of a player's wanted list. */
 export interface WantedItem extends WantedPrinting, WantedFields {
   readonly id: string;
+  readonly source: WantedSource;
   /** Its place in the owner's order: lower goes first. Never shared by two items, and may be negative. */
   readonly position: number;
 }

@@ -1,6 +1,7 @@
 "use client";
 /**
- * The wanted list page: the cards a player would like to have, which nobody else sees (I-56 slice 1).
+ * The wanted list page: the cards a player would like to have, which nobody else sees (I-56 slices 1
+ * and 2).
  *
  * Collection context, page UI. Not built yet: sharing, gifts and trades, which the two choices of
  * each card wait for.
@@ -16,6 +17,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorLine } from "@/components/ui/ErrorLine";
 import { useWantedList } from "@/hooks/useWantedList";
 import { AddWantedCardDialog } from "./AddWantedCardDialog";
+import { FillFromDecksButton } from "./fill/FillFromDecksButton";
 import { UnreadNotice } from "./UnreadNotice";
 import { WantedCards } from "./WantedCards";
 import { WantedTextButtons } from "./WantedTextButtons";
@@ -63,6 +65,7 @@ export function WantedListPageClient() {
                   <Plus className="size-4" aria-hidden="true" />
                   {t("add")}
                 </Button>
+                <FillFromDecksButton writeMany={writes.many} />
                 <WantedTextButtons
                   isEmpty={view.total === 0}
                   onPaste={writes.paste}

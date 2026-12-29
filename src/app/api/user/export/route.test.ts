@@ -335,8 +335,34 @@ describe("GET /api/user/export", () => {
         priority: "high",
         forGifts: true,
         forTrade: false,
+        source: "plan",
         createdAt: "2026-10-01T09:00:00.000Z",
       },
+    ]);
+  });
+
+  // I-56 slice 2: the site may run before the migration that adds the column.
+  it("still carries the wanted cards while nothing says where they came from", async () => {
+    signInAs(PLAYER);
+    const rows = fake.tables.get("wantedItem") ?? [];
+    let reads = 0;
+    const filter = (...args: Parameters<typeof rows.filter>) => {
+      reads += 1;
+      if (reads > 1) return rows.filter(...args);
+      throw Object.assign(new Error("no column"), { code: "P2022" });
+    };
+    fake.tables.set(
+      "wantedItem",
+      Object.assign(
+        rows.map(({ source: _source, ...row }) => row),
+        { filter }
+      )
+    );
+
+    const archive = accountArchiveSchema.parse(await (await GET()).json());
+
+    expect(archive.wantedItems).toMatchObject([
+      { cardName: "Sol Ring", source: "manual" },
     ]);
   });
 

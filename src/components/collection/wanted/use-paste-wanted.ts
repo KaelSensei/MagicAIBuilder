@@ -8,7 +8,7 @@
  *
  * @module components/collection/wanted/use-paste-wanted
  */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useLocale } from "next-intl";
 import { useToastStore } from "@/hooks/useToast";
 import type { WantedListWrites } from "@/hooks/useWantedList";
@@ -20,6 +20,7 @@ import {
   type WeighedPaste,
 } from "@/lib/collection/wanted/weigh-paste";
 import { toScryfallLang } from "@/lib/scryfall/localized";
+import { useDialogWork } from "./use-dialog-work";
 import { usePasteWords } from "./use-paste-words";
 
 /** What the dialog shows. */
@@ -60,49 +61,29 @@ export function usePasteWanted(onPaste: WantedListWrites["paste"]): PasteFlow {
   const [text, setText] = useState("");
   const [step, setStep] = useState<PasteStep>(START);
   const [problem, setProblem] = useState<PasteProblem | null>(null);
-  const [busy, setBusy] = useState<PasteFlow["busy"]>(null);
-  const isBusy = useRef(false);
-  /** Which opening of the dialog this is: an answer that comes after a close belongs to an earlier one. */
-  const opening = useRef(0);
-
-  // Leaving the page is a close as well.
-  useEffect(
-    () => () => {
-      opening.current += 1;
-    },
-    []
-  );
-
-  const start = (work: "checking" | "adding") => {
-    isBusy.current = true;
-    setProblem(null);
-    setBusy(work);
-  };
-  const end = () => {
-    isBusy.current = false;
-    setBusy(null);
-  };
+  const { busy, leave, run } = useDialogWork<"checking" | "adding">();
 
   const check = async () => {
-    if (isBusy.current) return;
-    const during = opening.current;
-    start("checking");
-    const outcome = await weighPaste(text, lang);
-    if (during !== opening.current) return;
-    end();
+    const checked = await run("checking", () => {
+      setProblem(null);
+      return weighPaste(text, lang);
+    });
+    if (checked === null || checked.isClosed) return;
+    const outcome = checked.answer;
     if (outcome.kind === "weighed") {
       setStep({ ...outcome, kind: "preview" });
     } else setProblem(outcome);
   };
 
   const add = async () => {
-    if (isBusy.current || step.kind !== "preview") return;
-    const during = opening.current;
+    if (step.kind !== "preview") return;
     const { reading } = step;
-    start("adding");
-    const outcome = await onPaste(cardsToPaste(reading));
-    end();
-    const isClosed = during !== opening.current;
+    const written = await run("adding", () => {
+      setProblem(null);
+      return onPaste(cardsToPaste(reading));
+    });
+    if (written === null) return;
+    const { answer: outcome, isClosed } = written;
     const toast = useToastStore.getState().add;
     if (outcome.kind === "refused") {
       if (isClosed) toast("error", words.refused(outcome.why, "adding"));
@@ -132,8 +113,7 @@ export function usePasteWanted(onPaste: WantedListWrites["paste"]): PasteFlow {
       setStep({ kind: "text", isBack: true });
     },
     leave: () => {
-      opening.current += 1;
-      if (busy === "checking") end();
+      leave("checking");
       setProblem(null);
       setStep(START);
     },

@@ -19,6 +19,7 @@ import {
   STRICTNESSES,
   WANTED_FINISHES,
   WANTED_LANGUAGES,
+  WANTED_SOURCES,
 } from "@/lib/collection/wanted/wanted-item";
 
 /** A wanted item's exported columns. */
@@ -48,6 +49,8 @@ export const archivedWantedItem = z.strictObject({
   priority: z.enum(PRIORITIES),
   forGifts: z.boolean(),
   forTrade: z.boolean(),
+  /** Whether the player asked for it, or the plan of their decks did (I-56 slice 2). */
+  source: z.enum(WANTED_SOURCES),
   createdAt: z.iso.datetime(),
 });
 

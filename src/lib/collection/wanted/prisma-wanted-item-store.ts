@@ -6,8 +6,8 @@
  * account: two tabs that add or move at once take turns, and no two items share a place. The unique
  * index on the wish settles what the lock does not see, a change made at the same moment.
  *
- * Not responsible for a missing table: before the migration every call rejects, and
- * `wanted-items-handlers.ts` says so.
+ * Not responsible for a missing table or column: before its migrations every call rejects, and
+ * `wanted-route-kit.ts` says so.
  *
  * @module collection/wanted/prisma-wanted-item-store
  */
@@ -15,6 +15,14 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { WANTED_ITEM_ROW, wantedItemOf } from "./wanted-item-row";
+import { addAllIn, rewriteList } from "./prisma-wanted-many";
+import {
+  columnsOf,
+  firstPlace,
+  holdPlaces,
+  keysOf,
+  placeAfter,
+} from "./prisma-wanted-rows";
 import type { NewWantedItem, WantedItemStore } from "./wanted-item-store";
 import { wishKeyOf } from "./wish-key";
 
@@ -22,27 +30,6 @@ const ITEM = {
   id: true,
   ...WANTED_ITEM_ROW,
 } as const satisfies Prisma.WantedItemSelect;
-
-/** The columns a wish writes, by name: a caller's item may carry its id and its place too. */
-const columnsOf = (item: NewWantedItem) => ({
-  wishKey: wishKeyOf(item),
-  oracleId: item.oracleId,
-  cardName: item.cardName,
-  scryfallId: item.scryfallId,
-  setCode: item.setCode,
-  collectorNumber: item.collectorNumber,
-  quantity: item.quantity,
-  strictness: item.strictness,
-  finish: item.finish,
-  language: item.language,
-  minCondition: item.minCondition,
-  priority: item.priority,
-  forGifts: item.forGifts,
-  forTrade: item.forTrade,
-});
-
-const keysOf = (rows: readonly { readonly wishKey: string }[]) =>
-  new Set(rows.map(({ wishKey }) => wishKey));
 
 /** Every item of a list, in the owner's order. */
 async function allOf(client: PrismaClient, userId: string) {
@@ -52,6 +39,16 @@ async function allOf(client: PrismaClient, userId: string) {
     orderBy: { position: "asc" },
   });
   return rows.map(wantedItemOf);
+}
+
+/** The same, each with its version. */
+async function heldOf(client: PrismaClient, userId: string) {
+  const rows = await client.wantedItem.findMany({
+    where: { userId },
+    select: { ...ITEM, version: true },
+    orderBy: { position: "asc" },
+  });
+  return rows.map((row) => ({ item: wantedItemOf(row), version: row.version }));
 }
 
 /** @param client - the application's Prisma client, or a test's */
@@ -111,6 +108,8 @@ export function prismaWantedItemStore(client: PrismaClient): WantedItemStore {
 
     all: (userId) => allOf(client, userId),
 
+    held: (userId) => heldOf(client, userId),
+
     heldAmong: async (userId, wishKeys) =>
       keysOf(
         await client.wantedItem.findMany({
@@ -121,6 +120,8 @@ export function prismaWantedItemStore(client: PrismaClient): WantedItemStore {
 
     addAll: (userId, items) =>
       client.$transaction((tx) => addAllIn(tx, userId, items)),
+
+    rewrite: (userId, rewrite) => rewriteList(client, userId, rewrite),
 
     async change(userId, { id, version }, next) {
       try {
@@ -144,48 +145,11 @@ export function prismaWantedItemStore(client: PrismaClient): WantedItemStore {
   };
 }
 
-/**
- * Holds the player's places until the transaction ends. Not as strong as a deletion's lock: the rows
- * that only refer to the account are still written meanwhile.
- */
-async function holdPlaces(
-  tx: Prisma.TransactionClient,
-  userId: string
-): Promise<void> {
-  await tx.$executeRaw`
-    SELECT 1 FROM "User" WHERE "id" = ${userId} FOR NO KEY UPDATE`;
-}
-
 const placeOf = (tx: Prisma.TransactionClient, userId: string, id: string) =>
   tx.wantedItem.findFirst({
     where: { id, userId },
     select: { position: true },
   });
-
-/** A free place right after `anchor`, the items behind it moved one further. */
-async function placeAfter(
-  tx: Prisma.TransactionClient,
-  userId: string,
-  { position }: { readonly position: number }
-): Promise<number> {
-  await tx.wantedItem.updateMany({
-    where: { userId, position: { gt: position } },
-    data: { position: { increment: 1 } },
-  });
-  return position + 1;
-}
-
-/** A free place before every other. */
-async function firstPlace(
-  tx: Prisma.TransactionClient,
-  userId: string
-): Promise<number> {
-  const { _min } = await tx.wantedItem.aggregate({
-    where: { userId },
-    _min: { position: true },
-  });
-  return (_min.position ?? 0) - 1;
-}
 
 async function addIn(
   tx: Prisma.TransactionClient,
@@ -204,26 +168,6 @@ async function addIn(
     data: { ...columnsOf(item), userId, position },
     select: ITEM,
   });
-}
-
-/** The database skips the wishes held, one stored by an edit at this very moment included. */
-async function addAllIn(
-  tx: Prisma.TransactionClient,
-  userId: string,
-  items: readonly NewWantedItem[]
-): Promise<ReadonlySet<string>> {
-  await holdPlaces(tx, userId);
-  const last = await firstPlace(tx, userId);
-  const added = await tx.wantedItem.createManyAndReturn({
-    data: items.map((item, nth) => ({
-      ...columnsOf(item),
-      userId,
-      position: last - (items.length - 1) + nth,
-    })),
-    skipDuplicates: true,
-    select: { wishKey: true },
-  });
-  return keysOf(added);
 }
 
 async function placeIn(
