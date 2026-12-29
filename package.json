@@ -55,17 +55,17 @@
     "@sentry/nextjs": "^10.78.2",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.108.10",
     "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "effect": "4.2.1",
+    "effect": "4.2.2",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.577.0",
     "next": "^15.5.31",
     "next-auth": "5.0.0-beta.32",
-    "next-intl": "^4.17.4",
+    "next-intl": "^4.17.5",
     "pino": "^10.4.0",
     "react": "^19.2.8 <19.4",
     "react-dom": "^19.2.8 <19.4",
@@ -73,7 +73,7 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^2.6.2",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "pnpm": {
     "overrides": {
