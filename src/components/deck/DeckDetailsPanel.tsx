@@ -110,7 +110,7 @@ export function DeckDetailsPanel({ deck }: DeckDetailsPanelProps) {
           change of format stays saved. */}
       {getFormatConfig(deck.format).hasCommander && (
         <RuleZeroSheetSection
-          deckId={deck.id}
+          deck={deck}
           calculated={calculatedBracketColumn(assessment)}
         />
       )}
