@@ -224,6 +224,7 @@ const ROUTE_POLICIES: Readonly<
   "wishlist/items/[id]": { PATCH: "session", DELETE: "session" },
   "wishlist/items/[id]/place": { PUT: "session" },
   "wishlist/paste": { POST: "session" },
+  "wishlist/settings": { GET: "session", PUT: "session" },
 };
 
 /**

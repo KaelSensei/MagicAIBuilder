@@ -22,6 +22,7 @@ import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 import type { TwoStepRow } from "./archive-two-step";
 import type { ArchivedDeckProjectRow } from "./archive-deck-projects";
 import type { ArchivedWantedItemRow } from "./archive-wanted-items";
+import type { ArchivedWishlistSettingsRow } from "./archive-wishlist-settings";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -323,6 +324,8 @@ export interface AccountRows {
   readonly wantedItems: readonly ArchivedWantedItemRow[];
   /** The first created first. */
   readonly deckProjects: readonly ArchivedDeckProjectRow[];
+  /** One row at most. */
+  readonly wishlistSettings: readonly ArchivedWishlistSettingsRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];

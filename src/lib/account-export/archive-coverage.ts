@@ -49,6 +49,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "UserFollow.following": "followers",
     "UserSession.user": "sessions",
     "WantedItem.user": "wantedItems",
+    "WishlistSettings.user": "wishlistSettings",
   };
 
 /** The relations to `User` kept out of the archive on purpose, with the reason. */

@@ -144,13 +144,14 @@ describe("ROUTE_LIMITS", () => {
     expect(routeLimitGaps(routesOnDisk(), ROUTE_LIMITS)).toEqual([]);
   });
 
-  it("spends every limit there is, but the one that is no route's", () => {
+  // `gift-page` is a page's: `gift-page-visit.test.ts` holds it.
+  it("spends every limit there is, but those that are no API route's", () => {
     const spent = new Set(Object.values(ROUTE_LIMITS).flatMap(limitsOf));
     const unspent = Object.keys(RATE_LIMITS).filter(
       (name) => !new Set<string>(spent).has(name)
     );
 
-    expect(unspent).toEqual(["spellbook-upstream"]);
+    expect(unspent).toEqual(["gift-page", "spellbook-upstream"]);
   });
 
   it("counts every limited write for all instances, but the cached combo lookup", () => {

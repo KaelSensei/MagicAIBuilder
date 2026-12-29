@@ -642,6 +642,17 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
     },
   ]);
   tables.set(
+    "wishlistSettings",
+    [PLAYER, RIVAL].map((userId) => ({
+      id: `gift-settings-${userId}`,
+      userId,
+      giftAudience: "link",
+      shareToken: `gift-token-of-${userId}`,
+      showPrices: userId === RIVAL,
+      ...dates,
+    }))
+  );
+  tables.set(
     "printingPin",
     [PLAYER, RIVAL].map((userId) => ({
       id: `pin-${userId}`,

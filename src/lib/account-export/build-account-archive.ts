@@ -22,6 +22,7 @@ import { linkedAccountOf } from "./archive-linked-accounts";
 import { passkeyOf } from "./archive-passkeys";
 import { archivedDeckProjectOf } from "./archive-deck-projects";
 import { archivedWantedItemOf } from "./archive-wanted-items";
+import { archivedWishlistSettingsOf } from "./archive-wishlist-settings";
 import { securityEventOf, sessionOf } from "./archive-sessions";
 import { twoStepOf } from "./archive-two-step";
 import { cardPackagesOf, decksOf, folderOf } from "./archive-deck-sections";
@@ -71,6 +72,8 @@ export function buildAccountArchive(
     })),
     wantedItems: rows.wantedItems.map(archivedWantedItemOf),
     deckProjects: rows.deckProjects.map(archivedDeckProjectOf),
+    wishlistSettings:
+      rows.wishlistSettings.map(archivedWishlistSettingsOf)[0] ?? null,
     apiKeys: rows.apiKeys.map(apiKeyOf),
     reportsFiled: rows.reportsFiled.map(reportOf),
     moderationDecisions: rows.moderationDecisions.map(moderationDecisionOf),

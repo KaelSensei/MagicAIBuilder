@@ -77,6 +77,11 @@ export const RATE_LIMITS = {
   "cache-fill-search": perInstance(60, MINUTE),
   combos: perInstance(COMBO_LOOKUPS_PER_CLIENT, COMBO_LOOKUP_WINDOW_MS),
   "deck-read": perInstance(PUBLIC_DECK_READS_PER_CLIENT, MINUTE),
+  /**
+   * Visits to gift pages: a few queries each and one Scryfall request at most, none for the printings
+   * read that day. A family shares an address; a script that tries links learns nothing (72 bits).
+   */
+  "gift-page": perInstance(60, MINUTE),
   meta: perInstance(30, MINUTE),
   "meta-history": perInstance(30, MINUTE),
   /**
@@ -153,6 +158,8 @@ export const RATE_LIMITS = {
   "deck-project-edit": shared(60, MINUTE),
   /** Plans a commander, which costs Scryfall one request: thirty hold the queue 15 s a minute. */
   "deck-project-plan": shared(30, MINUTE),
+  /** Reads or changes the player's gift link: one row of their own. */
+  "gift-link": shared(30, MINUTE),
   /**
    * A whole deck under the player's rule: eight Scryfall searches for 100 cards nobody asked for
    * that day, and a few collection reads.
