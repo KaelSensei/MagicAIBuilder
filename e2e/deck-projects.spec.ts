@@ -1,13 +1,14 @@
 /**
  * A player follows a deck project: created from a template, filled by their own decks, with another
- * deck chosen, a slot skipped, a commander planned and one refused, then deleted (I-113 slice 2).
+ * deck chosen, a slot skipped, a commander planned and one refused, then deleted (I-113 slice 2). Its
+ * checklist is printed and downloaded, filled and blank (slice 3).
  *
  * One account of this test's own, with the real routes and database. The Scryfall stand-in holds
  * Talrand, Sky Summoner, a blue commander.
  *
  * @module e2e/deck-projects
  */
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, forwardScryfallToStandIn, test } from "./fixtures";
 import {
   addCardsThroughApi,
@@ -15,35 +16,16 @@ import {
   getThroughApi,
 } from "./helpers";
 import { newPlayer } from "./new-player";
-import { expectNoHorizontalScroll } from "./phone/phone-gate";
+import {
+  checkFilledAndBlank,
+  checkFrenchPaper,
+  pictures,
+} from "./project-checklist";
 import { setTouchScreen } from "./touch-screen";
 
 const TALRAND = "Talrand, Sky Summoner";
 /** Long enough to wrap at 360 px, with a word that has to break. */
 const LONG_DECK = "Asmoranomardicadaistinaculdacar and the Sky Summoner";
-
-/** A picture at each width, where nothing may stick out of the page. */
-async function pictures(
-  page: Page,
-  testInfo: TestInfo,
-  name: string,
-  part: Locator
-): Promise<void> {
-  for (const [width, height] of [
-    [1280, 900],
-    [390, 844],
-    [360, 740],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await part.scrollIntoViewIfNeeded();
-    await expectNoHorizontalScroll(page);
-    await page.screenshot({
-      path: testInfo.outputPath(`${name}-${width}.png`),
-      animations: "disabled",
-    });
-  }
-  await page.setViewportSize({ width: 1280, height: 900 });
-}
 
 /** The server's answer to the next write of a project. */
 async function answered(
@@ -156,6 +138,9 @@ test("a player follows the 32 colour identities across their decks", async ({
     ).toBeFocused();
   });
 
+  await test.step("they print and download the checklist, filled then blank", () =>
+    checkFilledAndBlank(page, testInfo));
+
   await test.step("a commander of another identity is refused in a sentence", async () => {
     await page
       .getByRole("button", { name: "Plan a commander: Red", exact: true })
@@ -248,6 +233,7 @@ test("a player follows the 32 colour identities across their decks", async ({
       page.getByText("0 sur 31 construit, 1 prévu, 30 vides, 1 écarté")
     ).toBeVisible();
     await pictures(page, testInfo, "project-fr", slot("Bleu"));
+    await checkFrenchPaper(page, testInfo);
   });
 
   await test.step("another player cannot open it", async () => {
