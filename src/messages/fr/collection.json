@@ -149,7 +149,6 @@
     "increase": "Augmenter la quantité de {name}"
   },
   "quickAdd": {
-    "add": "Ajouter à la collection",
     "own": "J’ai",
     "ownCard": "J’ai {name}",
     "added": "Ajouté !",

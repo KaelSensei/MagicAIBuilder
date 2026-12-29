@@ -17,12 +17,14 @@
  */
 import { useId } from "react";
 import { useTranslations } from "next-intl";
+import { HelpTip } from "@/components/help/HelpTip";
 import { cn } from "@/components/ui/utils";
 import {
   BRACKET_DEFINITIONS,
   BRACKET_LEVELS,
   type BracketLevel,
 } from "@/lib/constants/brackets";
+import { bracketNamesLine } from "./bracket-names";
 
 interface DeckTargetBracketPickerProps {
   /** The deck's saved target. */
@@ -43,21 +45,20 @@ export function DeckTargetBracketPicker({
 }: DeckTargetBracketPickerProps) {
   const t = useTranslations("builder.details");
   const tDeck = useTranslations("deck");
+  const tTip = useTranslations("common.helpTip");
   const labelId = useId();
   const bracketName = (level: BracketLevel) => tDeck(`bracket.name.${level}`);
 
   return (
-    // A native fieldset carries the group role (Sonar S6819); the label stays
-    // in the row beside the current bracket, so it names the group by id
-    // rather than as a <legend>, which would leave that row.
-    <fieldset
-      aria-labelledby={labelId}
-      className="m-0 min-w-0 space-y-1.5 border-b border-[var(--line)] px-3 py-2"
-    >
+    <div className="space-y-1.5 border-b border-[var(--line)] px-3 py-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span id={labelId} className="text-xs text-[var(--text-secondary)]">
-          {t("targetBracket")}
-        </span>
+        <div className="flex items-center gap-0.5 text-xs text-[var(--text-secondary)]">
+          <span id={labelId}>{t("targetBracket")}</span>
+          <HelpTip
+            label={tTip("about", { term: t("targetBracket") })}
+            explains={{ text: bracketNamesLine(bracketName) }}
+          />
+        </div>
         <span
           className="text-xs font-medium"
           style={{ color: BRACKET_DEFINITIONS[value].color }}
@@ -65,7 +66,13 @@ export function DeckTargetBracketPicker({
           {bracketName(value)}
         </span>
       </div>
-      <div className="flex gap-1.5">
+      {/* A native fieldset carries the group role (Sonar S6819); the label stays
+          in the row above, beside the current bracket, so it names the group by
+          id rather than as a <legend>. */}
+      <fieldset
+        aria-labelledby={labelId}
+        className="m-0 flex min-w-0 gap-1.5 border-0 p-0"
+      >
         {BRACKET_LEVELS.map((level) => {
           const pressed = level === value;
           return (
@@ -77,7 +84,6 @@ export function DeckTargetBracketPicker({
                 level,
                 name: bracketName(level),
               })}
-              title={bracketName(level)}
               onClick={() => onChange(level)}
               style={
                 pressed
@@ -95,7 +101,7 @@ export function DeckTargetBracketPicker({
             </button>
           );
         })}
-      </div>
-    </fieldset>
+      </fieldset>
+    </div>
   );
 }

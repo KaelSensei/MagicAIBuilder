@@ -10,6 +10,7 @@
  *
  * @module deck/CollectionBadgesToggle
  */
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/components/ui/utils";
@@ -23,6 +24,7 @@ import { useDeckRowPreferencesStore } from "@/lib/ui/deck-row-preferences";
  */
 export function CollectionBadgesToggle() {
   const t = useTranslations("builder.collectionToggle");
+  const hintId = useId();
   const hasCollection = useHasCollectionCards();
   const shown = useDeckRowPreferencesStore((s) => s.showCollectionBadges);
   const setShown = useDeckRowPreferencesStore((s) => s.setShowCollectionBadges);
@@ -34,7 +36,7 @@ export function CollectionBadgesToggle() {
       type="button"
       onClick={() => setShown(!shown)}
       aria-pressed={shown}
-      title={t(shown ? "hide" : "show")}
+      aria-describedby={hintId}
       className={cn(
         "ml-auto flex items-center gap-1 min-h-6 px-2 rounded text-xs font-medium transition-colors",
         shown
@@ -44,6 +46,9 @@ export function CollectionBadgesToggle() {
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
       {t("label")}
+      <span id={hintId} hidden>
+        {t(shown ? "hide" : "show")}
+      </span>
     </button>
   );
 }

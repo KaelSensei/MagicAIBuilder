@@ -1,5 +1,6 @@
 "use client";
 // List view row for search results
+import { useId } from "react";
 import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
@@ -14,7 +15,7 @@ import type { DeckZone } from "@/lib/deck/types";
 interface CardSearchListItemProps {
   readonly card: ScryfallCard;
   readonly onClick?: (card: ScryfallCard) => void;
-  /** What a press on the row does, which its hint says; the printings by default. */
+  /** What a press on the row does, which its description says; the printings by default. */
   readonly press?: SearchPress;
   readonly draggable?: boolean;
   readonly className?: string;
@@ -43,6 +44,7 @@ function ListItemContent({
   readonly isInMaybeboard?: boolean;
 }) {
   const t = useTranslations("card");
+  const pressId = useId();
   return (
     <motion.button
       type="button"
@@ -50,7 +52,7 @@ function ListItemContent({
         "flex w-full items-center gap-2 px-3 py-2 rounded hover:bg-[var(--surface-hover)] group transition-colors cursor-pointer"
       )}
       onClick={() => onClick?.(card)}
-      title={t(SEARCH_PRESS_KEYS[press], { name: card.name })}
+      aria-describedby={pressId}
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
     >
@@ -60,6 +62,10 @@ function ListItemContent({
       <CollectionBadge scryfallId={card.id} compact className="shrink-0" />
       <span className="text-xs text-[var(--text-secondary)] shrink-0">
         {card.cmc > 0 ? card.cmc : "—"}
+      </span>
+
+      <span id={pressId} hidden>
+        {t(SEARCH_PRESS_KEYS[press], { name: card.name })}
       </span>
 
       {/* The row opens; the "+" beside it adds. Always shown on touch, revealed by hover or focus where the device can hover (I-117 6.2) */}

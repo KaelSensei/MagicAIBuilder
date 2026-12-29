@@ -44,7 +44,6 @@ export function PlaytestKeys({ paused, selection }: PlaytestKeysProps) {
         type="button"
         onClick={showKeys}
         aria-haspopup="dialog"
-        title={t("openHint")}
         className="flex shrink-0 items-center justify-center gap-1.5 rounded px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
       >
         <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />

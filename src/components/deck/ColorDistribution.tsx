@@ -110,20 +110,14 @@ export function ColorDistribution({
 
 /** The stacked bar. The rows give the same names and counts, so only they are read out. */
 function ColorSegments({ shares }: ColorSharesProps) {
-  const t = useTranslations("deck");
-  const format = useFormatter();
   return (
     <div
       aria-hidden="true"
       className="mb-3 flex h-6 gap-0.5 overflow-hidden rounded"
     >
-      {shares.map(({ colour, name, count }) => (
+      {shares.map(({ colour, count }) => (
         <div
           key={colour}
-          title={t("curve.colourCount", {
-            colour: name,
-            count: format.number(count),
-          })}
           className="chart-mark @container flex items-center justify-center"
           style={{ flex: count, ...markStyle(colour) }}
         >

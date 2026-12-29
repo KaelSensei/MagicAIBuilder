@@ -133,14 +133,16 @@ function DfcBadge({ isFlexibleLand }: { readonly isFlexibleLand: boolean }) {
   return (
     <span
       className={cn(
-        "shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
+        "relative shrink-0 text-[0.6875rem] font-bold leading-none px-1 py-0.5 rounded",
         isFlexibleLand
           ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
           : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
       )}
-      title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
     >
-      {isFlexibleLand ? "△▽ LAND" : "△▽"}
+      <span aria-hidden="true">{isFlexibleLand ? "△▽ LAND" : "△▽"}</span>
+      <span className="sr-only">
+        {isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
+      </span>
     </span>
   );
 }
@@ -272,7 +274,8 @@ export function CardListItem({
           )}
           {card.isBanned && <CardWarning icon={XCircle} label={t("banned")} />}
           {showNotes && card.notes && (
-            <span title={card.notes} className="line-row:hidden">
+            // A press on the note's button, among the row's actions, shows it.
+            <span className="relative line-row:hidden">
               <FileText
                 className="h-3 w-3 text-[var(--text-primary)]"
                 aria-hidden="true"

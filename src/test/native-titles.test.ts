@@ -10,40 +10,24 @@ import { describe, expect, it } from "vitest";
 import { nativeTitleCount } from "./native-titles";
 import { readShippedSources } from "./shipped-sources";
 
-/** The native titles left, by file. Lower a count when one goes; never raise it. */
+/**
+ * The native titles left, by file. Lower a count when one goes; never raise it.
+ *
+ * The twelve left are the words of an icon that has no visible label, for a
+ * mouse; a screen reader has them already. "What the marks and icons mean" under
+ * the deck's cards (`DeckSigns`) writes those of the cards for a finger and a
+ * keyboard. `ToolbarToggle` keeps its words in sight on a screen that cannot
+ * hover, and `CardPanelToggle` is there from `lg` up, over a panel that names itself.
+ */
 const RECORDED: Readonly<Record<string, number>> = {
-  "src/app/[locale]/builder/[deckId]/page.tsx": 6,
-  "src/components/builder/BuilderNameSearchModeBar.tsx": 3,
-  "src/components/card/CardFlip.tsx": 1,
-  "src/components/card/CardListItem.tsx": 4,
+  "src/components/card/CardListItem.tsx": 2,
   "src/components/card/CardNoteInline.tsx": 1,
   "src/components/card/CardRowActions.tsx": 2,
-  "src/components/card/CardSearchListItem.tsx": 1,
-  "src/components/collection/CollectionBadge.tsx": 1,
-  "src/components/collection/DeckCardOwnershipBadge.tsx": 2,
-  "src/components/collection/QuickAddCollectionButton.tsx": 1,
-  "src/components/deck/BracketIndicator.tsx": 2,
-  "src/components/deck/BulkEditButton.tsx": 1,
   "src/components/deck/CardPanelToggle.tsx": 1,
   "src/components/deck/CardWarning.tsx": 1,
-  "src/components/deck/CollectionBadgesToggle.tsx": 1,
-  "src/components/deck/ColorDistribution.tsx": 1,
-  "src/components/deck/DeckDatesLine.tsx": 1,
-  "src/components/deck/DeckDescriptionEditor.tsx": 1,
-  "src/components/deck/DeckTableNameCell.tsx": 1,
-  "src/components/deck/DeckTableRow.tsx": 3,
-  "src/components/deck/DeckTargetBracketPicker.tsx": 1,
+  "src/components/deck/DeckTableRow.tsx": 2,
   "src/components/deck/GridZoneCard.tsx": 2,
-  "src/components/deck/SecondaryZoneContent.tsx": 2,
-  "src/components/deck/SnapshotRow.tsx": 3,
-  "src/components/deck/SnapshotsPanel.tsx": 1,
-  "src/components/deck/SortGroupToolbar.tsx": 2,
-  "src/components/deck/StackCardActions.tsx": 2,
-  "src/components/deck/StackParts.tsx": 1,
-  "src/components/deck/ThemeDetector.tsx": 1,
   "src/components/deck/ToolbarToggle.tsx": 1,
-  "src/components/playtest/PlaytestKeys.tsx": 1,
-  "src/components/search/QuickAddPaletteHost.tsx": 1,
 };
 
 const HOW_TO_FIX =

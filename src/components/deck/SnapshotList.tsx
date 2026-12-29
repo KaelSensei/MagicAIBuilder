@@ -39,6 +39,42 @@ export interface SnapshotListProps extends SnapshotCommands {
   readonly onSave: () => void;
 }
 
+/** What the icons of a row do, in words, then a row per snapshot. */
+function SnapshotRows({
+  snapshots,
+  currentCardCount,
+  ...commands
+}: Pick<SnapshotListProps, "snapshots" | "currentCardCount"> &
+  SnapshotCommands) {
+  const t = useTranslations("deck.snapshots");
+  // One question at a time: asking about a row takes back the one before.
+  const [asked, setAsked] = useState<{
+    readonly snapshotId: string;
+    readonly question: SnapshotQuestion;
+  } | null>(null);
+  return (
+    <>
+      <p className="px-3 pt-2 text-xs text-[var(--text-secondary)]">
+        {t("actionsHelp")}
+      </p>
+      <ul className="divide-y divide-[var(--line)]">
+        {snapshots.map((snapshot) => (
+          <SnapshotRow
+            key={snapshot.id}
+            snapshot={snapshot}
+            currentCardCount={currentCardCount}
+            asked={asked?.snapshotId === snapshot.id ? asked.question : null}
+            onAsk={(question) =>
+              setAsked(question && { snapshotId: snapshot.id, question })
+            }
+            {...commands}
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** The open list, in one of its four states. */
 export function SnapshotList({
   view,
@@ -52,11 +88,6 @@ export function SnapshotList({
   onPlay,
 }: SnapshotListProps) {
   const t = useTranslations("deck.snapshots");
-  // One question at a time: asking about a row takes back the one before.
-  const [asked, setAsked] = useState<{
-    readonly snapshotId: string;
-    readonly question: SnapshotQuestion;
-  } | null>(null);
   switch (view) {
     case "loading":
       return (
@@ -97,22 +128,13 @@ export function SnapshotList({
       );
     case "list":
       return (
-        <ul className="divide-y divide-[var(--line)]">
-          {snapshots.map((snapshot) => (
-            <SnapshotRow
-              key={snapshot.id}
-              snapshot={snapshot}
-              currentCardCount={currentCardCount}
-              asked={asked?.snapshotId === snapshot.id ? asked.question : null}
-              onAsk={(question) =>
-                setAsked(question && { snapshotId: snapshot.id, question })
-              }
-              onDelete={onDelete}
-              onRestore={onRestore}
-              onPlay={onPlay}
-            />
-          ))}
-        </ul>
+        <SnapshotRows
+          snapshots={snapshots}
+          currentCardCount={currentCardCount}
+          onDelete={onDelete}
+          onRestore={onRestore}
+          onPlay={onPlay}
+        />
       );
     default: {
       const exhaustive: never = view;

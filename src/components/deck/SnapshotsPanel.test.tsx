@@ -221,7 +221,7 @@ it("shows the changes since the last playtest, and stops when the player deletes
   expect(await screen.findByText("Divination")).toBeInTheDocument();
 
   await user.click(screen.getByRole("button", { name: "Snapshot list" }));
-  await user.click(await screen.findByTitle("Delete snapshot"));
+  await user.click(await screen.findByRole("button", { name: "Delete snapshot" }));
   await user.click(screen.getByRole("button", { name: "Delete?" }));
 
   expect(
@@ -342,7 +342,7 @@ describe("a History panel action that fails", () => {
     await user.click(
       screen.getByRole("button", { name: "Liste des versions" })
     );
-    await user.click(await screen.findByTitle("Restaurer cette version"));
+    await user.click(await screen.findByRole("button", { name: "Restaurer cette version" }));
 
     const escaped = await escapedRejectionsDuring(async () => {
       await user.click(screen.getByRole("button", { name: "Confirmer" }));
@@ -372,7 +372,7 @@ describe("a History panel action that fails", () => {
       <SnapshotsPanel deckId={DECK_ID} currentDeck={HUNDRED_CARD_DECK} />
     );
     await user.click(screen.getByRole("button", { name: "Snapshot list" }));
-    await user.click(await screen.findByTitle("Delete snapshot"));
+    await user.click(await screen.findByRole("button", { name: "Delete snapshot" }));
 
     const escaped = await escapedRejectionsDuring(async () => {
       await user.click(screen.getByRole("button", { name: "Delete?" }));
@@ -386,7 +386,7 @@ describe("a History panel action that fails", () => {
     expect(escaped).toEqual([]);
     expect(screen.getByText("Before the cuts")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Delete?" })).toBeNull();
-    expect(screen.getByTitle("Delete snapshot")).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Delete snapshot" })).toBeEnabled();
   });
 
   it("says the history could not load instead of calling it empty, and loads it on retry", async () => {
@@ -522,13 +522,29 @@ describe("a snapshot restore that succeeds", () => {
       />
     );
     await user.click(screen.getByRole("button", { name: "Snapshot list" }));
-    await user.click(await screen.findByTitle("Restore to this snapshot"));
+    await user.click(await screen.findByRole("button", { name: "Restore to this snapshot" }));
 
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     await waitFor(() => expect(onRestore).toHaveBeenCalledTimes(1));
     expect(toastTexts()).toEqual([]);
     expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
+  });
+
+  // I-64 requirement 4.5: hover titles told a mouse alone what the three icons do.
+  it("says in words what the three icons of a snapshot do", async () => {
+    serveSnapshotHolding(100);
+    const user = userEvent.setup();
+    renderWithProviders(
+      <SnapshotsPanel deckId={DECK_ID} currentDeck={HUNDRED_CARD_DECK} />
+    );
+    await user.click(screen.getByRole("button", { name: "Snapshot list" }));
+
+    expect(
+      await screen.findByText(
+        "The dice playtest a snapshot. The arrow takes the deck back to it. The bin deletes it."
+      )
+    ).toBeVisible();
   });
 
   it("gives a snapshot's restore and delete buttons at least a 24 px target (WCAG 2.2 SC 2.5.8)", async () => {
@@ -539,8 +555,8 @@ describe("a snapshot restore that succeeds", () => {
     );
     await user.click(screen.getByRole("button", { name: "Snapshot list" }));
 
-    for (const title of ["Restore to this snapshot", "Delete snapshot"]) {
-      expect(await screen.findByTitle(title)).toHaveClass("min-h-6", "min-w-6");
+    for (const name of ["Restore to this snapshot", "Delete snapshot"]) {
+      expect(await screen.findByRole("button", { name })).toHaveClass("min-h-6", "min-w-6");
     }
   });
 });

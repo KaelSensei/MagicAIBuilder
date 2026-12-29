@@ -23,13 +23,13 @@ export function CollectionBadge({ scryfallId, className, compact = false }: Coll
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-[var(--tone-success)] bg-[var(--tone-success-fill)] border border-[var(--tone-success-border)] rounded px-1 py-0.5",
+          "relative inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-[var(--tone-success)] bg-[var(--tone-success-fill)] border border-[var(--tone-success-border)] rounded px-1 py-0.5",
           className
         )}
-        title={t("quickAdd.owned", { count: total })}
       >
         <CheckCircle className="w-2.5 h-2.5" />
-        {total}
+        <span aria-hidden="true">{total}</span>
+        <span className="sr-only">{t("quickAdd.owned", { count: total })}</span>
         <CopyAvailabilityNote scryfallId={scryfallId} />
       </span>
     );

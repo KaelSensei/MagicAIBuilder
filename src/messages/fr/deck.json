@@ -860,7 +860,7 @@
     "groupNoPriceLabel": "Sous-total inconnu : aucune carte de ce groupe n’a de prix",
     "archetypes": "Archétypes",
     "archetypesEmpty": "Ajoutez des cartes pour détecter les thèmes",
-    "archetypeConfidence": "{percent} % de confiance ({keywords})",
+    "archetypeConfidence": "{percent} % de confiance ({keywords})",
     "gameChangersOutOf": "/ {max} Game Changers",
     "gcOverLimit": "Au-dessus de la limite pour B{bracket}",
     "gcForcesBracket": "→ Bracket {bracket} minimum",
@@ -1514,7 +1514,8 @@
     "saveFailed": "Impossible de sauvegarder la version. Réessayez.",
     "deleteFailed": "La version n’a pas été supprimée. Réessayez.",
     "restoreFailed": "Le deck n’a pas été restauré. Réessayez.",
-    "signedOut": "Votre session a expiré. Reconnectez-vous pour utiliser l’historique."
+    "signedOut": "Votre session a expiré. Reconnectez-vous pour utiliser l’historique.",
+    "actionsHelp": "Les dés testent une version. La flèche y ramène le deck. La corbeille la supprime."
   },
   "playtestChanges": {
     "title": "Changements depuis le dernier test",
@@ -1924,7 +1925,6 @@
   "description": {
     "add": "Ajouter une description…",
     "edit": "Modifier la description",
-    "clickToEdit": "Cliquer pour modifier",
     "placeholder": "Décrivez la stratégie, les thèmes ou vos notes… (markdown basique pris en charge)",
     "usePrimerTemplate": "Utiliser le modèle de primer",
     "source": "Markdown",
@@ -1972,7 +1972,7 @@
   },
   "dates": {
     "created": "Créé le <time>{date}</time>",
-    "updatedAgo": "Mis à jour <time>{ago}</time>",
+    "updatedAgo": "Mis à jour <time>{ago}</time> ({date})",
     "updatedOn": "Mis à jour le <time>{date}</time>",
     "justNow": "à l’instant"
   },

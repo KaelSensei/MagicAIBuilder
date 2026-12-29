@@ -35,6 +35,7 @@ import { estimateFloorOf, type ComboData } from "@/lib/deck/explain-bracket";
 import { targetMismatch } from "@/lib/deck/target-mismatch";
 import { BracketAuditButton } from "./BracketAuditButton";
 import { BracketBadgeHeader } from "./BracketBadgeHeader";
+import { bracketNamesLine } from "./bracket-names";
 import { BRACKET_BG, BRACKET_TEXT } from "./bracket-badge-styles";
 import { BracketTermBars } from "./BracketTermBars";
 import { BracketWarnings } from "./BracketWarnings";
@@ -71,6 +72,7 @@ export function BracketIndicator({
   className,
 }: BracketIndicatorProps) {
   const t = useTranslations("deck");
+  const tDetails = useTranslations("builder.details");
   // Controls visibility of the inline bracket-picker when no override is active
   const [showPicker, setShowPicker] = useState(false);
 
@@ -147,7 +149,7 @@ export function BracketIndicator({
               type="button"
               onClick={handleReset}
               className="text-[var(--tone-warning)] hover:text-[var(--text-primary)] transition-colors shrink-0"
-              title={t("bracket.resetToCalculated")}
+              aria-label={t("bracket.resetToCalculated")}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -199,12 +201,18 @@ export function BracketIndicator({
                       ? cn(BRACKET_TEXT[b], "border-current bg-current/10")
                       : "border-[var(--line)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-primary)]"
                   )}
-                  title={bracketName(b)}
+                  aria-label={tDetails("targetBracketOption", {
+                    level: b,
+                    name: bracketName(b),
+                  })}
                 >
                   {b}
                 </button>
               ))}
             </div>
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+              {bracketNamesLine(bracketName)}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

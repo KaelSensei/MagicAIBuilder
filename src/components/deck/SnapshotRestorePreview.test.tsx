@@ -97,7 +97,9 @@ async function askToRestore() {
     />
   );
   await user.click(screen.getByRole("button", { name: "Snapshot list" }));
-  await user.click(await screen.findByTitle("Restore to this snapshot"));
+  await user.click(
+    await screen.findByRole("button", { name: "Restore to this snapshot" })
+  );
   await user.click(screen.getByRole("button", { name: "Confirm" }));
   return { user, onRestore };
 }

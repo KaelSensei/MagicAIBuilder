@@ -37,7 +37,7 @@ export function QuickAddButton({ onPress }: { readonly onPress: () => void }) {
       onClick={onPress}
       className={cn(TITLE_ACTION_CLASS, "max-md:hidden")}
       aria-label={t("open")}
-      title={t("shortcut")}
+      aria-keyshortcuts="Control+K Meta+K"
     >
       <Plus className="h-3 w-3" aria-hidden />
       <span className="hidden sm:inline">{t("open")}</span>

@@ -87,7 +87,11 @@ async function openGuestDeck() {
 
 /** The title bar's button; the phone's toolbar has one of its own (`page.phone-toolbar.test.tsx`). */
 function titleBarButton(): HTMLElement {
-  return screen.getByTitle("Ctrl+K or ⌘K");
+  const button = screen
+    .getAllByRole("button", { name: "Quick add" })
+    .find((candidate) => !candidate.closest("[data-phone-toolbar]"));
+  if (!button) throw new Error("the title bar has no Quick add button");
+  return button;
 }
 
 /** Types "Sol Ring" in the open palette, waits for its row, and adds it with Enter. */

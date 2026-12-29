@@ -360,6 +360,21 @@ describe("DeckDetailsPanel", () => {
       ).toBeInTheDocument();
     });
 
+    // I-64 requirement 4.5: a finger learned the name of a bracket only by choosing it.
+    it("names the five brackets behind an info button", async () => {
+      const user = userEvent.setup();
+      openDeck({ targetBracket: 3 });
+      renderPanel();
+
+      await user.click(
+        screen.getByRole("button", { name: "About Target bracket" })
+      );
+
+      expect(await screen.findByRole("note")).toHaveTextContent(
+        "1 Exhibition · 2 Battlecruiser · 3 Clash · 4 High-Power · 5 Unlimited"
+      );
+    });
+
     // Sonar S6819: a native fieldset carries the group role, named as before.
     it("groups the brackets in a native fieldset named by its label", () => {
       openDeck({ targetBracket: 3 });
