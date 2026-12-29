@@ -188,7 +188,10 @@ describe("the builder's two panels on a tablet (I-117 requirement 3.4)", () => {
     async (tab) => {
       const user = await openBuilder();
       await user.click(
-        screen.getByRole("button", { name: tab, description: "" })
+        within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+          "button",
+          { name: tab }
+        )
       );
       await user.click(pair("Deck and stats"));
       await user.click(screen.getByRole("button", { name: "Deck" }));

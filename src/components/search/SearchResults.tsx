@@ -33,6 +33,7 @@ import {
   type SearchResultsPhase,
 } from "./search-results-view";
 import { searchFailureMessageKey } from "./search-failure";
+import { SearchResultsHelp } from "./SearchResultsHelp";
 import { SearchViewModeToggle } from "./SearchViewModeToggle";
 
 /** The cards listed, and what the player can do with one. */
@@ -169,7 +170,12 @@ export function SearchResults({
             {coverageNote}
           </EmptySearchResult>
         ) : null}
-        {phase === "listed" ? <SearchViewModeToggle /> : null}
+        {phase === "listed" ? (
+          <>
+            <SearchResultsHelp press={cardActions.press} />
+            <SearchViewModeToggle />
+          </>
+        ) : null}
       </div>
       {phase === "listed" ? (
         <>

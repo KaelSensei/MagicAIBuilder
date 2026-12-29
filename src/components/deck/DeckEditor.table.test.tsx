@@ -419,15 +419,22 @@ describe("the headings of the table", () => {
 
   it("share the toolbar's sort, which shows a column of the table while it is on", async () => {
     openEditor();
+    // The column headings are buttons too, and only the toolbar's say whether they are pressed.
     const toolbarSort = (name: string) =>
-      screen.queryByTitle(new RegExp(`^Sort by ${name}`));
+      screen
+        .queryAllByRole("button", { name })
+        .find((sort) => sort.hasAttribute("aria-pressed")) ?? null;
     expect(toolbarSort("Copies")).toBeNull();
 
     await sortBy("Copies");
     expect(toolbarSort("Copies")).toHaveAttribute("aria-pressed", "true");
+    expect(toolbarSort("Copies")).toHaveAccessibleDescription("(ascending)");
     expect(toolbarSort("CMC")).toHaveAttribute("aria-pressed", "false");
+    expect(toolbarSort("CMC")).toHaveAccessibleDescription("");
 
-    fireEvent.click(screen.getByTitle(/^Sort by Name/));
+    const byName = toolbarSort("Name");
+    if (!byName) throw new Error("the toolbar sorts by no name");
+    fireEvent.click(byName);
     expect(heading("Name")).toHaveAttribute("aria-sort", "ascending");
     expect(toolbarSort("Copies")).toBeNull();
   });

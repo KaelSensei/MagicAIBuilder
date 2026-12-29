@@ -204,7 +204,6 @@ export function SnapshotsPanel({
               setShowSavePopover((v) => !v);
               setSaveError(null);
             }}
-            title={t("snapshots.saveSnapshot")}
             className="flex items-center gap-1 text-xs px-2 py-1 rounded border border-[var(--line)] hover:border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
           >
             <Camera className="w-3.5 h-3.5" />

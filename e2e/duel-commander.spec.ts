@@ -48,7 +48,7 @@ test("a deck created in Duel Commander is named so, and its playtest starts at 2
   await expect(
     page.getByRole("button", { name: "Move Fixture Card 0 to Considering" })
   ).toBeVisible({ timeout: 30_000 });
-  await page.getByTitle("Playtest this deck").click();
+  await page.getByRole("button", { name: "Playtest", exact: true }).click();
   await page.getByRole("button", { name: /draw opening hand/i }).click();
   // The figure with its caption: a bare "20" is also a turn, a step and a count on this page.
   await expect(

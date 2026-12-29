@@ -39,7 +39,7 @@ test.describe("Playtest mode", () => {
 
     // Targeted by title: the visible label collapses to an icon below the `sm`
     // breakpoint, so the accessible name is viewport-dependent.
-    await page.getByTitle("Playtest this deck").click();
+    await page.getByRole("button", { name: "Playtest", exact: true }).click();
   });
 
   test("opens on the opening-hand prompt", async ({ page }) => {
@@ -317,7 +317,7 @@ test.describe("Playtest mode", () => {
 
     // Targeted by title: the visible label collapses to an icon below the `sm`
     // breakpoint, so the accessible name is viewport-dependent.
-    await page.getByTitle("Playtest this deck").click();
+    await page.getByRole("button", { name: "Playtest", exact: true }).click();
 
     await expect(
       page.getByRole("button", { name: /draw opening hand/i })

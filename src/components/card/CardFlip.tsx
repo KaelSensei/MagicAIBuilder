@@ -164,9 +164,11 @@ export function CardFlip({
             ? "bg-black/80 text-white"
             : "bg-black/60 text-white/90",
         )}
-        title={isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
       >
-        {isFlexibleLand ? "△▽ LAND" : "△▽"}
+        <span aria-hidden="true">{isFlexibleLand ? "△▽ LAND" : "△▽"}</span>
+        <span className="sr-only">
+          {isFlexibleLand ? t("flexibleLand") : t("doubleFaced")}
+        </span>
       </div>
     </div>
   );

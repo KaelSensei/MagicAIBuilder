@@ -95,7 +95,6 @@
     "maybeboard": "Gardez ici les cartes auxquelles vous réfléchissez encore : elles ne comptent pas dans le deck. Déposez des cartes ici, ou ajoutez-les depuis la recherche."
   },
   "zoneMoveTargets": {
-    "toMain": "Déplacer vers le deck principal",
     "toSideboard": "Déplacer vers la réserve",
     "toMaybeboard": "Déplacer vers À considérer"
   },
@@ -122,16 +121,10 @@
     "backToDecks": "Retour à mes decks",
     "rename": "Cliquer pour renommer",
     "confirmRename": "Enregistrer le nom",
-    "duplicate": "Dupliquer le deck",
-    "bulkEdit": "Modifier en texte",
-    "playtest": "Tester ce deck",
-    "export": "Exporter le deck",
     "resizePanel": "Largeur du panneau de recherche",
     "resizeHint": "Glissez pour redimensionner, ou utilisez les flèches",
     "removeNamed": "Retirer {name}",
-    "removeTag": "Retirer l'étiquette {tag}",
-    "sortByField": "Trier par {label} {hint}",
-    "groupByField": "Grouper par {label}"
+    "removeTag": "Retirer l'étiquette {tag}"
   },
   "actionLabels": {
     "duplicate": "Dupliquer",
@@ -330,11 +323,10 @@
   "searchToggles": {
     "commander": "Commandant",
     "companion": "Compagnon",
-    "commanderTitle": "Filtrer les créatures légendaires (commandants)",
-    "companionTitle": "Chercher des cartes Compagnon (Ikoria) : une par deck, hors des 99",
     "companionHint": "Cliquez ou touchez une carte Compagnon pour la choisir. Elle reste séparée de l’onglet Réserve.",
     "setCommanderFirst": "Choisissez d'abord un commandant",
-    "partnerTitle": "Chercher un {label}"
+    "about": "À propos de ces boutons",
+    "help": "Commandant trouve les cartes qui peuvent mener le deck. {hasPartner, select, true {{partner} trouve une carte pour la seconde place à ses côtés. } other {}}Compagnon trouve les cartes Compagnon : une par deck, en dehors des cartes principales."
   },
   "summary": {
     "label": "Résumé du deck",
@@ -957,5 +949,12 @@
       "explanation": "La configuration principale aura les cartes de cette version sauvegardée. Vos configurations suivent la principale : voici ce qui arrive à chacune.",
       "confirm": "Restaurer cette version"
     }
+  },
+  "signs": {
+    "title": "Que veulent dire les marques et les icônes",
+    "loading": "Chargement de la liste des marques…",
+    "owned": "Possédée : votre collection a les exemplaires qu’il faut au deck, dans cette édition.",
+    "buy": "Acheter : il manque des exemplaires de cette édition dans votre collection. Le nombre dit combien, au-delà d’un.",
+    "collectionButton": "Le bouton Collection masque ces deux marques, ou les réaffiche."
   }
 }

@@ -416,11 +416,14 @@ function statValue(label: string): string | null {
   return within(panel).getByText(label).nextElementSibling?.textContent ?? null;
 }
 
-/** The colour bar's segments, as "<colour>: <count>". */
+/** The colour chart's rows, as "<colour>: <count>". */
 function colourSegments(container: HTMLElement): readonly string[] {
-  return [...container.querySelectorAll("[title]")]
-    .map((segment) => segment.getAttribute("title") ?? "")
-    .filter((title) => /^(White|Blue|Black|Red|Green|Colorless): /.test(title));
+  return [...container.querySelectorAll("div")]
+    .map((row) => [...row.children].map((cell) => cell.textContent))
+    .map((cells) => cells.filter((text) => text !== "").join(": "))
+    .filter((row) =>
+      /^(White|Blue|Black|Red|Green|Colorless): [\d.]+$/.test(row)
+    );
 }
 
 describe("ShareDeckView against computeDeckStats", () => {

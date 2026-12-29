@@ -157,7 +157,6 @@
     "pricesSource": "Prices from Scryfall, not a quote.",
     "noAmount": "No {currency}",
     "option": "{name}, {type}",
-    "shortcut": "Ctrl+K or ⌘K",
     "cardsGroup": "Cards",
     "decksGroup": "Your decks",
     "openDeck": "Open",
@@ -198,5 +197,15 @@
       "noCardShown": "No card of the main deck is on screen",
       "narrowScreen": "The card panel needs a wider window"
     }
+  },
+  "resultsHelp": {
+    "about": "About these results",
+    "press": {
+      "printing": "Press a card to choose its printing.",
+      "commander": "Press a card to make it the commander.",
+      "partner": "Press a card to make it the partner.",
+      "companion": "Press a card to make it the companion."
+    },
+    "marks": "On a picture, “Own” adds the card to your collection. A tick and a number say how many copies you own. △▽ marks a double-faced card, and △▽ LAND one with a land on its back."
   }
 }

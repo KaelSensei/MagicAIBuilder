@@ -34,7 +34,6 @@ export function BulkEditButton({ deck, className }: BulkEditButtonProps) {
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className={className}
-        title={t("actions.bulkEdit")}
       >
         <FileText className="w-3 h-3" />
         <span className="hidden sm:inline">{t("actionLabels.bulkEdit")}</span>

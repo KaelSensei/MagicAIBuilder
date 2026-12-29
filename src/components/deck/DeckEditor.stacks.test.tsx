@@ -345,6 +345,17 @@ describe("a card of the stacks", () => {
     expect(inZone("main")).not.toContain("Sol Ring");
   });
 
+  // I-64 requirement 4.5: two icons named their zone in a hover title only.
+  it("writes the zone on each of its moves", async () => {
+    openEditor();
+    await press("Actions for Sol Ring");
+
+    expect(button("Move Sol Ring to Considering")).toHaveTextContent(
+      "Considering"
+    );
+    expect(button("Move Sol Ring to Sideboard")).toHaveTextContent("Sideboard");
+  });
+
   it("takes another category from its actions, and changes column", async () => {
     openEditor();
     await press("Actions for Sol Ring");

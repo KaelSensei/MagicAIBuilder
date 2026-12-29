@@ -169,10 +169,7 @@ export function StackCardTitle({
       <span className="min-w-5 shrink-0 rounded bg-[var(--surface-hover)] px-1 text-center font-medium tabular-nums">
         {quantity}
       </span>{" "}
-      <span
-        title={name}
-        className="truncate [@media(pointer:coarse)]:line-clamp-2 [@media(pointer:coarse)]:leading-tight [@media(pointer:coarse)]:wrap-anywhere [@media(pointer:coarse)]:whitespace-normal"
-      >
+      <span className="truncate [@media(pointer:coarse)]:line-clamp-2 [@media(pointer:coarse)]:leading-tight [@media(pointer:coarse)]:wrap-anywhere [@media(pointer:coarse)]:whitespace-normal">
         {name}
       </span>
     </button>

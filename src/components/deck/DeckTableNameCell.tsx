@@ -37,7 +37,11 @@ export interface DeckTableNameCellProps {
   readonly picking: CardPicking;
 }
 
-/** The card's name, which opens it, with its box and its warnings. */
+/**
+ * The card's name, which opens it, with its box and its warnings. A name longer
+ * than the cell is cut, since a second line would make the row taller: the card
+ * it opens says it in full.
+ */
 export function DeckTableNameCell({
   card,
   format,
@@ -72,7 +76,6 @@ export function DeckTableNameCell({
         )}
         <button
           type="button"
-          title={name}
           onClick={() => onCardClick?.(card)}
           className="h-6 min-w-0 flex-1 truncate px-2 text-left outline-offset-[-2px] hover:text-[var(--accent-text)]"
         >

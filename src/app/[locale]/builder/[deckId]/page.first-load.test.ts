@@ -40,6 +40,11 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "above the results, when the search names a word the help explains",
   },
   {
+    file: "src/components/deck/DeckSigns.tsx",
+    loadedBy: "src/components/deck/DeckSignsSlot.tsx",
+    shown: "after a press on What the marks and icons mean, under the cards",
+  },
+  {
     file: "src/components/builder/builds/BuildsDialog.tsx",
     loadedBy: "src/components/builder/builds/BuildSwitcher.tsx",
     shown: "after a press on the button that names the build on screen",

@@ -180,7 +180,7 @@ test("a player playtests a build, and reads the run with that build only", async
 
   await test.step("the main build's playtest tells it apart, uncounted", async () => {
     await page.getByRole("button", { name: "Go to the main build" }).click();
-    await page.getByTitle("Playtest this deck").click();
+    await page.getByRole("button", { name: "Playtest", exact: true }).click();
     const played = playtest.getByRole("list", {
       name: "Played as a build, not counted in the main build’s record",
     });

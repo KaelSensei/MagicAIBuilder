@@ -8,10 +8,9 @@
  * or unreadable date drops its part of the line, and the line disappears when
  * both are missing, so a caller mounts it without a branch.
  *
- * Each date is a `<time>` whose `dateTime` holds the stored instant and whose
- * title is the full date and time in the viewer's locale. The update date reads
- * as relative ("2 days ago") up to {@link RELATIVE_UPDATE_LIMIT_DAYS} days old,
- * then as a date; the creation date always reads as a date. "Now" comes from
+ * Each date is a `<time>` whose `dateTime` holds the stored instant. The update
+ * date reads as relative, with its date ("2 days ago (Nov 19, 2026)"), up to
+ * {@link RELATIVE_UPDATE_LIMIT_DAYS} days old, then as a date; the creation date always reads as a date. "Now" comes from
  * `useTimeAgo`, which also keeps an update from reading as one to come.
  *
  * The relative text waits for the hydration. The server renders at one instant
@@ -62,13 +61,9 @@ function readsAsRelative(updatedAt: Date, now: Date): boolean {
 }
 
 /** The `<time>` tag of a dates message, holding the stored instant. */
-function storedTimeTag(instant: Date, title: string) {
+function storedTimeTag(instant: Date) {
   return function storedTime(chunks: ReactNode) {
-    return (
-      <time dateTime={instant.toISOString()} title={title}>
-        {chunks}
-      </time>
-    );
+    return <time dateTime={instant.toISOString()}>{chunks}</time>;
   };
 }
 
@@ -92,11 +87,6 @@ export function DeckDatesLine({
   const updated = toInstant(updatedAt);
   if (created === null && updated === null) return null;
 
-  const timeOf = (instant: Date) =>
-    storedTimeTag(
-      instant,
-      format.dateTime(instant, { dateStyle: "full", timeStyle: "short" })
-    );
   const asDate = (instant: Date) =>
     format.dateTime(instant, { dateStyle: "medium" });
 
@@ -104,7 +94,10 @@ export function DeckDatesLine({
     <p className={cn("text-xs text-[var(--text-secondary)]", className)}>
       {created && (
         <span>
-          {t.rich("created", { date: asDate(created), time: timeOf(created) })}
+          {t.rich("created", {
+            date: asDate(created),
+            time: storedTimeTag(created),
+          })}
         </span>
       )}
       {created && updated && <span aria-hidden="true"> · </span>}
@@ -113,11 +106,12 @@ export function DeckDatesLine({
           {hasHydrated && readsAsRelative(updated, now)
             ? t.rich("updatedAgo", {
                 ago: timeAgo(updated),
-                time: timeOf(updated),
+                date: asDate(updated),
+                time: storedTimeTag(updated),
               })
             : t.rich("updatedOn", {
                 date: asDate(updated),
-                time: timeOf(updated),
+                time: storedTimeTag(updated),
               })}
         </span>
       )}

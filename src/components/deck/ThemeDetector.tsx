@@ -69,16 +69,18 @@ export function ThemeDetector({
         {topThemes.map((theme) => (
           <div
             key={theme.name}
-            className="flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface-hover)] text-xs font-medium text-[var(--text-primary)]"
-            title={t("stats.archetypeConfidence", {
-              percent: Math.round(theme.confidence * 100),
-              keywords: theme.matchedKeywords.slice(0, 3).join(", "),
-            })}
+            className="flex flex-wrap items-center gap-x-1.5 px-2 py-1 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface-hover)] text-xs font-medium text-[var(--text-primary)]"
           >
             {/* Archetype names are MTG jargon carried by the domain data —
                 left as-is, like card names. */}
             <span>{theme.name}</span>
             <ConfidenceBar confidence={theme.confidence} />
+            <span className="font-normal text-[var(--text-secondary)]">
+              {t("stats.archetypeConfidence", {
+                percent: Math.round(theme.confidence * 100),
+                keywords: theme.matchedKeywords.slice(0, 3).join(", "),
+              })}
+            </span>
           </div>
         ))}
       </div>
