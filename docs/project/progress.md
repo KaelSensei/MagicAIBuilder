@@ -35,7 +35,8 @@
 
 ### Latest delivery
 
-- 2026-12-29, #2473 to #2479, on `dev`:
+- 2026-12-29, #2473 to #2481, on `dev`:
+  - #2481: the euro price saved with each deck card (I-96 slice 4), with the migration `add_deck_card_price_eur`, to apply before the code. The builder is at 453 kB.
   - #2473: 35 hover titles become words, names or nothing (I-64 slice 11, second part); 53 are left.
   - #2476: the search row of each public deck (I-75 slice 1), with the migration `add_public_deck_search`, to apply before the code. The search route waits for D-84.
   - #2478: three more parts out of the builder's first load (I-71 slice 7), 456 kB to 448 kB. No browser spec opens the meta panel.
