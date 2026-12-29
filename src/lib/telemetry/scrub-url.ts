@@ -25,6 +25,7 @@ const LEAKED_PASSWORD_QUESTION = "/range/[prefix]";
  */
 export const SCRUBBED_ROUTES = [
   "/[locale]/share/[token]",
+  "/[locale]/wishlist/[token]",
   "/[locale]/u/[username]",
   "/api/share/[token]",
   "/api/users/[username]",

@@ -28,6 +28,8 @@ const PRIVATE_PAGE_PATHS: readonly string[] = [
   // This used to be an explicit `allow`, paired with a sitemap that
   // listed every token. Both are gone.
   "/share/",
+  // `/wishlist/<token>`: a wanted list's gift page, for whoever its owner sent the link to (I-56).
+  "/wishlist/",
   // The signed-in player's own statistics (I-60 slice 2). No trailing slash:
   // the page is `/stats`, which a `/stats/` rule does not match.
   "/stats",

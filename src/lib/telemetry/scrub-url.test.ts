@@ -64,12 +64,13 @@ describe("scrubTelemetryUrl", () => {
 
   it.each([
     ["/api/share/abc123", "/api/share/[token]"],
+    ["/fr/wishlist/abc123?page=2", "/fr/wishlist/[token]"],
     ["/api/users/kael", "/api/users/[username]"],
     [
       "/api/community/users/kael/follow",
       "/api/community/users/[username]/follow",
     ],
-  ])("an API URL %s loses its token or username", (url, scrubbed) => {
+  ])("a URL %s loses its token or username", (url, scrubbed) => {
     expect(scrubTelemetryUrl(url)).toBe(scrubbed);
   });
 

@@ -117,6 +117,10 @@ describe("decide", () => {
     expect(wired.cache.purge).not.toHaveBeenCalled();
   });
 
+  it("has nothing to hide behind a wishlist", () => {
+    expect(moderatedTargetOf({ type: "wishlist", id: "list-1" })).toBeNull();
+  });
+
   it("hides the deck behind a reported share link", () => {
     expect(moderatedTargetOf({ type: "shareLink", id: "deck-1" })).toEqual({
       type: "deck",

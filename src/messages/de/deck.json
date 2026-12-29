@@ -65,11 +65,14 @@
       "review": "Review",
       "profile": "Player",
       "package": "Card package",
-      "shareLink": "Share link"
+      "shareLink": "Share link",
+      "wishlist": "Wishlist"
     },
     "deleted": "This content was deleted.",
     "notPublic": "No longer public",
     "noPage": "No page shows this package: look for it under Card packages, in the builder’s Stats.",
+    "wishlistName": "A Commander player’s wishlist",
+    "wishlistNotHidden": "A wishlist cannot be hidden from here: it holds only card names and the choices beside them.",
     "author": "By {author}",
     "reportCount": "{count, plural, one {1 report} other {{count} reports}}",
     "moreReports": "{count, plural, one {1 more report is} other {{count} more reports are}} not listed here. Close these to see the rest.",
@@ -168,7 +171,8 @@
       "review": "Report review",
       "profile": "Report player",
       "package": "Report package",
-      "shareLink": "Report deck"
+      "shareLink": "Report deck",
+      "wishlist": "Report wishlist"
     },
     "title": {
       "deck": "Report this deck",
@@ -176,7 +180,8 @@
       "review": "Report this review",
       "profile": "Report this player",
       "package": "Report this card package",
-      "shareLink": "Report this deck"
+      "shareLink": "Report this deck",
+      "wishlist": "Report this wishlist"
     },
     "accountRequired": "You need an account to send a report. You will come back to this page afterwards.",
     "intro": "Your report goes to the moderators. The author does not see who sent it.",

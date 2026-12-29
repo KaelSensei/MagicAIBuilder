@@ -27,6 +27,7 @@ const PUBLIC_PAGE_PREFIXES: readonly string[] = [
   "/auth/signup",
   "/auth/two-step", // the code of a sign-in that has no session yet (I-61 slice 9)
   "/share",
+  "/wishlist", // a wanted list's gift page, opened by its link (I-56)
   "/deck", // public deck pages — /api/deck/[id] still 404s private decks
   "/u", // public profile pages
   "/commanders", // public deck discovery by commander

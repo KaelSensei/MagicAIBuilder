@@ -186,6 +186,10 @@ describe("edgeAuthConfig.callbacks.authorized", () => {
 
   it("allows /share paths", () => {
     expect(authorizedCallback(makeArgs("/share/abc123", false))).toBe(true);
+    expect(authorizedCallback(makeArgs("/wishlist/abc123", false))).toBe(true);
+    expect(authorizedCallback(makeArgs("/fr/wishlist/abc123", false))).toBe(
+      true
+    );
   });
 
   it("allows public deck pages", () => {

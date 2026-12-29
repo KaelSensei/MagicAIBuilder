@@ -65,11 +65,14 @@
       "review": "Avis",
       "profile": "Joueur",
       "package": "Paquet de cartes",
-      "shareLink": "Lien de partage"
+      "shareLink": "Lien de partage",
+      "wishlist": "Liste d’envies"
     },
     "deleted": "Ce contenu a été supprimé.",
     "notPublic": "N’est plus public",
     "noPage": "Aucune page ne montre ce paquet : cherchez-le dans les paquets de cartes, dans les statistiques du constructeur.",
+    "wishlistName": "La liste d’envies d’un joueur de Commander",
+    "wishlistNotHidden": "Une liste d’envies ne peut pas être masquée d’ici : elle ne contient que des noms de cartes et les choix qui vont avec.",
     "author": "Par {author}",
     "reportCount": "{count, plural, one {1 signalement} other {{count} signalements}}",
     "moreReports": "{count, plural, one {1 autre signalement n’est pas affiché} other {{count} autres signalements ne sont pas affichés}} ici. Clôturez ceux-ci pour voir la suite.",
@@ -168,7 +171,8 @@
       "review": "Signaler l’avis",
       "profile": "Signaler le joueur",
       "package": "Signaler le paquet",
-      "shareLink": "Signaler le deck"
+      "shareLink": "Signaler le deck",
+      "wishlist": "Signaler la liste"
     },
     "title": {
       "deck": "Signaler ce deck",
@@ -176,7 +180,8 @@
       "review": "Signaler cet avis",
       "profile": "Signaler ce joueur",
       "package": "Signaler ce paquet de cartes",
-      "shareLink": "Signaler ce deck"
+      "shareLink": "Signaler ce deck",
+      "wishlist": "Signaler cette liste d’envies"
     },
     "accountRequired": "Il faut un compte pour envoyer un signalement. Vous reviendrez ensuite sur cette page.",
     "intro": "Votre signalement est transmis aux modérateurs. L’auteur ne voit pas qui l’a envoyé.",

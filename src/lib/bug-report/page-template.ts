@@ -69,6 +69,7 @@ export const PAGE_TEMPLATES = [
   "/settings/security",
   "/share/[token]",
   "/share/[token]/table",
+  "/wishlist/[token]",
   "/stats",
   "/u/[username]",
   "/whats-new",

@@ -46,8 +46,14 @@ export interface ModeratedTarget {
 /**
  * The item a decision on a reported one is about. A share link has no content
  * of its own: hiding what it shows hides its deck, whose id the report holds.
+ *
+ * @returns null for a wishlist, which has no words of its owner's to hide
  */
-export function moderatedTargetOf({ type, id }: ReportTarget): ModeratedTarget {
+export function moderatedTargetOf({
+  type,
+  id,
+}: ReportTarget): ModeratedTarget | null {
+  if (type === "wishlist") return null;
   return { type: type === "shareLink" ? "deck" : type, id };
 }
 

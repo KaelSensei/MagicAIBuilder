@@ -24,6 +24,7 @@ export const REPORT_TARGET_TYPES = [
   "profile",
   "package",
   "shareLink",
+  "wishlist",
 ] as const;
 
 /** One of {@link REPORT_TARGET_TYPES}. */
@@ -37,9 +38,10 @@ export function isReportTargetType(value: unknown): value is ReportTargetType {
 }
 
 /**
- * One item. The browser names a shared deck by its link's token, the only
- * thing its reader holds; the server stores and answers the deck's id instead,
- * so a token never leaves with a report.
+ * One item. The browser names a shared deck and a wishlist's gift page by the
+ * link's token, the only thing its reader holds; the server stores and answers
+ * the id of the deck, or of the gift settings, instead: a token never leaves
+ * with a report, nor does the owner of a page that names nobody.
  */
 export interface ReportTarget {
   readonly type: ReportTargetType;
@@ -130,7 +132,7 @@ export function reportReferenceOf(reportId: string): string {
 
 /** The item of a case, as a moderator reads it. */
 export interface ReportedItem {
-  /** The deck's or package's name, or the player's. */
+  /** The deck's or package's name, or the player's; empty for a wishlist, which has none. */
   readonly name: string;
   /** What the item says, cut short; null when it says nothing or is private now. */
   readonly text: string | null;

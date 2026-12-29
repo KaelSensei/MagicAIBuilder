@@ -14,6 +14,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { Link } from "@/i18n/navigation";
+import { moderatedTargetOf } from "@/lib/community/moderation/decision-contract";
 import {
   reportCategoryOf,
   type CaseReport,
@@ -38,22 +39,28 @@ function CaseItem({ reported }: { readonly reported: ReportCase }) {
   if (item === null) {
     return <p className="font-semibold">{t("deleted")}</p>;
   }
+  const name = target.type === "wishlist" ? t("wishlistName") : item.name;
   return (
     <>
       {item.path === null ? (
-        <p className="font-semibold wrap-anywhere">{item.name}</p>
+        <p className="font-semibold wrap-anywhere">{name}</p>
       ) : (
         <Link
           href={item.path}
           className={`inline-flex items-center gap-1 font-semibold wrap-anywhere hover:text-[var(--accent-text)] ${TOUCH_MIN_HEIGHT}`}
         >
-          {item.name}
+          {name}
           <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </Link>
       )}
       <ItemAuthor author={item.author} authorLabel={item.authorLabel} />
       {item.isPublic && target.type === "package" ? (
         <p className="text-xs text-[var(--text-secondary)]">{t("noPage")}</p>
+      ) : null}
+      {target.type === "wishlist" ? (
+        <p className="text-xs text-[var(--text-secondary)]">
+          {t("wishlistNotHidden")}
+        </p>
       ) : null}
       {item.text === null ? null : (
         <blockquote className="border-l-2 border-[var(--line)] pl-3 text-sm whitespace-pre-wrap wrap-anywhere">
@@ -121,12 +128,14 @@ function CaseReportLine({ report }: { readonly report: CaseReport }) {
 
 /** What the moderator can do; on their own content, nothing. */
 function CaseActions({
-  reported: { item, isOwn },
+  reported: { item, isOwn, target },
   closing,
   onClose,
   onHide,
 }: ReportCaseCardProps) {
   const t = useTranslations("deck.moderation");
+  const canHide =
+    item !== null && !item.isHidden && moderatedTargetOf(target) !== null;
   if (isOwn) {
     return (
       <p className="max-w-xs text-sm text-[var(--text-secondary)]">
@@ -152,12 +161,12 @@ function CaseActions({
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
         {t("review")}
       </Button>
-      {item === null || item.isHidden ? null : (
+      {canHide ? (
         <Button disabled={closing} onClick={onHide}>
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
           {t("hide")}
         </Button>
-      )}
+      ) : null}
     </div>
   );
 }

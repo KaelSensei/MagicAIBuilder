@@ -33,6 +33,7 @@ describe("the page a problem report names", () => {
   it.each([
     ["/share/abc123", "/share/[token]"],
     ["/share/abc123/table", "/share/[token]/table"],
+    ["/wishlist/abc123?page=2", "/wishlist/[token]"],
     ["/u/kael", "/u/[username]"],
     ["/commanders/atraxa/decks", "/commanders/[slug]/decks"],
     ["/precons/lines/fdc", "/precons/lines/[line]"],
