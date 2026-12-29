@@ -12,7 +12,8 @@ import { useTranslations } from "next-intl";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { FIELD_LABEL } from "@/components/collection/wanted/form-fields";
 import { StepHeading } from "@/components/collection/wanted/StepHeading";
-import { Button, buttonVariants } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Input } from "@/components/ui/Input";
 import type { GiftSettingsView } from "@/lib/collection/wanted/gifts/gift-link-requests";
 
@@ -60,15 +61,15 @@ function LinkAddress({
           <Icon className="size-4" aria-hidden="true" />
           {t("copy")}
         </Button>
-        <a
-          href={link.url}
+        <ButtonLink
+          href={`/wishlist/${link.token}`}
           target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({ variant: "secondary" })}
+          variant="secondary"
+          prefetch={false}
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           {t("see")}
-        </a>
+        </ButtonLink>
       </div>
     </div>
   );

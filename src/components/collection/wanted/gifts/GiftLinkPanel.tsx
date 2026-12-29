@@ -43,7 +43,7 @@ export function GiftLinkPanel({
   const t = useTranslations("collection.wanted.giftLink");
   const id = useId();
   const [asked, setAsked] = useState<Asked | null>(null);
-  const [copied, copy, isCopyRefused] = useCopyToClipboard();
+  const [copied, copy, refused] = useCopyToClipboard();
   const done = outcome?.kind === "done" ? t(`said.${outcome.did}`) : null;
 
   const confirm = async (action: GiftLinkAction) => {
@@ -104,7 +104,7 @@ export function GiftLinkPanel({
       <output className="block font-medium text-[var(--text-primary)]">
         {copied ? t("copied") : done}
       </output>
-      {isCopyRefused && <CopyRefusedNotice instead="select" />}
+      {refused && <CopyRefusedNotice instead="select" />}
       {outcome?.kind === "refused" && (
         <ErrorLine className="text-sm">
           {t(`refused.${refusalOf(outcome.why)}`)}
