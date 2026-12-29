@@ -25,11 +25,15 @@ import type {
   HiddenTarget,
   StoredDecision,
 } from "./decision-ports";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { targetKey } from "@/lib/community/reports/report-ports";
 import { HIDDEN, VISIBLE } from "./public-content";
 
 /** How many rows a list reads at once; the pages show the latest ones. */
 const MAX_ROWS = 200;
+
+/** Prisma's own is five seconds; a profile brings the search rows of all its public decks. */
+const TRANSACTION_TIMEOUT_MS = 20_000;
 
 /** The table of each kind; constants, so they are safe in raw SQL. */
 const TABLE: Readonly<Record<ModeratedType, Prisma.Sql>> = {
@@ -93,6 +97,47 @@ async function changeState(
     UPDATE ${TABLE[target.type]} SET "moderationState" = ${state}
     WHERE "id" = ${target.id} AND "moderationState" <> ${state}`;
   return changed > 0;
+}
+
+/**
+ * Holds the decks of a player whose profile is decided on, so that one being published or made
+ * private meanwhile waits for the decision. Before the account's own row: a deck being saved holds
+ * its row first and its owner's second, and the other order could block both.
+ */
+async function holdDecksOf(
+  tx: Prisma.TransactionClient,
+  { type, id }: ModeratedTarget
+): Promise<void> {
+  if (type !== "profile") return;
+  await tx.$executeRaw`
+    SELECT 1 FROM "Deck" WHERE "userId" = ${id}
+    ORDER BY "id" FOR NO KEY UPDATE`;
+}
+
+/** The decks whose search row the item decides (I-75 6.1): itself, or all those of a profile. */
+async function searchedDecksOf(
+  tx: Prisma.TransactionClient,
+  { type, id }: ModeratedTarget
+): Promise<readonly string[]> {
+  switch (type) {
+    case "deck":
+      return [id];
+    case "profile": {
+      const decks = await tx.deck.findMany({
+        where: { userId: id },
+        select: { id: true },
+      });
+      return decks.map((deck) => deck.id);
+    }
+    case "comment":
+    case "review":
+    case "package":
+      return [];
+    default: {
+      const unknown: never = type;
+      return unknown;
+    }
+  }
 }
 
 /** Closes the reports that were read, and says whether one was not the moderator's. */
@@ -164,24 +209,29 @@ function byLatest(a: HiddenTarget, b: HiddenTarget): number {
 export function prismaDecisionStore(client: PrismaClient): DecisionStore {
   return {
     apply: (draft) =>
-      client.$transaction(async (tx) => {
-        const changed = await changeState(tx, draft);
-        const followsReport = await closeReadReports(tx, draft);
-        if (!changed) return false;
-        await tx.decision.create({
-          data: {
-            targetType: draft.target.type,
-            targetId: draft.target.id,
-            authorId: draft.authorId,
-            action: draft.action,
-            origin: followsReport ? "report" : "ownReview",
-            ground: draft.action === "hide" ? draft.ground : null,
-            facts: draft.facts,
-            moderatorId: draft.moderatorId,
-          },
-        });
-        return true;
-      }),
+      client.$transaction(
+        async (tx) => {
+          await holdDecksOf(tx, draft.target);
+          const changed = await changeState(tx, draft);
+          const followsReport = await closeReadReports(tx, draft);
+          if (!changed) return false;
+          await syncDeckSearchRows(tx, await searchedDecksOf(tx, draft.target));
+          await tx.decision.create({
+            data: {
+              targetType: draft.target.type,
+              targetId: draft.target.id,
+              authorId: draft.authorId,
+              action: draft.action,
+              origin: followsReport ? "report" : "ownReview",
+              ground: draft.action === "hide" ? draft.ground : null,
+              facts: draft.facts,
+              moderatorId: draft.moderatorId,
+            },
+          });
+          return true;
+        },
+        { timeout: TRANSACTION_TIMEOUT_MS }
+      ),
 
     async hiddenTargets() {
       const hidden = await readHidden(client);

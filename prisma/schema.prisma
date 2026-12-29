@@ -395,6 +395,9 @@ model Deck {
   /// "visible" | "hidden" by a moderator, whatever the owner chose above.
   /// Public reads filter on it through src/lib/community/moderation/public-content.ts.
   moderationState    String            @default("visible")
+  /// "Show in deck search" (I-75 6.2). Nothing reads or writes it for a player yet, and whether
+  /// existing public decks start listed is the owner's open decision D-84.
+  listedInSearch     Boolean           @default(true)
   seekingFeedback    Boolean           @default(false)
   feedbackQuestion   String?
   isAIGenerated      Boolean           @default(false)
@@ -421,6 +424,7 @@ model Deck {
   printingRule       DeckPrintingRule?
   bugReports         BugReport[]
   projectPins        ProjectSlot[]
+  searchRow          PublicDeckSearch?
   /// Client-chosen key that makes POST /api/decks safe to repeat: a retry with
   /// the same key returns this deck instead of writing a second one.
   idempotencyKey     String?
@@ -800,6 +804,37 @@ model DeckCard {
   printingSource String  @default("legacy")
 
   @@index([deckId])
+}
+
+/// What deck search reads of a public deck (I-75 8.5): one row while the deck is public, listed and
+/// not hidden, none otherwise. Computed by src/lib/community/deck-search/public-deck-search-row.ts
+/// and rewritten in the transaction of every write of the deck. Public facts only: never the
+/// owner's budget, bracket override, tags, folder or card notes.
+/// No page reads it before the owner answers D-84.
+model PublicDeckSearch {
+  deckId          String   @id
+  deck            Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  ownerId         String
+  name            String
+  commanderSlug   String? // commanderToSlug of the commander; null for a deck without one
+  pairSlug        String? // the same of the second commander
+  colorIdentity   Int? // WUBRG bits, white the lowest; 0 colourless, null without a commander
+  cardCount       Int
+  cardNames       String[] // main deck and command zone, normalised, once each
+  priceUsdCents   Int? // prices stored when each card was added; null when one is unknown
+  declaredBracket Int // Deck.targetBracket
+  hasPrimer       Boolean
+  seekingFeedback Boolean
+  isAiGenerated   Boolean
+  isFork          Boolean
+  hasBanned       Boolean
+  listedAt        DateTime // when the deck entered search; kept by every later write
+  createdAt       DateTime // the deck's own dates
+  updatedAt       DateTime
+
+  @@index([updatedAt(sort: Desc), deckId])
+  @@index([commanderSlug, updatedAt(sort: Desc)])
+  @@index([colorIdentity])
 }
 
 /// Shared cache of Scryfall cards (24h TTL), written only by the server from

@@ -14,17 +14,18 @@ vi.mock(import("@/lib/auth/helpers"), () => ({ requireAuth: mockRequireAuth }));
 vi.mock(import("@/lib/scryfall/client"), () => ({ getCardCollection: mockGetCardCollection }));
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
-    deck: { findFirst: mockDeckFindFirst, update: mockDeckUpdate },
+    deck: { findFirst: mockDeckFindFirst },
     cardPackage: { findFirst: mockPackageFindFirst },
     // A player who saved no printing rule.
     printingPin: { findMany: async () => [] },
     printingPreference: { findUnique: async () => null },
     deckPrintingRule: { findFirst: async () => null },
-    deckCard: { createMany: mockCreateMany },
-    $transaction: vi.fn((operations: readonly Promise<unknown>[]) =>
-      Promise.all(operations)
-    ),
+    $transaction: privateDeckTransaction({
+      deck: { update: mockDeckUpdate },
+      deckCard: { createMany: mockCreateMany },
+    }),
   });
 });
 

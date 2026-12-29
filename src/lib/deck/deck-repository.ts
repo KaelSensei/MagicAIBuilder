@@ -34,6 +34,7 @@ import "server-only";
 import { Prisma, type PrismaClient } from "@prisma/client";
 
 import { forEachSequential } from "@/lib/async/sequential";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -133,6 +134,7 @@ async function claimNextVersion(
  * Runs `write` in the transaction that claims the deck's next version.
  * Nothing is written when the claim fails. When `write` throws, Prisma rolls
  * the transaction back, the version step included, and the promise rejects.
+ * The deck's search row follows `write` in the same transaction (I-75 8.5).
  */
 export function versionedWrite<Value>(
   client: PrismaClient,
@@ -142,7 +144,9 @@ export function versionedWrite<Value>(
   return client.$transaction(async (tx): Promise<DeckWriteResult<Value>> => {
     const claim = await claimNextVersion(tx, target);
     if (claim.kind !== "claimed") return claim;
-    return { kind: "saved", value: await write(tx), version: claim.version };
+    const value = await write(tx);
+    await syncDeckSearchRows(tx, [target.deckId]);
+    return { kind: "saved", value, version: claim.version };
   });
 }
 

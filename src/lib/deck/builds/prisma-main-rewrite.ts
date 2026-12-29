@@ -11,6 +11,7 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { forEachSequential } from "@/lib/async/sequential";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { applyBulkEdit, deckVersionStep } from "@/lib/deck/deck-repository";
 import { snapshotContent } from "@/lib/deck/deck-version";
 import { prismaDeckVersionStore } from "@/lib/deck/prisma-snapshot-store";
@@ -55,6 +56,7 @@ async function store(
     where: { id: deckId },
     data: { ...brackets, ...deckVersionStep() },
   });
+  await syncDeckSearchRows(tx, [deckId]);
   await forEachSequential(builds, ({ id, changes }) =>
     replaceChanges(tx, id, changes)
   );

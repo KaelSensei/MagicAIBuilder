@@ -85,6 +85,7 @@ Some models are excluded on purpose, each with its reason in `src/lib/account-ex
 | `AuthChallenge`      | The random question behind a passkey or a link to Google: five minutes, used once, and half of a credential while it waits |
 | `PendingSignIn`      | A sign-in that waits for its second step: five minutes, used once, and the digest of the cookie that finishes it           |
 | `RateLimitCounter`   | Rate-limit counters keyed by an HMAC, with no personal data in clear; they expire within 30 days                           |
+| `PublicDeckSearch`   | The search copy of a public deck, computed from the deck, which is exported. It is deleted with the deck                   |
 | `Report.reviewedBy`  | A moderator's review of another player's report                                                                            |
 | `Decision.moderator` | A decision about another player's content, whose archive holds it                                                          |
 | `DeckReport`         | Retired by `Report`, which holds its rows; a later release drops it                                                        |

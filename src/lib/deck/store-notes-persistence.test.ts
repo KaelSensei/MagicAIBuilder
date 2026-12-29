@@ -20,6 +20,7 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: mockAuth }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   const storedRow = () => ({ id: "card-1", deckId: "deck-1", notes: db.notes });
   const deckCard = {
     findFirst: vi.fn(async () => storedRow()),
@@ -56,12 +57,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     user,
     // The route writes the card and the deck in one transaction (B2-09); this
     // fake has no rollback to model, so the transaction runs on the same tables.
-    $transaction: (
-      run: (tx: {
-        deck: typeof deck;
-        deckCard: typeof deckCard;
-      }) => Promise<unknown>
-    ) => run({ deck, deckCard }),
+    $transaction: privateDeckTransaction({ deck, deckCard }),
   });
 });
 

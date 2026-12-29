@@ -52,6 +52,7 @@ const fake = vi.hoisted(() => ({
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   return stubPrisma(await importOriginal(), {
     user: {
       findUnique: async ({ where }: { where: { id: string } }) => where,
@@ -86,9 +87,6 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
         fake.forks.push(data);
         return { ...data, id: "fork-1", cards: data.cards.create };
       },
-      update: async () => {
-        fake.versionSteps.count += 1;
-      },
     },
     cardPackage: {
       findFirst: async () => ({
@@ -98,14 +96,19 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
         ],
       }),
     },
-    deckCard: {
-      createMany: async ({ data }: { data: readonly unknown[] }) => {
-        fake.added.push(...data);
-        return { count: data.length };
+    $transaction: privateDeckTransaction({
+      deck: {
+        update: async () => {
+          fake.versionSteps.count += 1;
+        },
       },
-    },
-    $transaction: async (writes: readonly Promise<unknown>[]) =>
-      Promise.all(writes),
+      deckCard: {
+        createMany: async ({ data }: { data: readonly unknown[] }) => {
+          fake.added.push(...data);
+          return { count: data.length };
+        },
+      },
+    }),
   });
 });
 vi.mock(import("@/lib/auth/config"), () => ({

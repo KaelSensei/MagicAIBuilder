@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { prisma } from "@/lib/db/prisma";
 import { isUniqueViolation } from "@/lib/db/prisma-errors";
 import { logger } from "@/lib/logger";
@@ -65,10 +66,20 @@ export async function DELETE(_request: Request, context: RouteContext) {
         select: { id: true },
       });
       if (!folder) return false;
+      const filed = { folderId, userId };
+      const decks = await transaction.deck.findMany({
+        where: filed,
+        select: { id: true },
+      });
       await transaction.deck.updateMany({
-        where: { folderId, userId },
+        where: filed,
         data: { folderId: null },
       });
+      // The folder is private; the date this write gives each deck is in its search row.
+      await syncDeckSearchRows(
+        transaction,
+        decks.map(({ id }) => id)
+      );
       await transaction.deckFolder.delete({ where: { id: folderId } });
       return true;
     });

@@ -375,9 +375,17 @@ function modelDelegate(rows: readonly Row[]) {
 /** @returns what the fake client answers for `prisma[property]` */
 function fakeClientMember(property: string | symbol): unknown {
   if (property === "$queryRaw") return async () => [];
+  if (property === "$transaction") return runOnTables;
   if (typeof property !== "string" || property.startsWith("$"))
     return undefined;
   return modelDelegate(fake.tables.get(property) ?? []);
+}
+
+/** An interactive transaction reads the same tables. */
+function runOnTables(run: (tx: object) => Promise<unknown>): Promise<unknown> {
+  return run(
+    new Proxy({}, { get: (_tx, property) => fakeClientMember(property) })
+  );
 }
 
 /** A signed-in deck owner, a signed-in stranger, and one public, shared deck. */

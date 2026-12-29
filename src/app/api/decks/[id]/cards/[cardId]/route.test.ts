@@ -17,6 +17,7 @@ vi.mock(import("@/lib/auth/config"), () => ({ auth: mocks.auth }));
 
 vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   const { stubPrisma } = await import("@/test/prisma-stub");
+  const { privateDeckTransaction } = await import("@/test/no-search-row");
   const deckCard = { findFirst: mocks.findFirst, update: mocks.updateCard };
   // One lookup answers both reads of the deck: the owner check, which also
   // reads the copy limit's format and command zone, and the deck repository,
@@ -46,12 +47,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
     user,
     // Here the transaction runs on the same mocks; route.atomic.test.ts and
     // route.version.test.ts check what a failure or a stale version stores.
-    $transaction: (
-      run: (tx: {
-        deck: typeof deck;
-        deckCard: typeof deckCard;
-      }) => Promise<unknown>
-    ) => run({ deck, deckCard }),
+    $transaction: privateDeckTransaction({ deck, deckCard }),
   });
 });
 
