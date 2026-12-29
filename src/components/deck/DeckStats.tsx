@@ -25,7 +25,7 @@ import {
 } from "@/modules/format-rules";
 import type { BenchmarkStatus, FormatStats } from "@/lib/deck/format-stats";
 import type { AlignmentStatus, ManaAlignment } from "@/lib/deck/mana-alignment";
-import type { ManaBaseCheck } from "@/lib/deck/mana-base-check";
+import type { ManaBaseCheckInput } from "@/lib/deck/mana-base-check";
 import type { TurnOnePlayability } from "@/lib/deck/turn-one";
 import { ManaBaseCheckPanelSlot } from "./ManaBaseCheckPanelSlot";
 import { ManaCurve } from "./ManaCurve";
@@ -43,8 +43,8 @@ interface DeckStatsProps {
   readonly sizeRule?: DeckSizeRule;
   readonly cards?: readonly DeckCard[];
   readonly targetBracket?: BracketLevel;
-  /** The deck's Mana base check (`buildManaBaseCheck`, I-58 slice 3); no section when absent */
-  readonly manaBaseCheck?: ManaBaseCheck | null;
+  /** The deck whose Mana base check is shown (I-58 slice 3); no section when absent */
+  readonly manaBaseDeck?: ManaBaseCheckInput["deck"] | null;
   readonly className?: string;
 }
 
@@ -281,21 +281,26 @@ function ManaAlignmentPanel({
  * stops the deck acting.
  */
 /**
- * The mana base section: the Mana base check when the builder passes one, which replaces the
+ * The mana base section: the Mana base check when the builder passes its deck, which replaces the
  * pip-proportional Mana Alignment advice with Karsten's source targets (I-58 slice 3); otherwise
  * pips asked for against sources produced, when the deck has any.
  */
 function ManaBaseSections({
-  check,
+  deck,
+  averageManaValue,
   alignment,
 }: {
-  readonly check: ManaBaseCheck | null | undefined;
+  readonly deck: DeckStatsProps["manaBaseDeck"];
+  readonly averageManaValue: number;
   readonly alignment: ManaAlignment | null;
 }) {
   return (
     <>
-      {check ? (
-        <ManaBaseCheckPanelSlot check={check} />
+      {deck ? (
+        <ManaBaseCheckPanelSlot
+          deck={deck}
+          averageManaValue={averageManaValue}
+        />
       ) : (
         alignment && <ManaAlignmentPanel alignment={alignment} />
       )}
@@ -348,7 +353,7 @@ export function DeckStats({
   sizeRule,
   cards = [],
   targetBracket = 3,
-  manaBaseCheck,
+  manaBaseDeck,
   className,
 }: DeckStatsProps) {
   const t = useTranslations("deck");
@@ -477,7 +482,11 @@ export function DeckStats({
         />
       )}
 
-      <ManaBaseSections check={manaBaseCheck} alignment={stats.manaAlignment} />
+      <ManaBaseSections
+        deck={manaBaseDeck}
+        averageManaValue={stats.avgCmc}
+        alignment={stats.manaAlignment}
+      />
 
       {/* Turn-one playability — odds the opening hand can act */}
       {stats.turnOnePlayability && (

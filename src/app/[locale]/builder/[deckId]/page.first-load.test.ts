@@ -18,6 +18,7 @@
  * these parts today, and the layouts' bytes are left to
  * `check-bundle-budget.mjs`.
  */
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   dynamicTargetsOf,
@@ -90,7 +91,8 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
     shown: "after a press on Playtest this snapshot, in the History panel",
   },
   {
-    file: "src/components/deck/ManaBaseCheckPanel.tsx",
+    // It brings the panel itself, ManaBaseCheckPanel, and works its figures out.
+    file: "src/components/deck/DeckManaBaseCheck.tsx",
     loadedBy: "src/components/deck/ManaBaseCheckPanelSlot.tsx",
     shown: "in the Stats panel, below its first screen",
   },
@@ -277,6 +279,16 @@ const ON_DEMAND: readonly OnDemandPartFiles[] = [
   },
 ];
 
+/**
+ * What only an on-demand part computes with. The page can pass the part what it reads (the deck, the
+ * average mana value) and leave the working out to it, so this code arrives with the part.
+ */
+const READ_BY_PARTS_ONLY: readonly string[] = [
+  "src/lib/deck/mana-base-check.ts",
+  "src/lib/deck/classified-rows.ts",
+  "src/lib/deck-lab/classify-card.ts",
+];
+
 /** A static import of Zod that the build keeps, so not an `import type`. */
 const ZOD_IMPORT = /^\s*import\s+(?!type\s)[^'"]*?\sfrom\s+["']zod["']/m;
 
@@ -291,6 +303,14 @@ describe("the builder page's first load", () => {
   it("loads each of those parts through a dynamic import", () => {
     const loadedOnDemand = dynamicTargetsOf(firstLoad);
     expect(parts.filter((part) => !loadedOnDemand.has(part))).toEqual([]);
+  });
+
+  it("leaves to those parts the rules that only they read", () => {
+    // A renamed file would leave the list without a word: each one has to be there.
+    expect(READ_BY_PARTS_ONLY.filter((file) => !existsSync(file))).toEqual([]);
+    expect(READ_BY_PARTS_ONLY.filter((file) => firstLoad.has(file))).toEqual(
+      []
+    );
   });
 
   // Each info button shows one definition; the glossary and the methods hold them all (I-64 slice 4).

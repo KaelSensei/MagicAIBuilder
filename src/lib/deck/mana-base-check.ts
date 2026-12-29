@@ -8,9 +8,9 @@
  * land count calls the one land definition (`land-shape.ts`). The cheap ramp and draw come from
  * Deck Lab's card rules (`deck-lab/classify-card.ts`), the classifier I-58 shares with I-31 rather
  * than writing a second one (requirement 11.1). The check hands over what each colour's target
- * and its sources now are read from (3.1 to 3.8): the on-demand panel works them out with
- * `colour-check.ts`, which keeps them out of the builder's first load. The numbers are Karsten's
- * (`mana-base-tables.ts`).
+ * and its sources now are read from (3.1 to 3.8): the panel works them out with `colour-check.ts`.
+ * The builder loads this module with that panel, not in its first load (I-71 slice 7). The numbers
+ * are Karsten's (`mana-base-tables.ts`).
  * Not responsible for: the colours' targets and sources (`colour-check.ts`), the average mana
  * value, which the caller reads as `computeDeckStats` computes it, or the words on screen
  * (`components/deck/ManaBaseCheckPanel.tsx`).
@@ -169,8 +169,7 @@ export interface CommanderManaBaseCheck {
   readonly cedhCaveat: boolean;
   /**
    * What each colour's source target, its driver and its sources now are read from (3.1 to 3.8).
-   * The on-demand panel works them out with `checkColours`, so they stay out of the builder's
-   * first load.
+   * The panel works them out with `checkColours`, again after each driver the player skips.
    */
   readonly coloursInput: ColourCheckInput;
 }
