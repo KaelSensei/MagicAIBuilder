@@ -67,7 +67,8 @@ async function openSession(sid: string) {
 beforeEach(async () => {
   fixture = passkeyFixture();
   twoStep = inMemoryTwoStep(fixture.registry);
-  provenAt = Date.now();
+  // The fixture's clock stands still: a proof read a millisecond later would be in its future.
+  provenAt = fixture.ports.now().getTime();
   passwordHash = PASSWORD_HASH;
   over = {};
   await openSession(HERE);
