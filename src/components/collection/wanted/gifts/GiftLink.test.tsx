@@ -98,7 +98,9 @@ describe("the owner's gift link", () => {
       dialog.getByRole("heading", { name: "Your gift link is on" })
     ).toHaveFocus();
     expect(
-      dialog.getByText(/^Anyone who has it can see the cards/)
+      dialog.getByText(
+        /^Anyone who has it can see every card on your list, except/
+      )
     ).toBeVisible();
     expect(dialog.getByRole("link", { name: "See the page" })).toHaveAttribute(
       "href",
