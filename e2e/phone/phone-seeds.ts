@@ -155,3 +155,47 @@ export async function seedDeckToComplete({
   });
   return `/decks/${deckId}/complete`;
 }
+
+const WANTED_API = "/api/wishlist/items";
+
+/**
+ * The longest a row of the wanted list gets: a card with two faces and every choice made, and an
+ * exact printing. The stand-in's recorded cards, as the server reads each printing from Scryfall.
+ */
+const WANTED_CARDS = [
+  {
+    scryfallId: "228e551e-023a-4c9a-8f32-58dae6ffdf7f",
+    quantity: 12,
+    strictness: "set",
+    finish: "nonfoil",
+    language: "pt",
+    minCondition: "MP",
+    priority: "high",
+    forTrade: true,
+  },
+  {
+    scryfallId: "409f9b88-f03e-40b6-9883-68c14c37c0de",
+    strictness: "exact",
+  },
+] as const;
+
+/** Empties the wanted list of the gate's player. */
+export async function clearWantedList(
+  request: APIRequestContext
+): Promise<void> {
+  const list: { readonly rows: readonly { readonly id: string }[] } = await (
+    await getThroughApi(request, WANTED_API)
+  ).json();
+  for (const { id } of list.rows) await request.delete(`${WANTED_API}/${id}`);
+}
+
+/** Seeds {@link WANTED_CARDS}, from a clean slate. */
+export async function seedWantedList(
+  request: APIRequestContext
+): Promise<void> {
+  await clearWantedList(request);
+  for (const card of WANTED_CARDS) {
+    const added = await request.post(WANTED_API, { data: card });
+    if (!added.ok()) throw new Error(`wanted card: ${added.status()}`);
+  }
+}

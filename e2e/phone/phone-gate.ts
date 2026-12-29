@@ -29,6 +29,7 @@ import {
   expectNoCutText,
 } from "./phone-controls";
 import {
+  clearWantedList,
   LONG_NAMES_DECK,
   type PhonePageSeeds,
   removeSavedFolder,
@@ -36,6 +37,7 @@ import {
   seedDeckToComplete,
   seedPublishedDeck,
   seedSavedDeck,
+  seedWantedList,
 } from "./phone-seeds";
 
 /** The seeded owner of the public profile the gate checks. */
@@ -308,6 +310,17 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "app-header",
     prepare: seedCollectionRows,
     cleanUp: removeCollectionRows,
+  },
+  {
+    name: "wanted list",
+    path: "/collection/wanted",
+    signedIn: true,
+    topBar: "app-header",
+    inBothLanguages: true,
+    reach: (page) =>
+      page.getByRole("main").getByRole("listitem").first().waitFor(),
+    prepare: seedWantedList,
+    cleanUp: clearWantedList,
   },
   {
     name: "public deck",
