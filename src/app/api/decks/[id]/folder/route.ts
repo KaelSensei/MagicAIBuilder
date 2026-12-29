@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireAuth } from "@/lib/auth/helpers";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { prisma } from "@/lib/db/prisma";
 import { logRouteFailure, type RouteParams } from "@/lib/api/route-kit";
 
@@ -31,9 +32,14 @@ export async function PATCH(request: Request, context: RouteParams<"id">) {
           { status: 404 }
         );
     }
-    const moved = await prisma.deck.updateMany({
-      where: { id, userId },
-      data: { folderId: parsed.data.folderId },
+    const moved = await prisma.$transaction(async (tx) => {
+      const written = await tx.deck.updateMany({
+        where: { id, userId },
+        data: { folderId: parsed.data.folderId },
+      });
+      // The folder is private; the date this write gives the deck is in its search row.
+      if (written.count > 0) await syncDeckSearchRows(tx, [id]);
+      return written;
     });
     if (moved.count === 0)
       return NextResponse.json({ error: "Deck not found" }, { status: 404 });

@@ -20,6 +20,7 @@ vi.mock(import("@/lib/db/prisma"), async (importOriginal) => {
   });
 });
 
+import { noDeckToList } from "@/test/no-search-row";
 import { DELETE, PATCH } from "./route";
 
 const context = { params: Promise.resolve({ folderId: "folder-1" }) };
@@ -65,7 +66,7 @@ describe("/api/deck-folders/:folderId", () => {
           findFirst: mocks.findFirst,
           delete: mocks.deleteFolder,
         },
-        deck: { updateMany: mocks.moveDecks },
+        deck: { updateMany: mocks.moveDecks, ...noDeckToList },
       })
     );
     mocks.findFirst.mockResolvedValue({ id: "folder-1" });

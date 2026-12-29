@@ -16,6 +16,7 @@ const PUBLIC_READS: readonly string[] = [
   "app/api/decks/[id]/fork/route.ts",
   "app/sitemap.ts",
   "lib/community/comment-store.ts",
+  "lib/community/deck-search/prisma-public-deck-search-store.ts",
   "lib/community/prisma-commander-deck-reader.ts",
   "lib/community/prisma-deck-facts-reader.ts",
   "lib/community/prisma-rating-store.ts",
@@ -36,6 +37,7 @@ const PUBLIC_READS: readonly string[] = [
 /** Files that read the tables for their owner or the server, and why that is safe. */
 const PRIVATE_READS: Readonly<Record<string, string>> = {
   "app/api/auth/signup/route.ts": "sign-up: whether an e-mail address is taken",
+  "app/api/deck-folders/[folderId]/route.ts": "the caller's own decks",
   "app/api/decks/[id]/cards/route.ts": "behind the deck's ownership check",
   "app/api/decks/[id]/command-zone/route.ts":
     "behind the deck's ownership check",
@@ -46,6 +48,7 @@ const PRIVATE_READS: Readonly<Record<string, string>> = {
     "behind the deck's ownership check",
   "app/api/decks/[id]/route.ts": "behind the deck's ownership check",
   "app/api/decks/[id]/share/route.ts": "behind the deck's ownership check",
+  "app/api/decks/folders/route.ts": "the caller's own decks",
   "app/api/decks/route.ts": "the caller's own decks",
   "app/api/user/init/route.ts": "the caller's own account",
   "app/api/user/onboarding/route.ts": "the caller's own account",

@@ -8,6 +8,7 @@
  * restore and delete do. The deck may have builds, and the one raw query
  * answered is the read of the builds its snapshots were played as.
  */
+import { noDeckToList, noSearchRow } from "@/test/no-search-row";
 import {
   changeColumns,
   type BuildChangeColumns,
@@ -283,7 +284,9 @@ function createPlaytestDb() {
           image: null,
         }),
     },
+    ...noSearchRow,
     deck: {
+      ...noDeckToList,
       findUnique: ({ where }: FindArgs) =>
         Promise.resolve(
           matches(deck, where) ? { ...deck, cards: [...cards] } : null

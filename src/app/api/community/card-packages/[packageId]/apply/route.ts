@@ -22,6 +22,7 @@ import { readJsonBody } from "@/lib/api/json-body";
 import { copyUnderRule, ruleForCopy } from "@/lib/api/rule-for-copy";
 import { requireAuth } from "@/lib/auth/helpers";
 import { PACKAGE_ZONE, packagePreviewContextOf, previewCardPackage } from "@/lib/community/card-package-preview";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { PUBLIC_PACKAGE } from "@/lib/community/moderation/public-content";
 import { verifyPackageCards, type VerifiedPackageCard } from "@/lib/community/verified-package-cards";
 import { prisma } from "@/lib/db/prisma";
@@ -71,6 +72,22 @@ function rowOf({ scryfallId, deckCard }: Pick<VerifiedPackageCard, "scryfallId" 
     // The package names the printing: its author's choice, not this player's.
     printingSource: "source" as const,
   };
+}
+
+/** Stores the cards with the deck's next version and its search row. @returns how many it stored */
+function storeCards(
+  deckId: string,
+  cards: readonly ReturnType<typeof addCardPayload>[]
+): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.deckCard.createMany({
+      data: cards.map((card) => ({ ...card, deckId })),
+    });
+    // Unconditional: the apply takes no version from the client.
+    await tx.deck.update({ where: { id: deckId }, data: deckVersionStep() });
+    await syncDeckSearchRows(tx, [deckId]);
+    return count;
+  });
 }
 
 /** Add only reviewed, still-legal package cards to an owned deck. */
@@ -139,22 +156,15 @@ export async function POST(request: Request, context: RouteContext) {
     if (!copy.ok) return copy.response;
     const { ruled } = copy;
 
-    const [createResult] = await prisma.$transaction([
-      prisma.deckCard.createMany({
-        data: rows.map((row, index) => ({
-          // Scryfall's fields, as the builder saves them: the deck's checks read the row alone.
-          ...addCardPayload({ ...row, ...ruled?.columns.get(index) }),
-          deckId: body.data.deckId,
-        })),
-      }),
-      // Unconditional: the apply takes no version from the client.
-      prisma.deck.update({
-        where: { id: body.data.deckId },
-        data: deckVersionStep(),
-      }),
-    ]);
+    const addedCount = await storeCards(
+      ownDeck.id,
+      // Scryfall's fields, as the builder saves them: the deck's checks read the row alone.
+      rows.map((row, index) =>
+        addCardPayload({ ...row, ...ruled?.columns.get(index) })
+      )
+    );
     return NextResponse.json({
-      addedCount: createResult.count,
+      addedCount,
       blockedCount: preview.blockedCount,
       ...(ruled && { printings: ruled.printings }),
     });

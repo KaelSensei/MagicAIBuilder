@@ -18,6 +18,7 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { deckVersionStep } from "@/lib/deck/deck-repository";
 import {
@@ -130,6 +131,7 @@ export function prismaSnapshotStore(client: PrismaClient): SnapshotStore {
           where: { id: deckId },
           data: { ...restoredDeckFields(restored), ...deckVersionStep() },
         });
+        await syncDeckSearchRows(tx, [deckId]);
         return "restored";
       }),
   };

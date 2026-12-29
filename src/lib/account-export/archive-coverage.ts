@@ -79,4 +79,6 @@ export const EXCLUDED_UNLINKED_MODELS: Readonly<Record<string, string>> = {
     "One-time sign-in tokens keyed by email, deleted once used or expired. They are credentials and hold nothing else.",
   RateLimitCounter:
     "Counters of the rate limits, keyed by an HMAC: the site itself cannot tell whose row one is without being given the address or the account. They hold a number and two dates, and expire within 30 days.",
+  PublicDeckSearch:
+    "The search copy of a public deck: every value is computed from the deck and its cards, which are exported, and the row is deleted with the deck.",
 };

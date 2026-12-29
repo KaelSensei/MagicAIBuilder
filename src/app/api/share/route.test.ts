@@ -147,6 +147,7 @@ const SHARED_PRIVATE_DECK: Deck = {
   shareToken: TOKEN,
   shareEnabled: true,
   isPublic: false,
+  listedInSearch: true,
   moderationState: "visible",
   seekingFeedback: true,
   feedbackQuestion: "Too few board wipes?",

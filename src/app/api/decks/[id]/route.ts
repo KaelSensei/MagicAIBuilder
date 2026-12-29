@@ -15,6 +15,7 @@ import {
   PatchDeckInput,
 } from "@/lib/validation/deck";
 import { requireAuth } from "@/lib/auth/helpers";
+import { syncDeckSearchRows } from "@/lib/community/deck-search/prisma-public-deck-search-store";
 import { logger } from "@/lib/logger";
 import { readJsonBody } from "@/lib/api/json-body";
 import type { RouteParams } from "@/lib/api/route-kit";
@@ -103,10 +104,14 @@ export async function PATCH(request: Request, { params }: RouteParams<"id">) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const updated = await prisma.deck.update({
-      where: { id },
-      data: buildDeckPatchData(parsed.data),
-      include: { cards: true },
+    const updated = await prisma.$transaction(async (tx) => {
+      const deck = await tx.deck.update({
+        where: { id },
+        data: buildDeckPatchData(parsed.data),
+        include: { cards: true },
+      });
+      await syncDeckSearchRows(tx, [id]);
+      return deck;
     });
 
     return NextResponse.json(updated);
