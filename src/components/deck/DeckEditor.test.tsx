@@ -643,10 +643,10 @@ describe("characterization: DeckEditor commands", () => {
 
       expect(
         screen.getByRole("button", { name: "Remove Talrand, Sky Summoner" })
-      ).toHaveAttribute("title", "Remove Talrand, Sky Summoner");
+      ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Remove commander" })
-      ).toHaveAttribute("title", "Remove commander");
+      ).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "×" })).not.toBeInTheDocument();
     });
 

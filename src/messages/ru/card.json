@@ -100,7 +100,6 @@
   "zoneMain": "Основная",
   "zoneSideboard": "Сайдборд",
   "zoneConsidering": "На рассмотрении",
-  "priceLabel": "Price: ${price}",
   "previewOf": "Preview of {name}",
   "roleExplanation": {
     "label": "Why {name} is in the deck",

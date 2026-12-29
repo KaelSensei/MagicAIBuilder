@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { BuilderColorSearchPicker } from "./BuilderColorSearchPicker";
+
+/** The name a toggle takes from its mana symbol. */
+const colourOf = (toggle: HTMLElement): string | null =>
+  within(toggle).getByRole("img").getAttribute("alt");
 
 describe("BuilderColorSearchPicker", () => {
   it("names each colour toggle in the reader's locale", () => {
@@ -11,7 +15,7 @@ describe("BuilderColorSearchPicker", () => {
     );
 
     const toggles = screen.getAllByRole("button");
-    expect(toggles.map((toggle) => toggle.getAttribute("title"))).toEqual([
+    expect(toggles.map((toggle) => colourOf(toggle))).toEqual([
       "Blanc",
       "Bleu",
       "Noir",
@@ -45,7 +49,7 @@ describe("BuilderColorSearchPicker", () => {
     const marked = screen
       .getAllByRole("button")
       .filter((toggle) => toggle.querySelector(".lucide-check") !== null)
-      .map((toggle) => toggle.getAttribute("title"));
+      .map((toggle) => colourOf(toggle));
     expect(marked).toEqual(["Blue", "Colorless"]);
   });
 });

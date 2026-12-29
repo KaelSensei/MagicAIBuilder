@@ -151,7 +151,6 @@ function ColorButton({
             : "border-[var(--line)] hover:border-[var(--border)] opacity-60 hover:opacity-100"
         }
       `}
-      title={label}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

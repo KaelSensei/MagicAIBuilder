@@ -105,7 +105,6 @@
   },
   "shortcuts": {
     "title": "Keyboard Shortcuts",
-    "open": "Keyboard shortcuts (?)",
     "focusSearch": "Focus search bar",
     "navigateResults": "Navigate search results",
     "addResult": "Add first (or selected) result to deck",

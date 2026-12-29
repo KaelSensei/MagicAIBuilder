@@ -141,7 +141,6 @@ export function SharePopover({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
-        title={t("share.openShare")}
         className={cn(
           // A primary builder action: 44 px on a coarse pointer, carried by
           // TITLE_ACTION_CLASS (I-117 requirement 3.2).

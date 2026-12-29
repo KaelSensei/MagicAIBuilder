@@ -1604,7 +1604,6 @@
     "importing": "Importation…",
     "gameChangerCount": "{count, plural, one {1 Game Changer} other {{count} Game Changers}}",
     "cardCountLabel": "{count, plural, one {# carte} other {# cartes}}",
-    "openShare": "Partager le deck",
     "forkThisDeck": "Copier ce deck",
     "filterAll": "Tout",
     "filterLabel": "Catégorie",

@@ -1208,7 +1208,6 @@
     "importing": "Importing…",
     "gameChangerCount": "{count, plural, one {1 Game Changer} other {{count} Game Changers}}",
     "cardCountLabel": "{count} cards",
-    "openShare": "덱 공유",
     "forkThisDeck": "이 덱 포크하기",
     "filterAll": "전체",
     "filterLabel": "Category",

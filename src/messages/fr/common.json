@@ -105,7 +105,6 @@
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
-    "open": "Raccourcis clavier (?)",
     "focusSearch": "Placer le curseur dans la recherche",
     "navigateResults": "Naviguer dans les résultats",
     "addResult": "Ajouter au deck le premier résultat (ou celui sélectionné)",

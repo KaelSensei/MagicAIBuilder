@@ -115,7 +115,6 @@ function TurnOverButton({
       type="button"
       onClick={onFlip}
       aria-label={label}
-      title={label}
       className={TURN_OVER_BUTTON_CLASS}
     >
       <RefreshCw
@@ -263,9 +262,6 @@ export function CardListItem({
           {card.price !== null && (
             <span
               className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-[var(--tone-success-fill)] text-[var(--tone-success)] leading-none"
-              title={t("priceLabel", {
-                price: formatUsdPrice(locale, card.price),
-              })}
             >
               {formatUsdPrice(locale, card.price)}
             </span>
