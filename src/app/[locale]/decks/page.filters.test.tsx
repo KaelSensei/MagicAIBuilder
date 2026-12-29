@@ -147,6 +147,14 @@ describe("the sort of My Decks", () => {
   });
 });
 
+it("says in words under the decks what their bracket tag means, with no hover (I-64 4.5)", async () => {
+  await openLibrary();
+
+  expect(
+    screen.getByText("B1–B5: the bracket the deck aims for.")
+  ).toBeVisible();
+});
+
 /** Opens the filter's panel from the toolbar and returns its button. */
 async function openFilter(name: string | RegExp = /^Filter/) {
   const toggle = screen.getByRole("button", { name });

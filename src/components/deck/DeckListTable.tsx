@@ -5,8 +5,8 @@
  * last update, and Duplicate and Delete.
  *
  * Deck building (ui). The bracket tag reads as on the grid card
- * (`HomeDeckCard`): the target, titled "Target" (I-77 11.2), or a bracket set
- * by hand, with a ⚙ and its own title (1.6); never the estimate.
+ * (`HomeDeckCard`): the target (I-77 11.2), or a bracket set by hand, with a ⚙
+ * (1.6); never the estimate.
  *
  * @module deck/DeckListTable
  */

@@ -27,6 +27,7 @@ import { useDeckDeletion } from "@/hooks/useDeckDeletion";
 import { useDeckDuplication } from "@/hooks/useDeckDuplication";
 import { useDecksListingPreferences } from "@/hooks/useDecksListingPreferences";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
+import { DeckLibraryNotes } from "@/components/deck/DeckLibraryNotes";
 import { DeckListTable } from "@/components/deck/DeckListTable";
 import { DecksHomeActions } from "@/components/deck/DecksHomeActions";
 import { DecksHomeLinks } from "@/components/deck/DecksHomeLinks";
@@ -351,6 +352,7 @@ export default function DecksPage() {
             <CommanderRulesNotice />
             {libraryControls}
             {renderDeckViews(libraryView.decks)}
+            <DeckLibraryNotes decks={libraryView.decks} />
           </>
         );
       default: {
