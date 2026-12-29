@@ -9,7 +9,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-Twenty-six database migrations, twenty-five additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step`, `add_deck_build_visibility`, `add_wanted_item`, `add_wanted_item_source`, `add_deck_project` and `add_wishlist_settings`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+Twenty-seven database migrations, twenty-six additive: `add_bug_report`, `add_report` (which copies the deck reports), `add_rate_limit_counter`, `add_moderation_decision`, `add_deck_card_printing_source`, `add_printing_preference`, `add_deck_change_set_apply`, `add_user_session`, `add_deck_theme`, `add_security_event`, `add_bug_report_triage`, `add_deck_build`, `add_release_notes_seen`, `add_printing_pin`, `add_deck_printing_rule`, `add_passkey`, `add_deck_build_reviewed_snapshot`, `add_help_panel_dismissal`, `add_deck_build_assembled_separately`, `add_two_step`, `add_deck_build_visibility`, `add_wanted_item`, `add_wanted_item_source`, `add_deck_project`, `add_wishlist_settings` and `add_public_deck_search`; the other, `clear_google_tokens`, erases the Google tokens stored on accounts, which nothing reads. They go to production before the code.
+
+### 2026-12-29, later that morning: texts that only a mouse could reach, and a lighter builder
+
+- **Words instead of hover titles.** My Decks says what its bracket tags, the ⚙ and the build estimates mean; public and shared decks say what "GC" means; a commander's public decks say once that a visitor signs in to vote; the search filters say what each colour choice finds. 35 of the 88 hover titles are gone; the other 53 are mostly in the builder (I-64 slice 11, #2473).
+- **Builder.** Its first load went from 456 kB to 448 kB: the Mana base figures, the AI request and the meta panel's content load on demand (I-71 slice 7, #2478). The Radix update then took 4 kB of that room (#2479).
+- **Dependencies.** React Query, Effect, next-intl, Zustand (#2474) and Radix (#2479).
+- **Not visible yet.** Each public deck now keeps a row for deck search, written with every save (I-75 slice 1, #2476). No page reads it: whether existing public decks are listed is the owner's decision D-84. After the release, `pnpm db:rebuild-deck-search` fills the rows of existing decks.
 
 ### 2026-12-29, morning: the wanted list fills from the decks and is shared for gifts, and a player follows a project such as the 32 colour identities
 
