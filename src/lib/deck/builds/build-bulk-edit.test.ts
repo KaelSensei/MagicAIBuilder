@@ -35,6 +35,8 @@ const FOREST = card("Forest", {
   quantity: 6,
   typeLine: "Basic Land — Forest",
   scryfallId: "forest-main",
+  price: 1.25,
+  priceEur: 0.9,
 });
 const STUDY = card("Rhystic Study");
 const SOL_RING = card("Sol Ring", { zone: "sideboard" });
@@ -98,6 +100,7 @@ const columns = (
   imageUri: "",
   artCropUri: "",
   price: 2,
+  priceEur: 1.6,
   printingSource,
 });
 
@@ -195,7 +198,11 @@ describe("saving a build's list", () => {
       "0 Forest (main)",
       "6 Forest (sideboard)",
     ]);
-    expect(printingIn(build, "Forest")?.scryfallId).toBe("forest-main");
+    expect(printingIn(build, "Forest")).toMatchObject({
+      scryfallId: "forest-main",
+      price: 1.25,
+      priceEur: 0.9,
+    });
   });
 
   it("takes the printing a line names as the player's choice", async () => {

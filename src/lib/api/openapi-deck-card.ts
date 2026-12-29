@@ -9,7 +9,7 @@
  */
 import { VALID_ZONES } from "@/lib/validation/card";
 
-/** One card row of a deck. */
+/** One card row of a deck; a price Scryfall did not give is null, never zero. */
 export const DECK_CARD_SCHEMA = {
   type: "object",
   required: ["scryfallId", "name", "quantity"],
@@ -29,6 +29,15 @@ export const DECK_CARD_SCHEMA = {
     isCommander: { type: "boolean" },
     isPartner: { type: "boolean" },
     zone: { type: "string", enum: [...VALID_ZONES] },
-    price: { type: ["number", "null"] },
+    price: {
+      type: ["number", "null"],
+      description:
+        "Scryfall's non-foil price in US dollars, as it was when the card took this printing. Null when Scryfall had none.",
+    },
+    priceEur: {
+      type: ["number", "null"],
+      description:
+        "Scryfall's own non-foil price in euros for the same printing, never converted from the dollars. Null when Scryfall had none, and for a card that took its printing before the site saved euros.",
+    },
   },
 };

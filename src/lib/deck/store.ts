@@ -1778,11 +1778,11 @@ async function changePrinting(
     });
   } catch (err) {
     logger.error("Unexpected error", "swapCardPrinting", err);
-    const { scryfallId, imageUri, artCropUri, price, printingSource, cardFaces } =
+    const { scryfallId, imageUri, artCropUri, price, priceEur, printingSource, cardFaces } =
       previousCard;
     updateRow((card) =>
       card.scryfallId === columns.scryfallId && card.imageUri === columns.imageUri
-        ? { ...card, scryfallId, imageUri, artCropUri, price, printingSource, cardFaces }
+        ? { ...card, scryfallId, imageUri, artCropUri, price, priceEur, printingSource, cardFaces }
         : card
     );
     await settleFailedWrite(deckId, err, failureToast);

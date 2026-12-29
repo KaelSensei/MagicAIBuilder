@@ -269,11 +269,13 @@ const printingOf = ({
   imageUri,
   artCropUri,
   price,
+  priceEur,
   printingSource,
 }: BuildCard): PrintingColumns => ({
   scryfallId,
   imageUri,
   artCropUri,
   price,
+  priceEur,
   printingSource,
 });

@@ -244,6 +244,7 @@ export function savedRow(
     isGameChanger: added.isGameChanger,
     isBanned: added.isBanned,
     price: added.price,
+    priceEur: added.priceEur,
     imageUri: added.imageUri,
     artCropUri: added.artCropUri,
     category: added.category,

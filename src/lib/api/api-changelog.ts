@@ -66,6 +66,15 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
  */
 export const API_CHANGELOG: readonly ApiChangelogEntry[] = [
   {
+    date: "2026-12-29",
+    label: "compatible",
+    summary:
+      "Each card of a deck adds priceEur, Scryfall's own euro price for its printing, never converted from the dollars. It is null when Scryfall had none, and for a card saved before the site kept euros. price keeps its meaning: US dollars.",
+    routes: ["/api/v1/decks/{id}"],
+    field: null,
+    documentHash: "bfc038fe5ff0580a2616f1893e46856281b22d50fcbe9910039626d96c20fb7e",
+  },
+  {
     date: "2026-11-19",
     label: "compatible",
     summary:

@@ -118,6 +118,23 @@ describe("addCardSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  // I-96 slice 4
+  it("keeps the euro price an added card sends beside its dollars", () => {
+    expect(
+      addCardSchema.parse({ ...validCard, price: 1.25, priceEur: 0.9 })
+    ).toMatchObject({ price: 1.25, priceEur: 0.9 });
+  });
+
+  it("reads a card sent by a tab older than the euro price as one without euros", () => {
+    expect(addCardSchema.parse(validCard).priceEur).toBeNull();
+  });
+
+  it.each([-1, 100_001])("refuses a euro price of %d", (priceEur) => {
+    expect(addCardSchema.safeParse({ ...validCard, priceEur }).success).toBe(
+      false
+    );
+  });
+
   it("accepts isCommander flag", () => {
     const result = addCardSchema.safeParse({ ...validCard, isCommander: true });
     expect(result.success).toBe(true);

@@ -101,6 +101,8 @@ function toClaimCard(card: DeckCard, slot: CommandSlot): AddCardPayload {
     isGameChanger: card.isGameChanger,
     isBanned: card.isBanned,
     price: card.price,
+    // Left out of the JSON when absent, so an older guest deck keeps its idempotency key.
+    priceEur: card.priceEur,
     // The server accepts a URL or nothing; an empty string is neither.
     imageUri: card.imageUri || undefined,
     artCropUri: card.artCropUri || undefined,

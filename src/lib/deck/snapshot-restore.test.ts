@@ -30,6 +30,25 @@ describe("restoredDeckCards", () => {
   });
 });
 
+// I-96 slice 4
+describe("a restored card's euros", () => {
+  it("come back beside its dollars", () => {
+    const priced = { ...SOL_RING, price: 1.25, priceEur: 0.9 };
+
+    expect(restoredDeckCards("deck-1", [priced])).toMatchObject([
+      { price: 1.25, priceEur: 0.9 },
+    ]);
+  });
+
+  it("are none, not zero, in a snapshot older than them", () => {
+    const { priceEur: _priceEur, ...older } = { ...SOL_RING, price: 1.25 };
+
+    expect(restoredDeckCards("deck-1", [older])).toMatchObject([
+      { price: 1.25, priceEur: null },
+    ]);
+  });
+});
+
 describe("restoredDeck", () => {
   it("names the commander row's printing and name, and no partner", () => {
     const { commanders } = restoredDeck("deck-1", [SOL_RING, ATRAXA]);

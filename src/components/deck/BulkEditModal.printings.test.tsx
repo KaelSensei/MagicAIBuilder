@@ -124,6 +124,7 @@ function row(
     imageUri: `https://img.test/${printing}/normal.jpg`,
     artCropUri: `https://img.test/${printing}/art.jpg`,
     price: 1,
+    priceEur: 0.9,
     notes: null,
     isCommander: false,
     isPartner: false,
@@ -196,7 +197,7 @@ afterEach(() => {
 });
 
 describe("a line that names a printing", () => {
-  it("changes the row to it in place: same id, note, category and zone, the printing's image and price", async () => {
+  it("changes the row to it in place: same id, note, category and zone, the printing's image and prices", async () => {
     const textarea = await openBulkEdit([SOL_RING]);
 
     await save(textarea, "Deck\n1 Sol Ring (C21) 263");
@@ -208,6 +209,8 @@ describe("a line that names a printing", () => {
         imageUri: "https://img.test/c21-263/normal.jpg",
         artCropUri: "https://img.test/c21-263/art.jpg",
         price: 2.5,
+        // Scryfall sent no euros for this printing: the old ones leave with the old printing.
+        priceEur: null,
         printingSource: "explicit",
       },
     ]);

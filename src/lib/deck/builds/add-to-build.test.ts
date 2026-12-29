@@ -36,6 +36,7 @@ const columns = (
   imageUri: `${scryfallId}.webp`,
   artCropUri: "",
   price: 1,
+  priceEur: 0.8,
   printingSource,
 });
 

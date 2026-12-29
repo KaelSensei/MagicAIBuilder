@@ -33,6 +33,7 @@ export type FakeDeckCard = {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -139,6 +140,7 @@ export function deckCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",

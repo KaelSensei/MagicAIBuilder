@@ -27,7 +27,8 @@ const source: ForkSourceDeck = {
       colorIdentity: ["W", "U", "B", "G"],
       isGameChanger: false,
       isBanned: false,
-      price: null,
+      price: 12.5,
+      priceEur: 10.4,
       imageUri: "",
       artCropUri: "",
       category: "commander",
@@ -60,6 +61,13 @@ describe("buildForkData", () => {
       isCommander: true,
       zone: "main",
     });
+  });
+
+  // I-96 slice 4
+  it("copies both prices of each card", () => {
+    expect(buildForkData(source, "user-forker").cards).toMatchObject([
+      { price: 12.5, priceEur: 10.4 },
+    ]);
   });
 
   // I-57 3.3: a fork keeps the source's printings. "owned" says what the author owns.

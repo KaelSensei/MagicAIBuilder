@@ -77,6 +77,7 @@ export const CARD_COLUMNS = {
   isGameChanger: true,
   isBanned: true,
   price: true,
+  priceEur: true,
   imageUri: true,
   artCropUri: true,
   category: true,

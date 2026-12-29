@@ -78,6 +78,7 @@ const RING = deckCard("Sol Ring", {
   typeLine: "Artifact",
   oracleText: "{T}: Add {C}{C}.",
   price: 1.25,
+  priceEur: 1.05,
   imageUri: "https://cards.scryfall.io/large/front/1/1/ring.jpg",
   artCropUri: "https://cards.scryfall.io/art_crop/front/1/1/ring.jpg",
   category: "ramp",

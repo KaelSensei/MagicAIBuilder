@@ -57,6 +57,7 @@ const ruled = (
     imageUri: "",
     artCropUri: "",
     price: 1,
+    priceEur: 0.8,
     printingSource,
   },
 });

@@ -67,6 +67,19 @@ describe("wantedCards", () => {
     ]);
   });
 
+  // I-96 slice 4: the printing main holds is worth what its row says, in both currencies.
+  it("keeps both prices of main's printing", () => {
+    const main = [
+      row("Forest", { scryfallId: "unhinged", price: 1.25, priceEur: 0.9 }),
+    ];
+    const list = parseTextDecklist("4 Forest");
+    const lookup = matchLines(decklistLines(list), CARDS, indexPrintings([]));
+
+    expect(wantedCards(main, list, lookup)).toMatchObject([
+      { quantity: 4, scryfallId: "unhinged", price: 1.25, priceEur: 0.9 },
+    ]);
+  });
+
   it("takes the printing a line names", () => {
     expect(wantedOf("4 Forest (LEA) 294").lines).toContain(
       `4 Forest main ${uuid(90)}`
@@ -204,6 +217,7 @@ describe("the player's printing rule", () => {
     imageUri: "ruled.webp",
     artCropUri: "ruled-art.webp",
     price: 2,
+    priceEur: 1.6,
     printingSource: "rule",
   } as const;
 

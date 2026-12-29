@@ -142,6 +142,7 @@ function getGuestApiCard(cardId: string): ApiDeckCard {
       isGameChanger: false,
       isBanned: false,
       price: null,
+      priceEur: null,
       imageUri: "",
       artCropUri: "",
       category: "other",
@@ -451,6 +452,8 @@ export interface AddCardPayload {
   isGameChanger?: boolean;
   isBanned?: boolean;
   price?: number | null;
+  /** Scryfall's euros for the same printing (I-96); absent is stored as none. */
+  priceEur?: number | null;
   imageUri?: string;
   artCropUri?: string;
   category?: string;
@@ -488,6 +491,7 @@ function guestRowFromPayload(deckId: string, id: string, payload: AddCardPayload
     isGameChanger: payload.isGameChanger ?? false,
     isBanned: payload.isBanned ?? false,
     price: payload.price ?? null,
+    priceEur: payload.priceEur,
     imageUri: payload.imageUri ?? "",
     artCropUri: payload.artCropUri ?? "",
     category: normalizeCardCategory(payload.category),
@@ -626,6 +630,8 @@ export interface CardPrinting {
   readonly imageUri?: string;
   readonly artCropUri?: string;
   readonly price?: number | null;
+  /** The new printing's EUR price, `null` when Scryfall has none; absent is stored as none (I-96). */
+  readonly priceEur?: number | null;
   /** Why the row takes this printing; absent is stored as `legacy`. */
   readonly printingSource?: PrintingSource;
 }

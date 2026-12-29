@@ -52,7 +52,7 @@ export interface RevertPlan {
   readonly removeCardIds: readonly string[];
   readonly quantityChanges: readonly DeckCardResize[];
   readonly returningRows: readonly ReturningRow[];
-  /** Rows that take their former printing back, with its images, its price and its reason. */
+  /** Rows that take their former printing back, with its images, its prices and its reason. */
   readonly printingChanges: readonly DeckCardReprint[];
   /** The copies each card has now, and after the revert; a line with nothing left to undo is absent. */
   readonly moves: readonly CopiesMove[];

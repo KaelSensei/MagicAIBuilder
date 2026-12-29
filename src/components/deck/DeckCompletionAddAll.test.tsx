@@ -40,6 +40,7 @@ const RULED_ISLAND: RuledPrintingsAnswer = {
         imageUri: "",
         artCropUri: "",
         price: null,
+        priceEur: null,
         printingSource: "rule",
       },
     },

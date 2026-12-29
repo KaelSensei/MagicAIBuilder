@@ -61,6 +61,7 @@ interface StoredCardRow {
   readonly deckId: string;
   readonly notes: string | null;
   readonly price?: number | null;
+  readonly priceEur?: number | null;
 }
 
 /** The printing fields of a printing swap's body. */
@@ -121,19 +122,25 @@ describe("PATCH /api/decks/[id]/cards/[cardId]", () => {
         artCropUri: "https://cards.example/art.jpg",
         // I-57 2.4: a tab older than the column names no reason for the new printing.
         printingSource: "legacy",
+        // I-96: nor its euros, and those of the printing it leaves are not its own.
+        priceEur: null,
       },
     });
   });
 
   it("stores why the row takes its new printing", async () => {
     await PATCH(
-      patchRequest({ ...SWAPPED_PRINTING, printingSource: "explicit" }),
+      patchRequest({
+        ...SWAPPED_PRINTING,
+        priceEur: 0.9,
+        printingSource: "explicit",
+      }),
       params
     );
 
     expect(mocks.updateCard).toHaveBeenCalledWith({
       where: { id: "card-1", deckId: "deck-1" },
-      data: { ...SWAPPED_PRINTING, printingSource: "explicit" },
+      data: { ...SWAPPED_PRINTING, priceEur: 0.9, printingSource: "explicit" },
     });
   });
 
@@ -162,6 +169,21 @@ describe("PATCH /api/decks/[id]/cards/[cardId]", () => {
 
     expect(response.status).toBe(200);
     expect(storedRow().price).toBe(4.99);
+  });
+
+  // I-96 slice 4
+  it("leaves no euros of the previous printing when the new one is sent without any", async () => {
+    const storedRow = storeOneRow({
+      id: "card-1",
+      deckId: "deck-1",
+      notes: null,
+      price: 2.5,
+      priceEur: 2.1,
+    });
+
+    await PATCH(patchRequest({ ...SWAPPED_PRINTING, price: 4.99 }), params);
+
+    expect(storedRow()).toMatchObject({ price: 4.99, priceEur: null });
   });
 
   it.each([-1, 100_001])(

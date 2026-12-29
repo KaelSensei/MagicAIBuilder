@@ -71,6 +71,8 @@ const changeSetLineSchema = z.discriminatedUnion("action", [
       imageUri: z.string(),
       artCropUri: z.string(),
       price: z.number().nullable(),
+      /** Null in a line stored before rows held it (I-96). */
+      priceEur: z.number().nullable().default(null),
       printingSource: z.string(),
     }),
     to: z.object({ scryfallId: z.string(), printingSource: z.string() }),
@@ -156,6 +158,7 @@ export function linesOfEdit(
             imageUri: row.imageUri,
             artCropUri: row.artCropUri,
             price: row.price,
+            priceEur: row.priceEur,
             printingSource: row.printingSource,
           },
           to: { scryfallId, printingSource },

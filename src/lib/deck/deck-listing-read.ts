@@ -49,6 +49,7 @@ export const DECK_LISTING_INCLUDE = {
       isGameChanger: true,
       isBanned: true,
       price: true,
+      priceEur: true,
       imageUri: true,
       artCropUri: true,
       category: true,

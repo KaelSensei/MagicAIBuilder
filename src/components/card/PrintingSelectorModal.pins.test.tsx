@@ -36,6 +36,7 @@ const columns = (scryfallId: string, printingSource: PrintingSource) => ({
   imageUri: "",
   artCropUri: "",
   price: null,
+  priceEur: null,
   printingSource,
 });
 

@@ -71,6 +71,7 @@ const addCardPayloadSchema = z.looseObject({
   isGameChanger: z.boolean().optional(),
   isBanned: z.boolean().optional(),
   price: z.number().nullable().optional(),
+  priceEur: z.number().nullable().optional(),
   imageUri: z.string().optional(),
   artCropUri: z.string().optional(),
   category: z.string().optional(),
@@ -165,6 +166,7 @@ const cardChangesSchema = z.object({
         imageUri: z.string(),
         artCropUri: z.string(),
         price: z.number().nullable(),
+        priceEur: z.number().nullable(),
         printingSource: z.enum(PRINTING_SOURCES),
       })
     )
@@ -208,6 +210,7 @@ const cardPatchSchema = z.object({
   imageUri: z.string().optional(),
   artCropUri: z.string().optional(),
   price: z.number().nullable().optional(),
+  priceEur: z.number().nullable().optional(),
   printingSource: z.enum(PRINTING_SOURCES).optional(),
   ...expectedVersionField,
 });
@@ -268,6 +271,8 @@ function patchCard(
       artCropUri: patch.artCropUri,
       // As the route does: an absent price keeps the stored one.
       ...(patch.price === undefined ? {} : { price: patch.price }),
+      // As the route does: a new printing sent without euros has none.
+      priceEur: patch.priceEur ?? null,
       ...(patch.printingSource && { printingSource: patch.printingSource }),
     });
   throw new DeckApiRefusal(400, "fake deck client: empty card patch");

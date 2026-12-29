@@ -173,7 +173,7 @@ function lineWrite(
     return resizedLine(held, value.quantity);
   }
   // The first row takes the new printing for the whole line, and keeps its note and category.
-  const { scryfallId, imageUri, artCropUri, price, printingSource } =
+  const { scryfallId, imageUri, artCropUri, price, priceEur, printingSource } =
     cardOf(made);
   return {
     removed: others.map(({ id }) => id),
@@ -188,6 +188,7 @@ function lineWrite(
         imageUri,
         artCropUri,
         price,
+        priceEur,
         printingSource,
       },
     ],
@@ -268,4 +269,5 @@ const columnsKey = (row: NewDeckCard): string =>
     row.notes ?? null,
     row.printingSource,
     row.price,
+    row.priceEur,
   ]);

@@ -234,6 +234,7 @@ function rowFromPayload(
     isGameChanger: payload.isGameChanger ?? false,
     isBanned: payload.isBanned ?? false,
     price: payload.price ?? null,
+    priceEur: payload.priceEur ?? null,
     imageUri: payload.imageUri ?? "",
     artCropUri: payload.artCropUri ?? "",
     category: toCategory(payload.category),

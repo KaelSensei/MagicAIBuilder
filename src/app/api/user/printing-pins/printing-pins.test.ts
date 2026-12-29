@@ -117,7 +117,7 @@ const sheet = (
     set: `s${nth}`,
     set_name: `Set ${nth}`,
     collector_number: `${nth}`,
-    prices: { usd: "2.50" },
+    prices: { usd: "2.50", eur: "2.10" },
     image_uris: { grid: `https://cards.scryfall.io/grid/front/${nth}.webp` },
     ...facts,
   });
@@ -206,6 +206,7 @@ describe("pinning a printing", () => {
         imageUri: "https://cards.scryfall.io/grid/front/1.webp",
         artCropUri: expect.any(String),
         price: 2.5,
+        priceEur: 2.1,
         printingSource: "pin",
       },
     });
