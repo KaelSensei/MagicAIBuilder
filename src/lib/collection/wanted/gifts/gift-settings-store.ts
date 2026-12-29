@@ -33,6 +33,13 @@ export interface GiftSettingsStore {
     userId: string,
     showPrices: boolean
   ) => Promise<void>;
+  /**
+   * Makes every reservation of the list count for nothing from now on. It tells nobody whether there
+   * were any, and does the same work either way: it never looks.
+   *
+   * @param at - the day givers read
+   */
+  readonly clearReservations: (userId: string, at: Date) => Promise<void>;
   /** @returns the list whose link is on under this token, or null */
   readonly behind: (token: string) => Promise<SharedWishlist | null>;
 }

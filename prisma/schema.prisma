@@ -61,6 +61,7 @@ model User {
   wantedItems       WantedItem[]
   deckProjects      DeckProject[]
   wishlistSettings  WishlistSettings?
+  giftReservations  GiftReservation[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -91,6 +92,8 @@ model WantedItem {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  reservations GiftReservation[] // Never read from here: see GiftReservation
+
   @@unique([userId, wishKey])
   @@index([userId, position])
 }
@@ -105,6 +108,40 @@ model WishlistSettings {
   showPrices   Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  // Clearing the reservations starts a new round, whether there were any or not: the owner's side
+  // never touches theirs. Those of an earlier round count for nothing.
+  reservationRound    Int               @default(0)
+  reservationsResetAt DateTime?
+  reservations        GiftReservation[] // Never read from here: see GiftReservation
+}
+
+/// Somebody is buying a card of a wanted list (I-56 slice 4). Read and written by
+/// `lib/collection/wanted/gifts/reservations` alone, for givers: nothing the list's owner asks for
+/// may read it, nor differ because of it. No name, address or other trace of a giver without an
+/// account: only the hash of a key their browser drew. A row past its 30 days stays as it is, and
+/// is judged when it is read.
+model GiftReservation {
+  id             String           @id @default(cuid())
+  listId         String
+  list           WishlistSettings @relation(fields: [listId], references: [id], onDelete: Cascade)
+  wantedItemId   String? // Null once the owner removed the card: its giver must still be told
+  wantedItem     WantedItem?      @relation(fields: [wantedItemId], references: [id], onDelete: SetNull)
+  cardName       String // As the list had it, for the giver after the card left
+  copies         Int
+  reserverUserId String? // A signed-in giver; null for a browser, and once the account is deleted
+  reserver       User?            @relation(fields: [reserverUserId], references: [id], onDelete: SetNull)
+  manageKeyHash  String? // SHA-256 of the browser's key; the key itself is never stored
+  linkHash       String // SHA-256 of the link's token it was made under, to say whether it changed
+  round          Int // The list's `reservationRound` then
+  state          String           @default("active") // RESERVATION_STATES in `reservation.ts`
+  createdAt      DateTime         @default(now())
+  renewedAt      DateTime?
+
+  @@index([listId, round])
+  @@index([wantedItemId])
+  @@index([reserverUserId])
+  @@index([manageKeyHash])
 }
 
 /// A private, reversible plan for how a missing printing will be acquired.

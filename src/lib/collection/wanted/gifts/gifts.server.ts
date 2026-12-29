@@ -20,7 +20,11 @@ import { prismaGiftSettingsStore } from "./prisma-gift-settings-store";
 const settings = prismaGiftSettingsStore(prisma);
 
 /** The player's own gift link. */
-export const giftLink = makeGiftLink({ settings, newToken: newShareToken });
+export const giftLink = makeGiftLink({
+  settings,
+  newToken: newShareToken,
+  now: () => new Date(),
+});
 
 /** The page a gift link opens, counted by address. */
 export const visitGiftPage = makeGiftVisit({

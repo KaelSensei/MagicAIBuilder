@@ -24,6 +24,7 @@ import type {
 } from "@/lib/collection/wanted/wanted-printings";
 import { isShareToken } from "@/lib/share-link";
 import type { GiftItems, PriorityCounts, PrioritySlice } from "./gift-items";
+import { giftRef } from "./gift-ref";
 import type { GiftSettingsStore, SharedWishlist } from "./gift-settings-store";
 
 /** Cards shown at once: one request to Scryfall describes them all (75 at most). */
@@ -39,6 +40,8 @@ export interface GiftPrice {
 
 /** A card open to gifts, as a stranger may read it. */
 export interface Gift {
+  /** How a giver names the card when they reserve it (`giftRef`); worth nothing on another page. */
+  readonly ref: string;
   readonly cardName: string;
   /** Which versions would do: any, any of the set, or only the one pictured. */
   readonly version: Strictness;
@@ -109,12 +112,13 @@ function slicesOf(
 function giftOf(
   item: WantedItem,
   { facts }: PrintingRead,
-  { showPrices }: Pick<SharedWishlist, "showPrices">
+  { showPrices, token }: Pick<SharedWishlist, "showPrices"> & { token: string }
 ): Gift {
   const known = facts.state === "served" ? facts : null;
   const price =
     known && showPrices ? priceOfFinish(known.prices, item.finish) : null;
   return {
+    ref: giftRef(token, item.id),
     cardName: item.cardName,
     version: item.strictness,
     setName: known?.setName || item.setCode.toUpperCase(),
@@ -151,7 +155,7 @@ export function makeGiftPage(ports: GiftPagePorts): ReadGiftPage {
     );
     return {
       gifts: shown.map((item) =>
-        giftOf(item, readingOf(item.scryfallId), list)
+        giftOf(item, readingOf(item.scryfallId), { showPrices, token })
       ),
       total,
       page,
