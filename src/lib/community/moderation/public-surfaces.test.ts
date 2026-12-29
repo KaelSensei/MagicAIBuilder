@@ -16,6 +16,7 @@ const PUBLIC_READS: readonly string[] = [
   "app/api/decks/[id]/fork/route.ts",
   "app/sitemap.ts",
   "lib/community/comment-store.ts",
+  "lib/community/deck-search/prisma-public-deck-search-rebuild.ts",
   "lib/community/deck-search/prisma-public-deck-search-store.ts",
   "lib/community/prisma-commander-deck-reader.ts",
   "lib/community/prisma-deck-facts-reader.ts",
