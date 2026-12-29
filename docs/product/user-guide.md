@@ -799,6 +799,10 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **Pasting a list:** press **Paste a list** and paste up to 200 lines, one card per line, in the text format decks are pasted in. `2 Sol Ring` asks for any printing; `1 Sol Ring (CMM) 396 *F*` asks for that exact printing, in foil (`*E*` for etched foil). **Check the list** shows the cards it would add, those already on your list, which do not change, and every line left out with the reason. Nothing is saved until you press **Add**: then all the cards go on top of the list, in the order pasted, or none does. If something fails, your text stays in its field.
 
+**Filling it from your decks:** press **Fill from my decks**, keep **All my decks** or choose some, and press **Check what is missing**. You see each card your decks need and your collection lacks, with its printing, the copies, the decks that need it, the copies you own and what you chose in a deck ("proxy now" or "buy later"). Copies you proxy for now are not counted; a card you proxy entirely is shown unticked. Untick what you do not want, then press **Save**: everything ticked is saved, or nothing is. A check shows up to 200 changes; fill again for the rest.
+
+**Bringing it up to date:** press the same button again. With all your decks, the cards that came from them follow them: other numbers of copies, and cards no longer needed, each with its box. With chosen decks, cards are only added and copies only go up. A card you added yourself, or that you edited since, is never changed; moving it up or down is not an edit. If your decks or your list change between the check and the save, nothing is saved and the new changes are shown.
+
 **Taking the list out:** **Copy or download** gives the whole list as text, in your order, which pastes back in here or into a deck. The text cannot say the language, the condition, how much you want a card, gifts and trades, "any printing from a set" or "not foil": pasted back, those choices take their first values.
 
 **What you can say about a card:**

@@ -10,7 +10,7 @@ export const en: ArticleText = {
   title: "The cards you own",
   summary:
     "List your cards once, then see in each deck which ones you have and which ones are missing.",
-  checkedOn: "2026-12-28",
+  checkedOn: "2026-12-29",
   sections: [
     {
       id: "add-your-cards",
@@ -108,6 +108,7 @@ export const en: ArticleText = {
           items: [
             text`When you choose the printing of a card, ${ui("card.printing.want.action")} puts that exact printing on the list.`,
             text`To add many cards at once, press ${ui("collection.wanted.paste.open")}: one card per line, 200 lines at a time. You see what will be added, and which lines could not be read, before anything is saved.`,
+            text`${ui("collection.wanted.fill.open")} looks for the cards your decks need and you do not own. You choose the decks and the cards before anything is saved. Do it again later to bring those cards up to date: a card you added or edited yourself is never changed.`,
             text`${ui("collection.wanted.export.open")} gives the whole list as text. The text keeps the cards, the copies, the exact printings, and foil or etched foil, but not the language, the condition or the other choices.`,
             text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, until you remove another one or leave the page.`,
             text`Nobody else can see this list. You can already say which cards are open to gifts or to trades, but nothing is shared yet.`,

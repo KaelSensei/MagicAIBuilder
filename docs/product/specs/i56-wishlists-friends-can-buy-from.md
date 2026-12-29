@@ -206,7 +206,7 @@ Routes: `GET|POST /api/wishlist/items`; `PATCH|DELETE /api/wishlist/items/[id]`;
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | 0   | Retire the favorites stubs: both routes, `src/lib/favorites`, `FavoriteButton`, and the three models, with a migration that refuses to drop a non-empty table Done (#1433), except the refusal: its migration drops the tables whatever they hold. | —                                                          |
 | 1   | One wanted list: `WantedItem`, owner page, add by hand with the printing selector, all item fields, the two switches, paste and export. Done but for sealed items, which are slices 11 and 12 (see As built)                                       | —                                                          |
-| 2   | Fill from the acquisition plan: preview with owned copies, intents and borrowed flags; refresh on request                                                                                                                                          | 1                                                          |
+| 2   | Fill from the acquisition plan: preview with owned copies and intents; refresh on request. Done but for borrowed flags, which wait for I-51 (see As built)                                                                                         | 1                                                          |
 | 3   | Gift link: settings, token, allowlisted page, plain-language items, `noindex` and robots rules for both locales, rotate and disable, dated USD prices                                                                                              | 1                                                          |
 | 4   | Reservations: anonymous and signed in, manage key, quantities, states, expiry on read, spoiler gate, owner-blind responses, blind reset, limits                                                                                                    | 3                                                          |
 | 5   | Received gifts and collection matches: receive into the collection, "you may already have this", the prompt in the collection add dialog                                                                                                           | 4                                                          |
@@ -230,7 +230,7 @@ Slices 0 to 4 need no I-38 work and no lawyer answer: they show card data to the
 
 A signed-in player has one private wanted list of cards, at `/collection/wanted` (`/fr/collection/wanted` in French), opened from the collection page. `/wishlist` in the data model above became `/collection/wanted`, where a player looks for it; `/wishlist/[token]` stays free for slice 3. The code is `src/lib/collection/wanted/`, `src/app/api/wishlist/items/` and `src/components/collection/wanted/`.
 
-**Not built:** sealed items (1.2, 2.5, 2.6), which are slices 11 and 12. Pasting a list and exporting it as text (1.6) came with the second part, below. Filling from the plan, sharing, the gift page and reservations are slices 2 and later. The table has no `kind`, `source`, `preconId` or `sealedUuid` column: each comes with the slice that writes it.
+**Not built:** sealed items (1.2, 2.5, 2.6), which are slices 11 and 12. Pasting a list and exporting it as text (1.6) came with the second part, below. Filling from the plan, sharing, the gift page and reservations are slices 2 and later. The table has no `kind`, `preconId` or `sealedUuid` column: each comes with the slice that writes it, as `source` came with slice 2.
 
 **Nobody else reads it.** There is no public route, link or audience. Every query names the owner, and another player's item answers as one that never existed (404). The two switches are stored (gifts on, trades off at first), and the form says that nobody can see the list, so nobody can give or trade from it yet.
 
@@ -274,6 +274,36 @@ Given in all of them: a signed-in player on `/collection/wanted`, unless the sce
 11. **Out and back in.** Given a list with exact printings, foil and etched wishes and two-faced cards, when its text is pasted into an empty list, then the same cards, copies, exact printings, finishes and order come back.
 12. **What the text cannot say is said beside it.** The language, the condition, how much a card is wanted, gifts and trades, "any printing from this set" and "not foil" are named next to the buttons.
 13. **Nobody else's list.** Given two players, when one pastes or exports, then the other's list is neither read nor written. Without a session, both answer 401.
+
+### As built (slice 2, 2026-12-29)
+
+"Fill from my decks" on `/collection/wanted` (2.1, 2.2). The missing copies are the acquisition plan's own: its page and this one call the same read (`prisma-acquisition-plan.ts`). The code is `src/lib/collection/wanted/fill/`, `src/app/api/wishlist/fill/` and `src/components/collection/wanted/fill/`. The numbered scenarios below are held by `wanted-fill.test.ts`, `wanted-fill-handlers.test.ts`, `wanted-list.test.ts` and `FillFromDecks.test.tsx`.
+
+**Not built:** borrowed copies (2.3). Loans (I-51) store nothing yet, so no copy can be known as borrowed. An item does not keep which deck asked for it (`sourceDeckId`): several may, and the preview reads them from the plan.
+
+- **Where an item came from.** A new column `source`, `manual` by default or `plan` (migration `20261229000000_add_wanted_item_source`, additive). Any edit of an item's fields or printing makes it `manual`; moving it does not, and undoing a removal gives back the source it had. The account export carries it. Until the migration is applied the whole wanted list answers "not open yet" (503), and the export still gives its cards.
+- **Copies.** Those to buy now plus those marked "buy later", up to 99, with a sentence when it was cut. Copies marked "proxy now" are left out. A card whose missing copies are all proxied is shown with them, unticked.
+- **One printing, one line.** The same set and number held in two languages is one wish, with the copies added up. A printing that is on no paper is named and left out.
+- **On the list already.** An item of the player's that a deck's printing would satisfy (any printing, its set, or that very one) stands for the card, whatever its finish or language, so an item the player loosened is not added a second time. It keeps its copies, and the preview says when the decks need more.
+- **Refresh.** The same action again. With every deck, an item still marked `plan` gets the plan's copies, or is offered for removal when no deck misses it. When its copies are now all proxied the removal is offered unticked: the player decides. With chosen decks nothing goes down and nothing leaves.
+- **What is confirmed is what was seen.** A line sent back names an item or a printing and the copies shown. The server reads the plan again and compares. When one line no longer holds, it writes nothing and answers with the new preview, in which the ticks the player changed are kept. A change to a line left unticked does not matter.
+- **All or nothing.** One transaction under the lock that keeps the order. A list that changes under the write is weighed again; the same confirmation sent twice changes nothing the second time. When Scryfall gives no answer for a printing it has to name, nothing is shown or written.
+- **200 lines at a time,** changes to the list first, and the page says how many are left. Lines the player leaves unticked still take room among the 200. Previews and confirmations share 12 requests a minute per player.
+
+### Scenarios (slice 2: filling from the acquisition plan, 2.1 and 2.2)
+
+Given in all of them: a signed-in player on `/collection/wanted`, unless the scenario says otherwise.
+
+1. **Nothing is written before the player confirms.** Given decks that miss two cards, when the player checks all their decks, or some, then each card is a line with a box, and the list has not changed. When they untick one and save, then only the other is added, on top.
+2. **A line says why it is there.** Given two decks that need Sol Ring and one copy owned, when the decks are checked, then the line shows the card, its printing, the copies, both decks, the owned copy and any "proxy now" or "buy later" chosen in a deck.
+3. **Proxied copies are not wanted copies.** Given two copies to buy now, one marked "buy later" and one marked "proxy now", then the line asks for three. Given a card whose missing copies are all proxied, then its line is shown, unticked, with those copies.
+4. **A new item asks for the deck's printing.** Given a line that is saved, then the item asks for exactly that printing and takes the defaults of an item added by hand. Given 120 missing copies, then it asks for 99 and the preview says that it was cut.
+5. **An edited item is the player's.** Given an item that came from the plan, when the player changes any of its fields, then it is theirs. Moving it up or down does not make it theirs. When they remove it and press "Undo", then it comes back from where it came.
+6. **A refresh follows the plan for its own items only.** Given items from the plan, when a deck now needs more copies of one and none of another, then the preview offers the new number and the removal, each with its box. Given an item of the player's, or one they edited, then it is never changed or removed, and the preview says that it is on the list already.
+7. **Chosen decks never take away.** Given an item from the plan with three copies, when only a deck that needs one is checked, then nothing is offered for it. When that deck needs five, then the raise to five is offered.
+8. **What is written is what was seen, all of it or none.** Given a preview, when a deck, the collection or the list changes a ticked line before the player saves, then nothing is written, a sentence says so and the new preview is shown. Given the answer got lost, when the player saves again, then nothing changes twice.
+9. **It has a limit, and it is private.** Given more than 200 lines, then 200 are shown with the number left, and doing it again gives the rest. Given another player's deck, then it answers as one that never existed. Without a session the answer is 401, over the limit 429, and before the migration "not open yet".
+10. **Nothing to do is said, with what to do.** Given no deck, then the dialog says so and leads to the decks. Given nothing missing, or everything on the list already, then a sentence says which.
 
 ## Open questions
 

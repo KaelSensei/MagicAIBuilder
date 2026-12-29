@@ -70,6 +70,13 @@ export interface WantedListWrites {
   readonly paste: (
     cards: readonly PastedCardRequest[]
   ) => Promise<WantedPasted | WantedRefused>;
+  /**
+   * Runs another write of many cards in its turn, then reads the list again from its top. Its code
+   * is the caller's, loaded with the dialog that needs it.
+   */
+  readonly many: <Answer extends { readonly kind: string }>(
+    write: () => Promise<Answer | WantedRefused>
+  ) => Promise<Answer | WantedRefused>;
   readonly change: (
     id: string,
     change: WantedItemChange
@@ -92,14 +99,14 @@ export interface WantedListWrites {
   readonly restore: () => Promise<WantedAdded | WantedRefused>;
 }
 
-async function pasteInto(
+async function writeMany<Answer extends { readonly kind: string }>(
   client: QueryClient,
-  cards: readonly PastedCardRequest[]
-): Promise<WantedPasted | WantedRefused> {
-  const outcome = await pasteWanted({ mode: "apply", cards });
+  write: () => Promise<Answer | WantedRefused>
+): Promise<Answer | WantedRefused> {
+  const outcome = await write();
   // Without an answer, only the list itself tells whether the cards are on it.
-  const mayHaveChanged = outcome.kind === "pasted" || outcome.why === "failed";
-  if (mayHaveChanged) {
+  const isUnchanged = "why" in outcome && outcome.why !== "failed";
+  if (!isUnchanged) {
     await client.invalidateQueries({ queryKey: WANTED_LIST_KEY });
   }
   return outcome;
@@ -127,7 +134,12 @@ function useWantedListWrites(): WantedListWrites {
           return outcome;
         }),
 
-      paste: (cards) => inOrder(() => pasteInto(client, cards)),
+      paste: (cards) =>
+        inOrder(() =>
+          writeMany(client, () => pasteWanted({ mode: "apply", cards }))
+        ),
+
+      many: (write) => inOrder(() => writeMany(client, write)),
 
       change: (id, change) =>
         inOrder(async () => {

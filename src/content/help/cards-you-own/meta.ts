@@ -121,6 +121,11 @@ export const CARDS_YOU_OWN: HelpArticle = {
       en: "Paste a list",
       fr: "Coller une liste",
     },
+    "collection.wanted.fill.open": {
+      file: `${WANTED}fill/FillFromDecksButton.tsx`,
+      en: "Fill from my decks",
+      fr: "Remplir depuis mes decks",
+    },
     "collection.wanted.export.open": {
       file: `${WANTED}WantedTextButtons.tsx`,
       en: "Copy or download",
