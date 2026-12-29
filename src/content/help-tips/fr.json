@@ -92,7 +92,7 @@
   "deck-price": {
     "name": "Prix du deck",
     "basis": "Données",
-    "definition": "La somme des prix en dollars américains que Scryfall donne pour vos éditions. Dessous, « Total en dollars et en euros » relit les prix de Scryfall à votre demande.",
+    "definition": "La somme des prix que Scryfall donne pour vos éditions : un total en dollars américains, un autre en euros. Dessous, « Total en dollars et en euros » relit les prix de Scryfall à votre demande.",
     "link": {
       "path": "/methods#deck-price",
       "words": "Comment ce chiffre est calculé"

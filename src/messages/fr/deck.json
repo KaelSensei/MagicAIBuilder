@@ -2390,7 +2390,13 @@
     "without": "{count, plural, one {# carte sans prix en {currency} chez Scryfall} other {# cartes sans prix en {currency} chez Scryfall}}",
     "none": "Aucun prix en {currency} chez Scryfall",
     "source": "Prix indicatifs de Scryfall, pas une offre de vente. Relevés le {date}. Aucun des deux montants n’est converti à partir de l’autre.",
-    "stored": "La valeur totale ci-dessus additionne les prix en dollars enregistrés avec chaque carte : elle peut donc différer."
+    "stored": "La valeur totale ci-dessus additionne les prix enregistrés avec chaque carte : elle peut donc différer."
+  },
+  "storedTotals": {
+    "without": "{count, plural, one {# carte sans prix en {currency} enregistré} other {# cartes sans prix en {currency} enregistré}}",
+    "none": "Aucun prix en {currency} enregistré",
+    "source": "Prix Scryfall enregistrés avec chaque carte, à titre indicatif, pas une offre de vente. Aucun des deux montants n’est converti à partir de l’autre.",
+    "missingEur": "Scryfall n’a pas de prix en euros pour certaines éditions. Les cartes enregistrées avant que le site garde les euros n’en ont pas tant que vous ne changez pas leur édition."
   },
   "guest": {
     "defaultName": "Deck invité"

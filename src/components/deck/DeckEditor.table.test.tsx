@@ -301,7 +301,8 @@ describe("the lines of the table", () => {
       "Creature — Elf Druid"
     );
     expect(cell("Llanowar Elves", "Price")).toHaveTextContent("USD 0.25");
-    expect(cell("Forest", "Price")).toHaveTextContent("—");
+    // A row saved without an amount names the currencies it lacks (I-96).
+    expect(cell("Forest", "Price")).toHaveTextContent(/No USD\s*No EUR/);
     expect(categoryOf("Llanowar Elves")).toHaveValue("creature");
   });
 

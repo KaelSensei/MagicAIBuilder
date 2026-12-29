@@ -156,27 +156,27 @@ export const DECK_METHODS: readonly Method[] = [
       fr: "Dans les statistiques d’un deck.",
     },
     definition: {
-      en: "The US dollar prices Scryfall gives for your printings, added up. Under it, “{totalsPanel}” reads Scryfall’s prices again when you ask.",
-      fr: "La somme des prix en dollars américains que Scryfall donne pour vos éditions. Dessous, « {totalsPanel} » relit les prix de Scryfall à votre demande.",
+      en: "The prices Scryfall gives for your printings, added up: one total in US dollars, one in euros. Under them, “{totalsPanel}” reads Scryfall’s prices again when you ask.",
+      fr: "La somme des prix que Scryfall donne pour vos éditions : un total en dollars américains, un autre en euros. Dessous, « {totalsPanel} » relit les prix de Scryfall à votre demande.",
     },
     counted: {
       en: "The non-foil price of each card times its copies: commander and main deck, without the sideboard or Considering.",
       fr: "Le prix non foil de chaque carte, multiplié par ses exemplaires : commandant et deck principal, sans la réserve ni À considérer.",
     },
     threshold: {
-      en: "A card without a price is never counted as free: the site says how many have none. When no card has a price, there is no total.",
-      fr: "Une carte sans prix n’est jamais comptée comme gratuite : le site dit combien n’en ont pas. Si aucune carte n’a de prix, il n’y a pas de total.",
+      en: "A card without a price is never counted as free: the site says how many have none, in each currency. When no card has a price in a currency, there is no total in it.",
+      fr: "Une carte sans prix n’est jamais comptée comme gratuite : le site dit combien n’en ont pas, dans chaque devise. Si aucune carte n’a de prix dans une devise, il n’y a pas de total dans cette devise.",
     },
     limits: {
       en: [
         "It is an indication, not an offer: a seller may ask more or less.",
-        "The dollar total uses the prices stored with your cards, which may have moved since.",
-        "Euros are Scryfall’s own euro prices, never dollars converted.",
+        "Both totals use the prices saved with your cards, which may have moved since.",
+        "Euros are Scryfall’s own euro prices, never dollars converted. A card saved before the site kept euros has none until you change its printing.",
       ],
       fr: [
         "C’est une indication, pas une offre : un vendeur peut demander plus ou moins.",
-        "Le total en dollars utilise les prix enregistrés avec vos cartes, qui ont pu changer depuis.",
-        "Les euros sont les prix en euros de Scryfall, jamais des dollars convertis.",
+        "Les deux totaux utilisent les prix enregistrés avec vos cartes, qui ont pu changer depuis.",
+        "Les euros sont les prix en euros de Scryfall, jamais des dollars convertis. Une carte enregistrée avant que le site garde les euros n’en a pas tant que vous ne changez pas son édition.",
       ],
     },
     sources: [
