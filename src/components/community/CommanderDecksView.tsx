@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/Input";
 import { TOUCH_MIN_HEIGHT } from "@/components/ui/target-size";
 import { cn } from "@/components/ui/utils";
 import { PublicDeckComparison } from "./PublicDeckComparison";
+import { SignInToVoteLink } from "./SignInToVoteLink";
 
 interface CommanderDecksViewProps {
   readonly commanderName: string;
@@ -202,16 +203,19 @@ export function CommanderDecksView({
               {t("filterEmpty")}
             </p>
           ) : (
-            <ul className="space-y-2">
-              {visibleDecks.map((deck, index) => (
-                <DeckRow
-                  key={deck.id}
-                  deck={deck}
-                  canVote={canVote}
-                  loadsFirst={index < ROWS_ON_OPENING}
-                />
-              ))}
-            </ul>
+            <>
+              {!canVote && <SignInToVoteLink />}
+              <ul className="space-y-2">
+                {visibleDecks.map((deck, index) => (
+                  <DeckRow
+                    key={deck.id}
+                    deck={deck}
+                    canVote={canVote}
+                    loadsFirst={index < ROWS_ON_OPENING}
+                  />
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}

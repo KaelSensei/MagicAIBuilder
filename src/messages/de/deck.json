@@ -398,7 +398,8 @@
     "complete": "Complete {name} from your collection",
     "builds": "{count, plural, one {# build} other {# builds}}",
     "buildsOneBracket": "{count, plural, one {# build} other {# builds}}, estimated bracket {level}",
-    "buildsBrackets": "{count, plural, one {# build} other {# builds}}, estimated brackets {lowest} to {highest}"
+    "buildsBrackets": "{count, plural, one {# build} other {# builds}}, estimated brackets {lowest} to {highest}",
+    "gameChangerNote": "GC: Game Changer, a card of the official list that counts toward the deck’s bracket."
   },
   "table": {
     "deck": "Deck",

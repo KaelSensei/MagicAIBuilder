@@ -35,7 +35,7 @@ interface VoteButtonsProps {
   readonly deckName: string;
   readonly score: number;
   readonly viewerVote: VoteValue | null;
-  /** False for anonymous visitors — the buttons render but prompt to sign in */
+  /** False for a visitor: the arrows are disabled, and the list says why (`CommanderDecksView`). */
   readonly canVote: boolean;
   readonly className?: string;
 }
@@ -94,13 +94,8 @@ export function VoteButtons({
     [addToast, canVote, deckId, isPending, tally.viewerVote, tError]
   );
 
-  const title = canVote ? undefined : t("signInToVote");
-
   return (
-    <div
-      className={cn("flex flex-col items-center gap-0.5", className)}
-      title={title}
-    >
+    <div className={cn("flex flex-col items-center gap-0.5", className)}>
       <button
         type="button"
         onClick={() => submit(1)}
