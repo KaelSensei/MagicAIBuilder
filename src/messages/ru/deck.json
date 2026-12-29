@@ -1208,6 +1208,7 @@
     "importing": "Importing…",
     "gameChangerCount": "{count, plural, one {1 Game Changer} other {{count} Game Changers}}",
     "cardCountLabel": "{count} cards",
+    "openShare": "Поделиться деком",
     "forkThisDeck": "Создать форк этой колоды",
     "filterAll": "Все",
     "filterLabel": "Category",

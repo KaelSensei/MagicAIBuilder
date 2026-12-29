@@ -1208,6 +1208,7 @@
     "importing": "Importing…",
     "gameChangerCount": "{count, plural, one {1 Game Changer} other {{count} Game Changers}}",
     "cardCountLabel": "{count} cards",
+    "openShare": "Compartir el deck",
     "forkThisDeck": "Bifurcar este deck",
     "filterAll": "Todo",
     "filterLabel": "Category",

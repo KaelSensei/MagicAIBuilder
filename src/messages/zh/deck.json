@@ -1208,6 +1208,7 @@
     "importing": "Importing…",
     "gameChangerCount": "{count, plural, one {1 Game Changer} other {{count} Game Changers}}",
     "cardCountLabel": "{count} cards",
+    "openShare": "分享套牌",
     "forkThisDeck": "Fork 此套牌",
     "filterAll": "全部",
     "filterLabel": "Category",
