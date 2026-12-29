@@ -14,6 +14,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/test/render-with-intl";
 import React from "react";
 import { MetaPanel } from "./MetaPanel";
@@ -394,6 +395,46 @@ describe("MetaPanel once expanded for a commander", () => {
   });
 });
 
+describe("MetaPanel header and closed panel", () => {
+  it("turns a spinner in the header while a source loads, and stops it once both have answered", async () => {
+    stubMetaApi(ALL_SOURCES);
+    renderPanel();
+    const header = screen.getByRole("button", { name: "Meta Analysis" });
+    expand();
+
+    expect(header.querySelector(".animate-spin")).not.toBeNull();
+    await screen.findByText("vs 7/25/2026");
+    await waitFor(() =>
+      expect(header.querySelector(".animate-spin")).toBeNull()
+    );
+  });
+
+  it("keeps focus on the header, and the cards and the filter for the next opening", async () => {
+    const user = userEvent.setup();
+    stubMetaApi({ ...ALL_SOURCES, history: NO_HISTORY });
+    renderPanel("Atraxa, Praetors' Voice", {
+      deckCardNames: new Set(["Sol Ring"]),
+    });
+    const header = screen.getByRole("button", { name: "Meta Analysis" });
+    await user.click(header);
+    expect(header).toHaveFocus();
+    await user.click(
+      await screen.findByRole("checkbox", { name: "Not in deck" })
+    );
+
+    await user.click(header);
+    await waitFor(() =>
+      expect(screen.queryByText("Popular (EDHRec)")).not.toBeInTheDocument()
+    );
+    await user.click(header);
+
+    expect(screen.getByRole("checkbox", { name: "Not in deck" })).toBeChecked();
+    expect(screen.getByText("Arcane Signet")).toBeInTheDocument();
+    expect(screen.queryByText("Sol Ring")).not.toBeInTheDocument();
+    expect(header).toHaveFocus();
+  });
+});
+
 describe("MetaPanel popular cards (EDHREC)", () => {
   it("shows each card's name, rounded inclusion, sample and an add button, and a check once in the deck", async () => {
     stubMetaApi(ALL_SOURCES);
@@ -510,12 +551,16 @@ describe("MetaPanel meta shifts", () => {
     const rose = rowAround("+15 pts");
     expect(rose).toHaveTextContent("Sol Ring");
     expect(rose.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
-    expect(screen.getByText("+15 pts")).toHaveClass("text-[var(--tone-success)]");
+    expect(screen.getByText("+15 pts")).toHaveClass(
+      "text-[var(--tone-success)]"
+    );
 
     const fell = rowAround("-10 pts");
     expect(fell).toHaveTextContent("Rhystic Study");
     expect(fell.querySelector("svg.lucide-arrow-down-right")).not.toBeNull();
-    expect(screen.getByText("-10 pts")).toHaveClass("text-[var(--tone-danger)]");
+    expect(screen.getByText("-10 pts")).toHaveClass(
+      "text-[var(--tone-danger)]"
+    );
 
     const entered = rowAround("≥ +5 pts");
     expect(entered).toHaveTextContent("The One Ring");
@@ -524,7 +569,9 @@ describe("MetaPanel meta shifts", () => {
       screen.getByText("Below the list before, so the rise is a lower bound")
     ).toBeInTheDocument();
     expect(entered.querySelector("svg.lucide-arrow-up-right")).not.toBeNull();
-    expect(screen.getByText("≥ +5 pts")).toHaveClass("text-[var(--tone-success)]");
+    expect(screen.getByText("≥ +5 pts")).toHaveClass(
+      "text-[var(--tone-success)]"
+    );
 
     const left = rowAround("≤ -7 pts");
     expect(left).toHaveTextContent("Mana Crypt");
@@ -533,7 +580,9 @@ describe("MetaPanel meta shifts", () => {
       screen.getByText("Below the list now, so the fall is an upper bound")
     ).toBeInTheDocument();
     expect(left.querySelector("svg.lucide-arrow-down-right")).not.toBeNull();
-    expect(screen.getByText("≤ -7 pts")).toHaveClass("text-[var(--tone-danger)]");
+    expect(screen.getByText("≤ -7 pts")).toHaveClass(
+      "text-[var(--tone-danger)]"
+    );
   });
 
   it("shows at most eight movements, in the report's order", async () => {
