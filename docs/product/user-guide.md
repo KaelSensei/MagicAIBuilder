@@ -825,7 +825,13 @@ Selecting a printing updates the saved art/printing for that collection entry.
 
 **Sharing it for gifts:** press **Share for gifts**, then **Turn on the link**, and copy the address. Whoever has it sees the cards you left **Open to gifts**, the most wanted first, without an account: the image, the set and number, how many copies, and in plain words which version, finish, language and condition will do. The page never says whose list it is: your name, your decks and your other cards are not on it. Every card starts open to gifts, so look through your list before you send the link.
 
-**Taking the link back:** **Replace the link** gives a new address, and **Turn off the link** makes the list private again. Either way the old address stops working at once, for everybody, and cannot be brought back. Untick **Show price estimates** to leave prices off the page. The page does not know what was already bought: tell people who may give the same card to talk to each other.
+**Taking the link back:** **Replace the link** gives a new address, and **Turn off the link** makes the list private again. Either way the old address stops working at once, for everybody, and cannot be brought back. Untick **Show price estimates** to leave prices off the page.
+
+**So that nobody gives the same card twice:** somebody who opens your link and presses **I'm shopping for this person** sees which cards are already being bought, and reserves one with **I'm buying this**. They need no account. A reserved card is kept for them for 30 days; they can keep it longer, say that they have bought it, or give it up. The first time, the page gives them a private link to do so later, and their browser remembers it. Someone signed in finds their reservations with their account. Nobody sees who reserved.
+
+**Keeping the surprise:** while you are signed in, the site never tells you what is reserved, nor whether anything is, not even on your own gift page. It cannot stop you from opening the link signed out: the page only asks you not to look.
+
+**If the link reached the wrong people:** press **Replace the link**, then **Clear the reservations**. Every card is free again, and people who had reserved one read that the reservations were reset. You are not told whether there were any. Clear only if the link was misused: somebody may have bought a card already. Replacing the link or turning it off does not clear anything.
 
 **What you can say about a card:**
 

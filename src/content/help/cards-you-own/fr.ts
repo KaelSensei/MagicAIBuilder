@@ -112,6 +112,7 @@ export const fr: ArticleText = {
             text`${ui("collection.wanted.export.open")} donne toute la liste en texte. Le texte garde les cartes, les exemplaires, les éditions précises et le foil ou foil gravé, mais pas la langue, l’état ni les autres choix.`,
             text`La première carte est la dernière que vous avez ajoutée. Rangez les cartes dans l’ordre qui vous plaît. Une carte retirée par erreur revient avec ${ui("collection.wanted.undo")}, jusqu’à ce que vous en retiriez une autre ou quittiez la page.`,
             text`Personne d’autre ne voit cette liste, sauf si vous appuyez sur ${ui("collection.wanted.giftLink.open")} et activez un lien. Ceux qui ont ce lien voient les cartes ouvertes aux cadeaux, jamais votre nom. Vous pouvez remplacer le lien ou le désactiver : l’ancien cesse aussitôt de fonctionner.`,
+            text`Ceux qui ont votre lien peuvent réserver une carte sans compte, pour que vous ne la receviez pas deux fois. Tant que vous êtes connecté, nous ne vous disons jamais ce qui est réservé. Si le lien est arrivé chez les mauvaises personnes, remplacez-le, puis appuyez sur ${ui("collection.wanted.giftLink.clear")}.`,
           ],
         },
       ],
