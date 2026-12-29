@@ -5,9 +5,8 @@
  *
  * @module deck/builds/swap-kit-text
  */
-import { csvText } from "@/lib/csv";
+import { BYTE_ORDER_MARK, csvText } from "@/lib/csv";
 import type { KitCard } from "./swap-kit";
-import { BYTE_ORDER_MARK } from "./swap-list";
 
 /** @returns a plain decklist, one line per card; empty for an empty kit */
 export const swapKitText = (kit: readonly KitCard[]): string =>

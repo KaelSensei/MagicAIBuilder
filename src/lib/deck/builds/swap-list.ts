@@ -8,7 +8,7 @@
  *
  * @module deck/builds/swap-list
  */
-import { csvText } from "@/lib/csv";
+import { BYTE_ORDER_MARK, csvText } from "@/lib/csv";
 import {
   LIST_PLACES,
   type DifferenceKind,
@@ -102,9 +102,6 @@ export function swapListText({ rows }: ListDifference): string {
 
 const CSV_HEADER =
   "Change,Name,Quantity,From,To,Copies before,Copies after,Scryfall ID before,Scryfall ID after";
-
-/** Without this mark, Excel reads UTF-8 as the computer's own encoding: "Lim-DÃ»l". */
-export const BYTE_ORDER_MARK = "\uFEFF";
 
 function goesTo({ kind, to, before, after }: DifferenceRow): ListPlace | null {
   const isFewer = (after?.quantity ?? 0) < (before?.quantity ?? 0);

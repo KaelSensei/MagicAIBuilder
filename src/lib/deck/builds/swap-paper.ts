@@ -7,6 +7,7 @@
  *
  * @module deck/builds/swap-paper
  */
+import { paperHtml } from "@/lib/paper-html";
 import { escapeHtml } from "@/lib/text/escape-html";
 
 /** One line to tick. */
@@ -41,22 +42,12 @@ export interface SwapPaper {
   readonly sheets: readonly PaperSheet[];
 }
 
-// Literal black and white: the tokens of the site are the screen's. The box is a border, because
-// a browser leaves backgrounds out of what it prints.
-const PAPER_STYLE: readonly string[] = [
-  "@page { margin: 14mm; }",
-  "body { margin: 0; color: #000; background: #fff; font: 11pt/1.4 Arial, Helvetica, sans-serif; }",
+const SWAP_STYLE: readonly string[] = [
   "section + section { break-before: page; }",
-  "h1, h2, h3, li { overflow-wrap: anywhere; }",
-  "h1 { font-size: 11pt; margin: 0; }",
-  "h2 { font-size: 16pt; margin: 0; line-height: 1.25; }",
+  "h3, li { overflow-wrap: anywhere; }",
   "h3 { font-size: 11pt; margin: 5mm 0 1mm; border-bottom: 0.3mm solid #000; break-after: avoid; }",
-  "p { margin: 1mm 0 0; }",
   "ul { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 8mm; }",
   "li { display: flex; gap: 2mm; padding: 0.7mm 0; break-inside: avoid; }",
-  ".box { flex: none; width: 3.5mm; height: 3.5mm; margin-top: 0.7mm; border: 0.3mm solid #000; }",
-  "small { font-size: 9pt; }",
-  "@media screen { body { max-width: 186mm; margin: 12mm auto; padding: 0 4mm; } }",
 ];
 
 const lineHtml = ({ quantity, name, note }: PaperLine): string =>
@@ -91,18 +82,9 @@ const sheetHtml = (
 
 /** @returns a complete HTML document, every text escaped */
 export const swapPaperHtml = (paper: SwapPaper): string =>
-  [
-    "<!DOCTYPE html>",
-    `<html lang="${escapeHtml(paper.lang)}">`,
-    "<head>",
-    '<meta charset="utf-8">',
-    `<title>${escapeHtml(paper.deckName)}</title>`,
-    "<style>",
-    ...PAPER_STYLE,
-    "</style>",
-    "</head>",
-    "<body>",
-    ...paper.sheets.flatMap((sheet) => sheetHtml(paper, sheet)),
-    "</body>",
-    "</html>",
-  ].join("\n");
+  paperHtml({
+    lang: paper.lang,
+    title: paper.deckName,
+    style: SWAP_STYLE,
+    body: paper.sheets.flatMap((sheet) => sheetHtml(paper, sheet)),
+  });
