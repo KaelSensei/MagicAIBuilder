@@ -183,10 +183,13 @@ const WANTED_CARDS = [
 export async function clearWantedList(
   request: APIRequestContext
 ): Promise<void> {
-  const list: { readonly rows: readonly { readonly id: string }[] } = await (
-    await getThroughApi(request, WANTED_API)
-  ).json();
-  for (const { id } of list.rows) await request.delete(`${WANTED_API}/${id}`);
+  const list: {
+    readonly rows: readonly { readonly item: { readonly id: string } }[];
+  } = await (await getThroughApi(request, WANTED_API)).json();
+  for (const { item } of list.rows) {
+    const removed = await request.delete(`${WANTED_API}/${item.id}`);
+    if (!removed.ok()) throw new Error(`wanted card kept: ${removed.status()}`);
+  }
 }
 
 /** Seeds {@link WANTED_CARDS}, from a clean slate. */
