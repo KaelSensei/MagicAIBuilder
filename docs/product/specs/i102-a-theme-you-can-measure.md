@@ -163,7 +163,7 @@ Deck            + theme Json? (DeckTheme)                         -- one nullabl
 | 2   | `Deck.theme`, the owner-only route and its schema; the theme editor. Done, 2026-12-27: see [As built, slice 2](#as-built-slice-2).                                         | 1 (migration)                        |
 | 3   | Builder panel "Theme": coverage, on-theme by handle, off-theme by stored category; English and French templates; verdict-word test Done (#1630); slice 2 stores the theme. | 1                                    |
 | 4   | On-theme alternatives for a role: the visible query, mana-value order, add through the editor. Done, 2026-12-25: see [As built, slice 4](#as-built-slice-4).               | 3                                    |
-| 5   | The theme line in I-15's calculated column; the guide's Exhibition link                                                                                                    | 2; I-15 slice 2                      |
+| 5   | The theme line in I-15's calculated column: done, 2026-12-29, see [As built, slice 5](#as-built-slice-5). The guide's Exhibition link is left: it needs I-28 slice 4       | 2; I-15 slice 2                      |
 | 6   | Artist, plane or set, watermark and flavour text from I-67's printings; the printing that matched                                                                          | 1; I-67 slice 2                      |
 | 7   | Roles from I-76 for off-theme cards and "on theme first" in completion                                                                                                     | 3; I-76 slice 5                      |
 | 8   | Public page: the handles switch and the count switch; projection schema test                                                                                               | 2; D-99                              |
@@ -188,6 +188,15 @@ Deck            + theme Json? (DeckTheme)                         -- one nullabl
 - **Results** are checked again by `matchTheme` and by the role's wordings, so a card the panel would call off theme is never listed.
 - **Under a rulebreaker commander** (CR 903.5e) the identity clause is the one the name search uses (`deckIdentityScopeClause`), for example `(id<=WB OR t:angel OR t:basic)`.
 - **The undo** is the editor's. It also shows beside the card while that add is the deck's last change, since a phone has no Ctrl+Z.
+
+### As built, slice 5
+
+- **On the deck's Rule 0 sheet**, a box named "Your theme" gives the handles and the count: "Creature type: Dragon or Word in name: Dragon; 71 of 85 cards on theme". The box's name stands for 5.1's "Theme:". It names a handle and words the count as the Theme panel does. "or" joins handles when a card needs one of them, "and" when it needs them all.
+- **Whose words, whose number:** "You named this theme. The site counts the cards."
+- **Apart from the calculated bracket.** The box has its own name because the estimate never reads the theme (5.2). It sits under the bracket, and it also shows in a commander format without brackets, where the sheet has no estimate.
+- **The saved theme, not the one being typed.** The sheet reads `Deck.theme`. Without a theme, or with one this version cannot read, there is no box.
+- **Not part of the sheet's save.** The theme stays on the deck; the sheet stores the declared fields only, and both stay private.
+- **Left open:** the link from the bracket guide's Exhibition section. The guide's page is I-28 slice 4.
 
 Slices 1, 3 and 4 need no stored state and no new data source, and slice 1 can start now. Scheduled agents must not pick slice 0 (the owner's), slice 8 before D-99 is committed, or slice 10 before L-22 is answered.
 

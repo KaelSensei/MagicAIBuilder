@@ -5,18 +5,24 @@
  *
  * Deck building, ui. It shows the fields the player declared and saves only
  * those. When a calculated column is passed, it sits beside the declared
- * speed and is not part of the save. The sheet stays private.
+ * speed and is not part of the save. The owner's theme, when the deck stores
+ * one, sits under it with the count of the cards on it (I-102 slice 5), and is
+ * not part of the save either. The sheet stays private.
  *
  * @module deck/RuleZeroSheetEditor
  */
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/help/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/utils";
 import { RuleZeroCalculatedColumn } from "@/components/deck/RuleZeroCalculatedColumn";
 import { RuleZeroDraftFields } from "@/components/deck/RuleZeroDraftFields";
+import { RuleZeroThemeCount } from "@/components/deck/RuleZeroThemeCount";
 import { useRuleZeroForm } from "@/components/deck/use-rule-zero-form";
+import type { Deck } from "@/lib/deck/types";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
+import { countedTheme } from "@/lib/rule-zero/counted-theme";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
 
 /** The sheet, where its save stands, and the save. */
@@ -34,6 +40,8 @@ export interface RuleZeroSheetEditorProps {
    * without bracket scoring, which has no estimate to show.
    */
   readonly calculated?: CalculatedBracketColumn;
+  /** The deck as the builder holds it, whose saved theme the sheet counts. */
+  readonly deck: Deck;
 }
 
 /** The `ruleZero` message the status line reads, or null when it stays empty. */
@@ -61,12 +69,15 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
   const t = useTranslations("ruleZero");
   const titleId = useId();
   const form = useRuleZeroForm(props.initial, props.onSave);
+  const theme = useMemo(() => countedTheme(props.deck), [props.deck]);
   const statusKey = sheetStatusKey(form.localInvalid, props);
   const status = statusKey === null ? "" : t(statusKey);
 
   // The form is a size container: the declared and calculated halves sit side
   // by side only when the sheet itself is wide enough, not the screen. On
   // desktop the builder's side panel is 280 px wide, so there they stack.
+  // With a theme the calculated half has two rows, the bracket then the theme,
+  // and the declared half spans both.
   return (
     <form
       aria-labelledby={titleId}
@@ -84,15 +95,23 @@ export function RuleZeroSheetEditor(props: RuleZeroSheetEditorProps) {
       {props.empty ? (
         <EmptyState help="brackets-and-game-changers">{t("empty")}</EmptyState>
       ) : null}
-      {props.calculated ? (
-        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
-          <div className="space-y-1">
+      {props.calculated || theme ? (
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-3 @md:grid-cols-2",
+            theme && "@md:grid-rows-[auto_1fr]"
+          )}
+        >
+          <div className={cn("space-y-1", theme && "@md:row-span-2")}>
             <p className="text-sm font-medium text-[var(--text-primary)]">
               {t("calculated.declared")}
             </p>
             <RuleZeroDraftFields titleId={titleId} form={form} />
           </div>
-          <RuleZeroCalculatedColumn column={props.calculated} />
+          {props.calculated ? (
+            <RuleZeroCalculatedColumn column={props.calculated} />
+          ) : null}
+          {theme ? <RuleZeroThemeCount counted={theme} /> : null}
         </div>
       ) : (
         <RuleZeroDraftFields titleId={titleId} form={form} />

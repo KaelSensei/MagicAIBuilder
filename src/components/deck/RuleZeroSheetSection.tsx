@@ -123,6 +123,7 @@ export function RuleZeroSheetSection({
           problem={load.problem}
           saved={load.saved}
           calculated={calculated}
+          deck={deck}
           onSave={(draft) => void save(draft)}
         />
       ) : null}

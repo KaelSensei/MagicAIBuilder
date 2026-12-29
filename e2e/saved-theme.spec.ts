@@ -1,7 +1,9 @@
 /**
  * A deck's theme is saved with the deck (I-102 slice 2): the player names a
  * handle, saves it, and finds it again after a reload, on a computer and on a
- * phone's width.
+ * phone's width. The deck's Rule 0 sheet then shows it with the same count
+ * (slice 5), under the calculated bracket where the sheet is wide enough for
+ * two halves, as on a tablet.
  *
  * @module e2e/saved-theme.spec
  */
@@ -28,9 +30,10 @@ async function openThemePanel(
   return details;
 }
 
-for (const { width, height, isPhone } of [
-  { width: 1280, height: 900, isPhone: false },
-  { width: 390, height: 844, isPhone: true },
+for (const { width, height, isPhone, isTwoHalves } of [
+  { width: 1280, height: 900, isPhone: false, isTwoHalves: false },
+  { width: 820, height: 1180, isPhone: false, isTwoHalves: true },
+  { width: 390, height: 844, isPhone: true, isTwoHalves: false },
 ]) {
   test(`a player saves a theme and finds it after a reload, ${width} px wide`, async ({
     page,
@@ -70,6 +73,33 @@ for (const { width, height, isPhone } of [
     await save.scrollIntoViewIfNeeded();
     await page.screenshot({
       path: testInfo.outputPath(`saved-theme-${width}.png`),
+    });
+
+    await reopened.getByRole("button", { name: "Rule 0 sheet" }).click();
+    const counted = reopened.getByRole("complementary", { name: "Your theme" });
+    await expect(counted).toContainText(
+      "Creature type: Dragon; 2 of 3 cards on theme"
+    );
+    await expectPanelFits(counted);
+    const bracket = reopened.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    const [themeBox, bracketBox, speedBox] = await Promise.all(
+      [
+        counted,
+        bracket,
+        reopened.getByRole("combobox", { name: "Intended speed" }),
+      ].map((part) => part.boundingBox())
+    );
+    if (!themeBox || !bracketBox || !speedBox) {
+      throw new Error("The sheet's halves are not on the page.");
+    }
+    expect(themeBox.x).toBeCloseTo(bracketBox.x, 0);
+    expect(themeBox.y).toBeGreaterThan(bracketBox.y);
+    expect(themeBox.x > speedBox.x + speedBox.width).toBe(isTwoHalves);
+    await counted.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`rule-zero-theme-${width}.png`),
     });
   });
 }

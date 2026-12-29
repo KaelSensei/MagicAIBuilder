@@ -9,7 +9,11 @@ import { describe, expect, it, vi } from "vitest";
 import { RuleZeroSheetEditor } from "@/components/deck/RuleZeroSheetEditor";
 import type { CalculatedBracketColumn } from "@/lib/rule-zero/calculated-column";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
+import { aDeck } from "@/test/builders/deck";
 import { renderWithIntl } from "@/test/render-with-intl";
+
+/** A deck without a theme: the sheet then counts none. */
+const DECK = aDeck();
 
 const DRAFT: RuleZeroSheetDraft = {
   speed: "optimized",
@@ -38,6 +42,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -73,6 +78,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -92,6 +98,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -117,6 +124,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -153,6 +161,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -183,6 +192,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -223,6 +233,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -249,6 +260,7 @@ describe("RuleZeroSheetEditor", () => {
     renderWithIntl(
       <RuleZeroSheetEditor
         initial={DRAFT}
+        deck={DECK}
         empty={false}
         saving={false}
         problem={null}
@@ -266,5 +278,36 @@ describe("RuleZeroSheetEditor", () => {
       "aria-labelledby",
       within(column).getByText("Calculated bracket").id
     );
+  });
+
+  // jsdom computes no layout, so the Tailwind classes are the rule here too:
+  // without them the grid puts the theme under the declared fields on a
+  // tablet, where the sheet is wide enough for two halves.
+  it("puts the owner's theme under the calculated bracket, beside the declared fields, on a wide sheet", () => {
+    renderWithIntl(
+      <RuleZeroSheetEditor
+        initial={DRAFT}
+        deck={aDeck({
+          theme: {
+            handles: [{ kind: "creatureType", value: "Dragon" }],
+            match: "any",
+          },
+        })}
+        empty={false}
+        saving={false}
+        problem={null}
+        saved={false}
+        calculated={BRACKET_4}
+        onSave={vi.fn()}
+      />
+    );
+
+    const bracket = screen.getByRole("complementary", {
+      name: "Calculated bracket",
+    });
+    const theme = screen.getByRole("complementary", { name: "Your theme" });
+    expect(bracket.nextElementSibling).toBe(theme);
+    expect(bracket.parentElement).toHaveClass("@md:grid-rows-[auto_1fr]");
+    expect(bracket.previousElementSibling).toHaveClass("@md:row-span-2");
   });
 });

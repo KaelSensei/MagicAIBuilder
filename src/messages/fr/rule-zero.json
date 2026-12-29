@@ -38,5 +38,10 @@
     "method": "Version de la méthode {version}",
     "rules": "Règles {version}",
     "audit": "Comment cette estimation a été obtenue"
+  },
+  "theme": {
+    "label": "Votre thème",
+    "line": "{handles} ; {coverage}",
+    "origin": "Vous avez choisi ce thème. Le site compte les cartes."
   }
 }

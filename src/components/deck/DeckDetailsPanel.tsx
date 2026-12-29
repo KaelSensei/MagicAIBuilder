@@ -21,7 +21,8 @@
  * calculated column (I-15 slice 2) shows the same estimate.
  *
  * The Theme panel (I-102 slices 2 and 3) closes the section: it counts the
- * cards on the player's theme and saves the theme with the deck.
+ * cards on the player's theme and saves the theme with the deck. The Rule 0
+ * sheet shows the saved one, with its count (I-102 slice 5).
  *
  * Not responsible for: the manual bracket override, which lives in
  * `BracketIndicator`.
