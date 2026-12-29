@@ -13,6 +13,7 @@ import {
 } from "@/lib/async/testing/controlled-import";
 import { logger } from "@/lib/logger";
 import type { RuleZeroSheetDraft } from "@/lib/rule-zero/sheet";
+import { aDeck } from "@/test/builders/deck";
 import { renderWithProviders } from "@/test/render";
 import { RuleZeroSheetEditor } from "./RuleZeroSheetEditor";
 import { RuleZeroSheetEditorSlot } from "./RuleZeroSheetEditorSlot";
@@ -33,6 +34,7 @@ function renderSlot() {
   renderWithProviders(
     <RuleZeroSheetEditorSlot
       initial={DRAFT}
+      deck={aDeck()}
       empty
       saving={false}
       problem={null}

@@ -12,10 +12,13 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { RuleZeroSheetSection } from "@/components/deck/RuleZeroSheetSection";
+import { aDeck } from "@/test/builders/deck";
 import { setupMsw } from "@/test/msw";
 import { renderWithProviders } from "@/test/render";
 
 const RULE_ZERO_ROUTE = "/api/decks/:deckId/rule-zero";
+
+const DECK = aDeck({ id: "deck-1" });
 
 const SHEET = {
   id: "sheet-1",
@@ -65,7 +68,7 @@ describe("RuleZeroSheetSection", () => {
   it("does not fetch until the player opens the sheet, then shows the declared house rules", async () => {
     loadAnswers(() => HttpResponse.json({ sheet: SHEET }));
     const user = userEvent.setup();
-    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
     expect(sent).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
@@ -86,7 +89,7 @@ describe("RuleZeroSheetSection", () => {
         HttpResponse.json({ error: "Unauthorized" }, { status })
       );
       const user = userEvent.setup();
-      renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+      renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
       await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
@@ -105,7 +108,7 @@ describe("RuleZeroSheetSection", () => {
   it("shows the empty state when the owner has no sheet", async () => {
     loadAnswers(() => HttpResponse.json({ sheet: null }));
     const user = userEvent.setup();
-    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
@@ -126,7 +129,7 @@ describe("RuleZeroSheetSection", () => {
       async (_case, answer) => {
         loadAnswers(answer);
         const user = userEvent.setup();
-        renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+        renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
         await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
 
@@ -143,7 +146,7 @@ describe("RuleZeroSheetSection", () => {
       loadAnswers(() => HttpResponse.json({ sheet: SHEET }));
       firstLoadAnswers(aServerError);
       const user = userEvent.setup();
-      renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+      renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
       await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
       await user.click(
@@ -168,7 +171,7 @@ describe("RuleZeroSheetSection", () => {
       });
       firstLoadAnswers(aServerError);
       const user = userEvent.setup();
-      renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+      renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
       await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
       await user.click(
@@ -188,7 +191,7 @@ describe("RuleZeroSheetSection", () => {
     it("reads the failure in French", async () => {
       loadAnswers(aServerError);
       const user = userEvent.setup();
-      renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />, {
+      renderWithProviders(<RuleZeroSheetSection deck={DECK} />, {
         locale: "fr",
       });
 
@@ -211,7 +214,7 @@ describe("RuleZeroSheetSection", () => {
     loadAnswers(() => HttpResponse.json({ sheet: SHEET }));
     server.use(http.patch(RULE_ZERO_ROUTE, aServerError));
     const user = userEvent.setup();
-    renderWithProviders(<RuleZeroSheetSection deckId="deck-1" />);
+    renderWithProviders(<RuleZeroSheetSection deck={DECK} />);
 
     await user.click(screen.getByRole("button", { name: "Rule 0 sheet" }));
     await screen.findByRole("textbox", { name: "House rules" });
