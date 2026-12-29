@@ -653,6 +653,24 @@ function seedSettingsAndUsage(tables: InMemoryTables): void {
     }))
   );
   tables.set(
+    "giftReservation",
+    [PLAYER, RIVAL].map((userId, nth) => ({
+      id: `gift-of-${userId}`,
+      // Each reserved a card of the other's list.
+      listId: `gift-settings-${userId === PLAYER ? RIVAL : PLAYER}`,
+      wantedItemId: `wanted-by-another-${nth}`,
+      cardName: userId === PLAYER ? "Mox Opal" : "Arcane Signet",
+      copies: 1,
+      reserverUserId: userId,
+      manageKeyHash: null,
+      linkHash: `hash-of-a-link-${nth}`,
+      round: 0,
+      state: "active",
+      renewedAt: null,
+      ...dates,
+    }))
+  );
+  tables.set(
     "printingPin",
     [PLAYER, RIVAL].map((userId) => ({
       id: `pin-${userId}`,

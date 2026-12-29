@@ -1,5 +1,6 @@
 /**
- * Reads the account's wanted cards and gift settings, for its archive (I-56 slices 1 to 3).
+ * Reads the account's wanted cards, gift settings and what it reserved for others, for its archive
+ * (I-56 slices 1 to 4).
  *
  * Identity context, adapter.
  *
@@ -12,19 +13,43 @@ import {
   ARCHIVED_WANTED_ITEM,
   type ArchivedWantedItemRow,
 } from "./archive-wanted-items";
+import { ARCHIVED_GIFT_RESERVATION } from "./archive-gift-reservations";
+import type { ArchivedWishlistRows } from "./archive-wishlist-rows";
 import { ARCHIVED_WISHLIST_SETTINGS } from "./archive-wishlist-settings";
 import { noneBeforeTheTable } from "./none-before-the-table";
 
+/** Everything the account's archive says of wanted lists, its own and other people's. */
+export async function readWishlistRows(
+  userId: string
+): Promise<ArchivedWishlistRows> {
+  const [wantedItems, wishlistSettings, giftReservations] = await Promise.all([
+    readWantedRows(userId),
+    readWishlistSettings(userId),
+    readGiftReservations(userId),
+  ]);
+  return { wantedItems, wishlistSettings, giftReservations };
+}
+
 /** @returns the wanted cards in the player's own order, none before their table exists */
-export const readWantedRows = (userId: string) =>
+const readWantedRows = (userId: string) =>
   noneBeforeTheTable(wantedRowsOf(userId));
 
 /** @returns the player's gift settings, none before they chose any or before their table exists */
-export const readWishlistSettings = (userId: string) =>
+const readWishlistSettings = (userId: string) =>
   noneBeforeTheTable(
     prisma.wishlistSettings.findMany({
       where: { userId },
       select: ARCHIVED_WISHLIST_SETTINGS,
+    })
+  );
+
+/** @returns what the account reserved on other people's lists, the first made first */
+const readGiftReservations = (userId: string) =>
+  noneBeforeTheTable(
+    prisma.giftReservation.findMany({
+      where: { reserverUserId: userId },
+      orderBy: { createdAt: "asc" },
+      select: ARCHIVED_GIFT_RESERVATION,
     })
   );
 
