@@ -61,6 +61,9 @@ const config = {
     "/playwright",
     "/.lighthouseci",
     "/.scannerwork",
+    // The link `pnpm install` makes to .agents/skills: Stryker cannot copy a
+    // directory link (EISDIR), and the sandbox needs no skills.
+    "/.claude",
   ],
 };
 
