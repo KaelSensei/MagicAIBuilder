@@ -243,7 +243,7 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 
 ## Prisma Schema
 
-`prisma/schema.prisma` holds 45 models. Grouped by the bounded context that owns them (see
+`prisma/schema.prisma` holds 55 models. Grouped by the bounded context that owns them (see
 [architecture.md](architecture.md#bounded-contexts)):
 
 | Context       | Models                                                                                                                                                                                                                                                                          |
@@ -253,7 +253,7 @@ tokens. The behaviour is specified in [I-02](../product/specs/i02-checkable-ai-c
 | Card catalog  | `CardCache`, `ScryfallSearchCache`                                                                                                                                                                                                                                              |
 | Meta insights | `MetaCache`, `MetaSnapshot`                                                                                                                                                                                                                                                     |
 | Collection    | `CollectionCard`, `AcquisitionIntent`, `WantedItem`, `WishlistSettings`                                                                                                                                                                                                         |
-| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `CardPackage`, `CardPackageCard`, `UserFollow`                                                                                                                            |
+| Community     | `DeckVote`, `DeckRating`, `DeckComment`, `Report`, `Decision`, `SavedPublicDeck`, `PublicDeckFolder`, `PublicDeckSearch`, `CardPackage`, `CardPackageCard`, `UserFollow`                                                                                                        |
 | Identity      | `User`, `Account`, `UserSession`, `SecurityEvent`, `Passkey`, `AuthChallenge`, `TotpFactor`, `RecoveryCode`, `PendingSignIn`, `Session`, `VerificationToken`, `ApiKey`, `NotificationPreference`, `PrintingPreference`, `PrintingPin`, `ReleaseNotesSeen`, `HelpPanelDismissal` |
 | Shared kernel | `RateLimitCounter`                                                                                                                                                                                                                                                              |
 

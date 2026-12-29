@@ -147,7 +147,7 @@ Verified on `dev` at `fee835d8` on 2026-11-10:
 8.2 **The machine.** Supabase Free runs on Nano: "up to 0.5 GB" of memory, a shared CPU, a pool of 15 connections by default, a recommended maximum of 500 MB of data, and disks at a 5 MB/s, 250 IOPS baseline; "Compute resources on the Free plan are subject to change" [11]. Every query therefore reads an index, never the whole `DeckCard` table.
 8.3 **Bounded queries.** Keyset pagination on (sort key, deck id); `SET LOCAL statement_timeout = '2s'` inside the search transaction; the total counted up to 1,001 rows and shown as "1,000+" beyond.
 8.4 **Cache.** Signed-out responses carry `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` (proposal). The viewer's own vote, saved state and blocks come from a second small request, so the list stays cacheable, unlike today's commander page.
-8.5 **Projection.** One `PublicDeckSearch` row per listed deck, kept in step by every route that writes `Deck` or `DeckCard`: visibility in the same transaction (6.1), content after the write commits. A parity test lists every such route and fails when one does not call the sync. Private decks have no row and cost nothing.
+8.5 **Projection.** One `PublicDeckSearch` row per listed deck, kept in step by every route that writes `Deck` or `DeckCard`: visibility and content in the same transaction (6.1). A parity test lists every such route and fails when one does not call the sync. Private decks have no row and cost nothing.
 8.6 **Indexes (proposals, each confirmed or dropped by slice 5's measured plans):**
 
 | Index                                                                        | Serves                                    |
@@ -200,6 +200,21 @@ POST/GET/PATCH/DELETE /api/me/deck-searches   → saved searches (signed in)
 
 `PublicDeckSearch` has no field for `budget`, `manualBracket`, `tags`, folders or card notes; a schema test guards the absence. A result carries the public card of the deck, its counts and, when the author shows it, I-36's view total.
 
+**As built (slice 1, 2026-12-29).**
+
+- **Nothing public reads the projection yet, and D-84 is not answered.** `Deck.listedInSearch` defaults to `true`, as written above, so the backfill gives every public deck a row. Slices 2 and 4 must not expose a row before the owner answers [D-84](../owner-decisions.md#product-scope-and-non-goals).
+  - Answer "listed by default": nothing to change.
+  - Answer "opt in": before slice 3 ships the switch, one migration runs `ALTER TABLE "Deck" ALTER COLUMN "listedInSearch" SET DEFAULT false`, `UPDATE "Deck" SET "listedInSearch" = false` and `DELETE FROM "PublicDeckSearch"`, and the schema's default follows. After slice 3, the update must spare the decks whose author chose.
+- **No switch.** Slice 3 owns "Show in deck search", its write path and the column's place in the account export: a switch for a search that does not exist would mislead. Until then nothing writes the column.
+- **Columns.** Added: `name`, which 8.7 searches. Nullable: `commanderSlug` (a deck without a commander is listed too) and `colorIdentity` (null when no commander is known, 0 when colourless). `pairSlug` is the slug of the second commander. Left out until something can fill them: `priceBasis` (the only basis today is the price stored when a card is added; slice 13), `estimatedBracket`, `themes` and `Deck.publicThemes`, `DeckPopularity`, card keys, and a `format`.
+- **Values.** `cardNames`, the price and the ban count the main deck and the command zone, not the sideboard, the cards under consideration or the companion. One card without a price makes `priceUsdCents` null (AC-75-111). `listedAt` is the day the row was created, backfill included; later writes keep it, and a deck that leaves search and returns gets a new one.
+- **One transaction for all of it.** 8.5 had the content follow after the commit; the feature contract and AC-75-101 ask for nothing half-written, so the row is written in the write's own transaction. A sync that fails fails the save. A write that only dates the deck, such as a share link or a folder move, syncs too, because the row holds `updatedAt`.
+- **Which writes.** `syncDeckSearchRows` (`src/lib/community/deck-search/`) ends every transaction that writes a deck or its cards, and a moderator's decision on a deck or a profile. `deck-writes.test.ts` reads the code and fails on a write of `Deck`, `DeckCard` or `User` that neither syncs nor is listed with the reason it cannot change a row. It does not see a write nested in another table's, nor a delegate kept in a variable.
+- **Cost of a save.** Two more statements for a deck search does not list, four for a listed one. A new deck, copy or fork is private and costs nothing. Several decks at once (a folder, a profile) cost seven at most, whatever their number.
+- **Indexes.** The three B-trees of 8.6 on this table that slice 2 needs. The GIN index waits for slice 5; slice 2 measures whether a sort by listing date or a filter by author needs one.
+- **Rebuild.** `pnpm db:rebuild-deck-search` fills the table and repairs it, 50 decks at a time, with `--dry-run`. `hasBanned` follows today's list, so run it after a ban list update: no deck is written then.
+- **Known limit.** An account being deleted locks the player before the decks, and a save the other way round. Both at the same moment on a listed deck can deadlock; PostgreSQL then refuses one of them, and nothing is half-written.
+
 ## Non-goals
 
 - Decks from other sites, deduplication, near-copies, "decks like mine" and statistics: I-29.
@@ -227,9 +242,9 @@ POST/GET/PATCH/DELETE /api/me/deck-searches   → saved searches (signed in)
 | #   | Slice                                                                                                                                                                                                           | Depends on                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | 0   | `DeckSearchQuery` with URL parse and serialise, fixed order, limits; solitary tests Done (#1550).                                                                                                               | —                                  |
-| 1   | `PublicDeckSearch` projection, migration, sync on every write route with the parity test, backfill script; `listedInSearch` and the owner's switch                                                              | —                                  |
+| 1   | `PublicDeckSearch` projection, migration, sync on every write route with the parity test, backfill script; `listedInSearch`. Built 2026-12-29                                                                   | —                                  |
 | 2   | `GET /api/community/decks`: commander, pair, colours, recency, author, name; sorts by update, listing date and votes as shipped; keyset pages, timeout, cache, rate limit; commander route re-pointed (I-08 L6) | 0, 1                               |
-| 3   | Launch notice to authors of public decks in the library and the visibility setting                                                                                                                              | 1                                  |
+| 3   | Launch notice to authors of public decks in the library and the visibility setting, with the owner's switch                                                                                                     | 1                                  |
 | 4   | `/community/decks` signed out: chips, result cards with counts, `noindex` rules, public-path entry, viewer request; public 14 days after slice 3 ships                                                          | 2, 3                               |
 | 5   | Card filters all, any and none with name resolution; GIN index; benchmark at 10,000 and 50,000 decks with committed plans                                                                                       | 2                                  |
 | 6   | Price, declared bracket, quality defaults, primer, feedback, original and AI filters; price sorts                                                                                                               | 2                                  |

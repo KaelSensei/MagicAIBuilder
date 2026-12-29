@@ -134,6 +134,7 @@ profile workflows require PostgreSQL to be running and migrated.
 | `pnpm db:studio`                        | Open Prisma Studio (visual DB browser)                                |
 | `pnpm db:reset`                         | Drop + recreate the **local** DB + re-run all migrations              |
 | `pnpm db:production-schema`             | Change a production schema after an on-demand export. Refuses a reset |
+| `pnpm db:rebuild-deck-search`           | Fill or repair the deck search rows; `--dry-run` only counts          |
 | `pnpm prisma generate`                  | Regenerate client only (no migration)                                 |
 | `pnpm prisma migrate dev --name <name>` | Create a named migration                                              |
 | `pnpm prisma migrate deploy`            | Apply migrations in production                                        |
