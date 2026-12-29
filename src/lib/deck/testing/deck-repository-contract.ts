@@ -82,6 +82,7 @@ export function newDeckCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",
@@ -100,6 +101,7 @@ const OTHER_PRINTING = {
   imageUri: "https://img.test/other.webp",
   artCropUri: "https://img.test/other-art.webp",
   price: 4.5,
+  priceEur: 3.75,
   printingSource: "explicit",
 } as const;
 

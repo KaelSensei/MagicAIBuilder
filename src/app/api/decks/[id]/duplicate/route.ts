@@ -114,6 +114,7 @@ export async function POST(request: Request, { params }: RouteParams<"id">) {
             isGameChanger: card.isGameChanger,
             isBanned: card.isBanned,
             price: card.price,
+            priceEur: card.priceEur,
             imageUri: card.imageUri,
             artCropUri: card.artCropUri,
             category: card.category,

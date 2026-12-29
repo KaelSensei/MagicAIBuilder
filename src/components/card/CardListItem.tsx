@@ -14,7 +14,7 @@
  */
 import { HelpTip } from "@/components/help/HelpTip";
 import { motion } from "@/components/ui/motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   X,
   XCircle,
@@ -31,6 +31,7 @@ import type { DeckFormat } from "@/lib/deck/formats";
 import { isGameChangerInFormat } from "@/lib/deck/game-changer-mark";
 import type { DeckCard } from "@/lib/deck/types";
 import { CardTooltip } from "@/components/card/CardTooltip";
+import { StoredPrices } from "@/components/card/StoredPrices";
 import { CardWarning } from "@/components/deck/CardWarning";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
 import {
@@ -38,7 +39,6 @@ import {
   useLocalizedFaces,
 } from "@/components/card/LocalizedDeckTextContext";
 import { getCardRoleExplanation } from "@/lib/deck/card-role-explanation";
-import { formatUsdPrice } from "@/i18n/number-format";
 import {
   CardQuantityStepper,
   CardRowActions,
@@ -221,7 +221,6 @@ export function CardListItem({
   showNotes = false,
 }: CardListItemProps) {
   const t = useTranslations("card");
-  const locale = useLocale();
   const tBuilder = useTranslations("builder");
   const [isFlipped, setIsFlipped] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -259,13 +258,10 @@ export function CardListItem({
             {card.cmc > 0 ? card.cmc : "—"}
           </span>
           <CardRoleExplanation card={card} />
-          {card.price !== null && (
-            <span
-              className="shrink-0 text-[0.6875rem] font-medium px-1 py-0.5 rounded bg-[var(--tone-success-fill)] text-[var(--tone-success)] leading-none"
-            >
-              {formatUsdPrice(locale, card.price)}
-            </span>
-          )}
+          <StoredPrices
+            card={card}
+            className="rounded bg-[var(--tone-success-fill)] px-1 py-px font-medium text-[var(--tone-success)]"
+          />
           <DeckCardOwnershipBadge card={card} />
           {format && isGameChangerInFormat(card, format) && (
             <CardWarning

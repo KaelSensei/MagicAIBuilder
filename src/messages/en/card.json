@@ -67,6 +67,10 @@
     "label": "Scryfall prices",
     "missing": "No {currency} from Scryfall"
   },
+  "storedPrices": {
+    "label": "Saved Scryfall prices",
+    "none": "No {currency}"
+  },
   "rulings": {
     "show": "Show rulings",
     "loading": "Loading rulings…",

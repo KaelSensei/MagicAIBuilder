@@ -40,6 +40,7 @@ const OLDEST: PrintingColumns = {
   imageUri: "https://cards.scryfall.io/grid/front/0/0/oldest.webp",
   artCropUri: "https://cards.scryfall.io/art/front/0/0/oldest.webp",
   price: 500,
+  priceEur: 420,
   printingSource: "rule",
 };
 const PICKED = aScryfallCard({

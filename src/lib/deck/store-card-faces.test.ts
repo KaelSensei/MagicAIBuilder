@@ -183,6 +183,43 @@ describe("makeDeckCard price", () => {
   });
 });
 
+// I-96 slice 4: the euros are Scryfall's own figure for the same printing, never the dollars converted.
+describe("makeDeckCard euro price", () => {
+  it("keeps Scryfall's euro price beside its dollar price", () => {
+    const card = makeDeckCard({
+      ...solRing,
+      prices: { usd: "1.25", eur: "0.90" },
+    });
+
+    expect(card).toMatchObject({ price: 1.25, priceEur: 0.9 });
+  });
+
+  it.each([
+    ["sends none", { usd: "1.25", eur: null }],
+    ["sends a text that is no price", { usd: "1.25", eur: "N/A" }],
+  ])("stores no euros, not zero, when Scryfall %s", (_, prices) => {
+    expect(makeDeckCard({ ...solRing, prices }).priceEur).toBeNull();
+  });
+});
+
+describe("printingColumns euro price", () => {
+  it("takes the new printing's euros with its dollars", () => {
+    expect(
+      printingColumns(
+        { ...solRing, prices: { usd: "1.25", eur: "0.90" } },
+        "explicit"
+      )
+    ).toMatchObject({ price: 1.25, priceEur: 0.9 });
+  });
+
+  it("says that the new printing has no euros, so the previous ones go", () => {
+    expect(
+      printingColumns({ ...solRing, prices: { usd: "1.25" } }, "explicit")
+        .priceEur
+    ).toBeNull();
+  });
+});
+
 describe("printingColumns price", () => {
   // A printing swap writes the row's price with the new printing (I-57), and
   // the row is summed into the deck total, so it follows makeDeckCard's rule.

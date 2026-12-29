@@ -31,6 +31,7 @@ export function divergenceCard(
     isGameChanger: false,
     isBanned: false,
     price: null,
+    priceEur: null,
     imageUri: "",
     artCropUri: "",
     category: "other",

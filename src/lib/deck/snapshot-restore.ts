@@ -62,6 +62,8 @@ export interface RestoredDeckCard {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  /** Null for a snapshot saved before rows held it, as for a printing without one (I-96). */
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -217,6 +219,7 @@ function restoredDeckCard(deckId: string, entry: unknown): RestoredDeckCard {
     isGameChanger: readBoolean(entry.isGameChanger),
     isBanned: readBoolean(entry.isBanned),
     price: readNullableNumber(entry.price),
+    priceEur: readNullableNumber(entry.priceEur),
     imageUri: readString(entry.imageUri, ""),
     artCropUri: readString(entry.artCropUri, ""),
     category: readString(entry.category, "other"),

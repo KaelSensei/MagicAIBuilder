@@ -143,6 +143,7 @@ describe("the printings of a proposal, under the player's saved rule (I-57 slice
     imageUri: `https://cards.scryfall.io/${scryfallId}.webp`,
     artCropUri: "https://cards.scryfall.io/art.webp",
     price: 0.1,
+    priceEur: 0.08,
     printingSource: "rule",
   });
   const RULED_ID = "00000000-0000-4000-8000-0000000000aa";

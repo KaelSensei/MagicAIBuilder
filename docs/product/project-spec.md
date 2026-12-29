@@ -77,7 +77,8 @@ interface DeckCard {
   colorIdentity: string[];
   isGameChanger: boolean;
   isBanned: boolean;
-  price: number | null;
+  price: number | null; // US dollars
+  priceEur?: number | null; // euros, for the same printing (I-96)
   imageUri: string;
   artCropUri: string;
   category: CardCategory;

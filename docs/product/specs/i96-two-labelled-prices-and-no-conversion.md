@@ -1,6 +1,6 @@
 # I-96: Two Labelled Prices, And No Conversion
 
-**Status:** Next  
+**Status:** Shipped  
 **Priority:** Next  
 **Depth:** Full
 
@@ -250,9 +250,9 @@ Nothing in the roadmap entry was dropped. The section below is the initiative te
 
 ### Scope
 
-- [ ] On a card and on a deck total, show USD and EUR when both were stored. Each amount is labelled "Scryfall, not a quote". An amount the source did not send is "no USD from Scryfall" or "no EUR from Scryfall", not a zero.
-- [ ] Store the euro amount beside the dollar amount when a card is added. Do not convert. Do not display MTGO tickets in this initiative.
-- [ ] The acquisition plan keeps one currency, chosen and labelled, under I-06. This initiative does not change that choice.
+- [x] On a card and on a deck total, show USD and EUR when both were stored. Each amount is labelled "Scryfall, not a quote". An amount the source did not send is "no USD from Scryfall" or "no EUR from Scryfall", not a zero.
+- [x] Store the euro amount beside the dollar amount when a card is added. Do not convert. Do not display MTGO tickets in this initiative.
+- [x] The acquisition plan keeps one currency, chosen and labelled, under I-06. This initiative does not change that choice.
 
 ### Enrichment (2026-11-11)
 
@@ -299,9 +299,25 @@ The moved record's one scope line is the card and the deck total. The printing s
 | 1   | The printing selector shows Scryfall's dollar amount and euro amount, each named as Scryfall's figure. An amount Scryfall did not send says so, and no figure is converted. Done (#1553).                                                                                                          | —           |
 | 2   | The results of quick add show both amounts on each card, a missing one named, with "Prices from Scryfall, not a quote." under the list. Done 2026-12-25.                                                                                                                                           | 1           |
 | 3   | The Deck Price panel opens a total in dollars and a total in euros for the deck you play, both from one read of its printings, with the copies that have no amount in each currency, the date of the read and "Scryfall, not a quote". Nothing is read until the player opens it. Done 2026-12-25. | 1           |
-| 4   | Store the euro amount beside the dollar amount when a card is added, and show both on a deck row and on the stored total. The acquisition plan keeps the one currency I-06 already chose, labelled.                                                                                                | A migration |
+| 4   | Store the euro amount beside the dollar amount when a card is added, and show both on a deck row and on the stored total. The acquisition plan keeps the one currency I-06 already chose, labelled. Done 2026-12-29.                                                                               | A migration |
 
-Slice 4 needs a Prisma migration, and a production migration needs the owner's yes. The initiative stays Next until the line is true for a stored amount. Until then the deck list, the card preview, the summary bar, the shopping list and the deck comparison show the stored dollar amount alone.
+No later slice remains.
+
+### Slice 4, as built (2026-12-29)
+
+**The column.** `DeckCard.priceEur`, nullable, with no default and no backfill (`prisma/migrations/20261229170000_add_deck_card_price_eur`). It is applied before the code that reads it, and a production migration needs the owner's yes. Its rollback drops the column.
+
+**What stores it.** Every path that stores the dollar amount stores the euro amount of the same printing, from the same read of Scryfall: an added card, Bulk Edit, an import, another printing, a printing rule, a proposal applied as a change set, a card package, a preconstructed deck, the builds and their promotion. Every path that copies a row copies both: a snapshot and its restore, an undo, a revert, a duplicate, a fork, a guest deck and its claim. `src/test/lone-dollar-prices.test.ts` fails when new code names a row's `price` without its `priceEur`; the files that keep the dollars alone are listed there, each with its reason. Foil and etched prices are not read, for either currency.
+
+**A missing amount.** It is `null`, never zero: Scryfall sent none, or the card was saved before the column. The deck cannot tell the two apart, so a row says "No EUR", not "No EUR from Scryfall".
+
+**What refreshes an older row.** Nothing refreshes a row in place, its dollars included. The row gets its euros when it takes another printing (the printing selector, Bulk Edit, Apply my printing rule), or when the card is removed and added again. Adding a copy of a card the deck holds only raises its count, and a rule that gives the printing the row already has changes nothing. A tab opened before the deploy sends no euros with a new printing: the row then has none, never those of the previous printing.
+
+**What shows it.** A row of the deck list and of the Table view shows both amounts, dollars first, or names the missing one; a screen reader hears "Saved Scryfall prices" before them. The Deck Price panel shows both stored totals, each with the copies that have no amount in it, says that the amounts are Scryfall's and not a quote, and, when euros are missing, why. That count is of copies, in each currency; it used to be of rows, in dollars.
+
+**What keeps the dollars alone.** The total without basic lands, the group headings, the summary bar, the card preview and the card panel, the shopping list, the acquisition plan and the collection (I-06), the budget, the deck comparison, the printing review, the public deck page and the share link, which send only what they show.
+
+**Outside the site.** `GET /api/v1/decks/{id}` adds `priceEur` to each card, documented in the OpenAPI document and dated in the API changes. The account export's deck cards hold no price in either currency, as before; its snapshots hold both.
 
 ### Definition of done
 

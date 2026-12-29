@@ -114,6 +114,16 @@ describe("GET /api/v1/decks/:id", () => {
     });
   });
 
+  // I-96 slice 4
+  it("reads the price of each card in both currencies", async () => {
+    await GET(request, params());
+
+    expect(mockFindFirst.mock.calls[0][0].select.cards.select).toMatchObject({
+      price: true,
+      priceEur: true,
+    });
+  });
+
   it("gives a missing deck and someone else's deck the same 404", async () => {
     mockFindFirst.mockResolvedValue(null);
     const res = await GET(request, params("not-mine"));

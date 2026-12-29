@@ -178,6 +178,7 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
       imageUri: "https://img.test/breya.webp",
       artCropUri: "https://img.test/breya-art.webp",
       price: 3.5,
+      priceEur: 2.75,
     };
     const bare = {
       scryfallId: SOL_RING,
@@ -192,7 +193,7 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
       addCards: [],
       printingChanges: [
         { cardId: "breya-row", ...reprint, printingSource: "explicit" },
-        // From a tab older than the column: the reason is unknown.
+        // From a tab older than the columns: the reason and the euros are unknown.
         { cardId: "signet-row", ...bare },
       ],
     });
@@ -200,7 +201,7 @@ describe("PATCH /api/decks/[id]/cards — bulk change set", () => {
     expect(response.status).toBe(200);
     expect(deckCardsDb.cards()).toEqual([
       FOREST_ROW,
-      { ...SIGNET_ROW, ...bare, printingSource: "legacy" },
+      { ...SIGNET_ROW, ...bare, priceEur: null, printingSource: "legacy" },
       { ...commander, ...reprint, printingSource: "explicit" },
     ]);
     expect(deckCardsDb.deck()).toMatchObject({

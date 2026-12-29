@@ -89,13 +89,15 @@ export function isPrintingNamed(
 
 /**
  * The columns of a deck row that its printing decides: which printing, its
- * grid and art images, its USD price, and why the row holds it. A printing
- * swap writes them all in one write, so no total read from the row keeps the
+ * grid and art images, its USD and EUR prices, and why the row holds it. A
+ * printing swap writes them all in one write, so no total read from the row keeps the
  * previous printing's price (I-57 requirement 6.1), nor the row its reason.
  */
 export type PrintingColumns = Readonly<
-  Pick<DeckCard, "imageUri" | "artCropUri" | "price"> & {
+  Pick<DeckCard, "imageUri" | "artCropUri"> & {
     scryfallId: string;
+    price: number | null;
+    priceEur: number | null;
     printingSource: PrintingSource;
   }
 >;
@@ -117,7 +119,13 @@ export interface DeckCard {
   colorIdentity: string[];
   isGameChanger: boolean;
   isBanned: boolean;
+  /** Scryfall's non-foil price of the printing in US dollars; null when it sent none. */
   price: number | null;
+  /**
+   * The same in euros: Scryfall's own figure, never converted from `price` (I-96). Null when none is
+   * stored; absent on a row a browser or a snapshot has kept since before the column.
+   */
+  priceEur?: number | null;
   imageUri: string;
   artCropUri: string;
   category: CardCategory;

@@ -29,6 +29,7 @@ const columns = (scryfallId: string, printingSource: PrintingSource) => ({
   imageUri: `https://img.test/${scryfallId}.webp`,
   artCropUri: `https://img.test/${scryfallId}-art.webp`,
   price: 2,
+  priceEur: 1.7,
   printingSource,
 });
 

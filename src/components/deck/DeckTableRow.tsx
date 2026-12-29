@@ -11,7 +11,7 @@
  * @module deck/DeckTableRow
  */
 import { Bookmark, Layers, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { CardQuantityStepper } from "@/components/card/CardRowActions";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/components/card/LocalizedDeckTextContext";
 import { ManaCostWithWords } from "@/components/card/ManaCostWithWords";
 import { DIMMED_ROW_ICON_BUTTON_CLASS } from "@/components/card/row-icon-button";
+import { StoredPrices } from "@/components/card/StoredPrices";
 import { DeckCardOwnershipBadge } from "@/components/collection/DeckCardOwnershipBadge";
 import { CardCategorySelect } from "@/components/deck/CardCategorySelect";
 import {
@@ -36,8 +37,7 @@ import {
   useCardPickGestures,
 } from "@/components/deck/use-card-pick-gestures";
 import { cn } from "@/components/ui/utils";
-import { formatUsdPrice } from "@/i18n/number-format";
-import type { CardCategory, DeckCard } from "@/lib/deck/types";
+import type { CardCategory } from "@/lib/deck/types";
 
 /** What the editor does with a card of the table. */
 export interface DeckTableCommands extends Pick<
@@ -68,11 +68,6 @@ function TypeLine({ card }: Pick<DeckTableRowProps, "card">) {
   );
 }
 
-function Price({ price }: Pick<DeckCard, "price">) {
-  const locale = useLocale();
-  return price === null ? "—" : formatUsdPrice(locale, price);
-}
-
 /** What a card shows in a column. */
 function columnContent(
   column: TableColumn,
@@ -98,7 +93,7 @@ function columnContent(
         )
       );
     case "price":
-      return <Price price={card.price} />;
+      return <StoredPrices card={card} />;
     case "ownership":
       return <DeckCardOwnershipBadge card={card} />;
     default: {

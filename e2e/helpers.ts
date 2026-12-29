@@ -351,6 +351,8 @@ export interface DeckCardSeed {
   readonly zone?: "main" | "sideboard" | "maybeboard";
   /** US dollars per copy. Left out, the row has no price (`null`). */
   readonly price?: number;
+  /** Euros per copy. Left out, the row has none, as a card saved before the site kept them. */
+  readonly priceEur?: number;
   readonly isCommander?: boolean;
   readonly imageUri?: string;
   /** The commander's art, which its deck's card shows on My Decks. */

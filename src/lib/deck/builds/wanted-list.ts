@@ -133,13 +133,21 @@ export function lineReader(
       byLine.get(lineKey(card.name, zone)) ??
       byName.get(normalizeImportedName(card.name));
     if (!held) return fresh;
-    const { scryfallId, imageUri, artCropUri, price, printingSource } = held;
+    const {
+      scryfallId,
+      imageUri,
+      artCropUri,
+      price,
+      priceEur,
+      printingSource,
+    } = held;
     return {
       ...fresh,
       scryfallId,
       imageUri,
       artCropUri,
       price,
+      priceEur,
       printingSource,
     };
   };

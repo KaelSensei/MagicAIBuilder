@@ -38,6 +38,7 @@ interface ForkSourceCard {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -61,6 +62,7 @@ interface ForkCardData {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -133,6 +135,7 @@ export function buildForkData(source: ForkSourceDeck, userId: string): ForkData 
       isGameChanger: card.isGameChanger,
       isBanned: card.isBanned,
       price: card.price,
+      priceEur: card.priceEur,
       imageUri: card.imageUri,
       artCropUri: card.artCropUri,
       category: card.category,

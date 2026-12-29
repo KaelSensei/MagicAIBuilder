@@ -449,11 +449,25 @@ describe("mainFromBuild", () => {
   });
 });
 
+describe("writeBackTo", () => {
+  // I-96 slice 4: a row that lost its euros since is not the row the deck had.
+  it("gives a row back when its euros alone changed", () => {
+    const earlier = card("Opt", { price: 1.25, priceEur: 0.9 });
+    const [row] = storedRows([earlier]);
+    const now = { ...row, notes: null, priceEur: null };
+
+    expect(writeBackTo([now], [earlier])).toMatchObject({
+      removeCardIds: [now.id],
+      addCards: [{ name: "Opt", price: 1.25, priceEur: 0.9 }],
+    });
+  });
+});
+
 describe("mainWrite", () => {
   const rows = storedRows([
     ATRAXA,
     land("Forest", 3, { scryfallId: "forest-a" }),
-    land("Forest", 2, { scryfallId: "forest-b" }),
+    land("Forest", 2, { scryfallId: "forest-b", price: 1.25, priceEur: 0.9 }),
     card("Opt"),
   ]);
   const writeTo = (wanted: readonly NewDeckCard[]) =>
@@ -462,7 +476,11 @@ describe("mainWrite", () => {
       changesBetween(rows.map(buildCardOf), wanted.map(buildCardOf))
     );
   const forests = (quantity: number, printing = "forest-a") =>
-    land("Forest", quantity, { scryfallId: printing });
+    land("Forest", quantity, {
+      scryfallId: printing,
+      price: 1.25,
+      priceEur: 0.9,
+    });
   const NOTHING = {
     removeCardIds: [],
     clearSlots: [],
@@ -503,7 +521,8 @@ describe("mainWrite", () => {
           scryfallId: "forest-c",
           imageUri: rows[1].imageUri,
           artCropUri: rows[1].artCropUri,
-          price: rows[1].price,
+          price: 1.25,
+          priceEur: 0.9,
           printingSource: rows[1].printingSource,
         },
       ],

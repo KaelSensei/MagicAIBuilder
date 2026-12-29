@@ -791,7 +791,10 @@ model DeckCard {
   colorIdentity String[]
   isGameChanger Boolean  @default(false)
   isBanned      Boolean  @default(false)
-  price         Float?
+  price         Float? // Scryfall's US dollars for the printing; null when it sent none
+  /// Scryfall's euros for the same printing, never converted; null when it sent none, or for a row
+  /// older than the column (I-96)
+  priceEur      Float?
   imageUri      String   @default("")
   artCropUri    String   @default("")
   category      String   @default("other")

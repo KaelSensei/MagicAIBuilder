@@ -49,6 +49,7 @@ const SEED: readonly SeedRow[] = [
     category: "ramp",
     scryfallId: "an-old-printing",
     price: 12.5,
+    priceEur: 10.4,
     power: "2",
     toughness: "3",
     colorIdentity: ["U", "B"],
@@ -67,6 +68,7 @@ const NEW_PRINTING = {
   imageUri: "https://img.test/new.jpg",
   artCropUri: "https://img.test/new-art.jpg",
   price: null,
+  priceEur: null,
   printingSource: "rule",
 };
 
@@ -197,7 +199,7 @@ export function describeChangeSetStoreContract(
         {
           action: "reprint",
           name: "Cut Card",
-          from: { scryfallId: "an-old-printing", price: 12.5 },
+          from: { scryfallId: "an-old-printing", price: 12.5, priceEur: 10.4 },
           to: { scryfallId: "a-new-printing", printingSource: "rule" },
         },
       ]);

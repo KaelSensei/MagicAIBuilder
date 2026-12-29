@@ -12,11 +12,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { playedDeckCards } from "@/lib/deck/played-deck-cards";
+import type { CurrencyTotals } from "@/lib/deck/price-breakdown";
 import { printingIdsOf, printingsQuery } from "@/lib/deck/printings-query";
-import {
-  scryfallTotals,
-  type ScryfallTotals,
-} from "@/lib/deck/scryfall-totals";
+import { scryfallTotals } from "@/lib/deck/scryfall-totals";
 import { useDeckStore } from "@/lib/deck/store";
 import type { DeckCard } from "@/lib/deck/types";
 
@@ -26,7 +24,7 @@ export type ScryfallTotalsState =
   | { readonly status: "failed"; readonly retry: () => void }
   | {
       readonly status: "ready";
-      readonly totals: ScryfallTotals;
+      readonly totals: CurrencyTotals;
       /** When Scryfall answered. */
       readonly readAt: Date;
     };

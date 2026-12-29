@@ -40,6 +40,7 @@ const ruled = (name: string): RuledPrinting => ({
     imageUri: `https://cards.scryfall.io/${name}`,
     artCropUri: "",
     price: 1,
+    priceEur: 0.8,
     printingSource: "rule",
   },
 });

@@ -153,7 +153,7 @@ const SOL_RING_LTC: ScryfallCard = {
     grid: "https://img.test/sol-ring-ltc-grid.webp",
     art: "https://img.test/sol-ring-ltc-art.webp",
   },
-  prices: { usd: "4.99", usd_foil: null, eur: null },
+  prices: { usd: "4.99", usd_foil: null, eur: "4.20" },
   keywords: [],
 };
 
@@ -344,7 +344,7 @@ describe("the raw-fetch deck store actions", () => {
 
   describe("swapCardPrinting at the HTTP boundary", () => {
     // I-57 defect 2: the body used to carry no price, so the row kept the old printing's.
-    it("sends PATCH /api/decks/[id]/cards/[cardId] with the printing id, its two image URLs and its USD price as JSON", async () => {
+    it("sends PATCH /api/decks/[id]/cards/[cardId] with the printing id, its two image URLs and its USD and EUR prices as JSON", async () => {
       await useDeckStore.getState().swapCardPrinting(SOL_RING.id, SOL_RING_LTC);
 
       expect(sent).toEqual([
@@ -357,6 +357,7 @@ describe("the raw-fetch deck store actions", () => {
             imageUri: "https://img.test/sol-ring-ltc-grid.webp",
             artCropUri: "https://img.test/sol-ring-ltc-art.webp",
             price: 4.99,
+            priceEur: 4.2,
             printingSource: "explicit",
           },
         },
@@ -373,6 +374,7 @@ describe("the raw-fetch deck store actions", () => {
         imageUri: "https://img.test/sol-ring-ltc-grid.webp",
         artCropUri: "https://img.test/sol-ring-ltc-art.webp",
         price: 4.99,
+        priceEur: 4.2,
       });
       expect(useDeckStore.getState().isSyncing).toBe(false);
       expect(toasts()).toEqual([]);

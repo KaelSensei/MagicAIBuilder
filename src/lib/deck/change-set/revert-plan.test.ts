@@ -360,6 +360,7 @@ describe("a changed printing (I-57 slice 9)", () => {
     imageUri: "https://img.test/old.jpg",
     artCropUri: "https://img.test/old-art.jpg",
     price: 12.5,
+    priceEur: 10.4,
     printingSource: "legacy",
   };
   const NEW_PRINTING = {
@@ -367,6 +368,7 @@ describe("a changed printing (I-57 slice 9)", () => {
     imageUri: "https://img.test/new.jpg",
     artCropUri: "https://img.test/new-art.jpg",
     price: null,
+    priceEur: null,
     printingSource: "rule",
   };
   const before = [
@@ -379,7 +381,7 @@ describe("a changed printing (I-57 slice 9)", () => {
   const withOpt = (change: Partial<StoredDeckCard>) =>
     rows.map((row) => (row.name === "Opt" ? { ...row, ...change } : row));
 
-  it("comes back with its images, its price and its reason on an unchanged deck", () => {
+  it("comes back with its images, its prices and its reason on an unchanged deck", () => {
     const undo = planRevert(
       { lines, appliedVersion: 8 },
       { ...DECK, cards: rows }

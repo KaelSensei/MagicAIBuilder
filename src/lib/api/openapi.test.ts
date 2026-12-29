@@ -99,6 +99,22 @@ describe("buildOpenApiDocument", () => {
     ]);
   });
 
+  // I-96 slice 4: additive, and null is a price Scryfall did not give, never zero.
+  it("documents a deck card's price in each currency, either of which may be missing", () => {
+    const { price, priceEur } = doc.components.schemas.DeckCard.properties;
+
+    expect([price, priceEur]).toEqual([
+      {
+        type: ["number", "null"],
+        description: expect.stringContaining("US dollars"),
+      },
+      {
+        type: ["number", "null"],
+        description: expect.stringContaining("euros"),
+      },
+    ]);
+  });
+
   it("describes the auth and rate-limit failures on every operation", () => {
     for (const [path, item] of Object.entries(doc.paths)) {
       const responses = Object.keys(item.get.responses);

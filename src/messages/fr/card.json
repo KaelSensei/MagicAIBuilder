@@ -67,6 +67,10 @@
     "label": "Prix Scryfall",
     "missing": "Aucun prix en {currency} chez Scryfall"
   },
+  "storedPrices": {
+    "label": "Prix Scryfall enregistrés",
+    "none": "{currency} : aucun"
+  },
   "rulings": {
     "show": "Afficher les précisions de règles",
     "loading": "Chargement des précisions de règles…",

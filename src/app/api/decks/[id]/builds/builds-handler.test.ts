@@ -60,7 +60,7 @@ const stored = (cards: readonly NewDeckCard[]) =>
 const REMORA = aScryfallCard({
   id: "00000000-0000-4000-8000-000000000001",
   name: "Mystic Remora",
-  prices: { usd: "4.25" },
+  prices: { usd: "4.25", eur: "3.60" },
 });
 const COUNTERSPELL = aScryfallCard({
   id: "00000000-0000-4000-8000-000000000002",
@@ -326,6 +326,7 @@ describe("creating a build", () => {
       name: "Mystic Remora",
       scryfallId: REMORA.id,
       price: 4.25,
+      priceEur: 3.6,
     });
   });
 
@@ -343,6 +344,7 @@ describe("creating a build", () => {
       imageUri: "https://img.test/ice.webp",
       artCropUri: "",
       price: 9,
+      priceEur: 7.6,
       printingSource: "rule",
     } as const;
     ruled = new Map([[REMORA.name, columns]]);

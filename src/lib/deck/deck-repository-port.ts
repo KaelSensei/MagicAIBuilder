@@ -53,6 +53,8 @@ export interface NewDeckCard {
   readonly isGameChanger: boolean;
   readonly isBanned: boolean;
   readonly price: number | null;
+  /** Scryfall's euros for the same printing, never converted; null when none is known (I-96). */
+  readonly priceEur: number | null;
   readonly imageUri: string;
   readonly artCropUri: string;
   readonly category: string;
@@ -75,8 +77,8 @@ export interface StoredDeckCard extends NewDeckCard {
 
 /**
  * The columns one card edit may change. An absent key keeps the stored value;
- * `notes: null` clears the note and `price: null` records that the row's
- * printing has no known price.
+ * `notes: null` clears the note, and `price: null` or `priceEur: null` records
+ * that the row's printing has no known price in that currency.
  */
 export type DeckCardEdit = Partial<
   Pick<
@@ -88,6 +90,7 @@ export type DeckCardEdit = Partial<
     | "imageUri"
     | "artCropUri"
     | "price"
+    | "priceEur"
     | "printingSource"
     | "notes"
   >
@@ -132,7 +135,12 @@ export interface DeckCardResize {
 /** One row's new printing: every column its printing decides, written together. */
 export interface DeckCardReprint extends Pick<
   StoredDeckCard,
-  "scryfallId" | "imageUri" | "artCropUri" | "price" | "printingSource"
+  | "scryfallId"
+  | "imageUri"
+  | "artCropUri"
+  | "price"
+  | "priceEur"
+  | "printingSource"
 > {
   readonly cardId: string;
 }

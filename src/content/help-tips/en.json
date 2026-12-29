@@ -92,7 +92,7 @@
   "deck-price": {
     "name": "Deck price",
     "basis": "Data",
-    "definition": "The US dollar prices Scryfall gives for your printings, added up. Under it, “Total in dollars and euros” reads Scryfall’s prices again when you ask.",
+    "definition": "The prices Scryfall gives for your printings, added up: one total in US dollars, one in euros. Under them, “Total in dollars and euros” reads Scryfall’s prices again when you ask.",
     "link": {
       "path": "/methods#deck-price",
       "words": "How it is computed"

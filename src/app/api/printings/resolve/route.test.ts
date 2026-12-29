@@ -157,13 +157,13 @@ const PRINTINGS: readonly ScryfallCard[] = [
     set: "lea",
     collector_number: "270",
     released_at: "1993-08-05",
-    prices: { usd: "3000.00" },
+    prices: { usd: "3000.00", eur: "2650.00" },
   }),
   printing("Sol Ring", "sol-c13", {
     set: "c13",
     collector_number: "259",
     released_at: "2013-11-01",
-    prices: { usd: "1.20" },
+    prices: { usd: "1.20", eur: "1.05" },
   }),
   printing("Sol Ring", "sol-fdc", {
     set: "fdc",
@@ -313,6 +313,7 @@ describe("the printings of a saved rule", () => {
             imageUri: "https://cards.scryfall.io/grid/front/sol-lea.webp",
             artCropUri: "https://cards.scryfall.io/art/front/sol-lea.webp",
             price: 3000,
+            priceEur: 2650,
             printingSource: "rule",
           },
         },
@@ -474,6 +475,7 @@ describe("a pinned printing", () => {
           columns: expect.objectContaining({
             scryfallId: "sol-c13",
             price: 1.2,
+            priceEur: 1.05,
             printingSource: "pin",
           }),
         },

@@ -57,6 +57,7 @@ const CARD_DEFAULTS: Row = {
   isGameChanger: false,
   isBanned: false,
   price: null,
+  priceEur: null,
   imageUri: "",
   artCropUri: "",
   category: "other",
@@ -110,6 +111,7 @@ const SOURCE_CARDS: readonly Row[] = [
     toughness: "4",
     colorIdentity: ["W", "U", "B", "G"],
     price: 12.5,
+    priceEur: 10.4,
     category: "commander",
     isCommander: true,
     notes: "Owner's private plan: swap for Tymna after the tournament",
@@ -388,6 +390,8 @@ describe("POST /api/decks/[id]/fork — what the fork holds", () => {
       oracleText: "Flying, vigilance, deathtouch, lifelink",
       power: "4",
       toughness: "4",
+      price: 12.5,
+      priceEur: 10.4,
     });
   });
 

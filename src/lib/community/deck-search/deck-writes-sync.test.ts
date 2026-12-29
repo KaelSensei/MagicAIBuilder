@@ -41,6 +41,7 @@ const REPRINT = {
   imageUri: "",
   artCropUri: "",
   price: 9,
+  priceEur: 7.5,
   printingSource: "manual",
 };
 

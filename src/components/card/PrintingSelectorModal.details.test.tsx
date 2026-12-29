@@ -77,6 +77,7 @@ const picks = (scryfallId: string, printingSource: PrintingSource = "rule") => {
           imageUri: "",
           artCropUri: "",
           price: null,
+          priceEur: null,
           printingSource,
         },
       },

@@ -52,6 +52,7 @@ const RULED = {
   imageUri: "https://cards.scryfall.io/ruled.webp",
   artCropUri: "",
   price: 1,
+  priceEur: 0.8,
   printingSource: "rule",
 } as const;
 
