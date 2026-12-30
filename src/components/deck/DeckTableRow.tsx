@@ -55,14 +55,11 @@ interface DeckTableRowProps extends DeckTableCommands, DeckTableNameCellProps {
   readonly columns: readonly TableColumn[];
 }
 
-/** The type line in the player's language, cut where the column ends. */
+/** The type line in the player's language, cut where the column ends: the card its name opens says it in full. */
 function TypeLine({ card }: Pick<DeckTableRowProps, "card">) {
   const typeLine = useLocalizedDeckText(card.name)?.typeLine || card.typeLine;
   return (
-    <span
-      title={typeLine}
-      className="block max-w-48 truncate text-[var(--text-secondary)]"
-    >
+    <span className="block max-w-48 truncate text-[var(--text-secondary)]">
       {typeLine}
     </span>
   );

@@ -2,10 +2,30 @@
 
 import { useTranslations } from "next-intl";
 import { Crown, Package } from "lucide-react";
+import { HelpTip } from "@/components/help/HelpTip";
 import { cn } from "@/components/ui/utils";
 import { getFormatConfig } from "@/lib/deck/formats";
 import type { Deck } from "@/lib/deck/types";
 import { partnerSlotLabel, supportsPartner } from "@/lib/deck/pairing";
+
+/** What the toggles find, and what the disabled Companion waits for (I-64 requirement 4.5). */
+function ModesHelp({ deck }: { readonly deck: Deck }) {
+  const t = useTranslations("builder.searchToggles");
+  const whatTheyFind = t("help", {
+    hasPartner: String(supportsPartner(deck.pairingType)),
+    partner: partnerSlotLabel(deck.pairingType),
+  });
+  return (
+    <HelpTip
+      label={t("about")}
+      explains={{
+        text: deck.commander
+          ? whatTheyFind
+          : `${whatTheyFind} ${t("setCommanderFirst")}.`,
+      }}
+    />
+  );
+}
 
 export interface BuilderNameSearchModeBarProps {
   readonly deck: Deck;
@@ -55,7 +75,6 @@ export function BuilderNameSearchModeBar({
             ? MODE_ON_CLASS
             : MODE_OFF_CLASS
         )}
-        title={t("searchToggles.commanderTitle")}
       >
         <Crown className="w-3 h-3" />
         {t("searchToggles.commander")}
@@ -71,7 +90,6 @@ export function BuilderNameSearchModeBar({
               ? MODE_ON_CLASS
               : MODE_OFF_CLASS
           )}
-          title={t("searchToggles.partnerTitle", { label: partnerSlotLabel(deck.pairingType) })}
         >
           <Crown className="w-3 h-3" />
           {partnerSlotLabel(deck.pairingType)}
@@ -89,15 +107,11 @@ export function BuilderNameSearchModeBar({
             : MODE_OFF_CLASS,
           !deck.commander && "opacity-40"
         )}
-        title={
-          deck.commander
-            ? t("searchToggles.companionTitle")
-            : t("searchToggles.setCommanderFirst")
-        }
       >
         <Package className="w-3 h-3" />
         {t("searchToggles.companion")}
       </button>
+      <ModesHelp deck={deck} />
     </div>
   );
 }

@@ -88,7 +88,7 @@ test("a copy opened after the add starts as owned", async ({
   await openDeckInListView(page, deckId);
 
   await expect(deckCardRow(page, HELD)).toBeVisible();
-  await expect(page.getByTitle(/^Owned: 1 copy/).first()).toBeVisible();
+  await expect(page.getByText(/^Owned: 1 copy/).first()).toBeVisible();
   // No basic land carries a mark, and every other card of the box is owned.
-  await expect(page.getByTitle(/^Buy:/)).toHaveCount(0);
+  await expect(page.getByText(/^Buy:/)).toHaveCount(0);
 });

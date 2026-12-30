@@ -313,7 +313,10 @@ describe("Choose a commander", () => {
   it("leaves the By Set tab for the name search, which has the commander pick", async () => {
     const user = await openGuestBuilder();
     await user.click(
-      screen.getByRole("button", { name: "By Set", description: "" })
+      within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+        "button",
+        { name: "By Set" }
+      )
     );
 
     await user.click(
@@ -321,7 +324,10 @@ describe("Choose a commander", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Name", description: "" })
+      within(screen.getByRole("group", { name: "Search mode" })).getByRole(
+        "button",
+        { name: "Name" }
+      )
     ).toHaveAttribute("aria-pressed", "true");
     expect(searchBox()).toHaveFocus();
   });

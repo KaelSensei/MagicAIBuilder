@@ -236,7 +236,6 @@
   },
   "hotkeys": {
     "open": "Keys",
-    "openHint": "Playtest keys (?)",
     "title": "Playtest keys",
     "intro": "Press a key while the focus is not in a text field. Move keys act on the card that has the focus in your hand or on the battlefield. Escape closes this list.",
     "singleKeysOff": "Single-key shortcuts are off, so only Ctrl+Z and Ctrl+Shift+Z (⌘Z and ⇧⌘Z on a Mac) work. Turn them back on with the switch below.",

@@ -1118,7 +1118,8 @@
     "saveFailed": "Could not save the snapshot. Please try again.",
     "deleteFailed": "The snapshot was not deleted. Please try again.",
     "restoreFailed": "The deck was not restored. Please try again.",
-    "signedOut": "Your session has ended. Sign in again to use the history."
+    "signedOut": "Your session has ended. Sign in again to use the history.",
+    "actionsHelp": "The dice playtest a snapshot. The arrow takes the deck back to it. The bin deletes it."
   },
   "playtestChanges": {
     "title": "Changes since the last playtest",
@@ -1924,7 +1925,6 @@
   "description": {
     "add": "Add deck description…",
     "edit": "Edit description",
-    "clickToEdit": "Click to edit",
     "placeholder": "Describe your deck strategy, themes, or notes… (basic markdown supported)",
     "usePrimerTemplate": "Use primer template",
     "source": "Markdown",
@@ -1972,7 +1972,7 @@
   },
   "dates": {
     "created": "Created <time>{date}</time>",
-    "updatedAgo": "Updated <time>{ago}</time>",
+    "updatedAgo": "Updated <time>{ago}</time> ({date})",
     "updatedOn": "Updated <time>{date}</time>",
     "justNow": "just now"
   },

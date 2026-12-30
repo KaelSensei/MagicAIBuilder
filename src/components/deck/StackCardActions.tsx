@@ -40,9 +40,18 @@ interface StackCardActionsProps extends StackCardChanges {
   readonly grip: ComponentProps<"button">;
 }
 
-/** 32 px, and a 44 px target under a finger (I-117 requirement 6.1). */
-const ACTION_CLASS =
-  "flex h-8 w-8 items-center justify-center rounded border border-[var(--line)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11";
+/** 32 px high, and a 44 px target under a finger (I-117 requirement 6.1). */
+const BUTTON_CLASS =
+  "flex h-8 items-center justify-center rounded border border-[var(--line)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] [@media(pointer:coarse)]:h-11";
+
+/** An icon alone, in a square. */
+const ACTION_CLASS = cn(BUTTON_CLASS, "w-8 [@media(pointer:coarse)]:w-11");
+
+/** A move, with the name of its zone: the icon alone does not say which (I-64 requirement 4.5). */
+const MOVE_CLASS = cn(
+  BUTTON_CLASS,
+  "min-w-0 gap-1 px-1.5 text-[0.6875rem] [@media(pointer:coarse)]:min-w-11"
+);
 
 /** Move, remove and category, with the words of the card's warnings. */
 export function StackCardActions({
@@ -65,24 +74,24 @@ export function StackCardActions({
       id={id}
       className="absolute inset-x-0 top-0 z-[2] max-h-full space-y-1.5 overflow-y-auto border-b border-[var(--line)] bg-[var(--surface)] p-1.5"
     >
-      <div className="flex justify-between">
+      <div className="flex flex-wrap justify-between gap-1">
         <button
           type="button"
           onClick={() => onMoveToMaybeboard?.(card.id)}
           aria-label={tCard("moveNamedToMaybeboard", { name })}
-          title={t("zoneMoveTargets.toMaybeboard")}
-          className={ACTION_CLASS}
+          className={MOVE_CLASS}
         >
-          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+          <Bookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t("zones.considering")}
         </button>
         <button
           type="button"
           onClick={() => onMoveToSideboard?.(card.id)}
           aria-label={tCard("moveNamedToSideboard", { name })}
-          title={t("zoneMoveTargets.toSideboard")}
-          className={ACTION_CLASS}
+          className={MOVE_CLASS}
         >
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+          <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t("zones.sideboard")}
         </button>
         <button
           type="button"

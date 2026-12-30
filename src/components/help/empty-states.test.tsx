@@ -279,6 +279,7 @@ const AREAS: readonly EmptyArea[] = [
           proxyCount: 0,
           houseRules: "",
         }}
+        deck={aDeck()}
         empty
         saving={false}
         problem={null}

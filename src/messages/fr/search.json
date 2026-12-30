@@ -157,7 +157,6 @@
     "pricesSource": "Prix indicatifs de Scryfall, pas une offre de vente.",
     "noAmount": "{currency} : aucun",
     "option": "{name}, {type}",
-    "shortcut": "Ctrl+K ou ⌘K",
     "cardsGroup": "Cartes",
     "decksGroup": "Vos decks",
     "openDeck": "Ouvrir",
@@ -198,5 +197,15 @@
       "noCardShown": "Aucune carte du deck principal à l'écran",
       "narrowScreen": "La fiche demande une fenêtre plus large"
     }
+  },
+  "resultsHelp": {
+    "about": "À propos de ces résultats",
+    "press": {
+      "printing": "Cliquez ou touchez une carte pour choisir son édition.",
+      "commander": "Cliquez ou touchez une carte pour en faire le commandant.",
+      "partner": "Cliquez ou touchez une carte pour en faire le partenaire.",
+      "companion": "Cliquez ou touchez une carte pour en faire le compagnon."
+    },
+    "marks": "Sur une image, « J’ai » ajoute la carte à votre collection. Une coche et un nombre disent combien d’exemplaires vous possédez. △▽ signale une carte recto-verso, et △▽ LAND une carte avec un terrain au dos."
   }
 }

@@ -150,7 +150,7 @@ function SnapshotActions({
       <button
         type="button"
         onClick={() => onPlay(snapshotId)}
-        title={t("playtestTooltip")}
+        aria-label={t("playtestTooltip")}
         className={cn(ROW_ACTION, "hover:text-[var(--text-primary)]")}
       >
         <Dices className="w-3.5 h-3.5" aria-hidden="true" />
@@ -158,7 +158,7 @@ function SnapshotActions({
       <button
         type="button"
         onClick={() => onAsk("restore")}
-        title={t("restoreTooltip")}
+        aria-label={t("restoreTooltip")}
         className={cn(ROW_ACTION, "hover:text-[var(--tone-warning)]")}
       >
         <RotateCcw className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ function SnapshotActions({
       <button
         type="button"
         onClick={() => onAsk("delete")}
-        title={t("deleteTooltip")}
+        aria-label={t("deleteTooltip")}
         className={cn(ROW_ACTION, "hover:text-[var(--tone-danger)]")}
       >
         <Trash2 className="w-3.5 h-3.5" />

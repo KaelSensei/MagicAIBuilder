@@ -147,7 +147,6 @@ export function QuickAddCollectionButton({
         className
       )}
       aria-label={t("ownCard", { name: card.name })}
-      title={t("add")}
     >
       <Plus className="w-2.5 h-2.5" />
       {t("own")}

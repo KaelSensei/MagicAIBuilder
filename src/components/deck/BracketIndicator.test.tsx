@@ -185,11 +185,38 @@ describe("BracketIndicator official brackets", () => {
       />
     );
     fireEvent.click(screen.getByRole("button", { name: "Override" }));
-    for (const level of ["1", "2", "3", "4", "5"]) {
-      expect(screen.getByRole("button", { name: level })).toBeInTheDocument();
+    for (const name of [
+      "Bracket 1: Exhibition",
+      "Bracket 2: Battlecruiser",
+      "Bracket 3: Clash",
+      "Bracket 4: High-Power",
+      "Bracket 5: Unlimited",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
-    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Bracket 5: Unlimited" })
+    );
     expect(onManualBracketChange).toHaveBeenCalledWith(5);
+  });
+
+  // I-64 requirement 4.5: each name was in the hover title of its number.
+  it("writes the names of the five brackets under their numbers", () => {
+    renderWithIntl(
+      <BracketIndicator
+        assessment={assessment}
+        score={score}
+        onManualBracketChange={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Override" }));
+
+    expect(
+      screen.getByText(
+        "1 Exhibition · 2 Battlecruiser · 3 Clash · 4 High-Power · 5 Unlimited"
+      )
+    ).toBeVisible();
   });
 
   it("shows an Unlimited manual override as Bracket 5", () => {

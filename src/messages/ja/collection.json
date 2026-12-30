@@ -149,7 +149,6 @@
     "increase": "Increase {name} quantity"
   },
   "quickAdd": {
-    "add": "Add to collection",
     "own": "Own",
     "ownCard": "Own {name}",
     "added": "Added!",

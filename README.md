@@ -1,6 +1,9 @@
 # MagicAIBuilder
 
-![A Commander deck taking shape around legendary multicolor cards](assets/readme-commander-hero.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme-hero-light.png">
+  <img alt="MagicAIBuilder: ninety-nine cards, each for a reason. A deck's mana curve, colour split, legality and bracket." src="assets/readme-hero-dark.png">
+</picture>
 
 > Build the deck you mean. Understand why it works. Test it before game night.
 
@@ -278,6 +281,8 @@ docs/
 ## AI Agent Configuration
 
 All shared agent resources are centralized in `.agents/` as the **single source of truth**. Agent-specific directories (`.claude/`, `.codex/`, `.cursor/`) contain only symlinks and local config — they are gitignored.
+
+`pnpm install` makes the `.claude/skills` link itself (`scripts/link-agent-skills.mjs`, run by `prepare`): a junction on Windows, which needs no Developer Mode, and a relative symlink elsewhere. It keeps anything already at that path. The other links below are still made by hand.
 
 ```text
 .agents/                            ← committed, shared across all agents

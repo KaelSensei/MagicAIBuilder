@@ -80,6 +80,12 @@ describe("an article's metadata", () => {
           "x-default": "/help/share-a-deck",
         },
       },
+      openGraph: expect.objectContaining({
+        title: "Share a deck",
+        description: expect.stringContaining("Send a link"),
+        url: "/help/share-a-deck",
+      }),
+      twitter: expect.objectContaining({ title: "Share a deck" }),
     });
   });
 
@@ -88,6 +94,12 @@ describe("an article's metadata", () => {
       title: "Partager un deck",
       description: expect.stringContaining("Envoyez un lien"),
       robots: { index: false },
+      openGraph: expect.objectContaining({
+        title: "Partager un deck",
+        description: expect.stringContaining("Envoyez un lien"),
+        url: "/fr/help/share-a-deck",
+      }),
+      twitter: expect.objectContaining({ title: "Partager un deck" }),
     });
   });
 

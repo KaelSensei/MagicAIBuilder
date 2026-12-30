@@ -126,7 +126,6 @@
     "maybeboard": "Keep here the cards you are still thinking about: they do not count in the deck. Drop cards here, or add them from the search."
   },
   "zoneMoveTargets": {
-    "toMain": "Move to Main Deck",
     "toSideboard": "Move to Sideboard",
     "toMaybeboard": "Move to Considering"
   },
@@ -153,16 +152,10 @@
     "backToDecks": "Back to my decks",
     "rename": "Click to rename",
     "confirmRename": "Save the name",
-    "duplicate": "Duplicate deck",
-    "bulkEdit": "Bulk edit",
-    "playtest": "Playtest this deck",
-    "export": "Export deck",
     "resizePanel": "Search panel width",
     "resizeHint": "Drag to resize, or use the arrow keys",
     "removeNamed": "Remove {name}",
-    "removeTag": "Remove tag {tag}",
-    "sortByField": "Sort by {label} {hint}",
-    "groupByField": "Group {label}"
+    "removeTag": "Remove tag {tag}"
   },
   "actionLabels": {
     "duplicate": "Duplicate",
@@ -330,11 +323,10 @@
   "searchToggles": {
     "commander": "Commander",
     "companion": "Companion",
-    "commanderTitle": "Filter for legendary creatures (commanders)",
-    "companionTitle": "Search Companion cards (Ikoria): one per deck, outside the 99",
     "companionHint": "Press a Companion card to choose it. It stays separate from the Sideboard tab.",
     "setCommanderFirst": "Set a commander first",
-    "partnerTitle": "Search for a {label}"
+    "about": "About these buttons",
+    "help": "Commander finds the cards that can lead the deck. {hasPartner, select, true {{partner} finds a card for the second place beside it. } other {}}Companion finds the companion cards: one per deck, outside its main cards."
   },
   "summary": {
     "label": "Deck summary",
@@ -957,5 +949,12 @@
       "explanation": "The main build will have the cards of this saved version. Your builds follow the main build: here is what happens to each of them.",
       "confirm": "Restore this version"
     }
+  },
+  "signs": {
+    "title": "What the marks and icons mean",
+    "loading": "Loading the list of marks…",
+    "owned": "Owned: your collection holds the copies the deck needs, in this printing.",
+    "buy": "Buy: your collection lacks copies of this printing. The number says how many when it is more than one.",
+    "collectionButton": "The Collection button hides these two marks, or shows them again."
   }
 }
