@@ -368,14 +368,18 @@ export const PHONE_PAGES: readonly PhonePage[] = [
     topBar: "none",
     inBothLanguages: true,
     reach: async (page) => {
-      await page
-        .getByRole("button", { name: /shopping|Je cherche un cadeau/ })
-        .click();
-      await page
+      const question = page.getByRole("button", {
+        name: /shopping|Je cherche un cadeau/,
+      });
+      const buy = page
         .getByRole("listitem")
         .getByRole("button", { name: /I’m buying this|Je l’achète/ })
-        .first()
-        .waitFor();
+        .first();
+      // The tab remembers the answer: the second language opens past the question.
+      await expect(async () => {
+        if (await question.isVisible()) await question.click({ timeout: 500 });
+        await expect(buy).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 15_000 });
     },
     cleanUp: clearWantedList,
   },
