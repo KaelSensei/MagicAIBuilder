@@ -47,6 +47,8 @@ const NOT_EXPLAINED: Readonly<
   restricted_over_limit: "Vintage only, which has no explanation yet",
   unverified: "missing card data, not a rule",
   "colorless-identity-mana": "the rules check gives its reason and citation",
+  "commander-without-creature-type":
+    "the rules check gives its reason and citation",
 };
 
 describe("the warnings that explain their rule", () => {

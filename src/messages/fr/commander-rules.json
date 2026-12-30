@@ -1,10 +1,11 @@
 {
-  "summary": "{count, plural, one {# carte inopérante} other {# cartes inopérantes}}",
+  "summary": "{count, plural, one {# carte inopérante avec ce commandant} other {# cartes inopérantes avec ce commandant}}",
   "title": "Cartes inopérantes avec ce commandant",
-  "label": "Vérification des règles : déterministe, d’après le texte Oracle et l’identité couleur de votre commandant. Ce n’est pas une recommandation.",
+  "label": "Vérification des règles : déterministe, d’après le texte Oracle, l’identité couleur de votre commandant et sa ligne de type. Ce n’est pas une recommandation.",
   "citation": "Règles complètes {rules}",
   "reasons": {
-    "colorless-identity-mana": "L’identité couleur de votre commandant ne contient aucune couleur : cette carte ne produit aucun mana, pas même incolore."
+    "colorless-identity-mana": "L’identité couleur de votre commandant ne contient aucune couleur : cette carte ne produit aucun mana, pas même incolore.",
+    "commander-without-creature-type": "Votre commandant n’a aucun type de créature (Reliquaire, par exemple, est un type d’enchantement) : ses capacités déclenchées ne se déclenchent pas une fois de plus. Cette carte ne fonctionne qu’avec vos autres créatures."
   },
   "action": "Remplacez chaque carte par une carte qui fonctionne avec ce commandant."
 }
