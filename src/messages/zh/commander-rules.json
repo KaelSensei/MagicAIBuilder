@@ -1,10 +1,11 @@
 {
-  "summary": "{count, plural, one {# card can't work} other {# cards can't work}}",
+  "summary": "{count, plural, one {# card can't work with this commander} other {# cards can't work with this commander}}",
   "title": "Cards that can't work with this commander",
-  "label": "Rules check: deterministic, read from Oracle text and your commander's color identity. Not a recommendation.",
+  "label": "Rules check: deterministic, read from Oracle text, your commander's color identity and its type line. Not a recommendation.",
   "citation": "CR {rules}",
   "reasons": {
-    "colorless-identity-mana": "Your commander's color identity has no colors, so this card adds no mana, not even colorless."
+    "colorless-identity-mana": "Your commander's color identity has no colors, so this card adds no mana, not even colorless.",
+    "commander-without-creature-type": "Your commander has no creature type (Shrine, for example, is an enchantment type), so its triggered abilities don't trigger an additional time. This card only works with your other creatures."
   },
   "action": "Replace each card with one that works with this commander."
 }

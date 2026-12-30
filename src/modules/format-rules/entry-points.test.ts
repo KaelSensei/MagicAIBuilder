@@ -12,7 +12,7 @@ function exportNames(namespace: object): readonly string[] {
 }
 
 describe("the format rules entry points", () => {
-  it("index.ts publishes the side-deck check, the deck size rule, the rulebreaker table, the changeling and every-creature-type readings, the league allowance and the dated Commander rules", async () => {
+  it("index.ts publishes the side-deck check, the deck size rule, the rulebreaker table, the changeling, creature-type and every-creature-type readings, the league allowance and the dated Commander rules", async () => {
     expect(exportNames(await import("@/modules/format-rules"))).toEqual([
       "checkRoundAllowance",
       "checkSideDeck",
@@ -25,6 +25,7 @@ describe("the format rules entry points", () => {
       "deckSizeStatus",
       "GAME_CHANGER_CATEGORIES",
       "hasChangeling",
+      "hasCreatureType",
       "isEveryCreatureType",
       "isIdentityExempt",
       "liftsMaximumDeckSize",
