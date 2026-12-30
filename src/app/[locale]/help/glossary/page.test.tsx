@@ -49,6 +49,8 @@ describe("the glossary page's metadata", () => {
             "x-default": "/help/glossary",
           },
         },
+        openGraph: expect.objectContaining({ title: title, url: canonical }),
+        twitter: expect.objectContaining({ title: title }),
       });
     }
   );

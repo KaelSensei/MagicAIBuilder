@@ -35,6 +35,36 @@ for (const path of ["/", "/fr/rules/game-changers"]) {
 }
 
 /**
+ * A guide page used to preview as the home page: it inherited the layout's
+ * title and description, with no address (I-46 requirement 2.1). The French
+ * article asks search engines to leave it out, and still previews as itself.
+ */
+const PAGES_WITHOUT_AN_IMAGE = [
+  { path: "/", title: "MagicAIBuilder: Commander Deck Builder" },
+  { path: "/rules/game-changers", title: "Game Changers & Banlist" },
+  { path: "/fr/help/share-a-deck", title: "Partager un deck" },
+] as const;
+
+for (const { path, title } of PAGES_WITHOUT_AN_IMAGE) {
+  test(`a link to ${path} previews under that page's title and address`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+
+    for (const tag of [
+      'meta[property="og:title"]',
+      'meta[name="twitter:title"]',
+    ]) {
+      await expect(page.locator(tag)).toHaveAttribute("content", title);
+    }
+    const address = await page
+      .locator('meta[property="og:url"]')
+      .getAttribute("content");
+    expect(new URL(address ?? "").pathname).toBe(path);
+  });
+}
+
+/**
  * A link to a precon's page, or to its line's comparison, previews with an
  * image of its own (I-17), named in the page's language and answered outside
  * any locale. What the image shows is `precon-social-image.test.ts`'s.

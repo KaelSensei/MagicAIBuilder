@@ -37,6 +37,8 @@ describe("the help index's metadata", () => {
         canonical: "/help",
         languages: { en: "/help", "x-default": "/help" },
       },
+      openGraph: expect.objectContaining({ title: "Help", url: "/help" }),
+      twitter: expect.objectContaining({ title: "Help" }),
     });
   });
 
@@ -45,6 +47,8 @@ describe("the help index's metadata", () => {
       title: "Aide",
       description: expect.stringContaining("Commander"),
       robots: { index: false },
+      openGraph: expect.objectContaining({ title: "Aide", url: "/fr/help" }),
+      twitter: expect.objectContaining({ title: "Aide" }),
     });
   });
 });

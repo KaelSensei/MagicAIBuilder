@@ -66,6 +66,8 @@ describe("the release notes page's metadata", () => {
             ],
           },
         },
+        openGraph: expect.objectContaining({ title: title, url: canonical }),
+        twitter: expect.objectContaining({ title: title }),
       });
     }
   );
