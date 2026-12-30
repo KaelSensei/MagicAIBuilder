@@ -13,6 +13,7 @@ import type {
 import type { WantedPrintings } from "@/lib/collection/wanted/wanted-printings";
 import { aScryfallCard } from "@/test/builders/scryfall";
 import { GIFTS_PER_PAGE, makeGiftPage } from "./gift-page";
+import { giftRef } from "./gift-ref";
 import type { GiftSettingsStore } from "./gift-settings-store";
 import { inMemoryGiftItems } from "./testing/in-memory-gift-items";
 import { inMemoryGiftSettingsStore } from "./testing/in-memory-gift-settings-store";
@@ -68,11 +69,16 @@ describe("the gift page", () => {
       }),
     ]);
 
+    const [{ id }] = await store.all("ana");
+    expect(giftRef(TOKEN, id)).not.toContain(id);
+
     // Compared whole, on purpose: a field added to the page or to a gift fails here until somebody
     // decides that a stranger may read it. None may say whose list it is (requirement 3.4).
     expect(await gifts()(TOKEN, 1)).toStrictEqual({
       gifts: [
         {
+          // Its own word on this page (slice 4), never the item's id.
+          ref: giftRef(TOKEN, id),
           cardName: "Sol Ring",
           version: "exact",
           setName: "Commander Masters",

@@ -73,6 +73,13 @@ export function prismaGiftSettingsStore(
       });
     },
 
+    async clearReservations(userId, at) {
+      await client.wishlistSettings.updateMany({
+        where: { userId },
+        data: { reservationRound: { increment: 1 }, reservationsResetAt: at },
+      });
+    },
+
     async behind(token) {
       const row = await client.wishlistSettings.findUnique({
         where: { shareToken: token, ...SHARED_BY_LINK },

@@ -56,6 +56,23 @@ describe("Sentry URL scrubbing", () => {
     ]);
   });
 
+  it("sends no key of a giver's, whatever the case of its header", () => {
+    const sent = SENTRY_URL_SCRUBBING.beforeSend({
+      type: undefined,
+      request: {
+        url: `${ORIGIN}/api/wishlist-reservations`,
+        headers: {
+          "X-Gift-Key": "secret",
+          "x-gift-key": "secret",
+          Accept: "*",
+        },
+      },
+    });
+
+    expect(JSON.stringify(sent)).not.toContain("secret");
+    expect(sent.request?.headers).toMatchObject({ Accept: "*" });
+  });
+
   // I-61: five characters of a password's hash are in the address the server
   // asks. Next.js 15 names its own span of a `fetch` after it, twice.
   it("a question to Pwned Passwords reaches Sentry without its hash prefix", () => {

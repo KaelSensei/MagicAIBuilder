@@ -50,6 +50,8 @@ describe.skipIf(databaseUrl === "")("Prisma wanted item store", () => {
   it("leaves accounts whole before the migration, and says that the table is missing", async () => {
     const undo = new Error("undo");
     const run = client.$transaction(async (tx) => {
+      // It came later and points at the table, which PostgreSQL then refuses to drop.
+      await tx.$executeRaw`DROP TABLE "GiftReservation"`;
       await tx.$executeRaw`DROP TABLE "WantedItem"`;
       const { id } = await tx.user.create({ data: { email: anEmail() } });
       // Whole rows, as Auth.js's adapter, the sign-up and the deletion read them.

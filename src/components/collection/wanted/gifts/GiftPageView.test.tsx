@@ -10,6 +10,7 @@ import { renderWithProviders, type TestLocale } from "@/test/render";
 import { GiftPageBusy, GiftPageView } from "./GiftPageView";
 
 const RING: Gift = {
+  ref: "ref-of-ring",
   cardName: "Sol Ring",
   version: "exact",
   setName: "Commander Masters",
@@ -151,6 +152,23 @@ describe("the gift page", () => {
       screen.getByText("Nothing on this list is open to gifts at the moment.")
     ).toBeVisible();
     expect(screen.queryByText(/^Prices are estimates/)).toBeNull();
+  });
+
+  it("asks its reader whether they are shopping, and says nothing of reservations before (slice 4)", () => {
+    show([RING]);
+    expect(
+      screen.getByRole("button", { name: "I’m shopping for this person" })
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole("listitem", { name: "Sol Ring" })).queryByRole(
+        "button"
+      )
+    ).toBeNull();
+  });
+
+  it("has nothing to reserve on an empty list (slice 4)", () => {
+    show([]);
+    expect(screen.queryByRole("button", { name: /shopping/ })).toBeNull();
   });
 
   it("lets its reader report the list or a problem (9)", () => {

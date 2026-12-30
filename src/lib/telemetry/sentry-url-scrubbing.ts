@@ -24,6 +24,7 @@ import type {
   Event,
   ReplayFrameEvent,
 } from "@sentry/nextjs";
+import { GIFT_KEY_HEADER } from "@/lib/collection/wanted/gifts/reservations/gift-key";
 import { scrubTelemetryUrl } from "./scrub-url";
 
 /**
@@ -204,15 +205,19 @@ function scrubUnknownUrl(value: unknown): unknown {
   return typeof value === "string" ? scrubTelemetryUrl(value) : value;
 }
 
-/** Copies request headers, scrubbing the URL in `Referer`. */
+/** Copies request headers, without a giver's key, scrubbing the URL in `Referer`. */
 function scrubHeaders(
   headers: Readonly<Record<string, string>>
 ): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(headers).map(([name, value]) => [
-      name,
-      name.toLowerCase() === REFERER_HEADER ? scrubTelemetryUrl(value) : value,
-    ])
+    Object.entries(headers)
+      .filter(([name]) => name.toLowerCase() !== GIFT_KEY_HEADER)
+      .map(([name, value]) => [
+        name,
+        name.toLowerCase() === REFERER_HEADER
+          ? scrubTelemetryUrl(value)
+          : value,
+      ])
   );
 }
 

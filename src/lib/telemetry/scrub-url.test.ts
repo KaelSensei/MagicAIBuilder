@@ -65,6 +65,10 @@ describe("scrubTelemetryUrl", () => {
   it.each([
     ["/api/share/abc123", "/api/share/[token]"],
     ["/fr/wishlist/abc123?page=2", "/fr/wishlist/[token]"],
+    [
+      "/api/wishlist-share/abc123/reservations",
+      "/api/wishlist-share/[token]/reservations",
+    ],
     ["/api/users/kael", "/api/users/[username]"],
     [
       "/api/community/users/kael/follow",

@@ -21,8 +21,7 @@ import type { PasskeyRow } from "./archive-passkeys";
 import type { SecurityEventRow, UserSessionRow } from "./archive-sessions";
 import type { TwoStepRow } from "./archive-two-step";
 import type { ArchivedDeckProjectRow } from "./archive-deck-projects";
-import type { ArchivedWantedItemRow } from "./archive-wanted-items";
-import type { ArchivedWishlistSettingsRow } from "./archive-wishlist-settings";
+import type { ArchivedWishlistRows } from "./archive-wishlist-rows";
 
 /** The profile: an allow-list of `User` columns, never the password hash. */
 export const PROFILE = {
@@ -261,7 +260,7 @@ export type RowOf<Section extends keyof AccountRows> =
 export type FollowRow = Prisma.UserFollowGetPayload<{ select: typeof FOLLOW }>;
 
 /** Every row the account archive is built from, as the selects above read them. */
-export interface AccountRows {
+export interface AccountRows extends ArchivedWishlistRows {
   readonly profile: Prisma.UserGetPayload<{ select: typeof PROFILE }>;
   readonly decks: readonly Prisma.DeckGetPayload<{ select: typeof DECK }>[];
   readonly deckCards: readonly Prisma.DeckCardGetPayload<{
@@ -320,12 +319,8 @@ export interface AccountRows {
   }> | null;
   readonly printingPreference: PrintingPreferenceRow | null;
   readonly printingPins: readonly PrintingPinRow[];
-  /** In the player's own order. */
-  readonly wantedItems: readonly ArchivedWantedItemRow[];
   /** The first created first. */
   readonly deckProjects: readonly ArchivedDeckProjectRow[];
-  /** One row at most. */
-  readonly wishlistSettings: readonly ArchivedWishlistSettingsRow[];
   readonly apiKeys: readonly Prisma.ApiKeyGetPayload<{
     select: typeof API_KEY;
   }>[];

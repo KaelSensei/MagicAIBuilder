@@ -22,7 +22,10 @@ export async function GET(request: Request) {
   return handlers.GET(request);
 }
 
-/** PUT /api/wishlist/settings: `{ "action": "open" }`, `replace` with the token it replaces, `close`, or `showPrices`. */
+/**
+ * PUT /api/wishlist/settings: `{ "action": "open" }`, `replace` with the token it replaces, `close`,
+ * `showPrices`, or `clearReservations`, which answers alike whether there were any or not.
+ */
 export async function PUT(request: Request) {
   return handlers.PUT(request);
 }
