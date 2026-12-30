@@ -18,6 +18,7 @@ vi.mock(import("next-intl/server"), () => ({
   getTranslations: mockGetTranslations,
 }));
 
+import { linkPreviewTags, TEST_ORIGIN } from "@/test/link-preview-tags";
 import { generateMetadata } from "./page";
 
 mockGetTranslations.mockImplementation(getTranslations);
@@ -40,6 +41,8 @@ describe("the Game Changers page's metadata", () => {
       description:
         "Browse the full list of Commander Game Changers and banned cards, with pagination.",
       alternates: { canonical: "/rules/game-changers", languages: LANGUAGES },
+      openGraph: expect.anything(),
+      twitter: expect.anything(),
     });
   });
 
@@ -52,6 +55,57 @@ describe("the Game Changers page's metadata", () => {
         canonical: "/fr/rules/game-changers",
         languages: LANGUAGES,
       },
+      openGraph: expect.anything(),
+      twitter: expect.anything(),
     });
   });
+
+  /**
+   * The page used to inherit the layout's preview, so a link to it read as a
+   * link to the home page (I-46 requirement 2.1).
+   */
+  it.each([
+    {
+      locale: "en",
+      url: `${TEST_ORIGIN}/rules/game-changers`,
+      title: "Game Changers & Banlist",
+      description:
+        "Browse the full list of Commander Game Changers and banned cards, with pagination.",
+      alt: "MagicAIBuilder: Commander Deck Builder",
+    },
+    {
+      locale: "fr",
+      url: `${TEST_ORIGIN}/fr/rules/game-changers`,
+      title: "Game Changers et cartes bannies",
+      description:
+        "Parcourez la liste complète des Game Changers et des cartes bannies en Commander, page par page.",
+      alt: "MagicAIBuilder : créateur de decks Commander",
+    },
+  ])(
+    "shows a chat app the page's own title, text and address, with the site's image: $locale",
+    async ({ locale, url, title, description, alt }) => {
+      const image = `${TEST_ORIGIN}/og-image.png`;
+
+      expect(
+        await linkPreviewTags(await generateMetadata(paramsFor(locale)))
+      ).toEqual([
+        ["og:title", title],
+        ["og:description", description],
+        ["og:url", url],
+        ["og:site_name", "MagicAIBuilder"],
+        ["og:image", image],
+        ["og:image:width", "1200"],
+        ["og:image:height", "630"],
+        ["og:image:alt", alt],
+        ["og:type", "website"],
+        ["twitter:card", "summary_large_image"],
+        ["twitter:title", title],
+        ["twitter:description", description],
+        ["twitter:image", image],
+        ["twitter:image:width", "1200"],
+        ["twitter:image:height", "630"],
+        ["twitter:image:alt", alt],
+      ]);
+    }
+  );
 });
