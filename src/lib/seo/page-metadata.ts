@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { alternatesFor, servedLocaleFor } from "./alternates";
+import { alternatesFor, localePath, servedLocaleFor } from "./alternates";
 import { isOfferedIn, type IndexedFixedPagePath } from "./index-policy";
-import { SITE_PREVIEW_IMAGE, type PreviewImage } from "./social-preview";
+import {
+  SITE_PREVIEW_IMAGE,
+  socialPreview,
+  type PreviewImage,
+} from "./social-preview";
 
 /**
  * Page titles and descriptions in the language the page is served in.
@@ -19,6 +23,12 @@ import { SITE_PREVIEW_IMAGE, type PreviewImage } from "./social-preview";
 /** Props Next.js passes to `generateMetadata` under the `[locale]` segment. */
 export interface LocaleMetadataProps {
   readonly params: Promise<{ readonly locale: string }>;
+}
+
+/** A page's title and description, in the page's language. */
+export interface PageText {
+  readonly title: string;
+  readonly description: string;
 }
 
 /** Pages whose title and description are fixed text, keyed by namespace. */
@@ -96,6 +106,38 @@ export async function sitePreviewImage(
 }
 
 /**
+ * The link preview of a page with no image of its own: its title, description
+ * and address, and the site's image (I-46 requirement 2.1). A page without a
+ * preview inherits the layout's, so a link to it reads as one to the home page.
+ *
+ * @param localeParam The `[locale]` segment as the route supplies it.
+ * @param path The page's locale-free path, starting with a slash.
+ * @param text What the preview says about the page.
+ * @returns `openGraph` and `twitter`, to spread into the page's metadata.
+ */
+export async function sitePagePreview(
+  localeParam: string,
+  path: string,
+  { title, description }: PageText
+): Promise<Pick<Metadata, "openGraph" | "twitter">> {
+  return socialPreview({
+    title: { name: title, phrase: (name) => name },
+    description,
+    url: localePath(servedLocaleFor(localeParam), path),
+    image: await sitePreviewImage(localeParam),
+  });
+}
+
+/** A fixed-text page's title and description, in the language it is served in. */
+async function fixedPageText(
+  localeParam: string,
+  namespace: FixedPageNamespace
+): Promise<PageText> {
+  const t = await metadataTranslations(localeParam, namespace);
+  return { title: t("title"), description: t("description") };
+}
+
+/**
  * `generateMetadata` for a page whose title and description are fixed text.
  *
  * @param namespace The page's entry under `metadata`, holding `title` and
@@ -109,17 +151,16 @@ export function fixedPageMetadata(
 ): (props: LocaleMetadataProps) => Promise<Metadata> {
   return async ({ params }) => {
     const { locale } = await params;
-    const t = await metadataTranslations(locale, namespace);
-
-    return { ...rest, title: t("title"), description: t("description") };
+    return { ...rest, ...(await fixedPageText(locale, namespace)) };
   };
 }
 
 /**
  * `generateMetadata` for a fixed-text page offered to search engines: its
- * title and description, its canonical address and its version in each
- * served locale plus `x-default` (I-34 5.2), the set the sitemap also uses.
- * In a language it is not offered in yet (`isOfferedIn`), `noindex` instead.
+ * title and description, the link preview made of them, its canonical address
+ * and its version in each served locale plus `x-default` (I-34 5.2), the set
+ * the sitemap also uses. In a language it is not offered in yet
+ * (`isOfferedIn`), `noindex` instead of the addresses.
  *
  * @param namespace The page's entry under `metadata`, holding `title` and
  *   `description`.
@@ -132,11 +173,13 @@ export function indexedPageMetadata(
   namespace: FixedPageNamespace,
   path: IndexedFixedPagePath
 ): (props: LocaleMetadataProps) => Promise<Metadata> {
-  const fixedText = fixedPageMetadata(namespace);
-
-  return async (props) => {
-    const { locale } = await props.params;
-    return indexedMetadata(locale, path, await fixedText(props));
+  return async ({ params }) => {
+    const { locale } = await params;
+    return indexedMetadata(
+      locale,
+      path,
+      await fixedPageText(locale, namespace)
+    );
   };
 }
 
@@ -145,16 +188,24 @@ export function indexedPageMetadata(
  * the caller already has, such as a help article's: `indexedPageMetadata`'s
  * rule for the addresses and `noindex`.
  *
+ * The page keeps its link preview where it asks for `noindex`: a player can
+ * paste any address in a chat.
+ *
  * @param localeParam The `[locale]` segment as the route supplies it.
  * @param path The page's locale-free path, one the sitemap lists.
  * @param text The page's title and description, in the page's language.
  */
-export function indexedMetadata(
+export async function indexedMetadata(
   localeParam: string,
   path: IndexedFixedPagePath,
-  text: Pick<Metadata, "title" | "description">
-): Metadata {
+  text: PageText
+): Promise<Metadata> {
+  const page = {
+    ...text,
+    ...(await sitePagePreview(localeParam, path, text)),
+  };
+
   return isOfferedIn(servedLocaleFor(localeParam), path)
-    ? { ...text, alternates: alternatesFor(localeParam, path) }
-    : { ...text, robots: { index: false } };
+    ? { ...page, alternates: alternatesFor(localeParam, path) }
+    : { ...page, robots: { index: false } };
 }

@@ -42,6 +42,13 @@ describe("the methods page's metadata", () => {
         canonical: "/methods",
         languages: { en: "/methods", "x-default": "/methods" },
       },
+      openGraph: expect.objectContaining({
+        title: "How our figures are computed",
+        url: "/methods",
+      }),
+      twitter: expect.objectContaining({
+        title: "How our figures are computed",
+      }),
     });
   });
 
@@ -50,6 +57,13 @@ describe("the methods page's metadata", () => {
       title: "Comment nos chiffres sont calculés",
       description: expect.stringContaining("Commander"),
       robots: { index: false },
+      openGraph: expect.objectContaining({
+        title: "Comment nos chiffres sont calculés",
+        url: "/fr/methods",
+      }),
+      twitter: expect.objectContaining({
+        title: "Comment nos chiffres sont calculés",
+      }),
     });
   });
 });
