@@ -112,6 +112,7 @@ export const en: ArticleText = {
             text`${ui("collection.wanted.export.open")} gives the whole list as text. The text keeps the cards, the copies, the exact printings, and foil or etched foil, but not the language, the condition or the other choices.`,
             text`The first card is the one you added last. Move the cards into the order you like. A card removed by mistake comes back with ${ui("collection.wanted.undo")}, until you remove another one or leave the page.`,
             text`Nobody else can see this list, unless you press ${ui("collection.wanted.giftLink.open")} and turn on a link. Whoever has the link sees the cards open to gifts, never your name. You can replace the link or turn it off: the old one stops working at once.`,
+            text`People who have your link can reserve a card without an account, so that you do not get it twice. While you are signed in, we never tell you what is reserved. If the link reached the wrong people, replace it, then press ${ui("collection.wanted.giftLink.clear")}.`,
           ],
         },
       ],

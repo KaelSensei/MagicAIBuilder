@@ -115,6 +115,12 @@ describe("the free text of a problem report", () => {
     ).toBe(`See https://site.test/fr/wishlist/${REMOVED}?page=2`);
   });
 
+  it("loses the key of a giver's private link, whatever it looks like", () => {
+    expect(
+      scrubFreeText("See https://site.test/wishlist/manage#sol-ring please")
+    ).toBe(`See https://site.test/wishlist/${REMOVED} please`);
+  });
+
   it("loses the token of a share link and keeps the rest of the address", () => {
     expect(scrubFreeText("See https://site.test/fr/share/x9Kd2 please")).toBe(
       `See https://site.test/fr/share/${REMOVED} please`

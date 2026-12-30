@@ -305,6 +305,8 @@ describe("GET /api/user/export", () => {
     fake.tables.set("deckProject", Object.assign([], { filter: missing }));
     // I-56 slice 3.
     fake.tables.set("wishlistSettings", Object.assign([], { filter: missing }));
+    // I-56 slice 4.
+    fake.tables.set("giftReservation", Object.assign([], { filter: missing }));
     // I-61 slices 8 and 9, for the same reason.
     for (const table of ["passkey", "totpFactor", "recoveryCode"]) {
       fake.tables.set(table, Object.assign([], { filter: missing }));
@@ -316,6 +318,7 @@ describe("GET /api/user/export", () => {
     expect(archive.wantedItems).toEqual([]);
     expect(archive.deckProjects).toEqual([]);
     expect(archive.wishlistSettings).toBeNull();
+    expect(archive.giftReservations).toEqual([]);
     expect(archive.twoStep).toBeNull();
     expect(archive.printingPreference).not.toBeNull();
   });
@@ -361,6 +364,46 @@ describe("GET /api/user/export", () => {
       updatedAt: expect.stringMatching(/^2026-/),
     });
     expect(text).not.toContain("gift-token");
+  });
+
+  // I-56 slice 4.
+  it("carries what the caller reserved for others, without saying for whom", async () => {
+    signInAs(PLAYER);
+
+    const text = await (await GET()).text();
+
+    const archive = accountArchiveSchema.parse(JSON.parse(text));
+    expect(archive.giftReservations).toEqual([
+      {
+        cardName: "Mox Opal",
+        copies: 1,
+        state: "active",
+        createdAt: "2026-10-01T09:00:00.000Z",
+        renewedAt: null,
+      },
+    ]);
+    expect(text).not.toContain(`gift-settings-${RIVAL}`);
+    expect(text).not.toContain("wanted-by-another");
+  });
+
+  it("is the same for the owner of a list whether a card of it is reserved or not", async () => {
+    signInAs(PLAYER);
+    const read = async () => {
+      vi.setSystemTime((clock += 2 * HOUR_MS));
+      const { generatedAt: _generatedAt, ...archive } =
+        accountArchiveSchema.parse(await (await GET()).json());
+      return archive;
+    };
+    const reserved = await read();
+
+    fake.tables.set(
+      "giftReservation",
+      (fake.tables.get("giftReservation") ?? []).filter(
+        ({ reserverUserId }) => reserverUserId === PLAYER
+      )
+    );
+
+    expect(await read()).toEqual(reserved);
   });
 
   // I-56 slice 2: the site may run before the migration that adds the column.

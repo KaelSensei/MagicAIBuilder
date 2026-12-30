@@ -5,7 +5,7 @@
     "loading": "Chargement de votre compte…",
     "data": {
       "heading": "Télécharger mes données",
-      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, éditions épinglées, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés, la dernière version vue dans les nouveautés et votre usage de l’IA.",
+      "contents": "Un fichier JSON avec tout ce qui est lié à votre compte : votre profil, vos decks avec leurs cartes, notes, instantanés et dossiers, votre collection, vos paquets de cartes, évaluations et avis, votes, commentaires, sessions de test, abonnements et abonnés, decks enregistrés, plans d’acquisition, préférences de notification, règle d’édition, éditions épinglées, les cartes que vous avez réservées pour offrir, les noms et dates de vos clés d’API (jamais les clés elles-mêmes), vos connexions et l’activité de votre compte avec leurs dates, navigateur, système et pays, les signalements et les rapports de problème que vous avez envoyés, la dernière version vue dans les nouveautés et votre usage de l’IA.",
       "free": "C’est gratuit et immédiat, sans demande à qui que ce soit. Vous pouvez le télécharger une fois par heure.",
       "button": "Télécharger mes données",
       "busy": "Préparation de votre archive…",

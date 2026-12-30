@@ -6,8 +6,10 @@
 import { NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeGiftLink } from "@/lib/collection/wanted/gifts/gift-link";
-import type { GiftSettingsStore } from "@/lib/collection/wanted/gifts/gift-settings-store";
-import { inMemoryGiftSettingsStore } from "@/lib/collection/wanted/gifts/testing/in-memory-gift-settings-store";
+import {
+  inMemoryGiftSettingsStore,
+  type InMemoryGiftSettingsStore,
+} from "@/lib/collection/wanted/gifts/testing/in-memory-gift-settings-store";
 import { logger } from "@/lib/logger";
 import {
   giftSettingsHandlers,
@@ -15,7 +17,8 @@ import {
 } from "./gift-settings-handlers";
 
 const SITE = "https://mab.test";
-let store: GiftSettingsStore;
+const NOW = new Date("2026-12-29T10:00:00.000Z");
+let store: InMemoryGiftSettingsStore;
 let minted: number;
 beforeEach(() => {
   store = inMemoryGiftSettingsStore();
@@ -43,6 +46,7 @@ function route({
     giftLink: makeGiftLink({
       settings: store,
       newToken: () => `token-${(minted += 1)}`,
+      now: () => NOW,
     }),
     spend: async (subject) => {
       spent.push(subject);
@@ -126,6 +130,15 @@ describe("the gift link over HTTP", () => {
     });
   });
 
+  it("clears the reservations, and answers as it would without any (slice 4)", async () => {
+    const { get, put } = route();
+    await put({ action: "open" });
+    const settings = await get();
+    expect(await put({ action: "clearReservations" })).toEqual(settings);
+    expect(await put({ action: "clearReservations" })).toEqual(settings);
+    expect(store.lists()).toMatchObject([{ round: 2, resetAt: NOW }]);
+  });
+
   it("is each player's own (7)", async () => {
     await route().put({ action: "open" });
     const ben = route({ userId: "ben" });
@@ -142,6 +155,7 @@ describe("the gift link over HTTP", () => {
     ["a replacement of nothing", { action: "replace" }],
     ["a token no link has", { action: "replace", token: "a/b" }],
     ["prices without a choice", { action: "showPrices" }],
+    ["a list to clear", { action: "clearReservations", userId: "ben" }],
     ["another player", { action: "close", userId: "ben" }],
   ])("refuses %s, and changes nothing", async (_case, body) => {
     const { get, put } = route();
@@ -157,7 +171,11 @@ describe("the gift link over HTTP", () => {
           user: { id: "ana", createdAt: new Date(0), onboardingDone: true },
         },
       }),
-      giftLink: makeGiftLink({ settings: store, newToken: () => "token" }),
+      giftLink: makeGiftLink({
+        settings: store,
+        newToken: () => "token",
+        now: () => NOW,
+      }),
       spend: async () => ({ allowed: true }),
     });
     const sent = new Request(SITE, { method: "PUT", body: "{" });

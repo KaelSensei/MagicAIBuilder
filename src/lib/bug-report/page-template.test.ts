@@ -34,6 +34,7 @@ describe("the page a problem report names", () => {
     ["/share/abc123", "/share/[token]"],
     ["/share/abc123/table", "/share/[token]/table"],
     ["/wishlist/abc123?page=2", "/wishlist/[token]"],
+    ["/wishlist/manage#key", "/wishlist/manage"],
     ["/u/kael", "/u/[username]"],
     ["/commanders/atraxa/decks", "/commanders/[slug]/decks"],
     ["/precons/lines/fdc", "/precons/lines/[line]"],

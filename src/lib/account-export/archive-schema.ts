@@ -25,6 +25,7 @@ import { archivedSecurityEvent, archivedSession } from "./archive-sessions";
 import { archivedTwoStep } from "./archive-two-step";
 import { archivedDeckProject } from "./archive-deck-projects";
 import { archivedWantedItem } from "./archive-wanted-items";
+import { archivedGiftReservation } from "./archive-gift-reservations";
 import { archivedWishlistSettings } from "./archive-wishlist-settings";
 
 /** The version of the archive this code writes. */
@@ -350,6 +351,8 @@ export const accountArchiveSchema = z.strictObject({
   deckProjects: z.array(archivedDeckProject),
   /** Null before the player first turned on a gift link or chose about prices. */
   wishlistSettings: archivedWishlistSettings.nullable(),
+  /** The cards the account is buying from other people's gift lists (I-56 slice 4). */
+  giftReservations: z.array(archivedGiftReservation),
   apiKeys: z.array(archivedApiKey),
   reportsFiled: z.array(reportFiled),
   moderationDecisions: z.array(moderationDecision),

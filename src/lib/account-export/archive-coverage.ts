@@ -30,6 +30,7 @@ export const EXPORTED_USER_RELATIONS: Readonly<Record<string, ArchiveSection>> =
     "DeckProject.user": "deckProjects",
     "DeckRating.user": "ratings",
     "DeckVote.user": "votes",
+    "GiftReservation.reserver": "giftReservations",
     "HelpPanelDismissal.user": "helpPanelsDismissed",
     "NotificationPreference.user": "notificationPreferences",
     "Passkey.user": "passkeys",

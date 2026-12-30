@@ -569,18 +569,24 @@
       "replace": "Remplacer le lien",
       "replaceNote": "Un nouveau lien est créé. L’ancien cesse aussitôt de fonctionner.",
       "replaceTitle": "Remplacer le lien cadeau ?",
-      "replaceEffect": "L’ancien lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont. Vous devrez envoyer le nouveau. L’ancien lien ne peut pas être rétabli.",
+      "replaceEffect": "L’ancien lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont. Vous devrez envoyer le nouveau. L’ancien lien ne peut pas être rétabli. Ce qui est réservé, s’il y a quelque chose, le reste.",
       "turnOff": "Désactiver le lien",
       "turnOffNote": "Votre liste redevient privée.",
       "turnOffTitle": "Désactiver le lien cadeau ?",
-      "turnOffEffect": "Le lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont, et votre liste redevient privée. Si vous le réactivez plus tard, ce sera un nouveau lien.",
+      "turnOffEffect": "Le lien cesse aussitôt de fonctionner, pour toutes les personnes qui l’ont, et votre liste redevient privée. Si vous le réactivez plus tard, ce sera un nouveau lien. Ce qui est réservé, s’il y a quelque chose, le reste.",
+      "surprise": "Les personnes qui ont le lien peuvent réserver une carte, pour que vous ne la receviez pas deux fois. Tant que vous êtes connecté, nous ne vous disons jamais ce qui est réservé, ni si quelque chose l’est.",
+      "clear": "Effacer les réservations",
+      "clearNote": "Si le lien est arrivé chez les mauvaises personnes.",
+      "clearTitle": "Effacer les réservations ?",
+      "clearEffect": "Toutes les cartes redeviennent libres, et les personnes qui en avaient réservé une lisent que les réservations ont été remises à zéro aujourd’hui. Quelqu’un a peut-être déjà acheté une carte : ne le faites que si le lien a été mal utilisé. Nous ne vous disons pas s’il y avait quelque chose à effacer. Remplacez aussi le lien, sinon les mêmes personnes peuvent réserver à nouveau.",
       "cancel": "Annuler",
       "said": {
         "open": "C’est fait. Vous pouvez copier le lien.",
         "replace": "Vous avez un nouveau lien cadeau. L’ancien ne fonctionne plus.",
         "close": "Le lien ne fonctionne plus. Votre liste est privée.",
         "pricesOn": "La page montre une estimation des prix.",
-        "pricesOff": "La page ne montre plus de prix."
+        "pricesOff": "La page ne montre plus de prix.",
+        "clearReservations": "C’est fait. S’il y avait des réservations, elles sont effacées."
       },
       "refused": {
         "notReady": "Rien n’a changé : les liens cadeaux ne sont pas encore ouverts. Revenez dans un petit moment.",
@@ -595,7 +601,6 @@
     "title": "La liste d’envies d’un joueur de Commander",
     "intro": "Quelqu’un aimerait recevoir ces cartes. Elles viennent de Magic: The Gathering, un jeu de cartes, et Commander est une façon d’y jouer. Pas besoin de connaître le jeu : sous chaque carte, nous disons quoi demander.",
     "howToBuy": "Pour en acheter une, donnez à une boutique de jeux ou à un site de vente de cartes le nom de la carte et les lignes en dessous.",
-    "notReserved": "Cette page ne sait pas ce qui a déjà été acheté. Si vous êtes plusieurs à offrir, parlez-vous d’abord.",
     "estimates": "Les prix sont des estimations en dollars américains, lues sur Scryfall, une base de données de cartes, à la date indiquée. Une boutique peut demander plus ou moins.",
     "count": "{count, plural, one {# carte} other {# cartes}}, les plus attendues d’abord",
     "empty": "Rien dans cette liste n’est ouvert aux cadeaux en ce moment.",
@@ -649,6 +654,78 @@
     "previous": "Page précédente",
     "next": "Page suivante",
     "busyTitle": "Trop de visites à la fois",
-    "busy": "Beaucoup de pages ont été ouvertes depuis votre connexion. Attendez une minute, puis rechargez cette page."
+    "busy": "Beaucoup de pages ont été ouvertes depuis votre connexion. Attendez une minute, puis rechargez cette page.",
+    "shopping": {
+      "title": "Vous achetez l’une de ces cartes ?",
+      "intro": "Quelqu’un d’autre achète peut-être déjà une carte. Dites que vous cherchez un cadeau pour voir ce qui est pris et réserver ce que vous achetez : personne n’offrira deux fois la même carte.",
+      "ownerWarning": "Si c’est votre propre liste, arrêtez-vous ici : vous verriez ce que l’on achète pour vous. Nous pouvons seulement le demander. Rien sur cette page ne peut vous en empêcher.",
+      "start": "Je cherche un cadeau pour cette personne",
+      "loading": "Lecture de ce qui est déjà acheté…",
+      "started": "Vous voyez maintenant ce que d’autres achètent déjà.",
+      "howTo": "Sous une carte, appuyez sur « Je l’achète ». Nous vous la gardons {days, plural, one {# jour} other {# jours}}, puis d’autres peuvent la prendre. Nous ne le disons pas à la personne qui a fait cette liste, et personne ne voit qui vous êtes.",
+      "reset": "Les réservations ont été remises à zéro le {date}. Si vous aviez réservé avant, réservez à nouveau.",
+      "mine": "Voir ce que vous avez réservé",
+      "own": "C’est votre propre liste. Tant que vous êtes connecté, nous ne vous disons pas si quelque chose est réservé.",
+      "closed": "Ce lien n’ouvre plus la liste. Demandez le nouveau.",
+      "notReady": "Les réservations ne sont pas encore ouvertes. En attendant, parlez aux autres personnes qui offrent.",
+      "tooMany": "Cela fait beaucoup de demandes. Attendez une minute, puis réessayez.",
+      "failed": "Nous n’avons pas pu lire ce qui est déjà acheté. Réessayez, ou parlez aux autres personnes qui offrent.",
+      "retry": "Réessayer"
+    },
+    "reservation": {
+      "about": "{action} : {card}",
+      "buy": "Je l’achète",
+      "howMany": "Combien en achetez-vous ?",
+      "open": "{count, plural, one {# exemplaire est encore libre} other {# exemplaires sont encore libres}}. Quelqu’un achète le reste.",
+      "taken": "Quelqu’un l’achète déjà.",
+      "bought": "Je l’ai achetée",
+      "renew": "La garder {days, plural, one {# jour} other {# jours}} de plus",
+      "release": "Je ne l’achète plus",
+      "undo": "Finalement, je ne l’ai pas achetée",
+      "forget": "L’enlever d’ici",
+      "standing": {
+        "active": "Vous en achetez {copies, plural, one {# exemplaire} other {# exemplaires}}. Nous vous la gardons jusqu’au {date}.",
+        "bought": "Vous en avez acheté {copies, plural, one {# exemplaire} other {# exemplaires}}.",
+        "lapsed": "Nous ne vous la gardons plus : le délai est passé, et quelqu’un d’autre l’achète peut-être. Si vous voulez toujours l’acheter, réservez-la à nouveau.",
+        "void": "Cette carte n’est plus dans la liste. Si vous ne l’avez pas encore achetée, choisissez-en une autre.",
+        "reset": "Les réservations ont été remises à zéro le {date}. Si vous voulez toujours l’acheter, réservez-la à nouveau.",
+        "released": "Vous ne l’achetez plus."
+      },
+      "refused": {
+        "taken": "Quelqu’un vient de la prendre.",
+        "takenSome": "Quelqu’un vient d’en prendre. {open, plural, one {# exemplaire est encore libre} other {# exemplaires sont encore libres}}.",
+        "limit": "Vous achetez déjà {max, plural, one {# carte} other {# cartes}} de cette liste. Dites que vous en avez acheté une, ou renoncez à une, avant d’en réserver une autre.",
+        "gone": "Cette carte vient de quitter la liste.",
+        "over": "Trop tard : nous ne vous la gardons plus.",
+        "own": "C’est votre propre liste : vous ne pouvez rien y réserver.",
+        "closed": "Ce lien n’ouvre plus la liste. Rien n’a été réservé.",
+        "notReady": "Rien n’a changé : les réservations ne sont pas encore ouvertes.",
+        "tooMany": "Rien n’a changé : cela fait beaucoup de demandes. Attendez une minute, puis réessayez.",
+        "failed": "Nous n’avons pas reçu de confirmation. Rechargez cette page pour savoir où vous en êtes."
+      }
+    },
+    "keepLink": {
+      "title": "Gardez ce lien privé",
+      "intro": "Avec lui, vous pourrez dire plus tard que vous avez acheté une carte, ou y renoncer, sur cet appareil ou un autre. Nous ne le montrons qu’une fois.",
+      "kept": "Ce navigateur s’en souvient aussi.",
+      "notKept": "Ce navigateur ne nous laisse pas nous en souvenir. Copiez-le maintenant : sans lui, vous ne pourrez pas changer ce que vous avez réservé.",
+      "warning": "Toute personne qui a ce lien peut changer ce que vous avez réservé. Ne le partagez pas.",
+      "address": "Lien privé",
+      "copy": "Copier le lien privé",
+      "copied": "Lien privé copié"
+    },
+    "manage": {
+      "status": "Réservations",
+      "title": "Ce que vous avez réservé",
+      "intro": "Les cartes que vous avez dit acheter dans la liste de quelqu’un.",
+      "loading": "Lecture de ce que vous avez réservé…",
+      "none": "Rien n’est réservé ici. Si vous avez réservé sur un autre appareil, ouvrez ici votre lien privé. Si vous étiez connecté, reconnectez-vous.",
+      "failed": "Nous n’avons pas pu lire ce que vous avez réservé. Rien n’a changé.",
+      "list": "Liste {number, number}",
+      "since": "Réservée le {date}",
+      "same": "Ouvrir cette liste",
+      "replaced": "Cette liste a une nouvelle adresse. Ce que vous avez réservé compte toujours. Demandez-la à la personne qui vous a envoyé le lien.",
+      "off": "Cette liste est fermée en ce moment. Ce que vous avez réservé n’est pas perdu."
+    }
   }
 }

@@ -135,4 +135,20 @@ export const GIFT_SETTINGS_STORE_CASES: readonly GiftSettingsStoreCase[] = [
       expect(await store.behind(second)).toMatchObject({ showPrices: true });
     },
   },
+  {
+    name: "clears the reservations without a word, and without touching the link",
+    run: async ({ store, seedAccount }) => {
+      const [ana, ben] = [await seedAccount(), await seedAccount()];
+      const hers = randomUUID();
+      await store.open(ana, hers);
+      const before = await store.find(ana);
+
+      expect(await store.clearReservations(ana, new Date())).toBeUndefined();
+      expect(await store.clearReservations(ben, new Date())).toBeUndefined();
+
+      expect(await store.find(ana)).toEqual(before);
+      expect(await store.behind(hers)).toMatchObject({ ownerId: ana });
+      expect(await store.find(ben)).toEqual({ token: null, showPrices: true });
+    },
+  },
 ];

@@ -44,6 +44,7 @@ const actionSchema = z.discriminatedUnion("action", [
     action: z.literal("showPrices"),
     showPrices: z.boolean(),
   }),
+  z.strictObject({ action: z.literal("clearReservations") }),
 ]) satisfies z.ZodType<GiftLinkAction>;
 
 const viewOf = (

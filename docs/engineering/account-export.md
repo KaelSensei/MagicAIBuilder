@@ -39,6 +39,7 @@ The contract is `accountArchiveSchema` in `src/lib/account-export/archive-schema
 | `printingPins`                    | The printings the player pinned (I-57): the card, its Oracle id, the printing, its set and number, the date              |
 | `wantedItems`                     | The wanted list (I-56), in its order: each card, the printing, what will do, how many, the switches, source, the date    |
 | `deckProjects`                    | The deck projects (I-113): name, slots, and per decided slot the deck by id, the commander planned, the note, the skip   |
+| `giftReservations`                | The cards the account is buying from other people's gift lists: name, copies, state, dates; never whose list             |
 | `wishlistSettings`                | The gift link of that list: on or off, prices shown or not, dates, never its token; `null` before the first choice       |
 | `apiKeys`                         | Each key's name, scopes and dates                                                                                        |
 | `reportsFiled`                    | Reports the account filed on any public item: the item, the reason, the explanation, the status and the reference given  |

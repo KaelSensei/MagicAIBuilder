@@ -295,6 +295,39 @@ describe.skipIf(!databaseUrl)("Prisma account store, contract", () => {
     ).toEqual([{ userId: other }]);
   });
 
+  // I-56 slice 4.
+  it("deletes what was reserved on the player's own list, and leaves what they reserved for others to nobody", async () => {
+    const harness = prismaHarness(client, seededUsers);
+    const userId = await harness.seedAccount();
+    const other = await harness.seedAccount();
+    const reserve = async (owner: string, reserver: string) => {
+      const list = await client.wishlistSettings.create({
+        data: { userId: owner, giftAudience: "link", shareToken: `g-${owner}` },
+      });
+      await client.giftReservation.create({
+        data: {
+          listId: list.id,
+          cardName: "Sol Ring",
+          copies: 1,
+          reserverUserId: reserver,
+          linkHash: "hash",
+          round: 0,
+        },
+      });
+      return list.id;
+    };
+    const lists = [await reserve(userId, other), await reserve(other, userId)];
+
+    await harness.store.erase(userId);
+
+    expect(
+      await client.giftReservation.findMany({
+        where: { listId: { in: lists } },
+        select: { listId: true, reserverUserId: true, state: true },
+      })
+    ).toEqual([{ listId: lists[1], reserverUserId: null, state: "active" }]);
+  });
+
   it("keeps a reply that was being written when the deletion began", async () => {
     const harness = prismaHarness(client, seededUsers);
     const leaver = await harness.seedAccount();
