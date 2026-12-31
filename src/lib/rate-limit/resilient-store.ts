@@ -12,6 +12,7 @@
  *
  * @module rate-limit/resilient-store
  */
+import { answerWithin } from "@/lib/async/answer-within";
 import type { RateLimitStore } from "./rate-limit-store";
 
 /** Longer than a healthy query, shorter than a wait a player notices much. */
@@ -36,21 +37,6 @@ export class RateLimitStoreTimeout extends Error {
   override readonly name = "RateLimitStoreTimeout";
 }
 
-async function withinTime<T>(answer: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () => reject(new RateLimitStoreTimeout("No answer in time")),
-      ANSWER_WITHIN_MS
-    );
-  });
-  try {
-    return await Promise.race([answer, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** @returns a store that never rejects as long as `instance` does not */
 export function createResilientRateLimitStore({
   shared,
@@ -65,7 +51,11 @@ export function createResilientRateLimitStore({
   ): Promise<T> {
     if (clock() < pausedUntil) return call(instance);
     try {
-      return await withinTime(call(shared));
+      return await answerWithin(
+        call(shared),
+        ANSWER_WITHIN_MS,
+        () => new RateLimitStoreTimeout("No answer in time")
+      );
     } catch (cause) {
       // Requests already on their way fail together: only the first one tells.
       if (clock() >= pausedUntil) {
