@@ -194,8 +194,6 @@ it("previews the commander's whole card at its size, in the JPEG every chat app 
         isCommander: true,
         imageUri:
           "https://cards.scryfall.io/grid/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796",
-        artCropUri:
-          "https://cards.scryfall.io/art/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796",
       }),
     ],
   });
