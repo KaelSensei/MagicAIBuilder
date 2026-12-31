@@ -19,7 +19,23 @@ vi.mock(import("@/lib/logger"), () => ({
 
 // ─── Import after mocks ───────────────────────────────────────────────────────
 
+import { Prisma } from "@prisma/client";
 import { GET } from "./route";
+
+/** Every column the code reads, as an up-to-date database lists them. */
+const UP_TO_DATE = Prisma.dmmf.datamodel.models.flatMap((model) =>
+  model.fields
+    .filter((field) => field.kind !== "object")
+    .map((field) => ({ table: model.name, column: field.name }))
+);
+
+/** Longer than any answer here takes, far shorter than a date. */
+const A_MINUTE_MS = 60_000;
+
+/** The database of a release whose last migration was not applied. */
+const WITHOUT_DECK_MODERATION = UP_TO_DATE.filter(
+  ({ table, column }) => !(table === "Deck" && column === "moderationState")
+);
 
 describe("GET /api/health", () => {
   beforeEach(() => {
@@ -28,14 +44,15 @@ describe("GET /api/health", () => {
   });
 
   it("returns 200 with an ok status when the database answers", async () => {
-    mockQueryRaw.mockResolvedValue([{ "?column?": 1 }]);
+    mockQueryRaw.mockResolvedValue(UP_TO_DATE);
 
     const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body).toMatchObject({ status: "ok", db: "ok" });
-    expect(typeof body.latencyMs).toBe("number");
+    expect(body.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(body.latencyMs).toBeLessThan(A_MINUTE_MS);
   });
 
   it("returns 503 with a degraded status when the database is unreachable", async () => {
@@ -46,6 +63,55 @@ describe("GET /api/health", () => {
 
     expect(response.status).toBe(503);
     expect(body).toMatchObject({ status: "degraded", db: "unreachable" });
+  });
+
+  it("returns 503 and says the database is behind when a column the code reads is missing", async () => {
+    mockQueryRaw.mockResolvedValue(WITHOUT_DECK_MODERATION);
+
+    const response = await GET();
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body).toMatchObject({ status: "degraded", db: "behind" });
+    expect(body.latencyMs).toBeLessThan(A_MINUTE_MS);
+  });
+
+  it("names what is missing in the logs, and not in the public answer", async () => {
+    mockQueryRaw.mockResolvedValue(WITHOUT_DECK_MODERATION);
+
+    const response = await GET();
+
+    expect(mockLoggerError).toHaveBeenCalledExactlyOnceWith(
+      "The database lacks what the code reads: apply the pending migrations",
+      "GET /api/health",
+      { missing: ["Deck.moderationState"] }
+    );
+    expect(await response.text()).not.toContain("moderationState");
+  });
+
+  it("names a missing table once, not each of its columns", async () => {
+    mockQueryRaw.mockResolvedValue(
+      UP_TO_DATE.filter(({ table }) => table !== "Report")
+    );
+
+    await GET();
+
+    expect(mockLoggerError).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      "GET /api/health",
+      { missing: ["Report"] }
+    );
+  });
+
+  it("stays ok when the database is ahead, its migration applied before the release", async () => {
+    mockQueryRaw.mockResolvedValue([
+      ...UP_TO_DATE,
+      { table: "Deck", column: "columnOfTheNextRelease" },
+      { table: "TableOfTheNextRelease", column: "id" },
+    ]);
+
+    expect((await GET()).status).toBe(200);
+    expect(mockLoggerError).not.toHaveBeenCalled();
   });
 
   it("does not leak the database error message to unauthenticated callers", async () => {
@@ -75,6 +141,7 @@ describe("GET /api/health", () => {
 
     const body = await (await GET()).json();
 
-    expect(typeof body.latencyMs).toBe("number");
+    expect(body.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(body.latencyMs).toBeLessThan(A_MINUTE_MS);
   });
 });

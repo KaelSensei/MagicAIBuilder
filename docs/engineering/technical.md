@@ -989,7 +989,12 @@ Two different URLs are required — one for migrations, one for the running app:
 
 ### Health check
 
-`GET /api/health` — returns `200 { status: "ok", db: "ok", latencyMs }` or `503 { status: "degraded" }`.
+`GET /api/health` returns `200 { status: "ok", db: "ok", latencyMs }`, or `503 { status: "degraded", db, latencyMs }` where `db` is:
+
+- `"unreachable"`: the database does not answer.
+- `"behind"`: it answers, but lacks a table or a column the code reads, so a migration was not applied. The logs and Sentry name what is missing; the public answer does not. A database ahead of the code is `ok`.
+
+Check it after each release: Vercel builds the app and applies no migration.
 Used by UptimeRobot (configure once app is deployed).
 
 ### Error tracking (Sentry)
