@@ -3,7 +3,8 @@
  * of the card (I-50 requirements 4.1, 4.2 and 4.7).
  *
  * Card catalog, pure. A file this app writes, such as a Tabletop Simulator
- * deck, outlives the visit that made it, so it links only to the picture
+ * deck, outlives the visit that made it, and a chat app shows a link's preview
+ * outside the site (I-46 requirement 2.2), so both get only the picture
  * Scryfall keeps: the JPEG once called `normal` (488×680), now `jpeg`. The
  * larger JPEG and the hotlinked PNG stop on 2027-01-01 (`types.ts`), and the
  * WebP versions the app itself shows (`images.ts`) are not a format every
@@ -62,6 +63,34 @@ export function cardPictures(card: PicturedCard): readonly CardPicture[] {
   const [front, back] = sides.map(pictureOf);
   if (!front) return [];
   return back ? [front, back] : [front];
+}
+
+/**
+ * Pixels of the JPEG {@link linkableCardPicture} names, the same for every card
+ * (three measured on 2026-12-31). An art crop has no such size: a split card's
+ * is 808×280 where most are 626×457.
+ */
+export const CARD_PICTURE_SIZE = { width: 488, height: 680 } as const;
+
+/** `/{version}/{face}/{a}/{b}/{id}.{ext}`, Scryfall's path to any version of a picture. */
+const CARD_PICTURE_PATH =
+  /^\/[a-z_]+(\/(?:front|back)\/[\da-f]\/[\da-f]\/[\da-f-]+)\.(?:jpg|png|webp)$/;
+
+/**
+ * The picture to link to for a card whose row stores one version's address, as
+ * a deck row does: the same face's JPEG, whichever version is stored.
+ *
+ * @param storedUrl - the address as stored, unchecked
+ * @returns the JPEG's address, `CARD_PICTURE_SIZE` large; null when the row
+ *   stores no picture, or one that is not a card's on Scryfall's image host
+ */
+export function linkableCardPicture(storedUrl: string): string | null {
+  if (!isScryfallImage(storedUrl)) return null;
+  const { origin, pathname, search } = new URL(storedUrl);
+  const picture = CARD_PICTURE_PATH.exec(pathname)?.[1];
+  return picture === undefined
+    ? null
+    : `${origin}/normal${picture}.jpg${search}`;
 }
 
 function pictureOf(side: PicturedSide): CardPicture | null {

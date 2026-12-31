@@ -75,6 +75,23 @@ test.describe("Deck share link from the builder", () => {
       page.getByRole("heading", { name: "Deck Share Link Journey" })
     ).toBeVisible();
 
+    // What a chat app reads of the pasted link (I-46 requirement 2.1): the
+    // deck's name, the link's address and, with no commander yet, the site's image
+    const tag = (property: string) =>
+      page.locator(`meta[property="${property}"]`);
+    await expect(tag("og:title")).toHaveAttribute(
+      "content",
+      "Deck Share Link Journey"
+    );
+    await expect(tag("og:url")).toHaveAttribute(
+      "content",
+      new RegExp(String.raw`/share/${token}$`)
+    );
+    await expect(tag("og:image")).toHaveAttribute(
+      "content",
+      /\/og-image\.png$/
+    );
+
     // Revoke from the popover: the deck remembers its link is live
     await page.goto(`/builder/${deckId}`);
     await page
