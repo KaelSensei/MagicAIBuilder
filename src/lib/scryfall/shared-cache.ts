@@ -10,10 +10,16 @@
  * refuses to add a row once the table holds its cap. A page too large to store
  * is still served. Two concurrent fills may each pass the count, so the cap is
  * soft by a few rows.
+ *
+ * The cache only saves time, so its database may not cost the visitor much of
+ * it: a read is given up after three seconds of silence, and the cache is then
+ * left alone for ten. Prisma alone waits 5 s for a connection to open and 10 s
+ * for one to be free (Sentry MAGIC-AI-BUILDER-D and K, December 2026).
  */
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { answerWithin } from "@/lib/async/answer-within";
 import { toJsonPayload } from "@/lib/db/json-payload";
 import { logger } from "@/lib/logger";
 import type { RateLimitDecision } from "@/lib/rate-limit";
@@ -27,6 +33,26 @@ import { SHARED_CACHE_NAMESPACE } from "./shared-cache-keys";
 import type { UpstreamResult } from "./server-fetch";
 
 const LOG_CONTEXT = "Shared Scryfall cache";
+
+/** Longer than waking the database takes: 1.3 s in production on 2026-12-31. */
+const ANSWER_WITHIN_MS = 3_000;
+
+/** How long a silent cache is left alone, reads and writes alike. */
+const PAUSE_MS = 10_000;
+
+/** Until when each silent cache is left alone, in milliseconds since 1970. */
+const pausedUntil = new WeakMap<SharedCache, number>();
+
+function isPaused(cache: SharedCache): boolean {
+  return Date.now() < (pausedUntil.get(cache) ?? 0);
+}
+
+/** The cache's database neither answered nor refused in time. */
+class SharedCacheTimeout extends Error {
+  constructor() {
+    super("No answer in time: the cache is left alone for a moment");
+  }
+}
 
 type CachedRow = { readonly data: Prisma.JsonValue; readonly cachedAt: Date };
 
@@ -140,11 +166,19 @@ export type FillSource<T> = {
   readonly fetchOwnCopy: () => Promise<UpstreamResult<T>>;
 };
 
+/**
+ * Logs a database call that failed. A silence goes to `warn`: the visitor was
+ * served in time, and a sleeping database needs nobody's attention.
+ */
 function logDbError(
   cache: SharedCache,
   step: "read" | "write",
   error: unknown
 ): void {
+  if (error instanceof SharedCacheTimeout) {
+    logger.warn(error.message, LOG_CONTEXT, { cache: cache.name, step });
+    return;
+  }
   logger.error(
     error instanceof Error ? error.message : "unknown",
     LOG_CONTEXT,
@@ -187,6 +221,33 @@ async function readFresh(
   return now.getTime() - row.cachedAt.getTime() <= cache.ttlMs ? row : null;
 }
 
+/**
+ * What a read found, or `miss` when the database gave no answer: it failed, it
+ * stayed silent past the limit, or it is being left alone after a silence. The
+ * failure is logged; a read not sent is not.
+ */
+async function readOrMiss<T>(
+  cache: SharedCache,
+  read: () => Promise<T>,
+  miss: T
+): Promise<{ readonly found: T; readonly dbFailed: boolean }> {
+  if (isPaused(cache)) return { found: miss, dbFailed: true };
+  try {
+    const found = await answerWithin(
+      read(),
+      ANSWER_WITHIN_MS,
+      () => new SharedCacheTimeout()
+    );
+    return { found, dbFailed: false };
+  } catch (error) {
+    if (error instanceof SharedCacheTimeout) {
+      pausedUntil.set(cache, Date.now() + PAUSE_MS);
+    }
+    logDbError(cache, "read", error);
+    return { found: miss, dbFailed: true };
+  }
+}
+
 /** A copy the server fetched from Scryfall itself, under its row key. */
 export type OwnCopy = { readonly rowKey: string; readonly value: unknown };
 
@@ -204,6 +265,7 @@ async function storeOwnCopies(
   copies: readonly OwnCopy[],
   now: Date
 ): Promise<void> {
+  if (isPaused(cache)) return;
   const storable = copies.filter(
     (copy) => byteSize(copy.value) <= cache.maxBytes
   );
@@ -222,7 +284,8 @@ async function storeOwnCopies(
 /**
  * The fresh entries of many row keys, read together, for a caller that fills
  * its misses in batches. A database failure never fails the read: it is
- * logged, and every key then reads as a miss.
+ * logged, and every key then reads as a miss. Nor does a silent database hold
+ * it for more than three seconds.
  *
  * @param cache - the cache to read
  * @param rowKeys - namespaced row keys
@@ -234,19 +297,21 @@ export async function readFreshEntries(
   rowKeys: readonly string[],
   now: Date
 ): Promise<ReadonlyMap<string, Prisma.JsonValue>> {
-  const fresh = new Map<string, Prisma.JsonValue>();
-  try {
-    await Promise.all(
-      rowKeys.map(async (rowKey) => {
-        const row = await readFresh(cache, rowKey, now);
-        if (row) fresh.set(rowKey, row.data);
-      })
-    );
-    return fresh;
-  } catch (error) {
-    logDbError(cache, "read", error);
-    return new Map();
-  }
+  const { found } = await readOrMiss(
+    cache,
+    async () => {
+      const fresh = new Map<string, Prisma.JsonValue>();
+      await Promise.all(
+        rowKeys.map(async (rowKey) => {
+          const row = await readFresh(cache, rowKey, now);
+          if (row) fresh.set(rowKey, row.data);
+        })
+      );
+      return fresh;
+    },
+    new Map<string, Prisma.JsonValue>()
+  );
+  return found;
 }
 
 /**
@@ -278,7 +343,9 @@ export async function storeServerCopies(
  * Serves one entry of a shared cache, filling a miss from Scryfall.
  *
  * A database failure never fails the read: the entry is then fetched from
- * Scryfall and served unstored, and `dbFailed` says so.
+ * Scryfall, and `dbFailed` says so. Nor does a silent database hold it for more
+ * than three seconds; the cache is then left alone for ten, and nothing is
+ * stored meanwhile.
  *
  * @param cache - the cache to read
  * @param rowKey - the entry's namespaced row key
@@ -291,14 +358,18 @@ export async function readThrough<T>(
   source: FillSource<T>
 ): Promise<ReadThrough<T>> {
   const now = new Date();
-  let dbFailed = false;
-  try {
-    const row = await readFresh(cache, rowKey, now);
-    if (row) return { outcome: { kind: "hit", data: row.data }, dbFailed };
-  } catch (error) {
-    dbFailed = true;
-    logDbError(cache, "read", error);
+  const stored = await readOrMiss(
+    cache,
+    () => readFresh(cache, rowKey, now),
+    null
+  );
+  if (stored.found) {
+    return {
+      outcome: { kind: "hit", data: stored.found.data },
+      dbFailed: false,
+    };
   }
+  let { dbFailed } = stored;
 
   const budget = await source.allowFill();
   if (!budget.allowed) {
