@@ -206,7 +206,14 @@ A schema test fails if any column holds a Discord user id, a username, message t
 - **Which pages.** The home page and the fixed-text pages offered to search engines (`INDEXED_FIXED_PAGE_PATHS`): the help centre and its articles, the glossary, the methods, the Game Changers and what's new. A link to one showed the home page's title and description, inherited from the layout.
 - **What a link shows now.** 2.1's Open Graph and X tags with the page's own title, description and address, within 2.2's budgets, and the site's image described in the page's language. `theme-color` is the layout's, as before.
 - **Also where the page asks for `noindex`**, such as a French article nobody has reviewed yet: a player can paste any address. An article that exists only in English keeps the site's preview under `/fr`.
-- **Left open.** The share page has tags of its own, without an address, a site name, an image size or the budgets. The other public pages without an image of their own (the precon list, the Comprehensive Rules, what changed in Commander, install help, the API changelog) still show the site's preview.
+- **Left open.** The other public pages without an image of their own (the precon list, the Comprehensive Rules, what changed in Commander, install help, the API changelog) still show the site's preview.
+
+**As built, slice 1, the share link (2026-12-31).** Code: `src/lib/seo/shared-deck-metadata.ts`, and `linkableCardPicture` in `src/lib/scryfall/card-pictures.ts`.
+
+- **What a link shows now.** 2.1's whole set of tags on `/share/{token}`, in the page's language, within 2.2's budgets: long commander names are cut before the card count, the bracket and the format. The table view previews as the share page. Both keep their `noindex`, and neither has a canonical link.
+- **The commander's whole card, no longer its art crop.** The rows a link opens name no artist, so 2.3 asks for the full card, which prints its own credit. It is Scryfall's `normal` JPEG, 488×680 for every card. An art crop has no fixed size (a split card's is 808×280, most are 626×457) and is now served as WebP, which 2.2 leaves out.
+- **A deck with no commander, or no picture of it,** shows the site's image. It showed none.
+- **Left open.** The description still says "Bracket N" where 2.3 asks for "Target bracket N". An image drawn for a share link, like `/og/deck/{id}`, does not exist: that route answers a private deck with the site's image. A link to one build (`?build=`) previews the deck's main list, as on the public deck page.
 
 Slice 1 ships alone and fixes what every chat app shows today. Slices 1 to 5 need no bot and no Discord policy review. Slice 11 is the differentiator; it is worth shipping only after slice 9 can show an estimate.
 

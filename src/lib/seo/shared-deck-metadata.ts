@@ -12,10 +12,20 @@ import type { Metadata } from "next";
 import { commandSlotOf } from "@/lib/deck/bulk-edit-command-zone";
 import { getFormatConfig } from "@/lib/deck/formats";
 import { bracketMessageValue } from "@/lib/deck/printed-target-bracket";
+import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
 import { fetchSharedDeck } from "@/lib/deck/shared-deck-for-request";
 import { countStoredCardCopies } from "@/lib/deck/stored-card-count";
-import { normalizeScryfallImageUrl } from "@/lib/scryfall/images";
-import { metadataTranslations } from "./page-metadata";
+import {
+  CARD_PICTURE_SIZE,
+  linkableCardPicture,
+} from "@/lib/scryfall/card-pictures";
+import { localePath, servedLocaleFor } from "./alternates";
+import { metadataTranslations, sitePreviewImage } from "./page-metadata";
+import {
+  fitDescription,
+  socialPreview,
+  type PreviewImage,
+} from "./social-preview";
 
 /** The route params of a page under `/share/[token]`. */
 export interface SharedDeckParams {
@@ -23,8 +33,70 @@ export interface SharedDeckParams {
   readonly token: string;
 }
 
+type ShareTranslate = Awaited<ReturnType<typeof metadataTranslations>>;
+
+/** The command zone in one line, or that it is empty. */
+function commandersLabel(cards: readonly ApiCard[], t: ShareTranslate): string {
+  const commander = cards.find((c) => commandSlotOf(c) === "commander");
+  const partner = cards.find((c) => commandSlotOf(c) === "partner");
+  if (!commander) return t("noCommander");
+  return partner ? `${commander.name} + ${partner.name}` : commander.name;
+}
+
+/**
+ * What the page and its link preview say of the deck: its commanders, card
+ * count, bracket and format, or, in a format without a commander (CR 903.3),
+ * its format and card count. The preview has a byte budget (I-46 requirement
+ * 2.2): long commander names are cut before the facts after them.
+ */
+function deckDescriptions(
+  deck: ApiSharedDeck,
+  t: ShareTranslate
+): { readonly page: string; readonly preview: string } {
+  const format = getFormatConfig(deck.format);
+  // The editor's count, from the rows already read: no extra query.
+  const cardCount = countStoredCardCopies(deck.cards);
+  if (!format.hasCommander) {
+    const description = t("constructedDescription", {
+      format: format.label,
+      cardCount,
+    });
+    return { page: description, preview: description };
+  }
+
+  const lead = commandersLabel(deck.cards, t);
+  const phrase = (commander: string) =>
+    t("description", {
+      commander,
+      cardCount,
+      bracket: bracketMessageValue(deck),
+      format: format.label,
+    });
+  return { page: phrase(lead), preview: fitDescription({ lead, phrase }) };
+}
+
+/**
+ * The preview's image: the commander's whole card, whose print carries the
+ * artist's credit. The rows a link opens name no artist, so an art crop would
+ * go uncredited (I-46 requirement 2.3). The site's image when the deck has no
+ * commander, or no picture of it.
+ */
+async function previewImage(
+  cards: readonly ApiCard[],
+  locale: string
+): Promise<PreviewImage> {
+  const commander = cards.find((c) => commandSlotOf(c) === "commander");
+  const url = linkableCardPicture(commander?.imageUri ?? "");
+  return commander && url
+    ? { url, ...CARD_PICTURE_SIZE, alt: commander.name }
+    : sitePreviewImage(locale);
+}
+
 /**
  * The metadata of the share page.
+ *
+ * The preview names the link's own address, token included: whoever reads the
+ * preview was sent that link.
  *
  * @param params - the page's route params
  * @returns the deck's title, description and link preview, closed to search
@@ -43,60 +115,22 @@ export async function sharedDeckMetadata({
     return { title: t("notFound") };
   }
 
-  const commander = deck.cards.find((c) => commandSlotOf(c) === "commander");
-  const partner = deck.cards.find((c) => commandSlotOf(c) === "partner");
-  // The editor's count, from the rows already read: no extra query.
-  const cardCount = countStoredCardCopies(deck.cards);
-
-  let commanderLabel: string;
-  if (!commander) {
-    commanderLabel = t("noCommander");
-  } else if (partner) {
-    commanderLabel = `${commander.name} + ${partner.name}`;
-  } else {
-    commanderLabel = commander.name;
-  }
-
-  // CR 903.3: a format without a commander is described by its name instead.
-  const format = getFormatConfig(deck.format);
-  const description = format.hasCommander
-    ? t("description", {
-        commander: commanderLabel,
-        cardCount,
-        bracket: bracketMessageValue(deck),
-        format: format.label,
-      })
-    : t("constructedDescription", { format: format.label, cardCount });
+  const descriptions = deckDescriptions(deck, t);
 
   return {
     title: t("title", { name: deck.name }),
-    description,
+    description: descriptions.page,
     robots: {
       index: false,
       follow: false,
       noarchive: true,
     },
-    openGraph: {
-      title: deck.name,
-      description,
-      type: "website",
-      images: commander?.artCropUri
-        ? [
-            {
-              url: normalizeScryfallImageUrl(commander.artCropUri),
-              alt: commander.name,
-            },
-          ]
-        : [],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: deck.name,
-      description,
-      images: commander?.artCropUri
-        ? [normalizeScryfallImageUrl(commander.artCropUri)]
-        : [],
-    },
+    ...socialPreview({
+      title: { name: deck.name, phrase: (name) => name },
+      description: descriptions.preview,
+      url: localePath(servedLocaleFor(locale), `/share/${token}`),
+      image: await previewImage(deck.cards, locale),
+    }),
   };
 }
 

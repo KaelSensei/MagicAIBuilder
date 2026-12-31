@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { PUBLIC_CONTENT_TAG } from "@/lib/community/moderation/public-cache";
 import type { ApiCard, ApiSharedDeck } from "@/lib/deck/share-types";
+import { linkPreviewTags } from "@/test/link-preview-tags";
 
 const { mockDeckFindUnique, mockUnstableCache } = vi.hoisted(() => ({
   mockDeckFindUnique: vi.fn(),
@@ -181,30 +182,124 @@ it("tells crawlers not to retain or index a valid share link", async () => {
   });
 });
 
-// Scryfall retires the art_crop JPEG on 2027-01-01; decks saved before then
-// still store it, and a link preview must not point at a dead image.
-it("previews the commander with Scryfall's WebP art", async () => {
-  const art =
-    "https://cards.scryfall.io/art/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796";
+// The share page's rows name no artist, so the preview shows the whole card,
+// which prints its own credit, not the art crop (I-46 requirement 2.3).
+it("previews the commander's whole card at its size, in the JPEG every chat app reads", async () => {
   mockDeckFindUnique.mockResolvedValue({
     ...PARTNERS_DECK,
-    name: "Superfriends",
-    targetBracket: 3,
     cards: [
       card({
         id: "atraxa",
         name: "Atraxa",
         isCommander: true,
-        artCropUri:
-          "https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1599707796",
+        imageUri:
+          "https://cards.scryfall.io/grid/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.webp?1599707796",
       }),
     ],
   });
 
-  const metadata = await generateMetadata(pageParams("share-token"));
+  const tags = await linkPreviewTags(
+    await generateMetadata(pageParams("share-token"))
+  );
 
-  expect(metadata.openGraph?.images).toEqual([{ url: art, alt: "Atraxa" }]);
-  expect(metadata.twitter?.images).toEqual([art]);
+  const picture =
+    "https://cards.scryfall.io/normal/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1599707796";
+  expect(tags.filter(([name]) => name.includes(":image"))).toEqual([
+    ["og:image", picture],
+    ["og:image:width", "488"],
+    ["og:image:height", "680"],
+    ["og:image:alt", "Atraxa"],
+    ["twitter:image", picture],
+    ["twitter:image:width", "488"],
+    ["twitter:image:height", "680"],
+    ["twitter:image:alt", "Atraxa"],
+  ]);
+});
+
+/**
+ * The tags a chat app reads, after Next merged the page into the layout (I-46
+ * requirement 2.1): the merge keeps nothing of the layout's, so a deck with no
+ * card picture must bring the site's image itself.
+ */
+it.each([
+  {
+    locale: "en",
+    url: `https://site.example/share/${TOKEN}`,
+    description: "Commander: No commander · 0 cards · Bracket 2 · Commander",
+    alt: "MagicAIBuilder: Commander Deck Builder",
+  },
+  {
+    locale: "fr",
+    url: `https://site.example/fr/share/${TOKEN}`,
+    description:
+      "Commandant : Aucun commandant · 0 carte · Bracket 2 · Commander",
+    alt: "MagicAIBuilder : créateur de decks Commander",
+  },
+])(
+  "shows a chat app the whole preview of a deck with no picture yet, in $locale",
+  async ({ locale, url, description, alt }) => {
+    mockDeckFindUnique.mockResolvedValue({ ...PARTNERS_DECK, cards: [] });
+
+    const tags = await linkPreviewTags(
+      await generateMetadata(pageParams(TOKEN, locale))
+    );
+
+    const image = "https://site.example/og-image.png";
+    expect(tags).toEqual([
+      ["og:title", "Partners in Crime"],
+      ["og:description", description],
+      ["og:url", url],
+      ["og:site_name", "MagicAIBuilder"],
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      ["og:image:alt", alt],
+      ["og:type", "website"],
+      ["twitter:card", "summary_large_image"],
+      ["twitter:title", "Partners in Crime"],
+      ["twitter:description", description],
+      ["twitter:image", image],
+      ["twitter:image:width", "1200"],
+      ["twitter:image:height", "630"],
+      ["twitter:image:alt", alt],
+    ]);
+  }
+);
+
+// Discord cuts a title over 70 bytes and a description over 350 itself, in the
+// middle of a word (I-46 requirement 2.2). "é" takes two bytes.
+it("cuts long commander names in a preview before the card count, the bracket and the format", async () => {
+  mockDeckFindUnique.mockResolvedValue({
+    ...PARTNERS_DECK,
+    cards: [
+      card({ id: "long", name: "é".repeat(200), isCommander: true }),
+      card({ id: "tymna", name: "Tymna the Weaver", isPartner: true }),
+    ],
+  });
+
+  const metadata = await generateMetadata(pageParams(TOKEN));
+
+  const facts = " · 2 cards · Bracket 2 · Commander";
+  expect(metadata.openGraph?.description).toMatch(/^Commander: é+… · /);
+  expect(metadata.openGraph?.description?.endsWith(facts)).toBe(true);
+  expect(
+    new TextEncoder().encode(metadata.openGraph?.description).length
+  ).toBeLessThanOrEqual(350);
+  // The page itself has no such limit.
+  expect(metadata.description).toBe(
+    `Commander: ${"é".repeat(200)} + Tymna the Weaver${facts}`
+  );
+});
+
+it("cuts a long deck name in a preview, and keeps it whole in the page's title", async () => {
+  const name = "é".repeat(60);
+  mockDeckFindUnique.mockResolvedValue({ ...PARTNERS_DECK, name });
+
+  const metadata = await generateMetadata(pageParams(TOKEN));
+
+  // 33 letters of two bytes, and the three bytes of "…": 69 of the 70.
+  expect(metadata.openGraph?.title).toBe(`${"é".repeat(33)}…`);
+  expect(metadata.title).toBe(name);
 });
 
 it("describes a shared deck in English", async () => {

@@ -5,7 +5,7 @@
  * https://api.scryfall.com/cards/inr/60 and https://api.scryfall.com/cards/dmr/215.
  */
 import { describe, expect, it } from "vitest";
-import { cardPictures } from "./card-pictures";
+import { cardPictures, linkableCardPicture } from "./card-pictures";
 
 const IMAGE_HOST = "https://cards.scryfall.io";
 const FIRE_ICE = `${IMAGE_HOST}/normal/front/1/8/18303862-4726-4136-814f-157aa7006579.jpg?1783918420`;
@@ -113,5 +113,24 @@ describe("cardPictures", () => {
 
   it("gives none for a card stored without any picture", () => {
     expect(cardPictures({})).toEqual([]);
+  });
+});
+
+describe("linkableCardPicture", () => {
+  it("gives the JPEG of the WebP a deck row stores, with its face and cache stamp", () => {
+    expect(
+      linkableCardPicture(
+        `${IMAGE_HOST}/grid/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173`
+      )
+    ).toBe(ABERRATION);
+  });
+
+  it.each([
+    ["no picture", ""],
+    ["the bundled card back", "/images/card-back.svg"],
+    ["another host", DELVER.replace(IMAGE_HOST, "https://example.com")],
+    ["a Scryfall address that is not a card's", `${IMAGE_HOST}/red.jpg`],
+  ])("gives none for a row that stores %s", (_label, storedUrl) => {
+    expect(linkableCardPicture(storedUrl)).toBeNull();
   });
 });

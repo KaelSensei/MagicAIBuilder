@@ -15,6 +15,7 @@ import {
   shareLinkCacheTag,
 } from "@/lib/deck/share-link-cache";
 import { dataCache } from "@/test/data-cache-stand-in";
+import { linkPreviewTags } from "@/test/link-preview-tags";
 import { propsHandedTo } from "@/test/page-tree";
 import { getTranslations } from "@/test/server-intl";
 
@@ -113,6 +114,17 @@ it.each([
     expect(metadata.alternates).toBeUndefined();
   }
 );
+
+// A second look at the same deck, as the public deck's table view is.
+it("previews in a chat as the shared deck itself, at the share page's address", async () => {
+  const tags = await linkPreviewTags(await generateMetadata(pageParams()));
+
+  expect(tags).toContainEqual(["og:title", "Superfriends"]);
+  expect(tags).toContainEqual([
+    "og:url",
+    `https://site.example/share/${TOKEN}`,
+  ]);
+});
 
 it("says a closed link's deck is not found", async () => {
   mockDeckFindUnique.mockResolvedValue(null);
