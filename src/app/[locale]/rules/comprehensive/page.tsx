@@ -9,13 +9,15 @@
  * entry of the `metadata` catalogue.
  */
 import { Header } from "@/components/layout/Header";
-import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import { loadComprehensiveRules } from "@/modules/rules-reference/server";
 import { ComprehensiveRulesView } from "@/modules/rules-reference/ui/ComprehensiveRulesView";
 
-export const generateMetadata = fixedPageMetadata("rules.comprehensive", {
-  robots: { index: false },
-});
+export const generateMetadata = publicPageMetadata(
+  "rules.comprehensive",
+  "/rules/comprehensive",
+  { robots: { index: false } }
+);
 
 interface ComprehensiveRulesPageProps {
   readonly searchParams: Promise<{

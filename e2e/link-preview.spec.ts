@@ -37,12 +37,22 @@ for (const path of ["/", "/fr/rules/game-changers"]) {
 /**
  * A guide page used to preview as the home page: it inherited the layout's
  * title and description, with no address (I-46 requirement 2.1). The French
- * article asks search engines to leave it out, and still previews as itself.
+ * article and the rules pages ask search engines to leave them out, and still
+ * preview as themselves.
  */
 const PAGES_WITHOUT_AN_IMAGE = [
   { path: "/", title: "MagicAIBuilder: Commander Deck Builder" },
   { path: "/rules/game-changers", title: "Game Changers & Banlist" },
   { path: "/fr/help/share-a-deck", title: "Partager un deck" },
+  { path: "/fr/precons", title: "Precons Commander" },
+  { path: "/install", title: "Install the app" },
+  { path: "/fr/api-changelog", title: "Journal de l’API de lecture publique" },
+  { path: "/rules/comprehensive", title: "Comprehensive Rules" },
+  { path: "/fr/rules/changes", title: "Ce qui a changé en Commander" },
+  {
+    path: "/rules/changes/2026-02-09",
+    title: "Commander changes of February 9, 2026",
+  },
 ] as const;
 
 for (const { path, title } of PAGES_WITHOUT_AN_IMAGE) {

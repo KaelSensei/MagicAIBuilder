@@ -7,9 +7,12 @@
 import { ApiChangelogView } from "@/components/api/ApiChangelogView";
 import { Header } from "@/components/layout/Header";
 import { API_CHANGELOG } from "@/lib/api/api-changelog";
-import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 
-export const generateMetadata = fixedPageMetadata("apiChangelog");
+export const generateMetadata = publicPageMetadata(
+  "apiChangelog",
+  "/api-changelog"
+);
 
 /** The changelog page. No session, no deck. */
 export default function ApiChangelogPage() {

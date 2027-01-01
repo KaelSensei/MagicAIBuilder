@@ -27,21 +27,31 @@ function paramsFor(locale: string) {
 }
 
 describe("the Comprehensive Rules page's metadata", () => {
-  it("asks search engines not to index it, under its English title", async () => {
+  it("asks search engines not to index it, and previews in a chat under its English title", async () => {
     expect(await generateMetadata(paramsFor("en"))).toEqual({
       title: "Comprehensive Rules",
       description:
         "Browse the official Magic: The Gathering Comprehensive Rules, chapter by chapter, including the full glossary.",
       robots: { index: false },
+      openGraph: expect.objectContaining({
+        title: "Comprehensive Rules",
+        url: "/rules/comprehensive",
+      }),
+      twitter: expect.objectContaining({ title: "Comprehensive Rules" }),
     });
   });
 
-  it("asks search engines not to index it under /fr, under its French title", async () => {
+  it("asks search engines not to index it under /fr, and previews in a chat under its French title", async () => {
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
       title: "Règles complètes",
       description:
         "Parcourez les règles complètes officielles de Magic: The Gathering, chapitre par chapitre, glossaire compris.",
       robots: { index: false },
+      openGraph: expect.objectContaining({
+        title: "Règles complètes",
+        url: "/fr/rules/comprehensive",
+      }),
+      twitter: expect.objectContaining({ title: "Règles complètes" }),
     });
   });
 });

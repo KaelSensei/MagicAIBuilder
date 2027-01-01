@@ -157,6 +157,35 @@ export function fixedPageMetadata(
 }
 
 /**
+ * `generateMetadata` for a fixed-text page anyone can open that the sitemap
+ * does not list: its title and description, and the link preview made of them,
+ * since a player can paste any address in a chat (I-46 requirement 2.1). It
+ * names no canonical address; a page the sitemap lists names its own through
+ * `indexedPageMetadata`.
+ *
+ * @param namespace The page's entry under `metadata`, holding `title` and
+ *   `description`.
+ * @param path The page's locale-free path, starting with a slash.
+ * @param directives The page's robots directive, when it has one.
+ * @returns A `generateMetadata` for the page to export.
+ */
+export function publicPageMetadata(
+  namespace: FixedPageNamespace,
+  path: string,
+  directives: Pick<Metadata, "robots"> = {}
+): (props: LocaleMetadataProps) => Promise<Metadata> {
+  return async ({ params }) => {
+    const { locale } = await params;
+    const text = await fixedPageText(locale, namespace);
+    return {
+      ...directives,
+      ...text,
+      ...(await sitePagePreview(locale, path, text)),
+    };
+  };
+}
+
+/**
  * `generateMetadata` for a fixed-text page offered to search engines: its
  * title and description, the link preview made of them, its canonical address
  * and its version in each served locale plus `x-default` (I-34 5.2), the set

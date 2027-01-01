@@ -29,19 +29,29 @@ function paramsFor(locale: string) {
 }
 
 describe("the install help page's metadata", () => {
-  it("titles and describes the page in English", async () => {
+  it("titles and describes the page, and its preview in a chat, in English", async () => {
     expect(await generateMetadata(paramsFor("en"))).toEqual({
       title: "Install the app",
       description:
         "Add MagicAIBuilder to your home screen or computer, step by step, with Safari, Chrome or Edge.",
+      openGraph: expect.objectContaining({
+        title: "Install the app",
+        url: "/install",
+      }),
+      twitter: expect.objectContaining({ title: "Install the app" }),
     });
   });
 
-  it("titles and describes the page in French under /fr", async () => {
+  it("titles and describes the page, and its preview in a chat, in French under /fr", async () => {
     expect(await generateMetadata(paramsFor("fr"))).toEqual({
       title: "Installer l’application",
       description:
         "Ajoutez MagicAIBuilder à votre écran d’accueil ou à votre ordinateur, étape par étape, avec Safari, Chrome ou Edge.",
+      openGraph: expect.objectContaining({
+        title: "Installer l’application",
+        url: "/fr/install",
+      }),
+      twitter: expect.objectContaining({ title: "Installer l’application" }),
     });
   });
 });
