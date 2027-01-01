@@ -206,7 +206,14 @@ A schema test fails if any column holds a Discord user id, a username, message t
 - **Which pages.** The home page and the fixed-text pages offered to search engines (`INDEXED_FIXED_PAGE_PATHS`): the help centre and its articles, the glossary, the methods, the Game Changers and what's new. A link to one showed the home page's title and description, inherited from the layout.
 - **What a link shows now.** 2.1's Open Graph and X tags with the page's own title, description and address, within 2.2's budgets, and the site's image described in the page's language. `theme-color` is the layout's, as before.
 - **Also where the page asks for `noindex`**, such as a French article nobody has reviewed yet: a player can paste any address. An article that exists only in English keeps the site's preview under `/fr`.
-- **Left open.** The other public pages without an image of their own (the precon list, the Comprehensive Rules, what changed in Commander, install help, the API changelog) still show the site's preview.
+- **Left open then, done since.** The other public pages without an image of their own: see the next note.
+
+**As built, slice 1, the other fixed-text public pages (2027-01-01).** Code: `publicPageMetadata` in `src/lib/seo/page-metadata.ts`.
+
+- **Which pages.** The precon list, the Comprehensive Rules, what changed in Commander and each dated announcement under it, install help and the API changelog. A link to one showed the home page's title and description, inherited from the layout.
+- **What a link shows now.** The same whole set of tags as the home and guide pages, with the page's own title, description and address, in its language, and the site's image.
+- **Search engines see no change.** The three kinds of rules page keep their `noindex`, and none of these pages gains a canonical link or a line in the sitemap.
+- **Left open.** A link to one rule or one chapter (`/rules/comprehensive?rule=…`) previews as the Comprehensive Rules, under the page's address without the rule. The problem report and the page that confirms a deleted account still show the site's preview: neither is a page made to be shared.
 
 **As built, slice 1, the share link (2026-12-31).** Code: `src/lib/seo/shared-deck-metadata.ts`, and `linkableCardPicture` in `src/lib/scryfall/card-pictures.ts`.
 

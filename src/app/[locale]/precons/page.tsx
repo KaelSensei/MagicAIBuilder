@@ -8,9 +8,9 @@ import { Header } from "@/components/layout/Header";
 import { PreconCatalogueView } from "@/components/precon/PreconCatalogueView";
 import { summaryOf } from "@/lib/precon/catalogue";
 import { PUBLISHED_PRECONS } from "@/lib/precon/published-precons";
-import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 
-export const generateMetadata = fixedPageMetadata("precons");
+export const generateMetadata = publicPageMetadata("precons", "/precons");
 
 /** The catalogue page. No session, no deck. */
 export default function PreconsPage() {

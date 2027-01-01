@@ -7,9 +7,9 @@
  */
 import { Header } from "@/components/layout/Header";
 import { InstallHelpView } from "@/components/pwa/InstallHelpView";
-import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 
-export const generateMetadata = fixedPageMetadata("installHelp");
+export const generateMetadata = publicPageMetadata("installHelp", "/install");
 
 /** The install help page. No session, no deck. */
 export default function InstallHelpPage() {

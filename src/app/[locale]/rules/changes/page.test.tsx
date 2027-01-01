@@ -29,14 +29,16 @@ function paramsFor(locale: string) {
 
 describe("the Commander changes page's metadata", () => {
   it.each([
-    ["en", "What changed in Commander"],
-    ["fr", "Ce qui a changé en Commander"],
+    ["en", "/rules/changes", "What changed in Commander"],
+    ["fr", "/fr/rules/changes", "Ce qui a changé en Commander"],
   ])(
-    "asks search engines not to index it, titled in %s",
-    async (locale, title) => {
+    "asks search engines not to index it, and previews in a chat under its own title, in %s",
+    async (locale, url, title) => {
       expect(await generateMetadata(paramsFor(locale))).toMatchObject({
         title,
         robots: { index: false },
+        openGraph: { title, url },
+        twitter: { title },
       });
     }
   );

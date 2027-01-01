@@ -63,19 +63,31 @@ describe("the page of one Commander announcement", () => {
   });
 
   it.each([
-    ["en", "Commander changes of February 9, 2026"],
-    ["fr", "Changements Commander du 9 février 2026"],
+    [
+      "en",
+      "/rules/changes/2026-02-09",
+      "Commander changes of February 9, 2026",
+    ],
+    [
+      "fr",
+      "/fr/rules/changes/2026-02-09",
+      "Changements Commander du 9 février 2026",
+    ],
   ])(
-    "asks search engines not to index it, titled with its day in %s",
-    async (locale, title) => {
+    "asks search engines not to index it, and previews in a chat titled with its day, in %s",
+    async (locale, url, title) => {
+      const description = expect.stringContaining(
+        locale === "en" ? "February 9, 2026" : "9 février 2026"
+      );
+
       expect(
         await generateMetadata(paramsFor(locale, "2026-02-09"))
       ).toMatchObject({
         title,
-        description: expect.stringContaining(
-          locale === "en" ? "February 9, 2026" : "9 février 2026"
-        ),
+        description,
         robots: { index: false },
+        openGraph: { title, description, url },
+        twitter: { title, description },
       });
     }
   );

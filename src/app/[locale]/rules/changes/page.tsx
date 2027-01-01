@@ -10,13 +10,15 @@
  */
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
-import { fixedPageMetadata } from "@/lib/seo/page-metadata";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import { CommanderChangesView } from "@/modules/rules-reference/ui/CommanderChangesView";
 import { YourDecks } from "./YourDecks";
 
-export const generateMetadata = fixedPageMetadata("rules.changes", {
-  robots: { index: false },
-});
+export const generateMetadata = publicPageMetadata(
+  "rules.changes",
+  "/rules/changes",
+  { robots: { index: false } }
+);
 
 export default function CommanderChangesPage() {
   return (

@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { createFormatter } from "next-intl";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
-import { metadataTranslations } from "@/lib/seo/page-metadata";
+import { metadataTranslations, sitePagePreview } from "@/lib/seo/page-metadata";
 import { servedLocaleFor } from "@/lib/seo/alternates";
 import {
   commanderAnnouncementOn,
@@ -38,7 +38,7 @@ async function announcementOf(
   return { locale, announcement };
 }
 
-/** Title and description naming the announcement's day, never indexed (I-48 5.6). */
+/** Title, description and link preview naming the announcement's day, never indexed (I-48 5.6). */
 export async function generateMetadata({
   params,
 }: AnnouncementPageProps): Promise<Metadata> {
@@ -49,9 +49,18 @@ export async function generateMetadata({
     announcement.date
   );
 
-  return {
+  const text = {
     title: t("title", { day }),
     description: t("description", { day }),
+  };
+
+  return {
+    ...text,
+    ...(await sitePagePreview(
+      locale,
+      `/rules/changes/${announcement.date}`,
+      text
+    )),
     robots: { index: false },
   };
 }
